@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 옵션 검증</div>
+<h1>🔎 옵션 함정·실총액 검사 <span class="muted" style="font-size:.55em;font-weight:600">표시가에 무엇이 빠져 있는지, 요건을 채우면 총액이 얼마인지</span></h1>
+<p class="lead">상품을 고르고 필요 스펙을 지정하면 ⓐ 기본 표시가가 프리도스·베어본·최소 구성인지, ⓑ 옵션 이름의 '추가'와 '교체'가 무엇을 뜻하는지, ⓒ 조건부 혜택가와 배송비를 분리해 <b>실제 결제 총액</b>을 계산합니다.</p>
+
+<form class="filters" method="get" action="{{ base }}/verify">
+  <div class="form">
+    <div class="field" style="flex:3 1 340px"><label for="product_id">상품</label>
+      <select id="product_id" name="product_id">
+        <option value="">— 상품 선택 —</option>
+        {% for g in product_groups %}
+        <optgroup label="{{ g.label }}">
+          {% for it in g['items'] %}<option value="{{ it.url_id }}" {% if selected_id == it.url_id %}selected{% endif %}>{{ it.name[:74] }} — {{ '{:,}'.format(it.sale_price_krw) }}원</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="min_ram_gb">필요 RAM</label>
+      <select id="min_ram_gb" name="min_ram_gb">{% for v,l in [('','상관없음'),('8','8GB 이상'),('16','16GB 이상'),('32','32GB 이상')] %}<option value="{{ v }}" {% if form.min_ram_gb == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label for="min_storage_gb">필요 저장공간</label>
+      <select id="min_storage_gb" name="min_storage_gb">{% for v,l in [('','상관없음'),('256','256GB 이상'),('512','512GB 이상'),('1024','1TB 이상')] %}<option value="{{ v }}" {% if form.min_storage_gb == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <div class="field"><label for="require_os">운영체제</label>
+      <select id="require_os" name="require_os">{% for v,l in [('','상관없음'),('windows','Windows 포함 필요')] %}<option value="{{ v }}" {% if form.require_os == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+  </div>
+  <div class="form mt-1" style="align-items:flex-end">
+    <div class="field" style="flex:0 1 210px"><label for="include_shipping">실총액 기준</label>
+      <select id="include_shipping" name="include_shipping"><option value="1" {% if form.include_shipping == '1' %}selected{% endif %}>배송비 포함</option><option value="0" {% if form.include_shipping == '0' %}selected{% endif %}>배송비 제외</option></select>
+    </div>
+    <div class="field" style="flex:0 1 250px"><label for="include_benefit_price">조건부 혜택가</label>
+      <select id="include_benefit_price" name="include_benefit_price"><option value="0" {% if form.include_benefit_price != '1' %}selected{% endif %}>참고 금액으로 표시 안 함</option><option value="1" {% if form.include_benefit_price == '1' %}selected{% endif %}>적용했을 때 금액도 표시</option></select>
+    </div>
+    <div class="field" style="flex:0 0 auto;min-width:0"><button class="btn btn-primary" type="submit">검사하기</button></div>
+  </div>
+  <p class="tiny muted" style="margin:8px 0 0">RAM·저장공간·Windows는 노트북·미니PC 옵션에서만 의미가 있으며, 다른 카테고리에서는 무시됩니다(옵션 충족 불가로 표시될 수 있음 — 해당 카테고리는 상관없음으로 두세요).</p>
+</form>
+
+{% if verify_error %}<div class="notice red">{{ verify_error }}</div>{% endif %}
+
+{% if v %}
+<div class="card">
+  <div class="section-head">
+    <div>
+      <a href="{{ base }}/p/{{ v.product_id.split(':')[1] }}-{{ v.product_id.split(':')[2] }}"><b style="font-size:19px">{{ v.name }}</b></a>
+      <div class="small muted">{{ v.product_id }} · 가격 확인 {{ v.price_observed_at[:16].replace('T',' ') if v.price_observed_at else data_updated }} · 출처 컴퓨존</div>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ v.product_id.split(':')[1] }}-{{ v.product_id.split(':')[2] }}">상품 페이지</a>
+      <a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ v.product_id.split(':')[1] }}-{{ v.product_id.split(':')[2] }}">조건 초기화</a>
+    </div>
+  </div>
+  <div class="verdict {{ 'ok' if v.verdict == 'ok' else ('trap' if v.verdict == 'trap_likely' else 'caution') }}" style="margin-top:12px">
+    <span>{{ '✅' if v.verdict == 'ok' else ('⛔' if v.verdict == 'trap_likely' else '⚠️') }}</span><span>{{ v.verdict_summary }}</span>
+  </div>
+  <div class="grid grid-4 mt-2">
+    <div class="card" style="padding:14px"><div class="tiny muted">페이지 표시 판매가</div><div class="price">{{ '{:,}'.format(v.display_price_krw) }}원</div><div class="tiny muted">조건 없는 판매가</div></div>
+    <div class="card" style="padding:14px"><div class="tiny muted">기본 구성 실총액</div><div class="price">{{ '{:,}'.format(v.totals.base_unconditional_total_krw) }}원</div><div class="tiny muted">판매가+배송비 {{ '포함' if v.totals.shipping_included else '제외' }}</div></div>
+    <div class="card" style="padding:14px"><div class="tiny muted">선택 옵션</div><div style="font-weight:800;font-size:15px">{{ v.totals.chosen_option_name }}</div><div class="tiny muted">판매가 {{ '{:,}'.format(v.totals.chosen_sale_krw) }}원{% if v.totals.delta_from_base_krw %} · 기본가 대비 {{ '+' if v.totals.delta_from_base_krw > 0 else '' }}{{ '{:,}'.format(v.totals.delta_from_base_krw) }}원{% endif %}</div></div>
+    <div class="card" style="padding:14px;background:#eef1ff;border-color:#c7d0ff"><div class="tiny muted">요건 충족 실총액</div><div class="price" style="color:var(--brand-ink)">{{ '{:,}'.format(v.totals.unconditional_total_krw) }}원</div><div class="tiny muted">판매가(무조건)+배송비{% if v.totals.conditional_benefit_total_krw %} · 혜택가 적용 시 {{ '{:,}'.format(v.totals.conditional_benefit_total_krw) }}원(조건부){% endif %}</div></div>
+  </div>
+  {% if not v.totals.cost_complete %}
+  <div class="notice red mt-2">이 금액은 아직 <b>완전한 총액이 아닙니다.</b> 베어본 부품·OS·미충족 요건 비용이 표시가에 포함되지 않았습니다. 아래 항목을 확인하세요.</div>
+  {% endif %}
+  {% if v.needs %}
+  <div class="chips mt-2">{% for k, val in v.needs.items() %}<span class="chip b">요건 {{ k }} = {{ val }}</span>{% endfor %}</div>
+  {% endif %}
+</div>
+
+<h2>발견된 함정·주의사항 {{ v.findings|length }}건</h2>
+<div class="grid" style="grid-template-columns:1fr;gap:10px">
+  {% for f in v.findings %}
+  <div class="card" style="padding:14px 16px;border-left:4px solid {{ {'trap':'#c81e1e','warning':'#d97706','info':'#64748b'}[f.severity] }}">
+    <div class="section-head">
+      <b>{{ {'trap':'⛔','warning':'⚠️','info':'ℹ️'}[f.severity] }} {{ f.title }}</b>
+      {% if f.amount_krw is not none and f.amount_krw != 0 %}<span class="chip {{ 'r' if f.amount_krw > 0 else 'g' }}">{{ '+' if f.amount_krw > 0 else '' }}{{ '{:,}'.format(f.amount_krw) }}원</span>{% endif %}
+    </div>
+    <div class="small muted" style="margin-top:6px">{{ f.detail }}</div>
+  </div>
+  {% else %}
+  <div class="card">발견된 함정·주의사항이 없습니다.</div>
+  {% endfor %}
+</div>
+
+{% if v.option_table %}
+<h2>옵션 전체 표 <span class="tiny muted" style="font-weight:500">현재 기본 SKU와의 가격 차이</span></h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>옵션 이름</th><th class="num">판매가</th><th class="num">기본가 대비</th><th class="num">혜택가(조건부)</th></tr></thead>
+  <tbody>
+  {% for o in v.option_table %}
+    <tr{% if o.is_default %} style="background:#eef1ff"{% endif %}>
+      <td>{{ o.name }}{% if o.is_default %} <span class="badge info">현재 기본</span>{% endif %}{% if o.sold_out %} <span class="badge bad">품절</span>{% endif %}</td>
+      <td class="num">{{ '{:,}'.format(o.sale_price_krw) }}원</td>
+      <td class="num">{{ ('+' if o.delta_from_base_krw and o.delta_from_base_krw > 0 else '') ~ '{:,}'.format(o.delta_from_base_krw) ~ '원' if o.delta_from_base_krw is not none else '—' }}</td>
+      <td class="num">{{ '{:,}'.format(o.benefit_price_krw) ~ '원' if o.benefit_price_krw else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<div class="btn-row mt-2">
+  {% for l in v.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}
+  <a class="btn btn-dark" href="{{ v.source_url }}" rel="nofollow noopener" target="_blank">컴퓨존 상품 페이지</a>
+  <a class="btn btn-outline" href="{{ base }}/compatibility?id1={{ v.product_id.split(':')[1] }}-{{ v.product_id.split(':')[2] }}">함께 쓸 조합 호환성 확인</a>
+</div>
+{% for l in v.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:6px">{{ l.disclosure }}</div>{% endfor %}
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+<p class="tiny muted">{{ v.totals.note }}</p>
+
+{% elif not verify_error %}
+<div class="card">위에서 상품을 선택하고 <b>검사하기</b>를 누르세요. 또는 <a href="{{ base }}/verify?product_id=laptop-1327342">1327342 예시</a>를 눌러 보세요.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% block og_type %}article{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/guides">가이드</a> › {{ g.title[:40] }}</div>
+<article>
+  <div class="chips"><span class="chip b">{{ g.category_name }}</span><span class="chip">{{ g.read_min }}분 읽기</span><span class="chip">최종 정리 {{ updated }}</span></div>
+  <h1>{{ g.title }}</h1>
+  <p class="lead">{{ g.intro }}</p>
+  <div class="two-col" style="grid-template-columns:minmax(0,1fr) 300px">
+    <div class="article-body">
+      {% for b in g.blocks %}
+        {% if b.h2 %}<h2>{{ b.h2 }}</h2>{% endif %}
+        {% if b.p %}<p>{{ b.p }}</p>{% endif %}
+        {% if b.ul %}<ul>{% for li in b.ul %}<li>{{ li }}</li>{% endfor %}</ul>{% endif %}
+        {% if loop.index == 3 %}{{ ad_slot(ads) }}{% endif %}
+      {% endfor %}
+    </div>
+    <aside>
+      <div class="card" style="position:sticky;top:76px">
+        <b>이 가이드와 함께 쓰는 도구</b>
+        <div class="btn-row" style="margin-top:10px;flex-direction:column;align-items:stretch">
+          {% if g.category %}
+          <a class="btn btn-sm btn-primary" href="{{ base }}/recommend?category={{ g.category }}">{{ g.category_name }} 조건 추천</a>
+          <a class="btn btn-sm btn-outline" href="{{ base }}/c/{{ g.category }}">{{ g.category_name }} 상품 {{ cat_count }}개</a>
+          {% endif %}
+          <a class="btn btn-sm btn-outline" href="{{ base }}/verify">옵션 함정·총액 검사</a>
+          <a class="btn btn-sm btn-outline" href="{{ base }}/compare">상품 비교표</a>
+          <a class="btn btn-sm btn-outline" href="{{ base }}/guides/{{ g.slug }}.md">이 글 .md 미러</a>
+        </div>
+        <div class="tiny muted" style="margin-top:10px">가격·스펙 기준: {{ data_updated }} · 출처 컴퓨존. 가격은 수집 시점으로 실제와 다를 수 있습니다.</div>
+      </div>
+    </aside>
+  </div>
+
+  {% if g.faq %}
+  <div class="faq">
+    <h2>자주 묻는 질문</h2>
+    {% for f in g.faq %}
+    <details>
+      <summary>{{ f.q }}</summary>
+      <div class="small" style="margin-top:8px;color:#475569">{{ f.a }}</div>
+    </details>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {{ ad_slot(ads) }}
+  {{ coupang_banner(ads) }}
+
+  {% if related %}
+  <h2>{{ g.category_name }} 관련 상품</h2>
+  <div class="grid grid-4">
+    {% for it in related %}{{ product_card(it, base) }}{% endfor %}
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

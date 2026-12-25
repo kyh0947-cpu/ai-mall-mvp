@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 통계</div>
+<h1>📊 방문·MCP 통계</h1>
+<p class="lead">사람과 AI 에이전트가 이 사이트를 어떻게 쓰는지 투명하게 공개합니다. IP 주소와 User-Agent 원문은 저장하지 않고, 분류값·경로 그룹·상태코드·MCP 툴 이름만 집계합니다.</p>
+<div class="card">
+  <div class="grid grid-4">
+    <div><div class="tiny muted">전체 요청</div><div class="score">{{ '{:,}'.format(stats.total_requests) }}</div></div>
+    <div><div class="tiny muted">평균 응답</div><div class="score">{{ stats.avg_response_ms if stats.avg_response_ms is not none else '—' }}<span style="font-size:14px">ms</span></div></div>
+    <div><div class="tiny muted">MCP 툴 호출</div><div class="score">{{ '{:,}'.format(stats.mcp_calls) }}</div><div class="tiny muted">오류 {{ stats.mcp_errors }}건</div></div>
+    <div><div class="tiny muted">집계 시각</div><div class="small" style="font-weight:700;margin-top:6px">{{ stats.generated_at }}</div><div class="tiny muted">{{ stats.persistence }}</div></div>
+  </div>
+</div>
+
+<div class="grid grid-2 mt-2">
+  <div class="card">
+    <h3>경로 그룹별 요청</h3>
+    <div class="table-wrap"><table><thead><tr><th>그룹</th><th class="num">요청</th></tr></thead><tbody>
+      {% for k, v in stats.by_group.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 기록이 없습니다.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>에이전트·브라우저 분류별 요청</h3>
+    <div class="table-wrap"><table><thead><tr><th>분류</th><th class="num">요청</th></tr></thead><tbody>
+      {% for k, v in stats.by_agent.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 기록이 없습니다.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>MCP 툴별 호출</h3>
+    <div class="table-wrap"><table><thead><tr><th>툴</th><th class="num">호출</th></tr></thead><tbody>
+      {% for k, v in stats.mcp_tools.items() %}<tr><td><code>{{ k }}</code></td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 MCP 툴 호출 기록이 없습니다.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>최근 14일 요청</h3>
+    <div class="table-wrap"><table><thead><tr><th>날짜(KST)</th><th class="num">요청</th></tr></thead><tbody>
+      {% for k, v in stats.by_day.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 기록이 없습니다.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+<p class="tiny muted mt-2">{{ stats.note }} · 기계용: <a href="{{ base }}/data/stats.json">/data/stats.json</a></p>
+{% endblock %}

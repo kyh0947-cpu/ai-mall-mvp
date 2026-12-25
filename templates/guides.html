@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 가이드</div>
+<h1>📚 구매 전 계산 가이드</h1>
+<p class="lead">광고 문구 대신 실제로 계산하는 방법을 정리했습니다. 프리도스·베어본·추가/교체 옵션·조건부 혜택가·배송비처럼 표시가와 결제 총액을 가르는 요소를 상품 카테고리별로 설명합니다.</p>
+<div class="grid grid-2 mt-2">
+  {% for g in guides %}
+  <article class="card">
+    <div class="chips"><span class="chip b">{{ g.category_name }}</span><span class="chip">{{ g.read_min }}분 읽기</span></div>
+    <h3 style="margin-top:10px"><a href="{{ base }}/guides/{{ g.slug }}">{{ g.title }}</a></h3>
+    <p class="small muted">{{ g.description }}</p>
+    <div class="btn-row"><a class="btn btn-sm btn-primary" href="{{ base }}/guides/{{ g.slug }}">읽기</a><a class="btn btn-sm btn-outline" href="{{ base }}/guides/{{ g.slug }}.md">.md</a></div>
+  </article>
+  {% if loop.index == 2 %}<div style="grid-column:1/-1">{{ ad_slot(ads) }}</div>{% endif %}
+  {% endfor %}
+</div>
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads) }}
+{% endblock %}

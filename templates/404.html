@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ code or 404 }} — {{ heading or '페이지를 찾을 수 없습니다' }}</h1>
+<p class="lead">{{ message or '주소가 바뀌었거나 없는 페이지입니다. 아래에서 다시 찾아보세요.' }}</p>
+<div class="btn-row mt-2">
+  <a class="btn btn-primary" href="{{ base }}/">홈으로</a>
+  <a class="btn btn-outline" href="{{ base }}/recommend">조건 추천</a>
+  <a class="btn btn-outline" href="{{ base }}/guides">가이드</a>
+  <a class="btn btn-outline" href="{{ base }}/llms.txt">AI용 안내(llms.txt)</a>
+</div>
+{% endblock %}

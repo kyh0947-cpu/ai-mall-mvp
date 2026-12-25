@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% block content %}
+<section class="hero">
+  <h1>AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진</h1>
+  <p>가격표만 나열하지 않습니다. 프리도스·RAM 8GB·베어본·조건부 혜택가처럼 <b>실제 결제 금액을 바꾸는 함정</b>을 계산하고, 내 예산·무게·용도에 맞는 후보를 탈락 사유까지 붙여 추천합니다. 사람은 이 화면으로, AI 에이전트는 <a href="{{ base }}/llms.txt" style="color:#fff;text-decoration:underline">llms.txt</a>와 <b>원격 MCP(POST /mcp)</b>로 같은 엔진을 호출합니다.</p>
+  <form class="hero-search" action="{{ base }}/search" method="get" role="search">
+    <input type="search" name="q" placeholder="예: 1.5kg 이하 대학생 노트북, USB-C PD 모니터, WiFi7 공유기" aria-label="상품 검색">
+    <button type="submit">찾기</button>
+  </form>
+  <div class="hero-chips">
+    <a href="{{ base }}/recommend?category=laptop&use_case=office_study&budget_krw=1200000&min_ram_gb=16&require_os=windows">120만원 이하 윈도우 노트북 추천</a>
+    <a href="{{ base }}/compatibility">노트북 × 모니터 호환성</a>
+    <a href="{{ base }}/verify?product_id=laptop-1327342">1327342 실총액 검증</a>
+    <a href="{{ base }}/guides">구매 전 계산 가이드</a>
+  </div>
+</section>
+
+<div class="card" style="padding:14px 18px"><b>오늘의 계산 예시:</b> <span class="muted">{{ example_note }} 상품 카드의 <b>실총액</b>은 조건 없는 판매가+배송비 기준이고, 옵션이 필요한 요건은 <b>조건 추천</b>과 <b>옵션 검증</b>에서 다시 계산합니다.</span></div>
+
+<h2>카테고리 <span class="muted small" style="font-weight:500">· {{ total_products }}개 상품 · {{ category_count }}개 카테고리 · 기준 {{ data_updated }}</span></h2>
+<div class="grid grid-5">
+  {% for c in categories %}
+  <a class="cat-card" href="{{ base }}/c/{{ c.slug }}">
+    <span class="emoji">{{ c.emoji }}</span>
+    <b>{{ c.name_ko }}</b>
+    <span>{{ c.tagline }}</span>
+    <div class="meta">{{ c.count }}개 · {{ c.min_price }}원~</div>
+  </a>
+  {% endfor %}
+</div>
+
+{{ ad_slot(ads) }}
+
+<h2>AI 에이전트는 직접 계산합니다</h2>
+<div class="ai-box">
+  <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+    <div>
+      <b style="font-size:17px">원격 MCP 서버 — 무인증 · 읽기 전용 · 무료</b>
+      <div class="small" style="color:#94a3b8;margin-top:4px">엔드포인트 <code>POST {{ base }}/mcp</code> (JSON-RPC 2.0) · 매니페스트 <code>{{ base }}/.well-known/mcp.json</code> · 안내 <code>{{ base }}/llms.txt</code></div>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm btn-primary" href="{{ base }}/llms.txt">llms.txt 보기</a>
+      <a class="btn btn-sm btn-outline" href="{{ base }}/.well-known/mcp.json">mcp.json</a>
+    </div>
+  </div>
+  <div class="tool-grid mt-2">
+    {% for t in ai_tools %}
+    <div class="tool-item" style="background:#1e293b;border-color:#334155;color:#e2e8f0">
+      <code>{{ t.name }}</code>
+      <div class="tiny" style="color:#94a3b8;margin-top:4px">{{ t.short }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="tiny" style="color:#94a3b8;margin-top:10px">이 사이트의 사람용 페이지에만 광고가 있습니다. .md 미러·MCP 응답·JSON에는 AdSense 스크립트를 넣지 않습니다. 가격에는 수집 시점과 출처를 함께 담습니다.</div>
+</div>
+
+<h2>사람이 쓰는 계산 도구</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/recommend"><span class="emoji">🎯</span><b>제약조건 추천</b><span>예산·무게·RAM·OS 포함 여부로 후보를 거르고 점수·탈락 사유를 보여줍니다.</span></a>
+  <a class="cat-card" href="{{ base }}/compare"><span class="emoji">⚖️</span><b>상품 비교표</b><span>2~5개 상품의 스펙 차이와 더 나은 값을 한눈에.</span></a>
+  <a class="cat-card" href="{{ base }}/verify"><span class="emoji">🔎</span><b>옵션 함정 검사</b><span>프리도스·베어본·추가/교체·혜택가 조건·배송비 포함 실총액.</span></a>
+  <a class="cat-card" href="{{ base }}/compatibility"><span class="emoji">🔌</span><b>조합 호환성</b><span>노트북×모니터 USB-C PD, 충전기 출력, 공유기 회선·LAN 포트.</span></a>
+  <a class="cat-card" href="{{ base }}/tools/charging"><span class="emoji">⚡</span><b>충전기 호환성·번들 3안</b><span>기기 프로필 15종 × 충전기 PD 출력·PPS·5A 케이블·포트 수, 예산 내 최저가·균형·최고출력.</span></a>
+  <a class="cat-card" href="{{ base }}/tools/airline-battery-wh"><span class="emoji">✈️</span><b>기내 보조배터리 Wh 계산기</b><span>mAh → Wh 환산과 100Wh·160Wh 기내 반입 기준 판정.</span></a>
+</div>
+
+<h2>지금 눈에 띄는 상품</h2>
+<div class="grid grid-4">
+  {% for it in picks %}
+  {{ product_card(it, base) }}
+  {% endfor %}
+</div>
+
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads) }}
+
+<h2>구매 전 꼭 읽는 가이드</h2>
+<div class="grid grid-2">
+  {% for g in guides %}
+  <a class="cat-card" href="{{ base }}/guides/{{ g.slug }}">
+    <b>{{ g.title }}</b>
+    <span>{{ g.description }}</span>
+    <div class="meta">{{ g.read_min }}분 읽기 · {{ g.category_name }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 검색</div>
+<h1>검색 <span class="muted" style="font-size:.6em;font-weight:600">{% if query %}“{{ query }}”{% endif %}</span></h1>
+<form class="filters form" method="get" action="{{ base }}/search">
+  <div class="field" style="flex:3 1 260px"><label for="q">검색어</label><input id="q" type="search" name="q" value="{{ query or '' }}" placeholder="예: 가벼운 노트북, USB-C 모니터, WiFi7 공유기"></div>
+  <div class="field"><label for="category">카테고리</label>
+    <select id="category" name="category"><option value="">전체</option>{% for c in categories %}<option value="{{ c.slug }}" {% if category == c.slug %}selected{% endif %}>{{ c.name_ko }}</option>{% endfor %}</select>
+  </div>
+  <div class="field"><label for="sort">정렬</label>
+    <select id="sort" name="sort">
+      {% for v,l in [('relevance','관련도순'),('value','가격 대비'),('price_asc','낮은 가격순'),('price_desc','높은 가격순')] %}<option value="{{ v }}" {% if sort == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto;min-width:0"><button class="btn btn-primary" type="submit">검색</button></div>
+</form>
+{% if query is not none %}
+<p class="muted small">전체 일치 <b>{{ total_matched }}개</b> · 표시 {{ results|length }}개 <span class="tiny">(가격은 수집 시점 판매가, 혜택가는 조건부)</span></p>
+{% endif %}
+<div class="grid grid-3 mt-2">
+  {% for it in results %}
+  {{ product_card(it, base) }}
+  {% if loop.index == 6 %}<div style="grid-column:1/-1">{{ ad_slot(ads) }}</div>{% endif %}
+  {% else %}
+  <div class="card" style="grid-column:1/-1">검색 결과가 없습니다. <a href="{{ base }}/recommend">조건 추천</a>에서 카테고리별로 찾아보세요.</div>
+  {% endfor %}
+</div>
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads) }}
+{% endblock %}

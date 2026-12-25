@@ -1,0 +1,81 @@
+{% macro ad_slot(ads, label='광고') %}
+  {% if ads.enabled %}
+  <div class="ad-slot" aria-label="광고">
+    {% if ads.slot_id %}
+    <ins class="adsbygoogle" style="display:block" data-ad-client="{{ ads.client_id }}" data-ad-slot="{{ ads.slot_id }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    {% else %}
+    <div class="ad-box">광고 영역 · AdSense({{ ads.client_id }})<br><span class="tiny">ADSENSE_SLOT_ID 설정 시 광고 단위가 자동 표시됩니다.</span></div>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro coupang_banner(ads) %}
+  {% if ads.banner_html %}
+  <div class="coupang-banner">
+    <div class="coupang-inner">{{ ads.banner_html | safe }}</div>
+    <div class="disc">{{ ads.disclosure_html }}</div>
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro flag_badges(it) %}
+  {% if it.flags.barebone %}<span class="badge bad">베어본(RAM·SSD·OS 별도)</span>
+  {% elif it.flags.os_missing %}<span class="badge warn">프리도스(OS 미포함)</span>{% endif %}
+  {% if it.flags.has_options %}<span class="badge info">옵션 {{ it.flags.option_count or '' }}개</span>{% endif %}
+  {% if it.flags.has_benefit_price %}<span class="badge warn">혜택가 조건부</span>{% endif %}
+  {% if it.flags.has_list_price %}<span class="badge gray">정가 표기</span>{% endif %}
+{% endmacro %}
+
+{% macro product_card(it, base) %}
+<article class="pcard">
+  <div class="brandline">
+    <span>{{ it.brand or '브랜드 미표기' }}</span>
+    {% if it.model %}<span class="tiny">· {{ it.model }}</span>{% endif %}
+  </div>
+  <a class="pname" href="{{ base }}{{ it.url }}">{{ it.name }}</a>
+  <div class="chips">
+    {{ flag_badges(it) }}
+  </div>
+  <div>
+    <div class="price">{{ '{:,}'.format(it.sale_price_krw) }}원<span class="sub">판매가(VAT 포함)</span></div>
+    {% if it.benefit_price_krw is not none and it.benefit_price_krw != it.sale_price_krw %}
+    <div class="benefit">혜택가 {{ '{:,}'.format(it.benefit_price_krw) }}원 <span class="tiny" style="color:#9a3412">· 조건부(회원·쿠폰 등)</span></div>
+    {% endif %}
+    <div class="ship">실총액 <b>{{ '{:,}'.format(it.effective_total_krw) if it.effective_total_krw is not none else '확인 불가' }}{% if it.effective_total_krw is not none %}원{% endif %}</b> · 배송비 {{ '{:,}'.format(it.shipping_fee_krw or 0) }}원</div>
+  </div>
+  {% if it.key_specs %}
+  <div class="chips">
+    {% for s in it.key_specs[:4] %}<span class="chip">{{ s.label }} {{ s.value }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="btn-row" style="margin-top:auto;padding-top:6px">
+    <a class="btn btn-sm btn-outline" href="{{ base }}{{ it.url }}">스펙·실총액 보기</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ it.url_id }}">옵션 검증</a>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro spec_table(rows, product, base) %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th style="width:32%">항목</th><th>값</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><b>{{ r.label }}</b>{% if r.unit %} <span class="tiny muted">({{ r.unit }})</span>{% endif %}</td>
+      <td>
+        {% if r.display is not none and r.display != '' %}
+          {{ r.display }}
+          {% if r.note %}<div class="tiny muted">{{ r.note }}</div>{% endif %}
+        {% else %}
+          <span class="spec-null">확인 불가 — {{ r.null_reason }}</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}

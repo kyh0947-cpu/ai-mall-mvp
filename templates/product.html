@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card, spec_table %}
+{% block og_type %}product{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/c/{{ p.category }}">{{ cat.name_ko }}</a> › {{ p.name_ko }}</div>
+
+<div class="section-head">
+  <div>
+    <div class="brandline muted small">{{ p.brand or '브랜드 미표기' }}{% if p.model %} · {{ p.model }}{% endif %} · {{ cat.name_ko }}</div>
+    <h1>{{ p.name_ko }}</h1>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ url_id }}.md">.md 미러 (AI용)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/compare?ids={{ url_id }}">다른 상품과 비교</a>
+  </div>
+</div>
+
+<div class="chips" style="margin-bottom:12px">
+  {% if p.flags.os_missing %}<span class="badge warn">프리도스(OS 미포함)</span>{% endif %}
+  {% if p.flags.barebone %}<span class="badge bad">베어본(RAM·SSD·OS 별도)</span>{% endif %}
+  {% if p.flags.has_options %}<span class="badge info">옵션 {{ p.options|length }}개 — 아래 옵션 표 확인</span>{% endif %}
+  {% if p.flags.has_benefit_price %}<span class="badge warn">혜택가 조건부</span>{% endif %}
+  {% if p.flags.has_list_price %}<span class="badge gray">정가 표기 있음</span>{% endif %}
+  {% if p.flags.free_shipping %}<span class="badge ok">배송비 무료(조건)</span>{% endif %}
+  <span class="badge gray">가격 확인 {{ p.source.retrieved_at[:16].replace('T',' ') if p.source.retrieved_at else data_updated }}</span>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>가격 — 표시가와 실총액</h3>
+    {% if p.prices.list_price_krw %}<div class="small muted">정가 <s>{{ '{:,}'.format(p.prices.list_price_krw) }}원</s></div>{% endif %}
+    <div class="price" style="font-size:30px">{{ '{:,}'.format(p.prices.sale_price_krw) }}원 <span class="sub">판매가(VAT 포함)</span></div>
+    {% if p.prices.benefit_price_krw and p.prices.benefit_price_krw != p.prices.sale_price_krw %}
+    <div class="benefit" style="font-size:15px;margin-top:4px">혜택가 {{ '{:,}'.format(p.prices.benefit_price_krw) }}원 <span class="tiny" style="color:#9a3412">· 조건부</span></div>
+    <ul class="small muted" style="margin:4px 0 8px;padding-left:18px">
+      {% for b in p.prices.benefit_breakdown if b.amount_krw %}
+      <li>{{ b.label }} {{ '{:,}'.format(b.amount_krw) }}원{% if b.display %} <span class="tiny">({{ b.display }})</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% for n in p.prices.benefit_notes %}<div class="tiny muted">※ {{ n }}</div>{% endfor %}
+    {% endif %}
+    <dl class="kv" style="margin-top:12px">
+      <dt>배송비</dt><dd>{{ '{:,}'.format(p.prices.shipping_fee_krw or 0) }}원{% if p.prices.shipping_note %} <span class="tiny muted">· {{ p.prices.shipping_note }}</span>{% endif %}</dd>
+      <dt>실총액</dt><dd><b>{{ '{:,}'.format(p.prices.effective_price_krw) }}원</b> <span class="tiny muted">(판매가 {{ '{:,}'.format(p.prices.sale_price_krw) }} + 배송비 {{ '{:,}'.format(p.prices.shipping_fee_krw or 0) }})</span></dd>
+      <dt>가격 유형</dt><dd class="small">{{ p.prices.price_note or p.prices.price_type }}</dd>
+      <dt>가격 출처</dt><dd class="small"><a href="{{ p.source.url }}" rel="nofollow noopener" target="_blank">{{ p.source.retailer }} 상품 페이지</a> · 확인 {{ p.source.retrieved_at[:19].replace('T',' ') if p.source.retrieved_at else '—' }}</dd>
+    </dl>
+    {% if p.prices.hidden_price_krw %}
+    <div class="tiny muted" style="margin-top:8px">※ 페이지 HTML에 라벨 없는 별도 가격 {{ '{:,}'.format(p.prices.hidden_price_krw) }}원이 숨김 값으로 존재(조건 미상 — 계산 제외).</div>
+    {% endif %}
+    <div class="btn-row" style="margin-top:14px">
+      {% for l in links.links if l.type == 'coupang_partners' %}
+      <a class="btn btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }}</a>
+      {% endfor %}
+      <a class="btn btn-dark" href="{{ p.source.url }}" rel="nofollow noopener" target="_blank">{{ p.source.retailer }}에서 보기</a>
+      <a class="btn btn-outline" href="{{ base }}/verify?product_id={{ url_id }}">옵션 함정·실총액 검사</a>
+    </div>
+    {% for l in links.links if l.type == 'coupang_partners' %}
+    <div class="tiny muted" style="margin-top:8px">{{ l.disclosure }} <span class="tiny">({{ '상품 개별 제휴 링크' if l.scope == 'product' else '카테고리 제휴 링크' }})</span></div>
+    {% else %}
+    <div class="tiny muted" style="margin-top:8px">{{ links.note }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3>한눈에 보는 핵심</h3>
+    {% if v.verdict != 'ok' %}
+    <div class="verdict {{ 'trap' if v.verdict == 'trap_likely' else 'caution' }}" style="margin-bottom:10px">
+      <span>{{ '⚠️' if v.verdict == 'trap_likely' else '🔎' }}</span><span>{{ v.verdict_summary }}</span>
+    </div>
+    {% else %}
+    <div class="verdict ok" style="margin-bottom:10px">✅ {{ v.verdict_summary }}</div>
+    {% endif %}
+    {% for f in v.findings[:4] %}
+    <div class="small" style="margin:6px 0"><b>[{{ {'trap':'함정','warning':'주의','info':'참고'}[f.severity] }}] {{ f.title }}</b><br><span class="muted">{{ f.detail }}</span></div>
+    {% endfor %}
+    {% if p.flags.has_options %}<div class="small muted" style="margin-top:6px">옵션 {{ p.options|length }}개 구성은 아래 <b>옵션 표</b> 또는 <a href="{{ base }}/verify?product_id={{ url_id }}">옵션 검증</a>에서 확인하세요.</div>{% endif %}
+  </div>
+</div>
+
+{{ ad_slot(ads) }}
+
+<h2>정규 스펙 <span class="tiny muted" style="font-weight:500">값이 없는 항목은 추정하지 않고 '확인 불가'와 사유를 함께 표시합니다</span></h2>
+{{ spec_table(spec_rows, p, base) }}
+{% if spec_rows_text %}
+<details>
+  <summary>판매 페이지 원문 스펙 텍스트 보기</summary>
+  <div class="small muted" style="margin-top:8px;white-space:pre-wrap">{{ p.spec_text_ko }}</div>
+</details>
+{% endif %}
+
+{% if p.options and p.options|length > 1 %}
+<h2>옵션 {{ p.options|length }}개 — 기본가·추가금</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>옵션</th><th class="num">판매가</th><th class="num">기본가 대비</th><th class="num">혜택가(조건부)</th></tr></thead>
+  <tbody>
+  {% for o in option_rows %}
+    <tr{% if o.is_default %} style="background:#eef1ff"{% endif %}>
+      <td>{{ o.name }}{% if o.is_default %} <span class="badge info">현재 기본</span>{% endif %}{% if o.sold_out %} <span class="badge bad">품절</span>{% endif %}</td>
+      <td class="num">{{ '{:,}'.format(o.sale_price_krw) }}원</td>
+      <td class="num">{{ ('+' if o.delta and o.delta > 0 else '') ~ '{:,}'.format(o.delta) ~ '원' if o.delta is not none else '—' }}</td>
+      <td class="num">{{ '{:,}'.format(o.benefit_price_krw) ~ '원' if o.benefit_price_krw else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="tiny muted" style="margin-top:6px">'추가'는 기존 부품에 더하는 것, '교체'는 바꿔 끼우는 것입니다. 옵션 이름에 적힌 최종 RAM·저장장치·OS를 확인하세요.</div>
+{% endif %}
+
+<h2>함께 쓰는 조합 호환성</h2>
+<div class="card">
+  {% if compat_partners %}
+  <form class="form" method="get" action="{{ base }}/compatibility">
+    <input type="hidden" name="id1" value="{{ url_id }}">
+    <div class="field" style="flex:2 1 320px">
+      <label for="id2">함께 쓸 상품 선택 ({{ cat.name_ko }}와 함께 쓰는 품목)</label>
+      <select id="id2" name="id2">
+        {% for opt in compat_partners %}
+        <option value="{{ opt.url_id }}">{{ opt.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="flex:0 0 auto;min-width:0"><button class="btn btn-primary" type="submit">호환성 판정</button></div>
+  </form>
+  <p class="tiny muted" style="margin:10px 0 0">예: 노트북×모니터는 HDMI/DP/USB-C 공통 단자와 모니터 USB-C PD 출력을, 노트북×충전기는 USB-C PD 출력(W)을, 공유기는 회선 속도·LAN 포트 수를 판정합니다.</p>
+  {% else %}
+  <p class="small muted" style="margin:0">이 품목은 단독으로 쓰는 제품이라 바로 판정할 조합 상대가 없습니다. <a href="{{ base }}/compatibility">호환성 페이지</a>에서 다른 카테고리(공유기 등)의 요구사항을 검사할 수 있습니다.</p>
+  {% endif %}
+</div>
+
+<div class="btn-row mt-2">
+  <a class="btn btn-outline btn-sm" href="{{ base }}/recommend?category={{ p.category }}">비슷한 조건으로 추천 받기</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/c/{{ p.category }}">{{ cat.name_ko }} 전체 보기</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/p/{{ url_id }}.md">이 상품 .md 보기</a>
+</div>
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+{% if related %}
+<h2>{{ cat.name_ko }} 다른 상품</h2>
+<div class="grid grid-4">
+  {% for it in related %}{{ product_card(it, base) }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

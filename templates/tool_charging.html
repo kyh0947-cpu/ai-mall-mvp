@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 충전 도구</div>
+<h1>🔌 충전기 호환성 계산기 · 예산 번들 추천</h1>
+<p class="lead">내 기기(프로파일 15종)를 고르면 카탈로그의 충전기·보조배터리 실측 스펙과 비교해 <b>PD 출력 충족, PPS, 포트 수, 100W 이상 5A 케이블 병목, 보조배터리 Wh·기내 기준</b>을 판정합니다. 여러 기기를 고르고 예산을 넣으면 <b>최저가·균형·최고출력 3안</b>도 계산합니다. 동시 충전 시 포트별 출력 분배표는 판매 페이지에 없어 추정하지 않고 '확인 불가'로 남깁니다.</p>
+
+<div class="two-col" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<form class="filters" method="get" action="{{ base }}/tools/charging" style="margin-top:0">
+  <input type="hidden" name="mode" value="check">
+  <b>① 기기 × 충전기 호환성 판정</b>
+  <div class="field" style="margin-top:8px"><label>내 기기 (여러 개 선택 가능)</label>
+    <div style="max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff">
+      {% for d in profiles %}
+      <label class="checkline" style="padding:3px 0"><input type="checkbox" name="device" value="{{ d.id }}" {% if d.id in selected_devices %}checked{% endif %}> {{ d.name_ko }} <span class="tiny muted">(최소 {{ d.required_w }}W / 최대 {{ d.max_w }}W{% if d.pps %}, PPS{% endif %})</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="field" style="margin-top:8px"><label for="charger_id">충전기·보조배터리</label>
+    <select id="charger_id" name="charger_id">
+      <option value="">— 선택 —</option>
+      {% for g in charger_groups %}
+      <optgroup label="{{ g.label }}">
+        {% for it in g['items'] %}<option value="{{ it.url_id }}" {% if selected_charger == it.url_id %}selected{% endif %}>{{ it.name[:62] }} — {{ '{:,}'.format(it.sale_price_krw) }}원</option>{% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="margin-top:8px"><label for="cable_max_a">케이블 최대 전류(선택)</label>
+    <select id="cable_max_a" name="cable_max_a"><option value="">모름/선택 안 함</option><option value="3" {% if cable_max_a == '3' %}selected{% endif %}>3A (최대 60W급)</option><option value="5" {% if cable_max_a == '5' %}selected{% endif %}>5A (최대 100W급)</option><option value="5_240w" {% if cable_max_a == '5_240w' %}selected{% endif %}>5A·240W EPR 케이블</option></select>
+  </div>
+  <div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" type="submit">호환성 판정</button></div>
+</form>
+
+<form class="filters" method="get" action="{{ base }}/tools/charging" style="margin-top:0">
+  <input type="hidden" name="mode" value="bundle">
+  <b>② 예산 내 충전 번들 3안</b>
+  <div class="field" style="margin-top:8px"><label>충전할 기기 (여러 개 선택)</label>
+    <div style="max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff">
+      {% for d in profiles %}
+      <label class="checkline" style="padding:3px 0"><input type="checkbox" name="device" value="{{ d.id }}" {% if d.id in selected_devices %}checked{% endif %}> {{ d.name_ko }} <span class="tiny muted">(최소 {{ d.required_w }}W)</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="form" style="margin-top:8px">
+    <div class="field"><label for="budget_krw">충전기 예산(원)</label><input id="budget_krw" type="number" name="budget_krw" min="0" step="1000" value="{{ budget_krw or '' }}" placeholder="예: 50000"></div>
+    <div class="field"><label for="want_powerbank">종류</label><select id="want_powerbank" name="want_powerbank"><option value="">둘 다</option><option value="0" {% if want_powerbank == '0' %}selected{% endif %}>충전기(어댑터)만</option><option value="1" {% if want_powerbank == '1' %}selected{% endif %}>보조배터리만</option></select></div>
+    <div class="field"><label for="travel">휴대</label><select id="travel" name="travel"><option value="0">일반</option><option value="1" {% if travel == '1' %}selected{% endif %}>가볍게(무게 반영)</option></select></div>
+  </div>
+  <div class="btn-row" style="margin-top:10px"><button class="btn btn-primary" type="submit">번들 3안 계산</button></div>
+</form>
+</div>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if check %}
+<div class="card mt-2">
+  <div class="section-head">
+    <div><h2 style="margin:0">판정 결과</h2><div class="small muted">{{ check.summary }}</div></div>
+    <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(check.overall,'gray') }}" style="font-size:14px;padding:6px 12px">{{ {'compatible':'✅ 충전 충분','compatible_with_warnings':'⚠️ 조건부(주의 확인)','incompatible':'⛔ 충전 곤란','unknown':'❔ 확인 불가'}.get(check.overall) }}</span>
+  </div>
+  <div class="chips mt-1">
+    <span class="chip b">충전기 {{ check.charger.name[:44] }}</span>
+    <span class="chip">PD {{ check.charger.pd_output_w if check.charger.pd_output_w is not none else '?' }}W / 최대 {{ check.charger.max_output_w if check.charger.max_output_w is not none else '?' }}W</span>
+    <span class="chip">포트 {{ check.charger.ports_total if check.charger.ports_total is not none else '?' }}개</span>
+    <span class="chip">{{ 'PPS' if check.charger.pps else 'PPS 미표기' }}</span>
+    <span class="chip">{{ '{:,}'.format(check.charger.price.sale_price_krw) }}원</span>
+  </div>
+</div>
+<div class="grid" style="grid-template-columns:1fr;gap:10px;margin-top:12px">
+  {% for c in check.checks %}
+  <div class="card" style="padding:14px 16px;border-left:4px solid {{ {'pass':'#0e9f6e','warning':'#d97706','fail':'#c81e1e','unknown':'#94a3b8','info':'#6366f1'}[c.status] }}">
+    <div class="section-head"><b>{{ {'pass':'✅','warning':'⚠️','fail':'⛔','unknown':'❔','info':'ℹ️'}[c.status] }} {{ c.check }}</b><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}[c.status] }}">{{ c.status }}</span></div>
+    <div class="small muted" style="margin-top:6px">{{ c.detail }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card mt-2">
+  <div class="btn-row">
+    <a class="btn btn-primary btn-sm" href="{{ base }}{{ check.charger.url }}">충전기 상세 보기</a>
+    {% for l in check.charger.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-accent btn-sm" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}
+    <a class="btn btn-outline btn-sm" href="{{ base }}{{ check.charger.url }}.md">.md 미러</a>
+  </div>
+  {% for l in check.charger.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:6px">{{ l.disclosure }}</div>{% endfor %}
+  {% if check.related_links %}
+  <div class="small" style="margin-top:10px"><b>함께 필요한 케이블·허브 (등록 제휴 링크)</b>
+    {% for l in check.related_links %}<div>· <a href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }}</a></div>{% endfor %}
+    <div class="tiny muted">{{ check.related_links[0].disclosure }}</div>
+  </div>
+  {% endif %}
+  <div class="tiny muted" style="margin-top:8px">{{ check.device_profile_note }} {{ check.note }}</div>
+</div>
+{% endif %}
+
+{% if bundle %}
+<div class="card mt-2">
+  <div class="section-head">
+    <div><h2 style="margin:0">예산 {{ '{:,}'.format(bundle.budget_krw) }}원 · 번들 제안 {{ bundle.plans|length }}안</h2>
+      <div class="small muted">기기 {{ bundle.devices|map(attribute='name_ko')|join(', ') }} · 요구 최대 {{ bundle.requirements.required_w }}W / 최대속도 {{ bundle.requirements.max_w }}W / 포트 {{ bundle.requirements.min_ports }}개{% if bundle.requirements.pps %} / PPS 필요{% endif %}</div></div>
+    <span class="badge info">통과 {{ bundle.eligible_count }} / 전체 {{ bundle.catalog_count }}</span>
+  </div>
+  {% if bundle.plans %}
+  <div class="grid grid-3 mt-2">
+    {% for pl in bundle.plans %}
+    <div class="card" style="background:#fbfcff">
+      <div class="chips"><span class="chip b">{{ pl.label }}</span><span class="chip">점수 {{ pl.score }}</span></div>
+      <h3 style="margin-top:8px"><a href="{{ base }}{{ pl.url }}">{{ pl.name }}</a></h3>
+      <div class="price">{{ '{:,}'.format(pl.total_krw) }}원 <span class="sub">실총액(판매가+배송비)</span></div>
+      <div class="small muted">{{ pl.device_type }} · PD {{ pl.pd_output_w if pl.pd_output_w is not none else '?' }}W / 최대 {{ pl.max_output_w if pl.max_output_w is not none else '?' }}W · {{ pl.ports_total if pl.ports_total is not none else '?' }}포트{% if pl.weight_g %} · {{ pl.weight_g }}g{% endif %}</div>
+      <ul class="small" style="margin:8px 0 0;padding-left:18px">{% for w in pl.why %}<li>{{ w }}</li>{% endfor %}</ul>
+      {% for w in pl.warnings %}<div class="tiny" style="color:#9a3412;margin-top:4px">※ {{ w }}</div>{% endfor %}
+      <div class="btn-row" style="margin-top:10px"><a class="btn btn-sm btn-primary" href="{{ base }}{{ pl.url }}">상세</a>{% for l in pl.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}</div>
+      {% for l in pl.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:4px">{{ l.disclosure }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="notice mt-2">{{ bundle.message }}</div>
+  {% endif %}
+  {% if bundle.rejected %}
+  <details class="mt-2"><summary>조건에서 제외된 충전기 {{ bundle.rejected_count }}개와 사유</summary>
+    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>상품</th><th class="num">판매가</th><th>사유</th></tr></thead><tbody>
+      {% for r in bundle.rejected[:15] %}<tr><td>{{ r.name[:44] }}</td><td class="num">{{ '{:,}'.format(r.sale_price_krw) }}원</td><td class="small">{{ r.reasons|join(' · ') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </details>
+  {% endif %}
+  <p class="tiny muted" style="margin-top:8px">{{ bundle.note }}</p>
+</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+
+<h2>기기 프로파일 15종 (참고값)</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>기기</th><th class="num">최소 필요</th><th class="num">최대 충전</th><th>연결</th><th>비고</th></tr></thead>
+  <tbody>
+  {% for d in profiles %}
+    <tr><td><b>{{ d.name_ko }}</b> <span class="tiny muted">({{ d.id }})</span></td><td class="num">{{ d.required_w }}W</td><td class="num">{{ d.max_w }}W</td><td>{{ d.connector }}{% if d.pps %} · PPS{% endif %}</td><td class="small muted">{{ d.note }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="tiny muted mt-1">{{ profile_note }} 이 프로파일은 AI 에이전트가 MCP 툴 <code>solve_charging_compatibility</code>·<code>optimize_gear_bundle</code>을 호출할 때도 같은 값으로 쓰입니다.</p>
+
+{{ coupang_banner(ads) }}
+<div class="btn-row mt-2">
+  <a class="btn btn-outline btn-sm" href="{{ base }}/tools/airline-battery-wh">기내 보조배터리 Wh 계산기</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/c/charger">충전기·보조배터리 {{ charger_count }}개</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/guides/charging-hub-compatibility">충전·확장 호환성 가이드</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/llms.txt">llms.txt (AI용)</a>
+</div>
+{% endblock %}

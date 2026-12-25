@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 호환성</div>
+<h1>🔌 조합 호환성 판정 <span class="muted" style="font-size:.55em;font-weight:600">노트북×모니터 USB-C PD·단자, 충전기 출력, 공유기 회선·LAN 포트</span></h1>
+<p class="lead">함께 쓸 상품을 1~3개 고르세요. 판매 페이지에 표기된 단자·전원·연결 방식만으로 <b>가능(pass) / 주의(warning) / 불가(fail) / 확인 불가(unknown)</b>를 판정하고, 판단 근거를 함께 보여줍니다. <b>확인 불가(unknown)</b>는 호환 불가가 아니라 데이터가 표기에 없다는 뜻입니다.</p>
+
+<form class="filters" method="get" action="{{ base }}/compatibility">
+  <div class="form">
+    {% for i in range(3) %}
+    <div class="field" style="flex:1 1 280px">
+      <label for="p{{ i }}">상품 {{ i + 1 }}{% if i == 0 %} (필수){% elif i == 1 %} (조합 시 선택){% else %} (선택){% endif %}</label>
+      <select id="p{{ i }}" name="p{{ i }}">
+        <option value="">— 선택 —</option>
+        {% for g in product_groups %}
+        <optgroup label="{{ g.label }}">
+          {% for it in g['items'] %}<option value="{{ it.url_id }}" {% if selected|length > i and selected[i] == it.url_id %}selected{% endif %}>{{ it.name[:66] }} — {{ '{:,}'.format(it.sale_price_krw) }}원</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="form mt-1">
+    <div class="field" style="flex:0 1 220px"><label for="internet_speed_mbps">인터넷 회선 속도 (Mbps, 공유기용)</label><input id="internet_speed_mbps" type="number" name="internet_speed_mbps" min="0" step="100" placeholder="예: 1000" value="{{ internet_speed_mbps or '' }}"></div>
+    <div class="field" style="flex:0 1 200px"><label for="wired_devices">유선 연결 기기 수 (공유기용)</label><input id="wired_devices" type="number" name="wired_devices" min="0" step="1" placeholder="예: 3" value="{{ wired_devices or '' }}"></div>
+    <div class="field" style="flex:0 0 auto;min-width:0"><button class="btn btn-primary" type="submit">호환성 판정</button></div>
+  </div>
+  <p class="tiny muted" style="margin:8px 0 0">예: 노트북 + USB-C 모니터, 노트북 + 65W 충전기, 노트북 + 무선 헤드셋, 공유기 단독(회선 1Gbps·유선 기기 3대).</p>
+</form>
+
+{% if comp_error %}<div class="notice red">{{ comp_error }}</div>{% endif %}
+
+{% if comp %}
+<div class="card">
+  <div class="section-head">
+    <div>
+      <h2 style="margin:0">판정 결과</h2>
+      <div class="small muted">{{ comp['items']|map(attribute='name')|join(' + ') }}</div>
+    </div>
+    {% set ov = comp.overall %}
+    <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(ov,'gray') }}" style="font-size:14px;padding:6px 12px">
+      {{ {'compatible':'✅ 호환 가능','compatible_with_warnings':'⚠️ 조건부 호환(주의사항 있음)','incompatible':'⛔ 호환 불가','unknown':'❔ 확인 불가(판매 페이지 데이터 부족)'}.get(ov, ov) }}
+    </span>
+  </div>
+  {% if comp.requirements_used %}<div class="chips mt-1">{% for k,v in comp.requirements_used.items() %}<span class="chip b">{{ k }} = {{ v }}</span>{% endfor %}</div>{% endif %}
+</div>
+
+<div class="grid" style="grid-template-columns:1fr;gap:10px;margin-top:12px">
+  {% for c in comp.checks %}
+  <div class="card" style="padding:14px 16px;border-left:4px solid {{ {'pass':'#0e9f6e','warning':'#d97706','fail':'#c81e1e','unknown':'#94a3b8','info':'#6366f1'}[c.status] }}">
+    <div class="section-head">
+      <b>{{ {'pass':'✅','warning':'⚠️','fail':'⛔','unknown':'❔','info':'ℹ️'}[c.status] }} {{ c.check }}</b>
+      <span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}[c.status] }}">{{ c.status }}</span>
+    </div>
+    <div class="small muted" style="margin-top:6px">{{ c.detail }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if comp.get('pairs') and comp.pairs|length > 1 %}
+<h2>조합별 요약</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>조합</th><th>요약</th></tr></thead>
+  <tbody>
+  {% for pr in comp.pairs %}
+    <tr><td class="small">{% for it in comp['items'] if it.product_id == pr.a %}{{ it.name[:34] }}{% endfor %} × {% for it in comp['items'] if it.product_id == pr.b %}{{ it.name[:34] }}{% endfor %}{% if pr.scope == 'router_requirements' %} (회선 요구사항){% endif %}</td><td><span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}[pr.summary] }}">{{ pr.summary }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>판정에 사용한 상품</h2>
+<div class="grid grid-3">
+  {% for it in comp['items'] %}
+  <div class="card">
+    <div class="small muted">{{ it.brand or '' }} · {{ it.category }}</div>
+    <a href="{{ base }}{{ it.url }}"><b>{{ it.name }}</b></a>
+    <div class="price" style="font-size:17px;margin-top:6px">{{ '{:,}'.format(it.sale_price_krw) }}원</div>
+    <div class="chips" style="margin-top:8px">{% for s in it.key_specs[:5] %}<span class="chip">{{ s.label }} {{ s.value }}</span>{% endfor %}</div>
+    <div class="btn-row" style="margin-top:10px"><a class="btn btn-sm btn-outline" href="{{ base }}{{ it.url }}">상세 보기</a><a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ it.url_id }}">옵션 검증</a></div>
+  </div>
+  {% endfor %}
+</div>
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+<p class="tiny muted">{{ comp.note }}</p>
+{% elif not comp_error %}
+<div class="card">상품을 고르고 <b>호환성 판정</b>을 누르세요. <a href="{{ base }}/compatibility?id1=laptop-1288125&amp;p1=monitor-1387529">예시: 노트북 × USB-C 모니터</a> · <a href="{{ base }}/compatibility?p0=router-1227829&amp;internet_speed_mbps=1000&amp;wired_devices=5">예시: 공유기 단독</a></div>
+{% endif %}
+{% endblock %}

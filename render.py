@@ -1,0 +1,1073 @@
+"""AI Mall MVP — HTML 렌더링(Jinja2) + AI용 마크다운 미러 생성."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+from config import COUPANG_DISCLOSURE_AI, COUPANG_DISCLOSURE_HTML, settings
+from engine import (
+    _brief,
+    _price_summary,
+    purchase_links_for,
+    resolve_option,
+    score_product,
+    tool_search_products,
+    tool_verify_option_trap,
+    _value_bounds,
+)
+from guides import GUIDES, GUIDE_BY_SLUG, UPDATED as GUIDES_UPDATED
+from normalizer import DEFAULT_NULL_REASON, format_spec_value
+from schema import (
+    Catalog,
+    category_md_url,
+    category_url,
+    key_specs,
+    product_md_url,
+    product_url,
+    spec_display,
+    url_id,
+    website_jsonld,
+    won,
+)
+from taxonomy import CATEGORIES, CATEGORY_ORDER, SPEC_SCHEMA, USE_CASES, category_label
+
+TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
+_env = Environment(
+    loader=FileSystemLoader(str(TEMPLATES_DIR)),
+    autoescape=select_autoescape(["html", "xml"]),
+    trim_blocks=True,
+    lstrip_blocks=True,
+)
+
+SITE = {
+    "name": "AI Mall",
+    "name_ko": "AI 몰",
+    "tagline": "AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
+    "description": "전자제품 실측 스펙·가격·옵션을 정규화해 제약조건 추천, 옵션 함정·실총액 검증, 조합 호환성을 계산하는 무료 쇼핑 판단 엔진. 사람용 HTML + AI 에이전트용 원격 MCP.",
+}
+
+# 카테고리별 '자주 막히는 포인트' 한 줄 안내(카테고리 페이지 상단에 표시)
+CATEGORY_NOTES = {
+    "laptop": "프리도스(OS 미포함)·RAM 8GB·256GB SSD 기본 구성이 많습니다. 옵션으로 윈도우·RAM·SSD를 올릴 때의 실총액을 확인하세요. 무게는 표기 범위의 상한 기준입니다.",
+    "monitor": "USB-C 단자가 있어도 PD 충전 출력(W)이 없으면 노트북 충전은 안 됩니다. 높낮이·피벗 조절과 VESA 마운트는 별도 항목입니다.",
+    "router": "모델명의 숫자(AX3000·BE9400)는 무선 총속도 표기이며 회선 속도·LAN 포트 수와 다릅니다. 인터넷 회선과 유선 기기 수를 함께 확인하세요.",
+    "mini-pc": "'베어본'은 RAM·저장장치·OS가 빠진 본체 가격입니다. 완제품 구성(용량·OS 포함) 여부를 스펙에서 확인하세요.",
+    "keyboard": "저소음 여부는 스위치 방식(기계식 저소음축·멤브레인·무접점)에 따라 다릅니다. '무선' 표기만으로는 2.4GHz 동글인지 블루투스인지 알 수 없어 연결 방식을 함께 봐야 합니다.",
+    "mouse": "버티컬·무소음은 기능별 표기 여부로 판단합니다. 블루투스 전용과 2.4GHz 무선 동글 제품을 구분하세요.",
+    "vacuum": "흡입력은 Pa(압력)와 W(모터·소비전력)가 섞여 있어 단위가 다르면 직접 비교할 수 없습니다. '올인원타워 미포함' 단품 가격에 주의하세요.",
+    "charger": "최대 출력(W)과 PD 출력(W)이 다를 수 있고, 멀티 포트는 동시 사용 시 출력이 나뉩니다. '케이블 미포함' 여부를 확인하세요.",
+    "headset": "무선 2.4GHz(USB 동글)·블루투스·유선(3.5mm/USB)을 구분해야 합니다. 배터리 사용시간은 모드에 따라 다를 수 있습니다.",
+    "tablet": "Wi-Fi 전용과 5G/LTE 모델을 구분하고, 스타일러스(펜) 포함 여부는 판매 페이지 표기가 없으면 '확인 불가'로 둡니다.",
+}
+
+
+# ---------------------------------------------------------------------------
+# 공통 컨텍스트
+# ---------------------------------------------------------------------------
+
+def data_updated(catalog: Catalog) -> str:
+    s = catalog.retrieved_at or catalog.generated_at or ""
+    return s[:16].replace("T", " ") + " KST" if s else "확인 시각 미상"
+
+
+def ads_ctx() -> dict[str, Any]:
+    return {
+        "enabled": settings.adsense_enabled,
+        "client_id": settings.adsense_client_id,
+        "slot_id": settings.adsense_slot_id,
+        "banner_html": settings.coupang_banner_html,
+        "partners_id": settings.coupang_partners_id,
+        "disclosure_html": COUPANG_DISCLOSURE_HTML,
+        "disclosure_ai": COUPANG_DISCLOSURE_AI,
+    }
+
+
+def nav_categories(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    for c in CATEGORY_ORDER:
+        meta = CATEGORIES[c]
+        out.append({"slug": c, "name_ko": meta["name_ko"], "emoji": meta["emoji"], "count": len(catalog.by_category.get(c, []))})
+    return out
+
+
+def _category_meta(catalog: Catalog, c: str) -> dict[str, Any]:
+    meta = dict(CATEGORIES[c])
+    rows = catalog.by_category.get(c, [])
+    prices = [p["prices"]["sale_price_krw"] for p in rows if p["prices"].get("sale_price_krw")]
+    meta.update({
+        "slug": c, "count": len(rows),
+        "min_price": f"{min(prices):,}" if prices else "—",
+        "max_price": f"{max(prices):,}" if prices else "—",
+        "freedos_count": sum(1 for p in rows if p["flags"].get("os_missing")),
+        "barebone_count": sum(1 for p in rows if p["flags"].get("barebone")),
+        "options_count": sum(1 for p in rows if p["flags"].get("has_options")),
+        "benefit_count": sum(1 for p in rows if p["flags"].get("has_benefit_price")),
+        "note": CATEGORY_NOTES.get(c, ""),
+    })
+    return meta
+
+
+def base_ctx(catalog: Catalog, base: str, *, title: str, description: str, path: str,
+             md_path: str | None = None, jsonld: list[dict] | None = None) -> dict[str, Any]:
+    return {
+        "site": SITE, "base": base, "title": title, "description": description,
+        "canonical": f"{base}{path}", "md_url": (f"{base}{md_path}" if md_path else None),
+        "jsonld": jsonld or [], "categories_nav": nav_categories(catalog), "ads": ads_ctx(),
+        "current_path": path, "data_updated": data_updated(catalog), "query": None,
+    }
+
+
+def render(template_name: str, **ctx: Any) -> str:
+    return _env.get_template(template_name).render(**ctx)
+
+
+# ---------------------------------------------------------------------------
+# 데이터 가공
+# ---------------------------------------------------------------------------
+
+def card_brief(p: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+    b = _brief(p, catalog, include_links=False)
+    b["url_id"] = url_id(p)
+    return b
+
+
+def product_groups(catalog: Catalog) -> list[dict[str, Any]]:
+    groups = []
+    for c in CATEGORY_ORDER:
+        items = []
+        for p in sorted(catalog.by_category.get(c, []), key=lambda x: x["prices"].get("sale_price_krw") or 10**15):
+            items.append({"url_id": url_id(p), "name": p["name_ko"], "sale_price_krw": p["prices"].get("sale_price_krw") or 0})
+        groups.append({"label": f"{CATEGORIES[c]['emoji']} {CATEGORIES[c]['name_ko']}", "items": items})
+    return groups
+
+
+def _quick_specs_display(p: dict[str, Any]):
+    return key_specs(p, 8)
+
+
+def spec_rows(p: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = []
+    for s in SPEC_SCHEMA.get(p["category"], []):
+        k = s["key"]
+        v = p["specs"].get(k)
+        rows.append({
+            "key": k, "label": s["label"], "unit": s.get("unit") or "",
+            "display": format_spec_value(p, k, v) if v is not None else None,
+            "note": p["spec_notes"].get(k),
+            "null_reason": p["null_reasons"].get(k, DEFAULT_NULL_REASON),
+        })
+    return rows
+
+
+def option_rows(p: dict[str, Any]) -> list[dict[str, Any]]:
+    base = p["prices"].get("sale_price_krw")
+    rows = []
+    for o in p.get("options") or []:
+        sp = o.get("sale_price_krw")
+        rows.append({
+            "product_no": o.get("product_no"), "name": o.get("name"), "is_default": bool(o.get("is_default")),
+            "sale_price_krw": sp, "benefit_price_krw": o.get("benefit_price_krw"),
+            "delta": (sp - base) if sp is not None and base is not None else None,
+            "sold_out": "품절" in (o.get("name") or ""),
+        })
+    return rows
+
+
+def guides_for_category(c: str) -> list[dict[str, Any]]:
+    out = []
+    for g in GUIDES:
+        if g["category"] == c:
+            out.append({**g, "category_name": CATEGORIES[c]["name_ko"]})
+    return out
+
+
+def guide_public(g: dict[str, Any]) -> dict[str, Any]:
+    return {**g, "category_name": CATEGORIES.get(g.get("category") or "", {}).get("name_ko", "공통")}
+
+
+COMPAT_TARGETS: dict[str, list[str]] = {
+    "laptop": ["monitor", "charger", "headset", "keyboard", "mouse", "router"],
+    "monitor": ["laptop", "mini-pc"],
+    "router": ["laptop"],
+    "mini-pc": ["monitor", "charger", "keyboard", "mouse", "headset"],
+    "keyboard": ["laptop", "mini-pc"],
+    "mouse": ["laptop", "mini-pc"],
+    "headset": ["laptop", "mini-pc"],
+    "charger": ["laptop", "tablet"],
+    "tablet": ["charger"],
+    "vacuum": [],
+}
+
+
+def compat_partners(catalog: Catalog, p: dict[str, Any], limit_per_cat: int = 5) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for tc in COMPAT_TARGETS.get(p["category"], []):
+        rows = catalog.by_category.get(tc, [])
+        ucs = list(USE_CASES[tc].keys())
+        scored = []
+        for q in rows:
+            sc = score_product(q, ucs[0], catalog)["score"]
+            scored.append((sc, q))
+        scored.sort(key=lambda x: -x[0])
+        for sc, q in scored[:limit_per_cat]:
+            out.append({"url_id": url_id(q), "label": f"{CATEGORIES[tc]['name_ko']} · {q['name_ko'][:56]} — {won(q['prices'].get('sale_price_krw'))}"})
+    return out
+
+
+def related_products(catalog: Catalog, p: dict[str, Any], n: int = 4) -> list[dict[str, Any]]:
+    cat = p["category"]
+    ucs = list(USE_CASES[cat].keys())
+    scored = []
+    for q in catalog.by_category.get(cat, []):
+        if q["id"] == p["id"]:
+            continue
+        s = score_product(q, ucs[0], catalog)["score"]
+        # 가격대가 비슷한 상품을 약간 가산
+        diff = abs((q["prices"].get("sale_price_krw") or 0) - (p["prices"].get("sale_price_krw") or 0))
+        base_p = p["prices"].get("sale_price_krw") or 1
+        scored.append((s - min(15, diff / base_p * 20), q))
+    scored.sort(key=lambda x: -x[0])
+    return [card_brief(q, catalog) for _, q in scored[:n]]
+
+
+def recommend_field_groups() -> list[dict[str, Any]]:
+    """추천 계산기 폼 필드 정의 (render.py에서 한 곳에 관리)."""
+    def num(key, label, placeholder="", step="1", min_=0):
+        return {"key": key, "label": label, "type": "number", "placeholder": placeholder, "step": step, "min": min_}
+
+    def sel(key, label, options):
+        return {"key": key, "label": label, "type": "select", "options": [{"value": v, "label": l} for v, l in options]}
+
+    term = lambda key, label: {"key": key, "label": label, "type": "checkbox"}
+    any_yes = lambda key, label, yes_label: sel(key, label, [("", "상관없음"), ("1", yes_label)])
+    return [
+        {"cat": "laptop", "label": "노트북 조건", "fields": [
+            num("max_weight_kg", "최대 무게(kg)", "예: 1.5", "0.1"),
+            sel("min_ram_gb", "필요 RAM", [("", "상관없음"), ("8", "8GB 이상"), ("16", "16GB 이상"), ("32", "32GB 이상")]),
+            sel("min_storage_gb", "필요 저장공간", [("", "상관없음"), ("256", "256GB 이상"), ("512", "512GB 이상"), ("1024", "1TB 이상")]),
+            num("min_screen_inch", "최소 화면(인치)", "예: 15.6", "0.1"),
+            num("max_screen_inch", "최대 화면(인치)", "예: 16", "0.1"),
+            sel("require_os", "운영체제", [("", "상관없음"), ("windows", "Windows 포함 필요")]),
+            any_yes("require_usb_pd", "USB-C PD 충전", "PD 충전 지원"),
+            sel("require_gpu", "그래픽", [("", "상관없음"), ("dedicated", "외장그래픽"), ("rtx_50", "RTX 50 시리즈")]),
+            num("min_battery_wh", "배터리 최소(Wh)", "예: 60", "1"),
+        ], "note": "무게는 표기 범위의 상한 기준. OS·RAM·저장공간 요건은 옵션 가격으로 총액을 다시 계산합니다."},
+        {"cat": "monitor", "label": "모니터 조건", "fields": [
+            num("min_screen_inch", "최소 화면(인치)", "예: 27", "0.1"),
+            num("min_refresh_hz", "최소 주사율(Hz)", "예: 120", "1"),
+            sel("min_resolution_tier", "최소 해상도", [("", "상관없음"), ("FHD", "FHD(1920x1080 이상)"), ("QHD", "QHD(2560x1440 이상)"), ("4K", "4K(3840x2160)")]),
+            any_yes("require_height_adjust", "높낮이 조절", "높낮이 조절 지원"),
+            any_yes("require_usb_c", "USB-C 단자", "USB-C 단자 있음"),
+            num("min_usb_c_pd_w", "USB-C PD 최소(W)", "예: 65", "1"),
+            any_yes("require_vesa", "VESA 마운트", "VESA 마운트 지원"),
+            any_yes("require_hdr", "HDR", "HDR 지원"),
+        ], "note": "USB-C 단자와 PD 출력(W)은 별개입니다. PD 출력이 표기되지 않은 제품은 min_usb_c_pd_w 조건에서 탈락(확인 불가)합니다."},
+        {"cat": "router", "label": "공유기 조건", "fields": [
+            sel("min_wifi_gen", "최소 Wi-Fi 규격", [("", "상관없음"), ("Wi-Fi 5", "Wi-Fi 5 이상"), ("Wi-Fi 6", "Wi-Fi 6 이상"), ("Wi-Fi 6E", "Wi-Fi 6E 이상"), ("Wi-Fi 7", "Wi-Fi 7")]),
+            num("min_lan_ports", "최소 LAN 포트 수", "예: 4", "1"),
+            sel("min_wired_speed_mbps", "최소 유선 속도", [("", "상관없음"), ("1000", "1Gbps(1000Mbps)"), ("2500", "2.5Gbps(2500Mbps)"), ("10000", "10Gbps")]),
+            any_yes("require_vpn", "VPN 기능", "VPN 지원"),
+            any_yes("require_mesh", "메시(Easy Mesh)", "메시 지원"),
+        ], "note": "인터넷 회선이 1Gbps라면 min_wired_speed_mbps=1000을 선택하세요. 유선 기기 수는 min_lan_ports로 확인합니다."},
+        {"cat": "mini-pc", "label": "미니PC 조건", "fields": [
+            sel("min_ram_gb", "필요 RAM", [("", "상관없음"), ("8", "8GB 이상"), ("16", "16GB 이상"), ("32", "32GB 이상")]),
+            sel("min_storage_gb", "필요 저장공간", [("", "상관없음"), ("256", "256GB 이상"), ("512", "512GB 이상"), ("1024", "1TB 이상")]),
+            any_yes("require_barebone_excluded", "베어본 제외", "베어본(RAM·SSD·OS 미포함) 제외"),
+        ], "note": "베어본은 RAM·SSD·OS 가격이 빠진 본체 가격입니다."},
+        {"cat": "keyboard", "label": "키보드 조건", "fields": [
+            any_yes("require_mechanical", "기계식(자기축·무접점 포함)", "기계식 계열"),
+            any_yes("require_silent", "저소음", "저소음·무소음"),
+            any_yes("require_wireless", "무선", "무선(2.4GHz/블루투스)"),
+            any_yes("require_bluetooth", "블루투스", "블루투스"),
+            any_yes("require_numpad", "숫자 키패드", "풀배열(숫자패드)"),
+        ]},
+        {"cat": "mouse", "label": "마우스 조건", "fields": [
+            any_yes("require_silent", "무소음", "무소음·저소음"),
+            any_yes("require_vertical", "버티컬", "버티컬 형태"),
+            any_yes("require_wireless", "무선", "무선(2.4GHz/블루투스)"),
+            any_yes("require_bluetooth", "블루투스", "블루투스"),
+        ]},
+        {"cat": "vacuum", "label": "청소기 조건", "fields": [
+            sel("require_vacuum_type", "청소기 유형", [("", "상관없음"), ("stick", "무선 핸디스틱"), ("robot", "로봇청소기"), ("canister", "유선 캐니스터")]),
+            any_yes("require_mop", "물걸레 포함", "물걸레 흡입구 포함"),
+            any_yes("require_auto_empty", "자동 먼지비움", "자동 먼지비움 지원"),
+            num("min_suction_pa", "최소 흡입력(Pa)", "예: 25000", "1000"),
+            num("min_runtime_min", "최소 사용시간(분)", "예: 40", "1"),
+        ], "note": "Pa 표기 모델에만 min_suction_pa가 적용됩니다. W 표기 모델은 '확인 불가'로 탈락합니다."},
+        {"cat": "charger", "label": "충전기 조건", "fields": [
+            sel("require_powerbank", "종류", [("", "상관없음"), ("0", "충전기(어댑터)"), ("1", "보조배터리")]),
+            num("min_output_w", "최소 최대출력(W)", "예: 65", "1"),
+            num("min_pd_w", "최소 PD 출력(W)", "예: 45", "1"),
+            num("min_ports", "최소 포트 수", "예: 2", "1"),
+            num("min_capacity_mah", "보조배터리 최소 용량(mAh)", "예: 10000", "1000"),
+        ]},
+        {"cat": "headset", "label": "헤드셋 조건", "fields": [
+            any_yes("require_wireless", "무선", "무선(2.4GHz/블루투스)"),
+            any_yes("require_bluetooth", "블루투스", "블루투스"),
+            any_yes("require_surround", "가상 7.1 서라운드", "가상 7.1 서라운드"),
+            any_yes("require_mic", "마이크", "마이크 포함"),
+            num("min_battery_hours", "최소 배터리(시간)", "예: 30", "1"),
+        ]},
+        {"cat": "tablet", "label": "태블릿 조건", "fields": [
+            num("min_screen_inch", "최소 화면(인치)", "예: 11", "0.1"),
+            sel("min_ram_gb", "필요 RAM", [("", "상관없음"), ("8", "8GB 이상"), ("12", "12GB 이상")]),
+            sel("min_storage_gb", "필요 저장공간", [("", "상관없음"), ("128", "128GB 이상"), ("256", "256GB 이상")]),
+            any_yes("require_cellular", "셀룰러(5G/LTE)", "셀룰러 통신 필요"),
+        ]},
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 페이지 렌더러
+# ---------------------------------------------------------------------------
+
+def render_home(catalog: Catalog, base: str) -> str:
+    cats = [_category_meta(catalog, c) for c in CATEGORY_ORDER]
+    picks_cats = ["laptop", "monitor", "router", "mini-pc", "keyboard", "mouse", "vacuum", "charger"]
+    picks = []
+    for c in picks_cats:
+        uc = list(USE_CASES[c].keys())[0]
+        rows = catalog.by_category.get(c, [])
+        if not rows:
+            continue
+        best = max(rows, key=lambda p: score_product(p, uc, catalog)["score"])
+        picks.append(card_brief(best, catalog))
+    # 실제 계산에서 나온 오늘의 팁 문장
+    tv = next((p for p in catalog.products if p["product_no"] == "1327342"), None)
+    if tv:
+        v = tool_verify_option_trap(catalog, {"product_id": tv["id"], "needs": {"min_ram_gb": 32}})
+        res = resolve_option(tv, {"min_ram_gb": 32})
+        opt = res.get("chosen_option")
+        example_note = (
+            f"{tv['name_ko']}는 기본 판매가 {won(tv['prices']['sale_price_krw'])}이지만, RAM 32GB 요건을 채우면 "
+            f"'{opt['name']}' 옵션 {won(opt['sale_price_krw'])}가 됩니다(차액 {won(opt['sale_price_krw'] - tv['prices']['sale_price_krw'])})."
+            if opt else "옵션에 따라 실총액이 달라집니다."
+        )
+    else:
+        example_note = "옵션에 따라 실총액이 달라집니다."
+    ai_tools = [
+        {"name": "recommend_by_constraints", "short": "예산·무게·RAM·OS 등 제약 → 추천 + 탈락 사유 + 실총액"},
+        {"name": "verify_option_trap", "short": "프리도스·베어본·추가/교체·혜택가·배송비 실총액 검증"},
+        {"name": "check_compatibility", "short": "노트북×모니터 USB-C PD·단자, 충전기, 공유기 호환성"},
+        {"name": "compare_products", "short": "2~5개 정규 스펙 비교표 + 용도별 점수"},
+        {"name": "search_products", "short": "키워드·가격·카테고리 검색"},
+        {"name": "get_purchase_links", "short": "등록된 쿠팡 제휴 링크 + 판매처 출처 + 공정위 고지"},
+        {"name": "solve_charging_compatibility", "short": "기기 프로파일 15종 × 충전기 PD·PPS·포트·5A 케이블 판정"},
+        {"name": "optimize_gear_bundle", "short": "예산 내 충전 번들 3안(최저가·균형·최고출력)"},
+        {"name": "check_airline_powerbank", "short": "보조배터리 Wh 계산·기내 반입 기준(100/160Wh)"},
+    ]
+    ctx = base_ctx(
+        catalog, base, path="/",
+        title="AI 몰 — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
+        description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿 등 실측 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
+        jsonld=[website_jsonld(base), {
+            "@context": "https://schema.org", "@type": "ItemList", "name": "AI 몰 카테고리",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name_ko"], "url": f"{base}/c/{c['slug']}"} for i, c in enumerate(cats)],
+        }],
+    )
+    ctx.update({"categories": cats, "picks": picks, "guides": [guide_public(g) for g in GUIDES[:4]], "ai_tools": ai_tools,
+                "total_products": len(catalog.products), "category_count": len(cats), "example_note": example_note})
+    return render("index.html", **ctx)
+
+
+def _parse_price(v: str | None) -> int | None:
+    if v is None or str(v).strip() == "":
+        return None
+    try:
+        return int(float(str(v).replace(",", "")))
+    except ValueError:
+        return None
+
+
+def render_category(catalog: Catalog, base: str, category: str, params: dict[str, Any]) -> tuple[str, int]:
+    if category not in CATEGORIES:
+        return render_not_found(catalog, base, "없는 카테고리입니다."), 404
+    meta = _category_meta(catalog, category)
+    filters = {
+        "q": (params.get("q") or "").strip(), "brand": (params.get("brand") or "").strip(),
+        "min_price": _parse_price(params.get("min_price")), "max_price": _parse_price(params.get("max_price")),
+        "sort": params.get("sort") or ("relevance" if params.get("q") else "value"),
+    }
+    args: dict[str, Any] = {"category": category, "sort": filters["sort"], "limit": 100}
+    if filters["q"]:
+        args["query"] = filters["q"]
+    if filters["brand"]:
+        args["brand"] = filters["brand"]
+    if filters["min_price"] is not None:
+        args["min_price_krw"] = filters["min_price"]
+    if filters["max_price"] is not None:
+        args["max_price_krw"] = filters["max_price"]
+    res = tool_search_products(catalog, args)
+    brands = sorted({(p.get("brand") or "").strip() for p in catalog.by_category.get(category, []) if p.get("brand")})
+    guides = guides_for_category(category)
+    cat_payload = {
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "name": f"{meta['name_ko']} 비교·추천 — AI 몰", "description": meta["description"],
+        "url": f"{base}/c/{category}",
+        "mainEntity": {"@type": "ItemList", "numberOfItems": res["total_matched"],
+                       "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": it["name"], "url": f"{base}{it['url']}"} for i, it in enumerate(res["results"][:40])]},
+    }
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": meta["name_ko"], "item": f"{base}/c/{category}"}]}
+    ctx = base_ctx(catalog, base, path=f"/c/{category}", md_path=f"/c/{category}.md",
+                   title=f"{meta['name_ko']} 비교·추천 — 스펙·실총액·옵션 검증 | AI 몰",
+                   description=meta["description"], jsonld=[cat_payload, crumb])
+    ctx.update({"cat": meta, "products": res["results"], "total_matched": res["total_matched"], "brands": brands,
+                "filters": filters, "schema_keys": [s["label"] for s in SPEC_SCHEMA[category]][:14],
+                "category_guides": guides})
+    return render("category.html", **ctx), 200
+
+
+def render_product(catalog: Catalog, base: str, key: str) -> tuple[str, int]:
+    p = catalog.find(key)
+    if not p:
+        return render_not_found(catalog, base, "없는 상품입니다."), 404
+    cat = CATEGORIES[p["category"]]
+    v = tool_verify_option_trap(catalog, {"product_id": p["id"]})
+    links = purchase_links_for(p, catalog)
+    ld = product_jsonld_ctx(p, base)
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": cat["name_ko"], "item": f"{base}/c/{p['category']}"},
+        {"@type": "ListItem", "position": 3, "name": p["name_ko"], "item": f"{base}/p/{url_id(p)}"}]}
+    ctx = base_ctx(catalog, base, path=f"/p/{url_id(p)}", md_path=f"/p/{url_id(p)}.md",
+                   title=f"{p['name_ko']} — 가격·스펙·옵션 실총액 | AI 몰",
+                   description=f"{p['name_ko']} 판매가 {won(p['prices'].get('sale_price_krw'))}, 실총액 {won(p['prices'].get('effective_price_krw'))}. {cat['name_ko']} 정규 스펙·옵션·프리도스/베어본 여부·구매 링크.",
+                   jsonld=[ld, crumb])
+    ctx.update({"p": p, "cat": cat, "url_id": url_id(p), "v": v, "links": links,
+                "spec_rows": spec_rows(p), "option_rows": option_rows(p), "spec_rows_text": bool(p.get("spec_text_ko")),
+                "compat_partners": compat_partners(catalog, p), "related": related_products(catalog, p, 4)})
+    return render("product.html", **ctx), 200
+
+
+def product_jsonld_ctx(p: dict[str, Any], base: str) -> dict[str, Any]:
+    from schema import product_jsonld
+    return product_jsonld(p, base)
+
+
+def render_search(catalog: Catalog, base: str, params: dict[str, Any]) -> str:
+    q = (params.get("q") or "").strip()
+    category = params.get("category") or ""
+    sort = params.get("sort") or ("relevance" if q else "value")
+    is_search = ("q" in params) or ("category" in params and params.get("category") != "")
+    results: list[dict[str, Any]] = []
+    total = 0
+    if is_search:
+        args: dict[str, Any] = {"sort": sort, "limit": 30}
+        if q:
+            args["query"] = q
+        if category in CATEGORIES:
+            args["category"] = category
+        r = tool_search_products(catalog, args)
+        results, total = r["results"], r["total_matched"]
+    cats = [_category_meta(catalog, c) for c in CATEGORY_ORDER]
+    ctx = base_ctx(catalog, base, path="/search",
+                   title=(f"‘{q}’ 검색 — AI 몰" if q else "검색 — AI 몰"),
+                   description="AI 몰 상품 검색 — 스펙·실총액 기준으로 전자제품을 찾아보세요.")
+    ctx.update({"results": results, "total_matched": total, "query": q, "category": category, "sort": sort, "categories": cats})
+    return render("search.html", **ctx)
+
+
+def render_compare(catalog: Catalog, base: str, ids: list[str], use_case: str | None, budget: int | None) -> str:
+    from engine import tool_compare_products
+    ids = [x for x in ids if x]
+    ids_display = []
+    for x in ids:
+        q = catalog.find(x)
+        ids_display.append(url_id(q) if q else x)
+    error = None
+    result = None
+    min_total = None
+    use_case_label = ""
+    if len(ids) >= 1:
+        if len(ids) < 2:
+            error = "비교하려면 상품을 2개 이상 선택하세요."
+        else:
+            try:
+                result = tool_compare_products(catalog, {"product_ids": ids, "use_case": use_case or None, "budget_krw": budget})
+                totals = [x["unconditional_total_krw"] for x in result["price_comparison"] if x["unconditional_total_krw"] is not None]
+                min_total = min(totals) if totals else None
+                if use_case and use_case in USE_CASES.get(result["category"], {}):
+                    use_case_label = USE_CASES[result["category"]][use_case]["label"]
+            except ValueError as e:
+                error = str(e)
+    ctx = base_ctx(catalog, base, path="/compare", title="상품 비교표 — 스펙 차이·더 나은 값·용도별 점수 | AI 몰",
+                   description="같은 카테고리 상품 2~5개를 정규 스펙·가격·용도별 점수로 나란히 비교하는 무료 도구.")
+    ctx.update({"product_groups": product_groups(catalog), "selected_ids": ids_display, "use_case": use_case or "",
+                "budget_krw": budget, "use_case_map": {c: USE_CASES[c] for c in CATEGORY_ORDER},
+                "result": result, "error": error, "min_total": min_total, "use_case_label": use_case_label})
+    return render("compare.html", **ctx)
+
+
+def render_recommend(catalog: Catalog, base: str, params: dict[str, Any]) -> str:
+    from engine import tool_recommend_by_constraints
+    groups = recommend_field_groups()
+    category = params.get("category") or "laptop"
+    use_case = params.get("use_case") or ""
+    submitted: dict[str, Any] = {}
+    constraints: dict[str, Any] = {}
+    budget = _parse_price(params.get("budget_krw"))
+    # 폼 값 보존 + 제약조건 조립
+    for g in groups:
+        if g["cat"] != category:
+            continue
+        # 같은 키가 여러 카테고리 그룹에 있을 수 있어(cat 일치 그룹만) 여기서 수집
+        for f in g["fields"]:
+            k = f["key"]
+            raw = params.get(k)
+            if raw is None:
+                continue
+            raw = str(raw).strip()
+            submitted[k] = raw
+            if raw == "":
+                continue
+            if f["type"] == "number":
+                try:
+                    val: Any = float(raw) if "." in raw else int(raw)
+                except ValueError:
+                    continue
+                constraints[k] = val
+            elif f["type"] == "checkbox":
+                if raw == "1":
+                    constraints[k] = True
+            else:
+                if f["key"] == "require_os":
+                    constraints[k] = raw
+                elif k == "require_powerbank":
+                    constraints[k] = raw == "1"
+                elif k in ("min_ram_gb", "min_storage_gb", "min_lan_ports", "min_ports", "min_capacity_mah",
+                           "min_refresh_hz", "min_usb_c_pd_w", "min_battery_wh", "min_suction_pa", "min_runtime_min",
+                           "min_output_w", "min_pd_w", "min_battery_hours"):
+                    try:
+                        constraints[k] = int(float(raw))
+                    except ValueError:
+                        pass
+                elif k == "min_screen_inch":
+                    try:
+                        constraints[k] = float(raw)
+                    except ValueError:
+                        pass
+                elif k == "min_wired_speed_mbps":
+                    try:
+                        constraints[k] = int(float(raw))
+                    except ValueError:
+                        pass
+                else:
+                    constraints[k] = raw
+    if budget is not None:
+        submitted["budget_krw"] = str(budget)
+    rec_result = None
+    rec_error = None
+    if "category" in params:
+        args: dict[str, Any] = {"category": category, "limit": 5, "include_disqualified": True}
+        if use_case:
+            args["use_case"] = use_case
+        if budget is not None:
+            args["budget_krw"] = budget
+        args["constraints"] = {k: v for k, v in constraints.items() if k != "budget_krw"}
+        try:
+            rec_result = tool_recommend_by_constraints(catalog, args)
+        except ValueError as e:
+            rec_error = str(e)
+    ctx = base_ctx(catalog, base, path="/recommend", title="제약조건 추천 계산기 — 예산·무게·RAM·OS 포함 실총액 | AI 몰",
+                   description="예산·무게·RAM·OS·단자 등 하드 조건으로 상품을 거르고, 옵션 포함 실총액과 용도별 점수·탈락 사유를 계산합니다.")
+    ctx.update({"categories": [_category_meta(catalog, c) for c in CATEGORY_ORDER], "field_groups": groups,
+                "category": category, "use_case": use_case, "submitted": submitted,
+                "use_case_map": {c: USE_CASES[c] for c in CATEGORY_ORDER},
+                "rec_result": rec_result, "rec_error": rec_error})
+    return render("recommend.html", **ctx)
+
+
+def render_verify(catalog: Catalog, base: str, params: dict[str, Any]) -> str:
+    from engine import tool_verify_option_trap
+    selected_id = (params.get("product_id") or "").strip()
+    form = {
+        "min_ram_gb": str(params.get("min_ram_gb") or ""), "min_storage_gb": str(params.get("min_storage_gb") or ""),
+        "require_os": str(params.get("require_os") or ""),
+        "include_shipping": "0" if str(params.get("include_shipping") or "").lower() in ("0", "false", "off") else "1",
+        "include_benefit_price": "1" if str(params.get("include_benefit_price") or "").lower() in ("1", "true", "on") else "0",
+    }
+    v = None
+    verify_error = None
+    if selected_id:
+        p = catalog.find(selected_id)
+        if not p:
+            verify_error = f"상품을 찾을 수 없습니다: {selected_id}"
+        else:
+            selected_id = url_id(p)
+            needs: dict[str, Any] = {}
+            if form["min_ram_gb"]:
+                needs["min_ram_gb"] = int(form["min_ram_gb"])
+            if form["min_storage_gb"]:
+                needs["min_storage_gb"] = int(form["min_storage_gb"])
+            if form["require_os"]:
+                needs["require_os"] = form["require_os"]
+            v = tool_verify_option_trap(catalog, {
+                "product_id": p["id"], "needs": needs,
+                "include_benefit_price": form["include_benefit_price"] == "1",
+                "include_shipping": form["include_shipping"] == "1",
+            })
+            pv = _price_summary(p, include_shipping=form["include_shipping"] == "1")
+            # 렌더 편의 — 기본 실총액
+            v["totals"]["base_unconditional_total_krw"] = pv["unconditional_total_krw"] if pv["unconditional_total_krw"] is not None else p["prices"].get("sale_price_krw")
+            if v["findings"] == []:
+                pass
+    ctx = base_ctx(catalog, base, path="/verify", title="옵션 함정·실총액 검사 — 프리도스·베어본·혜택가 조건 | AI 몰",
+                   description="상품 표시가에 OS·RAM·SSD가 포함됐는지, 옵션 추가/교체·조건부 혜택가·배송비를 포함한 실제 총액은 얼마인지 계산합니다.")
+    ctx.update({"product_groups": product_groups(catalog), "selected_id": selected_id, "form": form,
+                "v": v, "verify_error": verify_error})
+    return render("verify.html", **ctx)
+
+
+def render_compatibility(catalog: Catalog, base: str, params: dict[str, Any]) -> str:
+    from engine import tool_check_compatibility
+    raw_ids = [params.get(k) for k in ("p0", "p1", "p2", "id1", "id2", "id3")]
+    selected = []
+    for v in raw_ids:
+        if v and v.strip() and v.strip() not in selected:
+            selected.append(v.strip())
+    selected = selected[:3]
+    internet = _parse_price(params.get("internet_speed_mbps"))
+    wired = _parse_price(params.get("wired_devices"))
+    comp = None
+    comp_error = None
+    if selected:
+        args: dict[str, Any] = {"product_ids": selected}
+        if internet:
+            args["internet_speed_mbps"] = internet
+        if wired is not None:
+            args["wired_devices"] = wired
+        try:
+            comp = tool_check_compatibility(catalog, args)
+        except ValueError as e:
+            comp_error = str(e)
+        # selected를 url_id로 정규화
+        selected = [catalog.find(x) and url_id(catalog.find(x)) or x for x in selected]
+    ctx = base_ctx(catalog, base, path="/compatibility", title="조합 호환성 판정 — 노트북×모니터 USB-C PD·충전기·공유기 | AI 몰",
+                   description="노트북과 모니터의 공통 영상 단자·USB-C PD 충전 출력, 충전기 출력, 헤드셋·키보드·마우스 연결, 공유기 회선·LAN 포트 호환성을 판정합니다.")
+    ctx.update({"product_groups": product_groups(catalog), "selected": selected, "internet_speed_mbps": internet,
+                "wired_devices": wired, "comp": comp, "comp_error": comp_error})
+    return render("compatibility.html", **ctx)
+
+
+def render_guides(catalog: Catalog, base: str) -> str:
+    ctx = base_ctx(catalog, base, path="/guides", title="구매 전 계산 가이드 — 프리도스·베어본·옵션·혜택가 | AI 몰",
+                   description="노트북·모니터·공유기·미니PC·청소기·충전기·태블릿 구매 전에 실총액과 호환성을 계산하는 방법을 정리한 가이드.")
+    ctx.update({"guides": [guide_public(g) for g in GUIDES]})
+    return render("guides.html", **ctx)
+
+
+def render_guide(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
+    g = GUIDE_BY_SLUG.get(slug)
+    if not g:
+        return render_not_found(catalog, base, "없는 가이드입니다."), 404
+    gp = guide_public(g)
+    cat = g.get("category")
+    related = []
+    if cat:
+        ucs = list(USE_CASES[cat].keys())
+        rows = sorted(catalog.by_category.get(cat, []), key=lambda q: -score_product(q, ucs[0], catalog)["score"])[:4]
+        related = [card_brief(q, catalog) for q in rows]
+    ld = [
+        {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["description"],
+         "datePublished": "2026-12-25", "dateModified": GUIDES_UPDATED, "inLanguage": "ko-KR",
+         "author": {"@type": "Organization", "name": "AI 몰"}, "publisher": {"@type": "Organization", "name": "AI 몰"},
+         "mainEntityOfPage": f"{base}/guides/{slug}"},
+    ]
+    if g.get("faq"):
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in g["faq"]]})
+    ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": "가이드", "item": f"{base}/guides"},
+        {"@type": "ListItem", "position": 3, "name": g["title"], "item": f"{base}/guides/{slug}"}]})
+    ctx = base_ctx(catalog, base, path=f"/guides/{slug}", md_path=f"/guides/{slug}.md",
+                   title=f"{g['title']} | AI 몰 가이드", description=g["description"], jsonld=ld)
+    ctx.update({"g": gp, "cat_count": len(catalog.by_category.get(cat or "", [])), "related": related, "updated": GUIDES_UPDATED})
+    return render("guide.html", **ctx), 200
+
+
+def render_tool_airline(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    from charging import airline_powerbank_check
+    form = {
+        "capacity_mah": str(params.get("capacity_mah") or ""),
+        "voltage": str(params.get("voltage") or "3.7"),
+        "wh": str(params.get("wh") or ""),
+    }
+    result = None
+    if form["capacity_mah"] or form["wh"]:
+        try:
+            cap = float(form["capacity_mah"].replace(",", "")) if form["capacity_mah"] else None
+            volt = float(form["voltage"] or 3.7)
+            whv = float(form["wh"].replace(",", "")) if form["wh"] else None
+            result = airline_powerbank_check(capacity_mah=cap, voltage=volt, wh=whv)
+        except (ValueError, TypeError):
+            result = None
+    powerbanks = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") == "보조배터리" and sp.get("capacity_mah"):
+            a = airline_powerbank_check(capacity_mah=sp["capacity_mah"])
+            powerbanks.append({"name": p["name_ko"], "url": f"/p/{url_id(p)}", "capacity_mah": sp["capacity_mah"], "wh": a["wh"],
+                               "verdict": a["verdict"], "label": a["label"], "sale_price_krw": p["prices"]["sale_price_krw"]})
+    powerbanks.sort(key=lambda x: x["wh"])
+    faq = [
+        {"q": "20,000mAh 보조배터리는 비행기에 탈 수 있나요?", "a": "3.7V 기준 약 74Wh로 100Wh 이하이므로 항공사 승인 없이 기내 반입이 가능한 구간에 해당합니다. 위탁 수하물에는 넣을 수 없으니 기내 가방에 넣어 주세요."},
+        {"q": "Wh가 표기되지 않은 제품은 어떻게 하나요?", "a": "제품 라벨의 mAh와 V(또는 Wh)를 확인해 mAh ÷ 1000 × V로 계산합니다. 전압 표기가 없으면 리튬이온 일반값 3.7V로 계산하며, 공항에서 확인 근거로 제품 라벨을 보여 주는 것이 좋습니다."},
+        {"q": "보조배터리를 부쳐도 되나요?", "a": "보통 보조배터리·여분 리튬 배터리는 위탁 수하물(화물칸) 금지·기내 반입만 허용됩니다. 항공사 규정을 확인하세요."},
+    ]
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "보조배터리 Wh 계산기 · 기내 반입 기준 — AI 몰",
+         "url": f"{base}/tools/airline-battery-wh", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "ko-KR",
+         "description": "보조배터리 mAh를 Wh로 환산하고 100Wh·160Wh 기내 반입 기준을 판정하는 무료 계산기."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in faq]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "기내 보조배터리 Wh 계산기", "item": f"{base}/tools/airline-battery-wh"}]},
+    ]
+    ctx = base_ctx(catalog, base, path="/tools/airline-battery-wh",
+                   title="보조배터리 Wh 계산기 · 기내 반입 기준(100Wh·160Wh) | AI 몰",
+                   description="보조배터리 mAh를 Wh로 환산해 기내 반입 가능 여부를 계산합니다. 100Wh 이하 기내 반입, 100~160Wh 항공사 승인, 160Wh 초과 불가. 20,000mAh=약 74Wh.", jsonld=ld)
+    ctx.update({"form": form, "result": result, "powerbanks": powerbanks})
+    return render("tool_airline.html", **ctx), 200
+
+
+def _getlist(params: Any, key: str) -> list[str]:
+    if hasattr(params, "getlist"):
+        return [x for x in params.getlist(key) if x]
+    v = params.get(key)
+    if v is None:
+        return []
+    if isinstance(v, (list, tuple)):
+        return [str(x) for x in v if x]
+    return [str(v)]
+
+
+def render_tool_charging(catalog: Catalog, base: str, params: Any) -> tuple[str, int]:
+    from charging import list_device_profiles, optimize_gear_bundle, solve_charging_compatibility, PROFILE_REFERENCE_NOTE
+    profiles = list_device_profiles()
+    selected_devices = _getlist(params, "device")
+    if not selected_devices and params.get("device"):
+        selected_devices = [str(params.get("device"))]
+    charger_id = (params.get("charger_id") or "").strip()
+    mode = (params.get("mode") or ("check" if charger_id else ("bundle" if params.get("budget_krw") else ""))).strip()
+    budget_raw = params.get("budget_krw")
+    budget = _parse_price(budget_raw) if budget_raw not in (None, "") else None
+    wp_raw = params.get("want_powerbank")
+    want_pb = None if wp_raw in (None, "") else (str(wp_raw) == "1")
+    travel = str(params.get("travel") or "0") == "1"
+    cable_a = str(params.get("cable_max_a") or "")
+    check = bundle = None
+    err = None
+    if mode == "check":
+        if not selected_devices or not charger_id:
+            err = "기기와 충전기를 하나씩 선택해 주세요."
+        else:
+            args: dict[str, Any] = {"devices": selected_devices, "charger_id": charger_id}
+            if cable_a == "3":
+                args["cable_max_a"] = 3
+            elif cable_a == "5":
+                args["cable_max_a"] = 5
+            elif cable_a == "5_240w":
+                args["cable_max_a"] = 5
+                args["cable_max_w"] = 240
+            try:
+                check = solve_charging_compatibility(catalog, args)
+            except ValueError as e:
+                err = str(e)
+    elif mode == "bundle":
+        if not selected_devices or budget is None:
+            err = "충전할 기기와 예산을 입력해 주세요."
+        else:
+            try:
+                bundle = optimize_gear_bundle(catalog, {"devices": selected_devices, "budget_krw": budget, "want_powerbank": want_pb, "travel": travel})
+                if bundle.get("message"):
+                    err = None  # 번들 결과 안에 안내 표시
+            except ValueError as e:
+                err = str(e)
+    charger_rows = catalog.by_category.get("charger", [])
+    charger_groups = [
+        {"label": "충전기(어댑터)", "items": [{"url_id": url_id(p), "name": p["name_ko"], "sale_price_krw": p["prices"]["sale_price_krw"]} for p in charger_rows if p["specs"].get("device_type") == "충전기"]},
+        {"label": "보조배터리", "items": [{"url_id": url_id(p), "name": p["name_ko"], "sale_price_krw": p["prices"]["sale_price_krw"]} for p in charger_rows if p["specs"].get("device_type") == "보조배터리"]},
+    ]
+    if charger_id:
+        q = catalog.find(charger_id)
+        charger_id = url_id(q) if q else charger_id
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "충전기 호환성 계산기 — AI 몰",
+         "url": f"{base}/tools/charging", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "ko-KR",
+         "description": "기기 프로필 15종과 충전기 실측 스펙(PD 출력·PPS·포트·케이블)을 비교해 충전 호환성과 예산 내 번들 3안을 계산합니다."},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "충전기 호환성 계산기", "item": f"{base}/tools/charging"}]},
+    ]
+    ctx = base_ctx(catalog, base, path="/tools/charging",
+                   title="충전기 호환성 계산기 — PD·PPS·5A 케이블·보조배터리 Wh | AI 몰",
+                   description="내 기기와 충전기를 골라 PD 출력·PPS·포트·5A 케이블 병목을 판정하고, 예산 내 충전 번들 최저가·균형·최고출력 3안을 계산합니다.", jsonld=ld)
+    ctx.update({"profiles": profiles, "selected_devices": selected_devices, "selected_charger": charger_id,
+                "cable_max_a": cable_a, "budget_krw": budget, "want_powerbank": "" if want_pb is None else ("1" if want_pb else "0"),
+                "travel": "1" if travel else "0", "charger_groups": charger_groups, "charger_count": len(charger_rows),
+                "check": check, "bundle": bundle, "tool_error": err, "profile_note": PROFILE_REFERENCE_NOTE})
+    return render("tool_charging.html", **ctx), 200
+
+
+def render_about(catalog: Catalog, base: str) -> str:
+    ctx = base_ctx(catalog, base, path="/about", title="서비스 소개 — AI 몰 쇼핑 판단 엔진",
+                   description="AI 몰은 실측 스펙·가격·옵션으로 옵션 함정·실총액·호환성을 계산하는 무료 쇼핑 판단 엔진입니다. 데이터 출처·수익 구조·AI 표면을 안내합니다.")
+    ctx.update({"total_products": len(catalog.products), "contact_email": settings.contact_email})
+    return render("about.html", **ctx)
+
+
+def render_privacy(catalog: Catalog, base: str) -> str:
+    ctx = base_ctx(catalog, base, path="/privacy", title="개인정보처리방침 — AI 몰",
+                   description="AI 몰 개인정보처리방침: 회원가입 없음, IP·UA 원문 미저장, 광고(AdSense)·제휴(쿠팡파트너스) 안내.")
+    ctx.update({"contact_email": settings.contact_email})
+    return render("privacy.html", **ctx)
+
+
+def render_stats(catalog: Catalog, base: str, stats_snapshot: dict[str, Any]) -> str:
+    ctx = base_ctx(catalog, base, path="/stats", title="방문·MCP 통계 — AI 몰",
+                   description="AI 몰 방문 경로·봇/에이전트 분류·MCP 툴 호출 통계. IP 주소·User-Agent 원문은 저장하지 않습니다.")
+    ctx.update({"stats": stats_snapshot})
+    return render("stats.html", **ctx)
+
+
+def render_not_found(catalog: Catalog, base: str, message: str | None = None) -> str:
+    ctx = base_ctx(catalog, base, path="/404", title="페이지를 찾을 수 없습니다 — AI 몰", description="없는 페이지입니다.")
+    ctx.update({"code": 404, "heading": "페이지를 찾을 수 없습니다", "message": message})
+    return render("404.html", **ctx)
+
+
+def render_error(catalog: Catalog, base: str, message: str | None = None) -> str:
+    ctx = base_ctx(catalog, base, path="/error", title="요청을 처리할 수 없습니다 — AI 몰", description="요청 처리 중 오류가 발생했습니다.")
+    ctx.update({"code": 400, "heading": "요청을 확인해 주세요", "message": message or "입력값에 문제가 있습니다. 다시 시도해 주세요."})
+    return render("404.html", **ctx)
+
+
+# ---------------------------------------------------------------------------
+# AI용 마크다운 미러 (광고 스크립트 없음, 출처·공정위 고지 포함)
+# ---------------------------------------------------------------------------
+
+def _md_escape(s: Any) -> str:
+    return str(s).replace("|", "\\|").replace("\n", " ")
+
+
+def product_md(catalog: Catalog, p: dict[str, Any], base: str) -> str:
+    cat = CATEGORIES[p["category"]]
+    pr = p["prices"]
+    v = tool_verify_option_trap(catalog, {"product_id": p["id"]})
+    links = purchase_links_for(p, catalog)
+    L: list[str] = []
+    L.append(f"# {p['name_ko']}")
+    L.append("")
+    L.append(f"> AI Mall 마크다운 미러 · {cat['name_ko']} · 상품 ID `{p['id']}` · url_id `{url_id(p)}`")
+    L.append(f"> HTML 페이지: {base}/p/{url_id(p)} · 카테고리: {base}/c/{p['category']}.md · 가격 확인: {p['source'].get('retrieved_at')}")
+    L.append("")
+    L.append("## 한눈에 요약")
+    L.append(f"- 브랜드: {p.get('brand') or '미표기'} · 모델: {p.get('model') or '미표기'}")
+    L.append(f"- 판매가(조건 없음, VAT 포함): {won(pr.get('sale_price_krw'))}")
+    if pr.get("benefit_price_krw") and pr["benefit_price_krw"] != pr.get("sale_price_krw"):
+        L.append(f"- 혜택가(조건부 — 회원·쿠폰·카드 등): {won(pr.get('benefit_price_krw'))}")
+    L.append(f"- 배송비: {won(pr.get('shipping_fee_krw') or 0)}" + (f" ({pr.get('shipping_note')})" if pr.get("shipping_note") else ""))
+    L.append(f"- 실총액(판매가+배송비): {won(pr.get('effective_price_krw'))}")
+    L.append(f"- 가격 출처: {p['source']['retailer']} {p['source']['url']}")
+    L.append(f"- 가격 유형: {pr.get('price_note') or pr.get('price_type')}")
+    flags = [k for k, val in p["flags"].items() if val is True]
+    if flags:
+        L.append(f"- 플래그: {', '.join(flags)}")
+    if v["verdict"] != "ok":
+        L.append(f"- 함정 검증 요약: {v['verdict_summary']}")
+    L.append("")
+    L.append("## 핵심 스펙 (AI 답변용)")
+    for s in key_specs(p, 10):
+        L.append(f"- {s['label']}: {s['value']}")
+    L.append("")
+    L.append("## 전체 스펙 표")
+    L.append("")
+    L.append("| 항목 | 값 | 비고 |")
+    L.append("|---|---|---|")
+    for r in spec_rows(p):
+        if r["display"] not in (None, ""):
+            L.append(f"| {_md_escape(r['label'])} | {_md_escape(r['display'])} | {_md_escape(r['note'] or '')} |")
+        else:
+            L.append(f"| {_md_escape(r['label'])} | 확인 불가(null) | {_md_escape(r['null_reason'] or '')} |")
+    L.append("")
+    opts = p.get("options") or []
+    if opts:
+        L.append(f"## 옵션 ({len(opts)}개)")
+        L.append("")
+        L.append(f"현재 페이지 기본 SKU: `{p['product_no']}` 판매가 {won(pr.get('sale_price_krw'))}. '추가'는 기존 부품에 더하기, '교체'는 대체입니다.")
+        L.append("")
+        L.append("| 옵션 | 판매가 | 혜택가(조건부) | 기본가 대비 | 기본 SKU |")
+        L.append("|---|---:|---:|---:|---|")
+        base_sale = pr.get("sale_price_krw")
+        for o in opts:
+            sp = o.get("sale_price_krw")
+            delta = (sp - base_sale) if sp is not None and base_sale is not None else None
+            L.append(f"| {_md_escape(o.get('name'))} | {won(sp)} | {won(o.get('benefit_price_krw')) if o.get('benefit_price_krw') else '—'} | "
+                     f"{(('+' if delta > 0 else '') + f'{delta:,}원') if delta is not None else '—'} | {'예' if o.get('is_default') else ''} |")
+        L.append("")
+    L.append("## 옵션 함정·주의사항")
+    if v["findings"]:
+        for f in v["findings"]:
+            amt = f" (+{f['amount_krw']:,}원)" if f.get("amount_krw") and f["amount_krw"] > 0 else ""
+            L.append(f"- [{f['severity']}] **{f['title']}**{amt} — {f['detail']}")
+    else:
+        L.append("- 발견된 함정 없음.")
+    L.append("")
+    L.append("## 구매 링크")
+    for l in links["links"]:
+        L.append(f"- {l['label']}: {l['url']}" + (f" — {l['disclosure']}" if l.get("disclosure") else ""))
+    L.append(f"- 제휴 고지: {COUPANG_DISCLOSURE_AI}")
+    L.append(f"- 제휴 안내: {links['note']}")
+    L.append("")
+    L.append("## AI 에이전트 호출 예")
+    L.append("```json")
+    L.append(json_dumps_tool("verify_option_trap", {"product_id": p["id"], "needs": {"min_ram_gb": 16, "require_os": "windows"}}))
+    L.append("```")
+    L.append("```json")
+    L.append(json_dumps_tool("get_purchase_links", {"product_ids": [p["id"]]}))
+    L.append("```")
+    L.append("")
+    L.append("## 데이터 출처")
+    L.append(f"- 출처 URL: {p['source']['url']}")
+    L.append(f"- 수집 시각: {p['source'].get('retrieved_at')} · 원문 해시(sha256): {p['source'].get('raw_sha256')}")
+    L.append("- 판매 페이지의 스펙 키워드·상품정보 고시 표를 정규화했습니다. 값이 없는 항목은 `null`이고 사유를 표에 적었습니다. 추정값이 아닙니다.")
+    L.append("")
+    return "\n".join(L)
+
+
+def category_md(catalog: Catalog, category: str, base: str) -> str:
+    meta = _category_meta(catalog, category)
+    rows = catalog.by_category.get(category, [])
+    L: list[str] = []
+    L.append(f"# {meta['name_ko']} — AI Mall 카테고리 마크다운 미러")
+    L.append("")
+    L.append(f"> {meta['tagline']}")
+    L.append(f"> HTML: {base}/c/{category} · 상품 {metric_count(rows)}개 · 가격 범위 {meta['min_price']}원~{meta['max_price']}원 · 기준 {data_updated(catalog)} · 출처 컴퓨존")
+    L.append("")
+    L.append(meta["description"])
+    L.append("")
+    if meta["note"]:
+        L.append(f"**이 카테고리 주의:** {meta['note']}")
+        L.append("")
+    L.append("## AI가 이 카테고리를 계산할 때")
+    L.append("- 추천: `tools/call` → `recommend_by_constraints` (category=\"" + category + "\", use_case, budget_krw, constraints)")
+    L.append(f"- 옵션·실총액 검증: `verify_option_trap` · 비교: `compare_products` · 호환성: `check_compatibility`")
+    L.append(f"- 사용 가능한 use_case: {', '.join(f'`{k}`({v['label']})' for k, v in USE_CASES[category].items())}")
+    L.append(f"- 용도별 기본 가중치: " + "; ".join(f"`{k}`=" + ",".join(f"{d}:{w}" for d, w in v["weights"].items()) for k, v in USE_CASES[category].items()))
+    L.append("- 가격은 조건 없는 **판매가(VAT 포함)** + 배송비 = 실총액. **혜택가는 조건부**로 별도 열에 있음.")
+    L.append("- 값이 없는 스펙은 `확인 불가`(null) — 추정하지 말 것.")
+    L.append("")
+    L.append("## 상품 목록")
+    L.append("")
+    L.append("| url_id | 상품명 | 브랜드 | 판매가 | 혜택가(조건부) | 배송비 | 실총액 | 플래그 | 핵심 스펙 | 상세(.md) |")
+    L.append("|---|---|---|---:|---:|---:|---:|---|---|---|")
+    for p in rows:
+        pr = p["prices"]
+        fl = []
+        if p["flags"].get("os_missing"):
+            fl.append("프리도스")
+        if p["flags"].get("barebone"):
+            fl.append("베어본")
+        if p["flags"].get("has_options"):
+            fl.append(f"옵션{p['flags'].get('option_count', '')}")
+        if p["flags"].get("has_benefit_price"):
+            fl.append("혜택가조건부")
+        ks = "; ".join(f"{s['label']} {s['value']}" for s in key_specs(p, 5))
+        L.append(
+            f"| {url_id(p)} | {_md_escape(p['name_ko'])} | {_md_escape(p.get('brand') or '-')} | {won(pr.get('sale_price_krw'))} | "
+            f"{won(pr.get('benefit_price_krw')) if pr.get('benefit_price_krw') else '—'} | {won(pr.get('shipping_fee_krw') or 0)} | "
+            f"{won(pr.get('effective_price_krw'))} | {_md_escape(', '.join(fl) or '-')} | {_md_escape(ks)} | {base}/p/{url_id(p)}.md |"
+        )
+    L.append("")
+    guides = guides_for_category(category)
+    if guides:
+        L.append("## 관련 가이드")
+        for g in guides:
+            L.append(f"- [{g['title']}]({base}/guides/{g['slug']}.md)")
+        L.append("")
+    L.append("## 데이터 안내")
+    L.append(f"- 가격 확인 시각: {catalog.retrieved_at} · 판매처: 컴퓨존 공개 상품 상세 페이지")
+    L.append("- 혜택가·프리도스·베어본·배송비 조건을 반드시 함께 안내하세요. 제휴 링크는 `get_purchase_links` 로만 가져오세요.")
+    L.append("")
+    return "\n".join(L)
+
+
+def catalog_md(catalog: Catalog, base: str) -> str:
+    L: list[str] = []
+    L.append("# AI Mall — 카탈로그 인덱스 (마크다운 미러)")
+    L.append("")
+    L.append(f"> 전자제품 {len(catalog.products)}개 상품 · 10개 카테고리 · 정규화 실측 스펙·가격·옵션 · 기준 {catalog.retrieved_at or catalog.generated_at}")
+    L.append("")
+    L.append("## 카테고리")
+    for c in CATEGORY_ORDER:
+        rows = catalog.by_category.get(c, [])
+        prices = [p["prices"]["sale_price_krw"] for p in rows if p["prices"].get("sale_price_krw")]
+        L.append(f"- **{CATEGORIES[c]['name_ko']}** (`{c}`): {len(rows)}개 · {won(min(prices)) if prices else '—'}~{won(max(prices)) if prices else '—'} · HTML {base}/c/{c} · MD {base}/c/{c}.md")
+    L.append("")
+    L.append("## AI 에이전트 연결")
+    L.append(f"- llms.txt: {base}/llms.txt")
+    L.append(f"- MCP 매니페스트: {base}/.well-known/mcp.json")
+    L.append(f"- MCP 엔드포인트: POST {base}/mcp (JSON-RPC 2.0, 무인증·읽기 전용)")
+    L.append(f"- 전체 JSON: {base}/data/products.json")
+    L.append("")
+    L.append("## 수집·가공 원칙")
+    L.append("- 판매 페이지에 표기된 값만 사용합니다. 없는 값은 null + null_reasons.")
+
+    L.append("- 판매가(무조건)·혜택가(조건부)·배송비·옵션 가격을 분리합니다.")
+    L.append("- 실총액 = 판매가 + 배송비 (+ 요건 충족 옵션 가격).")
+    L.append("")
+    return "\n".join(L)
+
+
+def guide_md(g: dict[str, Any], base: str) -> str:
+    L: list[str] = []
+    L.append(f"# {g['title']}")
+    L.append("")
+    L.append(f"> AI Mall 가이드 · {CATEGORIES.get(g.get('category') or '', {}).get('name_ko', '공통')} · {g['read_min']}분 읽기 · 최종 정리 {GUIDES_UPDATED}")
+    L.append(f"> HTML: {base}/guides/{g['slug']}")
+    L.append("")
+    L.append(g["intro"])
+    L.append("")
+    for b in g["blocks"]:
+        if b.get("h2"):
+            L.append(f"## {b['h2']}")
+            L.append("")
+        if b.get("p"):
+            L.append(b["p"])
+            L.append("")
+        if b.get("ul"):
+            for li in b["ul"]:
+                L.append(f"- {li}")
+            L.append("")
+    if g.get("faq"):
+        L.append("## 자주 묻는 질문")
+        for f in g["faq"]:
+            L.append(f"### {f['q']}")
+            L.append(f["a"])
+            L.append("")
+    cat = g.get("category")
+    if cat:
+        L.append("## 관련 도구")
+        L.append(f"- 조건 추천: {base}/recommend?category={cat}")
+        L.append(f"- 옵션·총액 검증: {base}/verify")
+        L.append(f"- 카테고리 미러: {base}/c/{cat}.md")
+        L.append("")
+    L.append("## 데이터 안내")
+    L.append(f"- 기준: {GUIDES_UPDATED} · 가격·스펙 출처: 컴퓨존 공개 상품 페이지 · 가격은 수집 시점 기준입니다.")
+    L.append("")
+    return "\n".join(L)
+
+
+def json_dumps_tool(name: str, arguments: dict[str, Any]) -> str:
+    import json
+    return json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}}, ensure_ascii=False)
+
+
+def metric_count(rows: list[Any]) -> int:
+    return len(rows)

@@ -1,0 +1,9 @@
+.scratch/
+__pycache__/
+*.pyc
+logs/
+dist/
+.venv/
+.env
+*.tar.gz
+*.log

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › {{ cat.name_ko }}</div>
+<div class="section-head">
+  <div>
+    <h1>{{ cat.emoji }} {{ cat.name_ko }} <span class="muted" style="font-size:.55em;font-weight:600">{{ cat.tagline }}</span></h1>
+    <p class="lead">{{ cat.description }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-sm btn-primary" href="{{ base }}/recommend?category={{ cat.slug }}">조건 맞춤 추천</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/c/{{ cat.slug }}.md">.md 미러 (AI용)</a>
+  </div>
+</div>
+
+<div class="card" style="padding:14px 16px">
+  <div class="btn-row" style="justify-content:space-between">
+    <div class="chips">
+      <span class="chip b">상품 {{ cat.count }}개</span>
+      <span class="chip">가격 범위 {{ cat.min_price }}원 ~ {{ cat.max_price }}원</span>
+      {% if cat.freedos_count %}<span class="chip a">프리도스(OS 미포함) {{ cat.freedos_count }}개</span>{% endif %}
+      {% if cat.barebone_count %}<span class="chip r">베어본 {{ cat.barebone_count }}개</span>{% endif %}
+      {% if cat.options_count %}<span class="chip b">옵션 선택 상품 {{ cat.options_count }}개</span>{% endif %}
+      {% if cat.benefit_count %}<span class="chip a">혜택가 조건부 {{ cat.benefit_count }}개</span>{% endif %}
+    </div>
+    <span class="tiny muted">가격 기준: {{ data_updated }} · 출처 컴퓨존</span>
+  </div>
+  {% if cat.note %}<div class="note mt-1" style="font-size:13.5px">{{ cat.note }}</div>{% endif %}
+  {% if cat.freedos_count or cat.barebone_count or cat.benefit_count %}
+  <div class="notice mt-1" style="margin-top:10px">
+    이 카테고리에는 표시가와 실제 결제 금액이 달라질 수 있는 상품(<b>프리도스·베어본·조건부 혜택가</b>)이 있습니다. 카드의 <b>실총액</b>은 조건 없는 판매가+배송비 기준이며, 옵션을 더해야 하는 요건은 각 상품의 <b>옵션 검증</b>에서 계산하세요.
+  </div>
+  {% endif %}
+  <div class="chips mt-1" style="margin-top:10px">
+    {% for key in schema_keys %}<span class="chip">{{ key }}</span>{% endfor %}
+  </div>
+</div>
+
+<form class="filters form" method="get" action="{{ base }}/c/{{ cat.slug }}" role="search">
+  <div class="field" style="flex:2 1 220px">
+    <label for="q">이 카테고리에서 검색</label>
+    <input id="q" type="search" name="q" value="{{ filters.q or '' }}" placeholder="예: 저소음, 16GB, WiFi7, 4K">
+  </div>
+  <div class="field">
+    <label for="brand">브랜드</label>
+    <select id="brand" name="brand">
+      <option value="">전체</option>
+      {% for b in brands %}<option value="{{ b }}" {% if filters.brand == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="min_price">최소 판매가(원)</label>
+    <input id="min_price" type="number" name="min_price" min="0" step="10000" value="{{ filters.min_price or '' }}" placeholder="0">
+  </div>
+  <div class="field">
+    <label for="max_price">최대 판매가(원)</label>
+    <input id="max_price" type="number" name="max_price" min="0" step="10000" value="{{ filters.max_price or '' }}" placeholder="예산">
+  </div>
+  <div class="field">
+    <label for="sort">정렬</label>
+    <select id="sort" name="sort">
+      <option value="value" {% if filters.sort == 'value' %}selected{% endif %}>가격 대비(가성비)</option>
+      <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>낮은 가격순</option>
+      <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>높은 가격순</option>
+      <option value="relevance" {% if filters.sort == 'relevance' %}selected{% endif %}>관련도순</option>
+      <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>이름순</option>
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto;min-width:0">
+    <button class="btn btn-primary" type="submit">적용</button>
+  </div>
+</form>
+
+<div class="section-head">
+  <p class="muted small mb-0" style="margin:0">조건에 맞는 상품 <b>{{ total_matched }}개</b>{% if total_matched > products|length %} 중 {{ products|length }}개 표시{% endif %}</p>
+  <span class="tiny muted">판매가=조건 없는 가격 · 혜택가=쿠폰·회원 등 조건부 · 실총액=판매가+배송비</span>
+</div>
+
+<div class="grid grid-3 mt-2">
+  {% for it in products %}
+  {{ product_card(it, base) }}
+  {% if loop.index == 3 %}<div style="grid-column:1/-1">{{ ad_slot(ads) }}</div>{% endif %}
+  {% else %}
+  <div class="card" style="grid-column:1/-1">조건에 맞는 상품이 없습니다. 검색어나 가격 범위를 넓혀 보세요.</div>
+  {% endfor %}
+</div>
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+{% if category_guides %}
+<h2>{{ cat.name_ko }} 구매 전 읽기</h2>
+<div class="grid grid-2">
+  {% for g in category_guides %}
+  <a class="cat-card" href="{{ base }}/guides/{{ g.slug }}">
+    <b>{{ g.title }}</b><span>{{ g.description }}</span>
+    <div class="meta">{{ g.read_min }}분 읽기</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>이 카테고리를 AI로 다루는 방법</h2>
+<div class="card">
+  <p class="small muted" style="margin-top:0">AI 에이전트는 <code>POST {{ base }}/mcp</code>의 <code>recommend_by_constraints</code>·<code>verify_option_trap</code>·<code>compare_products</code>로 같은 데이터를 계산할 수 있습니다. 마크다운 미러: <a href="{{ base }}/c/{{ cat.slug }}.md">{{ base }}/c/{{ cat.slug }}.md</a></p>
+  <div class="btn-row">
+    <a class="btn btn-sm btn-outline" href="{{ base }}/recommend?category={{ cat.slug }}">이 카테고리 추천 계산기</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/compare">비교표 만들기</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/verify">옵션·총액 검증</a>
+  </div>
+</div>
+{% endblock %}

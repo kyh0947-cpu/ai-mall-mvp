@@ -1,0 +1,218 @@
+{
+ "started_at": "2026-12-26T00:03:48+09:00",
+ "finished_at": "2026-12-26T00:03:48+09:00",
+ "mode": "cache",
+ "categories": {
+  "laptop": {
+   "selected": 20,
+   "collected": 20
+  },
+  "monitor": {
+   "selected": 18,
+   "collected": 18
+  },
+  "router": {
+   "selected": 12,
+   "collected": 12
+  },
+  "mini-pc": {
+   "selected": 15,
+   "collected": 15
+  },
+  "keyboard": {
+   "selected": 12,
+   "collected": 12
+  },
+  "mouse": {
+   "selected": 13,
+   "collected": 13
+  },
+  "vacuum": {
+   "selected": 15,
+   "collected": 15
+  },
+  "charger": {
+   "selected": 20,
+   "collected": 20
+  },
+  "headset": {
+   "selected": 12,
+   "collected": 12
+  },
+  "tablet": {
+   "selected": 10,
+   "collected": 10
+  }
+ },
+ "total_products": 147,
+ "missing_field_counts": {
+  "laptop": {
+   "cpu_brand": 0,
+   "cpu_family": 0,
+   "cpu_model": 0,
+   "cpu_cores": 20,
+   "gpu_type": 3,
+   "gpu_model": 5,
+   "ram_gb": 0,
+   "ram_expandable": 13,
+   "storage_gb": 0,
+   "screen_inch": 0,
+   "resolution": 1,
+   "refresh_hz": 15,
+   "panel": 11,
+   "brightness_nits": 9,
+   "weight_kg": 1,
+   "battery_wh": 17,
+   "os": 0,
+   "os_included": 0,
+   "usb_pd": 13,
+   "ports": 4,
+   "numpad": 8,
+   "keyboard_backlight": 11,
+   "webcam": 19,
+   "weight_kg_max": 1
+  },
+  "monitor": {
+   "screen_inch": 0,
+   "resolution": 0,
+   "panel": 0,
+   "refresh_hz": 0,
+   "response_ms": 4,
+   "brightness_nits": 5,
+   "contrast_ratio": 5,
+   "hdr": 10,
+   "srgb_pct": 9,
+   "height_adjustable": 0,
+   "pivot": 0,
+   "vesa_mm": 12,
+   "usb_c": 0,
+   "usb_c_pd_w": 17,
+   "hdmi_ports": 12,
+   "dp_ports": 13,
+   "dsub": 0,
+   "usb_hub": 0,
+   "speakers": 14,
+   "curved": 0,
+   "weight_kg": 10
+  },
+  "router": {
+   "wifi_standard": 1,
+   "wifi_rank": 1,
+   "bands": 1,
+   "band_names": 1,
+   "wireless_speed_mbps": 1,
+   "wired_speed_mbps": 0,
+   "wan_ports": 0,
+   "lan_ports": 1,
+   "antennas": 10,
+   "vpn": 6,
+   "mesh": 10,
+   "usb_port": 7,
+   "mu_mimo": 2
+  },
+  "mini-pc": {
+   "cpu_brand": 0,
+   "cpu_family": 1,
+   "cpu_model": 0,
+   "ram_gb": 10,
+   "ram_type": 0,
+   "ram_slots": 4,
+   "storage_gb": 10,
+   "storage_type": 3,
+   "os": 0,
+   "os_included": 0,
+   "barebone": 0,
+   "wifi_standard": 0,
+   "lan_speed_mbps": 5,
+   "dual_lan": 0,
+   "ports": 0,
+   "thunderbolt": 0,
+   "vesa": 10
+  },
+  "keyboard": {
+   "switch_type": 1,
+   "switch_name": 7,
+   "connectivity": 0,
+   "layout": 8,
+   "key_count": 10,
+   "battery_type": 4,
+   "backlight": 6,
+   "keycap": 10,
+   "actuation_g": 9,
+   "weight_g": 11,
+   "multi_pairing": 8
+  },
+  "mouse": {
+   "connectivity": 0,
+   "sensor": 0,
+   "dpi_max": 1,
+   "buttons": 2,
+   "battery_type": 5,
+   "silent": 7,
+   "vertical": 0,
+   "multi_pairing": 10,
+   "receiver": 8,
+   "weight_g": 13
+  },
+  "vacuum": {
+   "vacuum_type": 0,
+   "corded": 0,
+   "suction_pa": 10,
+   "suction_w": 10,
+   "runtime_min": 8,
+   "charge_time_min": 14,
+   "weight_kg": 0,
+   "mop": 4,
+   "auto_empty": 1,
+   "hepa": 7,
+   "dustbin_type": 9,
+   "battery_count": 8,
+   "noise_dba": 14,
+   "threshold_cm": 12,
+   "cord_length_m": 13
+  },
+  "charger": {
+   "device_type": 0,
+   "max_output_w": 0,
+   "pd_output_w": 3,
+   "ports_total": 1,
+   "usb_c_ports": 5,
+   "usb_a_ports": 13,
+   "pd_version": 7,
+   "pps": 0,
+   "gan": 0,
+   "capacity_mah": 14,
+   "cable_included": 5,
+   "weight_g": 8
+  },
+  "headset": {
+   "connectivity": 0,
+   "surround": 1,
+   "microphone": 0,
+   "battery_hours": 10,
+   "weight_g": 9,
+   "earcup": 8,
+   "impedance_ohm": 11,
+   "mic_noise_cancel": 0,
+   "ps5": 0,
+   "switch_compat": 0,
+   "xbox": 0
+  },
+  "tablet": {
+   "screen_inch": 0,
+   "resolution": 2,
+   "panel": 2,
+   "refresh_hz": 5,
+   "ram_gb": 0,
+   "storage_gb": 0,
+   "battery_mah": 3,
+   "weight_g": 4,
+   "charging_w": 7,
+   "network": 0,
+   "wifi_standard": 6,
+   "microsd_max_gb": 5,
+   "water_resist": 9,
+   "thickness_mm": 4
+  }
+ }
+}

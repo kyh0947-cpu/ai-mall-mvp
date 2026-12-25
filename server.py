@@ -1,0 +1,475 @@
+"""AI Mall MVP — FastAPI 서버 (사람용 HTML + AI 에이전트용 표면).
+
+실행:
+  pip install -r requirements.txt
+  uvicorn server:app --host 0.0.0.0 --port 8000
+
+표면:
+  사람용: /, /c/{cat}, /p/{id}, /compare, /recommend, /verify, /compatibility, /guides, /guides/{slug}, /search, /about, /privacy, /stats
+  AI용  : /llms.txt, /.well-known/mcp.json, POST /mcp, /c/{cat}.md, /p/{id}.md, /guides/{slug}.md, /catalog.md, /index.md,
+          /data/products.json, /data/products/{id}.json, /sitemap.xml, /robots.txt, /data/stats.json
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from config import COUPANG_DISCLOSURE_HTML, PRODUCTS_PATH, settings
+from engine import _brief, purchase_links_for, tool_verify_option_trap
+from guides import GUIDE_BY_SLUG, GUIDES
+from mcp_tools import (
+    DEFAULT_PROTOCOL,
+    SERVER_NAME,
+    SERVER_VERSION,
+    TOOLS,
+    handle_jsonrpc,
+    llms_txt,
+    mcp_well_known,
+)
+from render import (
+    SITE,
+    ads_ctx,
+    catalog_md,
+    category_md,
+    data_updated,
+    guide_md,
+    product_md,
+    render_about,
+    render_category,
+    render_compare,
+    render_compatibility,
+    render_error,
+    render_guide,
+    render_guides,
+    render_home,
+    render_not_found,
+    render_privacy,
+    render_product,
+    render_recommend,
+    render_search,
+    render_stats,
+    render_tool_airline,
+    render_tool_charging,
+    render_verify,
+)
+from schema import Catalog, load_catalog, product_url, url_id
+from stats import Stats
+from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
+
+APP_VERSION = "0.1.0"
+APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
+
+app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
+stats = Stats()
+
+_catalog_cache: dict[str, Any] = {"catalog": None, "mtime": None}
+
+
+def get_catalog() -> Catalog:
+    try:
+        mtime = PRODUCTS_PATH.stat().st_mtime
+    except OSError:
+        mtime = None
+    if _catalog_cache["catalog"] is None or _catalog_cache["mtime"] != mtime:
+        _catalog_cache["catalog"] = load_catalog(PRODUCTS_PATH)
+        _catalog_cache["mtime"] = mtime
+    return _catalog_cache["catalog"]
+
+
+def base_url(request: Request) -> str:
+    env = settings.site_base_url
+    if env:
+        return env
+    scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{scheme}://{host}".rstrip("/")
+
+
+class TimingStatsMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        ms = (time.perf_counter() - t0) * 1000
+        path = request.url.path
+        if path not in ("/favicon.ico", "/data/stats.json") and not path.startswith("/stats"):
+            try:
+                stats.record_request(path, response.status_code, request.headers.get("user-agent", ""), ms)
+            except Exception:  # 통계 실패가 응답을 막지 않는다
+                pass
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
+
+app.add_middleware(TimingStatsMiddleware)
+
+
+def _html(content: str, status: int = 200) -> HTMLResponse:
+    return HTMLResponse(content, status_code=status, headers={"Cache-Control": "public, max-age=300"})
+
+
+def _md(content: str) -> Response:
+    return Response(content, media_type="text/markdown; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=600", "X-Robots-Tag": "index, follow"})
+
+
+# ---------------------------------------------------------------------------
+# 사람용 HTML
+# ---------------------------------------------------------------------------
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    return _html(render_home(get_catalog(), base_url(request)))
+
+
+@app.get("/c/{category}.md")
+def category_markdown(category: str, request: Request):
+    catalog = get_catalog()
+    if category not in CATEGORIES:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(category_md(catalog, category, base_url(request)))
+
+
+@app.get("/c/{category}", response_class=HTMLResponse)
+def category_page(category: str, request: Request):
+    html, status = render_category(get_catalog(), base_url(request), category, dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/p/{key}.md")
+def product_markdown(key: str, request: Request):
+    catalog = get_catalog()
+    p = catalog.find(key)
+    if not p:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(product_md(catalog, p, base_url(request)))
+
+
+@app.get("/p/{key}", response_class=HTMLResponse)
+def product_page(key: str, request: Request):
+    html, status = render_product(get_catalog(), base_url(request), key)
+    return _html(html, status)
+
+
+@app.get("/compare", response_class=HTMLResponse)
+def compare_page(request: Request):
+    qp = request.query_params
+    ids = qp.getlist("ids") or qp.getlist("id") or []
+    if not ids and qp.get("product_ids"):
+        ids = [x.strip() for x in qp["product_ids"].split(",") if x.strip()]
+    use_case = qp.get("use_case") or None
+    budget = None
+    if qp.get("budget_krw"):
+        try:
+            budget = int(float(qp["budget_krw"]))
+        except ValueError:
+            budget = None
+    return _html(render_compare(get_catalog(), base_url(request), ids, use_case, budget))
+
+
+@app.get("/recommend", response_class=HTMLResponse)
+def recommend_page(request: Request):
+    return _html(render_recommend(get_catalog(), base_url(request), dict(request.query_params)))
+
+
+@app.get("/verify", response_class=HTMLResponse)
+def verify_page(request: Request):
+    return _html(render_verify(get_catalog(), base_url(request), dict(request.query_params)))
+
+
+@app.get("/compatibility", response_class=HTMLResponse)
+def compatibility_page(request: Request):
+    return _html(render_compatibility(get_catalog(), base_url(request), dict(request.query_params)))
+
+
+@app.get("/search", response_class=HTMLResponse)
+def search_page(request: Request):
+    return _html(render_search(get_catalog(), base_url(request), dict(request.query_params)))
+
+
+@app.get("/guides", response_class=HTMLResponse)
+def guides_page(request: Request):
+    return _html(render_guides(get_catalog(), base_url(request)))
+
+
+@app.get("/guides/{slug}.md")
+def guide_markdown(slug: str, request: Request):
+    g = GUIDE_BY_SLUG.get(slug)
+    if not g:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(guide_md(g, base_url(request)))
+
+
+@app.get("/guides/{slug}", response_class=HTMLResponse)
+def guide_page(slug: str, request: Request):
+    html, status = render_guide(get_catalog(), base_url(request), slug)
+    return _html(html, status)
+
+
+@app.get("/tools/airline-battery-wh", response_class=HTMLResponse)
+def tool_airline_page(request: Request):
+    html, status = render_tool_airline(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/tools/charging", response_class=HTMLResponse)
+def tool_charging_page(request: Request):
+    html, status = render_tool_charging(get_catalog(), base_url(request), request.query_params)
+    return _html(html, status)
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about_page(request: Request):
+    return _html(render_about(get_catalog(), base_url(request)))
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_page(request: Request):
+    return _html(render_privacy(get_catalog(), base_url(request)))
+
+
+@app.get("/stats", response_class=HTMLResponse)
+def stats_page(request: Request):
+    return _html(render_stats(get_catalog(), base_url(request), stats.snapshot()))
+
+
+# ---------------------------------------------------------------------------
+# AI 에이전트용 표면
+# ---------------------------------------------------------------------------
+
+@app.get("/llms.txt")
+def llms(request: Request):
+    return PlainTextResponse(llms_txt(base_url(request), get_catalog()),
+                             headers={"Cache-Control": "public, max-age=600"})
+
+
+@app.get("/llms-full.txt")
+def llms_full(request: Request):
+    catalog = get_catalog()
+    b = base_url(request)
+    body = llms_txt(b, catalog) + "\n\n---\n\n" + catalog_md(catalog, b)
+    return PlainTextResponse(body, headers={"Cache-Control": "public, max-age=600"})
+
+
+@app.get("/catalog.md")
+def catalog_index_md(request: Request):
+    return _md(catalog_md(get_catalog(), base_url(request)))
+
+
+@app.get("/index.md")
+def home_md(request: Request):
+    catalog = get_catalog()
+    b = base_url(request)
+    lines = [
+        "# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
+        "",
+        f"> 실측 상품 {len(catalog.products)}개 · 10개 카테고리 · 기준 {catalog.retrieved_at} · 출처 컴퓨존",
+        f"> HTML: {b}/ · llms.txt: {b}/llms.txt · MCP: POST {b}/mcp · 매니페스트: {b}/.well-known/mcp.json",
+        "",
+        "## 카테고리",
+    ]
+    for c in CATEGORY_ORDER:
+        lines.append(f"- {CATEGORIES[c]['name_ko']}: {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))}개)")
+    lines += [
+        "",
+        "## 핵심 툴",
+        "- recommend_by_constraints: 예산·용도·제약조건 → 추천·탈락 사유·실총액",
+        "- verify_option_trap: 프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비 실총액 검증",
+        "- check_compatibility: 노트북×모니터(USB-C PD·단자)·충전기·공유기 호환성",
+        "- compare_products, search_products, get_purchase_links, list_categories",
+        "",
+        f"## 가이드 ({len(GUIDES)}편)",
+    ]
+    for g in GUIDES:
+        lines.append(f"- {g['title']}: {b}/guides/{g['slug']}.md")
+    return _md("\n".join(lines) + "\n")
+
+
+@app.get("/.well-known/mcp.json")
+@app.get("/mcp.json")
+def mcp_manifest(request: Request):
+    body = mcp_well_known(base_url(request), get_catalog())
+    return JSONResponse(body, headers={"Cache-Control": "public, max-age=600"})
+
+
+@app.get("/mcp")
+def mcp_get():
+    return JSONResponse(
+        {"error": "Method Not Allowed", "message": "이 서버는 POST /mcp (JSON-RPC 2.0)만 지원합니다. 매니페스트: /.well-known/mcp.json"},
+        status_code=405, headers={"Allow": "POST, OPTIONS"},
+    )
+
+
+@app.options("/mcp")
+def mcp_options():
+    return Response(status_code=204, headers={
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+        "Access-Control-Max-Age": "600",
+    })
+
+
+@app.post("/mcp")
+async def mcp_endpoint(request: Request):
+    cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version"}
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}, status_code=400, headers=cors)
+    catalog = get_catalog()
+
+    def on_tool_call(name: str, ok: bool, seconds: float) -> None:
+        try:
+            stats.record_mcp_tool(name, ok, seconds)
+        except Exception:
+            pass
+
+    result, status = handle_jsonrpc(payload, catalog, base_url(request), on_tool_call=on_tool_call)
+    if result is None:
+        return Response(status_code=status, headers=cors)
+    return JSONResponse(result, status_code=status, headers=cors)
+
+
+@app.get("/data/products.json")
+def data_products(request: Request):
+    catalog = get_catalog()
+    return JSONResponse(catalog.doc, headers={"Cache-Control": "public, max-age=300"})
+
+
+@app.get("/data/products/{key}.json")
+def data_product(key: str, request: Request):
+    catalog = get_catalog()
+    p = catalog.find(key)
+    if not p:
+        return JSONResponse({"error": "not_found", "message": f"상품을 찾을 수 없습니다: {key}"}, status_code=404)
+    b = base_url(request)
+    out = _brief(p, catalog)
+    out.update({
+        "specs": p["specs"], "null_reasons": p["null_reasons"], "spec_notes": p["spec_notes"],
+        "prices": p["prices"], "options": p.get("options") or [], "flags": p["flags"],
+        "source": p["source"], "spec_text_ko": p.get("spec_text_ko"),
+        "url": f"{b}/p/{url_id(p)}", "md_url": f"{b}/p/{url_id(p)}.md",
+        "json_ld": _product_jsonld(p, b),
+        "verify_summary": tool_verify_option_trap(catalog, {"product_id": p["id"]}),
+    })
+    return JSONResponse(out, headers={"Cache-Control": "public, max-age=300"})
+
+
+def _product_jsonld(p: dict[str, Any], b: str) -> dict[str, Any]:
+    from schema import product_jsonld
+    return product_jsonld(p, b)
+
+
+@app.get("/data/stats.json")
+def data_stats():
+    return JSONResponse(stats.snapshot(), headers={"Cache-Control": "no-store"})
+
+
+# ---------------------------------------------------------------------------
+# 크롤러·광고 파일
+# ---------------------------------------------------------------------------
+
+@app.get("/robots.txt")
+def robots(request: Request):
+    b = base_url(request)
+    ai_bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
+               "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Amazonbot",
+               "meta-externalagent", "CCBot", "anthropic-ai", "cohere-ai", "Bytespider"]
+    lines = [
+        "# AI Mall — AI 에이전트와 검색엔진 모두 허용 (읽기 전용 공개 데이터)",
+        "# AI 에이전트 안내: /llms.txt · 원격 MCP: POST /mcp · 매니페스트: /.well-known/mcp.json",
+        "User-agent: *",
+        "Allow: /",
+        "",
+    ]
+    for bot in ai_bots:
+        lines += [f"User-agent: {bot}", "Allow: /", ""]
+    lines += [f"Sitemap: {b}/sitemap.xml", ""]
+    return PlainTextResponse("\n".join(lines), headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/ads.txt")
+def ads_txt():
+    if ads_ctx()["enabled"]:
+        body = f"google.com, {settings.adsense_pub_id}, DIRECT, f08c47fec0942fa0\n"
+    else:
+        body = "# AdSense disabled (ADSENSE_ENABLED=0)\n"
+    return PlainTextResponse(body, headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.get("/sitemap.xml")
+def sitemap(request: Request):
+    catalog = get_catalog()
+    b = base_url(request)
+    lastmod = (catalog.retrieved_at or catalog.generated_at or "2026-12-25")[:10]
+    urls: list[tuple[str, str, str]] = [
+        ("/", "1.0", "daily"), ("/recommend", "0.9", "weekly"), ("/compare", "0.8", "weekly"),
+        ("/verify", "0.9", "weekly"), ("/compatibility", "0.8", "weekly"), ("/guides", "0.8", "weekly"),
+        ("/tools/charging", "0.9", "weekly"), ("/tools/airline-battery-wh", "0.8", "weekly"),
+        ("/about", "0.4", "monthly"), ("/privacy", "0.3", "monthly"),
+    ]
+    for c in CATEGORY_ORDER:
+        urls.append((f"/c/{c}", "0.9", "daily"))
+    for p in catalog.products:
+        urls.append((f"/p/{url_id(p)}", "0.8", "daily"))
+    for g in GUIDES:
+        urls.append((f"/guides/{g['slug']}", "0.7", "weekly"))
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, prio, freq in urls:
+        parts.append(f"  <url><loc>{b}{path}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
+    parts.append("</urlset>")
+    return Response("\n".join(parts) + "\n", media_type="application/xml; charset=utf-8")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return Response(status_code=204)
+
+
+@app.get("/health")
+def health():
+    catalog = get_catalog()
+    return JSONResponse({
+        "status": "ok", "app": "ai-mall-mvp", "version": APP_VERSION,
+        "products": len(catalog.products),
+        "categories": {c: len(catalog.by_category.get(c, [])) for c in CATEGORY_ORDER},
+        "catalog_retrieved_at": catalog.retrieved_at,
+        "mcp_endpoint": "/mcp", "mcp_tools": [t["name"] for t in TOOLS],
+        "protocol_version": DEFAULT_PROTOCOL, "server_name": SERVER_NAME, "server_version": SERVER_VERSION,
+        "adsense_enabled": ads_ctx()["enabled"], "coupang_partners_id": settings.coupang_partners_id,
+        "coupang_banner_html_configured": bool(settings.coupang_banner_html),
+        "affiliate_links_registered": {"items": len(settings.affiliate_links["items"]), "categories": len(settings.affiliate_links["categories"])},
+    })
+
+
+# ---------------------------------------------------------------------------
+# 오류 처리
+# ---------------------------------------------------------------------------
+
+@app.exception_handler(404)
+async def not_found_handler(request: Request, exc):  # noqa: ANN001
+    if request.url.path.startswith(("/mcp", "/data/", "/.well-known/", "/llms")):
+        return JSONResponse({"error": "not_found", "path": request.url.path}, status_code=404)
+    return HTMLResponse(render_not_found(get_catalog(), base_url(request)), status_code=404)
+
+
+@app.exception_handler(500)
+async def server_error_handler(request: Request, exc):  # noqa: ANN001
+    if request.url.path.startswith("/mcp"):
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32603, "message": "Internal error"}}, status_code=500)
+    return HTMLResponse(render_error(get_catalog(), base_url(request), "서버에서 요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요."), status_code=500)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("server:app", host="0.0.0.0", port=int(__import__("os").environ.get("PORT", "8000")), reload=False)

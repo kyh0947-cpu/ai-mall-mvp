@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, flag_badges %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 조건 추천</div>
+<h1>🎯 제약조건 추천 계산기 <span class="muted" style="font-size:.55em;font-weight:600">조건에 맞는 상품만 남기고, 탈락 사유와 실총액을 함께 계산</span></h1>
+<p class="lead">예산·무게·RAM·OS 포함·단자 같은 <b>하드 조건</b>을 먼저 적용하고, 남은 후보를 용도별 가중치로 채점합니다. 프리도스 노트북은 <b>Windows 옵션 가격</b>으로, RAM 8GB 노트북은 <b>16GB 업그레이드 옵션 가격</b>으로 총액을 다시 계산해 비교합니다.</p>
+
+<form class="filters" method="get" action="{{ base }}/recommend" id="recForm">
+  <div class="form">
+    <div class="field"><label for="category">카테고리</label>
+      <select id="category" name="category">
+        {% for c in categories %}<option value="{{ c.slug }}" {% if category == c.slug %}selected{% endif %}>{{ c.emoji }} {{ c.name_ko }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="use_case">용도</label>
+      <select id="use_case" name="use_case">
+        <option value="">용도 기본값 사용</option>
+        {% for c, ucs in use_case_map.items() %}{% for k, v in ucs.items() %}<option value="{{ k }}" data-cat="{{ c }}" {% if use_case == k %}selected{% endif %}>{{ c }} · {{ v.label }}</option>{% endfor %}{% endfor %}
+      </select>
+    </div>
+    <div class="field"><label for="budget_krw">총예산 상한(원)</label>
+      <input id="budget_krw" type="number" name="budget_krw" min="0" step="10000" placeholder="예: 1200000" value="{{ submitted.budget_krw or '' }}">
+    </div>
+  </div>
+
+  {% for g in field_groups %}
+  <div class="rec-group" data-cat="{{ g.cat }}" style="margin-top:14px">
+    <b class="small" style="color:#334155">{{ g.label }}</b>
+    <div class="form" style="margin-top:6px">
+      {% for f in g.fields %}
+      <div class="field" style="flex:1 1 165px">
+        <label for="f_{{ f.key }}">{{ f.label }}</label>
+        {% if f.type == 'select' %}
+        <select id="f_{{ f.key }}" name="{{ f.key }}">
+          {% for o in f.options %}<option value="{{ o.value }}" {% if submitted.get(f.key) == o.value %}selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+        {% elif f.type == 'checkbox' %}
+        <label class="checkline"><input type="checkbox" id="f_{{ f.key }}" name="{{ f.key }}" value="1" {% if submitted.get(f.key) == '1' %}checked{% endif %}> {{ f.label }}</label>
+        {% else %}
+        <input id="f_{{ f.key }}" type="{{ f.type }}" name="{{ f.key }}" value="{{ submitted.get(f.key) or '' }}" placeholder="{{ f.placeholder or '' }}" {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.min is defined %}min="{{ f.min }}"{% endif %}>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% if g.note %}<div class="tiny muted" style="margin-top:4px">{{ g.note }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn btn-primary" type="submit">조건으로 추천 받기</button>
+    <button class="btn btn-outline" type="reset">초기화</button>
+    <span class="tiny muted">값을 비우면 해당 조건은 적용하지 않습니다.</span>
+  </div>
+</form>
+
+<script>
+(function(){
+  var cat = document.getElementById('category');
+  function sync(){
+    var c = cat.value;
+    document.querySelectorAll('.rec-group').forEach(function(el){ el.style.display = (el.dataset.cat === 'common' || el.dataset.cat === c) ? '' : 'none'; });
+    document.querySelectorAll('#use_case option[data-cat]').forEach(function(o){ o.hidden = (o.dataset.cat !== c); o.disabled = (o.dataset.cat !== c); });
+    var sel = document.getElementById('use_case'); var cur = sel.options[sel.selectedIndex];
+    if (cur && cur.dataset.cat && cur.dataset.cat !== c) sel.value = '';
+  }
+  cat.addEventListener('change', sync); sync();
+  document.getElementById('recForm').addEventListener('reset', function(){ setTimeout(sync, 0); });
+})();
+</script>
+
+{% if rec_error %}<div class="notice red mt-2">{{ rec_error }}</div>{% endif %}
+
+{% if rec_result %}
+<div class="card mt-2">
+  <div class="section-head">
+    <div>
+      <b style="font-size:18px">{{ rec_result.category_label }} · {{ rec_result.use_case_label }}</b>
+      <div class="small muted">카탈로그 {{ rec_result.catalog_count }}개 중 <b>조건 통과 {{ rec_result.eligible_count }}개</b> / 탈락 {{ rec_result.disqualified_count }}개 · 상위 {{ rec_result.recommendations|length }}개 표시</div>
+    </div>
+    <div class="chips">
+      {% if rec_result.budget_krw %}<span class="chip b">예산 {{ '{:,}'.format(rec_result.budget_krw) }}원</span>{% endif %}
+      {% for k, v in rec_result.constraints.items() %}{% if k != 'budget_krw' %}<span class="chip">{{ k }} = {{ v }}</span>{% endif %}{% endfor %}
+    </div>
+  </div>
+  <p class="tiny muted" style="margin:8px 0 0">실총액 = 판매가(무조건)+배송비(+요건 충족 옵션가). 혜택가는 조건부라 계산에서 제외했습니다. 확인 불가 스펙은 기본적으로 탈락하지만 <code>allow_unknown</code>으로 완화할 수 있습니다.</p>
+</div>
+
+{% if rec_result.recommendations %}
+<div class="grid" style="grid-template-columns:1fr;gap:14px;margin-top:14px">
+  {% for r in rec_result.recommendations %}
+  <article class="card">
+    <div class="two-col">
+      <div>
+        <div class="btn-row" style="align-items:center;gap:10px">
+          <span class="rank">{{ r.rank }}</span>
+          <a href="{{ base }}{{ r.url }}"><b style="font-size:18px">{{ r.name }}</b></a>
+        </div>
+        <div class="chips" style="margin-top:8px">
+          <span class="chip b">{{ r.brand or '브랜드 미표기' }}</span>
+          {% if r.chosen_option %}<span class="chip g">옵션: {{ r.chosen_option.name }}</span>{% endif %}
+          {% if r.option_changes %}{% for ch in r.option_changes %}<span class="chip a">{{ ch }}</span>{% endfor %}{% endif %}
+        </div>
+        <div style="margin-top:10px">
+          <span class="price">{{ '{:,}'.format(r.total_krw) }}원</span>
+          <span class="small muted">실총액 · {{ r.price_basis }}</span>
+        </div>
+        <div class="small muted">판매가 {{ '{:,}'.format(r.price.sale_price_krw) }}원{% if r.price.benefit_is_conditional %} · 혜택가 {{ '{:,}'.format(r.price.benefit_price_krw) }}원(조건부){% endif %} · 배송비 {{ '{:,}'.format(r.price.shipping_fee_krw or 0) }}원</div>
+        {% for w in r.warnings %}<div class="notice mt-1" style="font-size:13px;margin-top:8px">※ {{ w }}</div>{% endfor %}
+        <div class="chips" style="margin-top:10px">
+          {% for s in r.key_specs[:7] %}<span class="chip">{{ s.label }} {{ s.value }}</span>{% endfor %}
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <a class="btn btn-sm btn-primary" href="{{ base }}{{ r.url }}">상세 보기</a>
+          <a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ r.url.split('/')[-1] }}">옵션 검증</a>
+          {% for l in r.purchase_links if l.type == 'retailer_source' %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">판매처 원문</a>{% endfor %}
+          {% for l in r.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}
+        </div>
+      </div>
+      <div>
+        <div class="section-head"><b>점수 {{ r.score }} / 100</b><span class="tiny muted">용도: {{ r.use_case_label }}</span></div>
+        {% for dim, b in r.score_breakdown.items() %}
+        <div style="margin:8px 0">
+          <div class="small" style="display:flex;justify-content:space-between;gap:8px"><span><b>{{ dim }}</b> <span class="muted">{{ b.score }}점</span></span><span class="tiny muted">가중 {{ b.weight }}</span></div>
+          <div class="bar"><span style="width:{{ b.score }}%"></span></div>
+          <div class="tiny muted">{{ b.note }}</div>
+        </div>
+        {% endfor %}
+        {% if r.reasons %}<div class="small" style="margin-top:8px"><b>추천 이유</b><ul style="margin:4px 0 0;padding-left:18px">{% for x in r.reasons %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% if loop.index == 2 %}{{ ad_slot(ads) }}{% endif %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="notice mt-2">조건을 모두 만족하는 상품이 없습니다. 아래 탈락 사유에서 어떤 조건이 빡빡했는지 확인하고, 예산·무게·스펙 조건을 조금 넓혀 보세요.</div>
+{% endif %}
+
+{% if rec_result.disqualified %}
+<details class="mt-2">
+  <summary>탈락한 상품 {{ rec_result.disqualified_count }}개와 사유 보기</summary>
+  <div class="table-wrap" style="margin-top:10px">
+  <table>
+    <thead><tr><th>상품</th><th class="num">판매가</th><th>탈락 사유</th></tr></thead>
+    <tbody>
+    {% for d in rec_result.disqualified %}
+      <tr>
+        <td style="min-width:180px"><a href="{{ base }}/p/{{ d.product_id.split(':')[1] }}-{{ d.product_id.split(':')[2] }}">{{ d.name[:48] }}</a></td>
+        <td class="num">{% if d.sale_price_krw is not none %}{{ '{:,}'.format(d.sale_price_krw) }}원{% else %}—{% endif %}</td>
+        <td class="small">{% for reason in d.reasons %}<div>· {{ reason }}</div>{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% endif %}
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+<div class="card mt-2">
+  <b>계산 방법</b>
+  <ul class="small muted" style="margin:6px 0 0;padding-left:18px">
+    <li><b>하드 조건</b>: 예산·무게·화면 크기·최소 RAM/저장장치·OS 포함·단자 등은 통과/탈락을 먼저 가립니다.</li>
+    <li><b>옵션 재계산</b>: 요건을 옵션으로 충족할 수 있으면 그 옵션의 판매가를 실총액에 반영합니다.</li>
+    <li><b>점수</b>: 가격 대비(카테고리 내 로그 가격 위치)와 용도별 가중치(성능·화면·휴대성 등)를 100점으로 환산합니다.</li>
+    <li><b>확인 불가</b>: 판매 페이지에 값이 없는 스펙은 추정하지 않고 '확인 불가'로 탈락 사유에 적습니다.</li>
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

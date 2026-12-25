@@ -1,0 +1,10 @@
+.scratch/
+__pycache__/
+*.pyc
+logs/
+dist/
+.venv/
+.git/
+.gitignore
+*.tar.gz
+tests/

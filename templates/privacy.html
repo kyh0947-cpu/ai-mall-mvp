@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 개인정보처리방침</div>
+<h1>개인정보처리방침</h1>
+<p class="lead">시행일: 2026-12-25. {{ site.name_ko }}는 회원가입·로그인·결제 기능이 없으며, 이용자의 이름·전화번호·이메일·주소를 수집하지 않습니다.</p>
+
+<div class="card">
+  <h2 style="margin-top:0">1. 수집하는 정보</h2>
+  <ul>
+    <li><b>서버 접속 기록(최소)</b>: 페이지 요청 시 경로, HTTP 상태코드, 응답 시간, User-Agent 문자열을 처리합니다. 방문 통계(<a href="{{ base }}/stats">/stats</a>)에는 <b>IP 주소와 User-Agent 원문을 저장하지 않고</b>, 봇/에이전트 분류값(예: GPTBot, ClaudeBot, Chrome)과 경로 그룹·상태코드·MCP 툴 이름만 집계합니다.</li>
+    <li><b>검색·폼 입력</b>: 검색어와 추천·비교·검증 조건은 서버에서 결과를 계산하는 데만 사용하며 별도 저장하지 않습니다. 화면 URL의 쿼리 문자열에 남습니다.</li>
+    <li><b>MCP 호출</b>: <code>POST /mcp</code>의 요청 인자(상품 ID·조건)는 응답 계산에만 사용하고, 툴 이름·성공 여부·처리 시간만 통계에 집계합니다.</li>
+    <li><b>쿠키</b>: 사이트가 자체적으로 설정하는 쿠키는 없습니다. 다만 광고(Google AdSense)가 활성화된 경우 Google이 쿠키를 사용할 수 있습니다.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">2. 제3자 서비스(광고·제휴)</h2>
+  <ul>
+    <li><b>Google AdSense</b>: 사람용 HTML 페이지에 광고를 게시합니다. Google 및 파트너는 쿠키를 사용해 이용자의 이전 방문 정보를 기반으로 광고를 표시할 수 있습니다. Google의 광고 쿠키 사용 방식은 Google 광고 설정(<code>adssettings.google.com</code>)에서 관리할 수 있습니다. AdSense 게시자 ID: <code>{{ ads.client_id }}</code>.</li>
+    <li><b>쿠팡 파트너스</b>: 제휴 링크를 누르면 쿠팡으로 이동하며, 쿠팡의 개인정보처리방침이 적용됩니다. 링크 이동 시 제휴 추적 파라미터가 포함될 수 있습니다. {{ ads.disclosure_html }}</li>
+    <li>AI·마크다운 응답(.md, llms.txt, MCP JSON)에는 광고 스크립트를 포함하지 않습니다.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">3. 이용 목적과 보관</h2>
+  <ul>
+    <li>서비스 제공, 응답 품질 개선, 부정 트래픽 방지를 위한 익명 집계 통계에만 사용합니다.</li>
+    <li>통계 로그는 <code>logs/requests.jsonl</code>에 저장되며, 무료 호스팅 환경에서는 재배포·재시작 시 초기화될 수 있습니다. 개인 식별 정보가 포함되지 않아 별도 파기 절차가 필요하지 않지만, 운영자는 주기적으로 로그를 정리할 수 있습니다.</li>
+    <li>법령에 따라 보존이 필요한 경우를 제외하고 개인정보를 판매·제공하지 않습니다.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">4. 이용자의 권리</h2>
+  <ul>
+    <li>회원 계정이 없으므로 별도 탈퇴 절차가 없습니다. 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있습니다.</li>
+    <li>통계 보고서(<a href="{{ base }}/stats">/stats</a>)에서 어떤 항목이 집계되는지 직접 확인할 수 있습니다.</li>
+    <li>문의·정정 요청: {% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}운영자 문의처(<code>CONTACT_EMAIL</code> 환경변수로 게시 예정){% endif %}</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">5. 안내와 변경</h2>
+  <p class="small">이 방침이 바뀌면 이 페이지에 변경 일자와 내용을 게시합니다. 가격·상품 정보의 정확성에 관한 안내는 <a href="{{ base }}/about">서비스 소개</a>를 참고하세요. 판매·배송·환불은 각 판매처(예: 컴퓨존, 쿠팡 및 판매자)의 약관에 따릅니다.</p>
+</div>
+{% endblock %}
