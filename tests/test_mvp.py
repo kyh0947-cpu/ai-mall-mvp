@@ -743,6 +743,26 @@ class ServerTests(unittest.TestCase):
             self.assertNotIn("googlesyndication.com", r2.text)
             self.assertEqual(self._get("/ads.txt").text.strip().startswith("#"), True)
 
+    def test_webmaster_verification_meta_tags_in_head(self):
+        tags = {
+            "google-site-verification": "NxLexoJlmF12vnTMy8Kn2vk2HNR3s90YPlAMnMA6sS0",
+            "msvalidate.01": "8D2180163C8D604B8740A501BA4C561F",
+            "naver-site-verification": "889e59731735745f01c3bbae961196b664c813dd",
+        }
+        for path in ("/", "/p/laptop-1327342", "/compare", "/c/laptop", "/guides"):
+            r = self._get(path)
+            self.assertEqual(r.status_code, 200, path)
+            head = r.text.split("</head>", 1)[0]
+            self.assertEqual(r.text.count("</head>"), 1, path)
+            for name, content in tags.items():
+                needle = f'<meta name="{name}" content="{content}" />'
+                self.assertIn(needle, head, f"{path}: {name}")
+                self.assertEqual(r.text.count(f'name="{name}"'), 1, f"{path}: {name}")
+        # Markdown 미러에는 메타 태그가 들어가지 않는다
+        md = self._get("/p/laptop-1327342.md")
+        self.assertNotIn("site-verification", md.text)
+        self.assertNotIn("msvalidate.01", md.text)
+
     def test_ads_txt(self):
         r = self._get("/ads.txt")
         self.assertEqual(r.status_code, 200)
