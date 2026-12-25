@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/vs">1:1 비교</a> › {{ cat.name_ko }} › {{ d.a.name_ko }} vs {{ d.b.name_ko }}</div>
+<h1>⚖️ {{ d.a.name_ko }} <span class="muted">vs</span> {{ d.b.name_ko }}</h1>
+<p class="lead">{{ cat.name_ko }} 같은 카테고리 두 상품의 스펙 차이·실총액·옵션/프리도스/혜택가 함정을 1:1로 비교합니다. <a href="{{ base }}/vs/{{ slug }}.md">.md 미러 (AI용)</a></p>
+
+<div class="grid grid-2 mt-2">
+  {% for p, label in [(d.a, 'A'), (d.b, 'B')] %}
+  <div class="card">
+    <div class="chips"><span class="chip b">{{ label }}</span>{% if p.brand %}<span class="chip">{{ p.brand }}</span>{% endif %}</div>
+    <h3 style="margin-top:8px"><a href="{{ base }}/p/{{ p.category }}-{{ p.product_no }}">{{ p.name_ko }}</a></h3>
+    <div class="price">{{ '{:,}'.format(p.prices.sale_price_krw) }}원<span class="sub">판매가(VAT 포함)</span></div>
+    {% if p.prices.benefit_price_krw and p.prices.benefit_price_krw < p.prices.sale_price_krw %}
+    <div class="benefit">혜택가 {{ '{:,}'.format(p.prices.benefit_price_krw) }}원 <span class="tiny" style="color:#9a3412">· 조건부(회원·쿠폰·카드 등)</span></div>
+    {% endif %}
+    <div class="ship">배송비 {{ '{:,}'.format(p.prices.shipping_fee_krw or 0) }}원 · <b>실총액 {{ '{:,}'.format(p.prices.effective_price_krw) }}원</b></div>
+    <div class="chips mt-1">
+      {% if p.flags.os_missing %}<span class="badge warn">프리도스(OS 미포함)</span>{% endif %}
+      {% if p.flags.barebone %}<span class="badge bad">베어본(RAM·SSD·OS 별도)</span>{% endif %}
+      {% if p.flags.has_options %}<span class="badge info">옵션 {{ p.flags.option_count }}개</span>{% endif %}
+      {% if p.flags.has_benefit_price %}<span class="badge warn">혜택가 조건부</span>{% endif %}
+    </div>
+    <div class="btn-row mt-1">
+      <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ p.category }}-{{ p.product_no }}">상세 스펙</a>
+      <a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ p.category }}-{{ p.product_no }}">옵션·총액 검증</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if d.cheaper or d.score_winner %}
+<div class="notice green mt-2">
+  {% if d.cheaper %}<b>실총액 최저:</b> {{ d.cheaper.name }} — {{ '{:,}'.format(d.cheaper.diff_krw) }}원 차이 (판매가+배송비, 혜택가 제외).{% endif %}
+  {% if d.score_winner %}<br><b>기본 용도({{ d.use_case_label }}) 점수 1순위:</b> {{ d.score_winner.name }} ({{ d.score_winner.score }}점).{% endif %}
+</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+
+<h2>스펙 차이</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th style="width:26%">항목</th><th>A · {{ d.a.name_ko[:28] }}</th><th>B · {{ d.b.name_ko[:28] }}</th><th>더 나은 쪽</th></tr></thead>
+    <tbody>
+      {% for r in d.diffs %}
+      <tr>
+        <td><b>{{ r.label }}</b>{% if r.unit %} <span class="tiny muted">({{ r.unit }})</span>{% endif %}</td>
+        <td class="{% if r.best_index == 0 %}best{% endif %}">
+          {% if r.display[0] is not none %}{{ r.display[0] }}{% else %}<span class="spec-null">확인 불가 — {{ r.missing_reasons[0] }}</span>{% endif %}
+        </td>
+        <td class="{% if r.best_index == 1 %}best{% endif %}">
+          {% if r.display[1] is not none %}{{ r.display[1] }}{% else %}<span class="spec-null">확인 불가 — {{ r.missing_reasons[1] }}</span>{% endif %}
+        </td>
+        <td>{% if r.best_index == 0 %}<span class="badge ok">A</span>{% elif r.best_index == 1 %}<span class="badge ok">B</span>{% else %}<span class="muted small">—</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if d.same %}
+<details class="mt-1"><summary>두 상품이 같은 스펙 항목 ({{ d.same|length }})</summary>
+  <div class="chips mt-1">{% for r in d.same %}<span class="chip">{{ r.label }} {{ r.display[0] if r.display[0] is not none else '확인 불가' }}</span>{% endfor %}</div>
+</details>
+{% endif %}
+<div class="tiny muted mt-1">'더 나은 쪽'은 판매 페이지에 표기된 값 기준이며, 값이 없는 항목은 '확인 불가'로 둡니다. 추정하지 않습니다.</div>
+
+<h2>함정·옵션 검증</h2>
+<div class="grid grid-2">
+  {% for p, v, label in [(d.a, d.va, 'A'), (d.b, d.vb, 'B')] %}
+  <div class="card">
+    <div class="section-head">
+      <b><span class="chip b">{{ label }}</span> {{ p.name_ko[:42] }}</b>
+      <span class="badge {{ {'ok':'ok','caution':'warn','trap_likely':'bad'}.get(v.verdict,'gray') }}">{{ {'ok':'함정 없음','caution':'주의','trap_likely':'함정 있음'}.get(v.verdict, v.verdict) }}</span>
+    </div>
+    <div class="small muted mt-1">{{ v.verdict_summary }}</div>
+    <div class="chips mt-1">
+      <span class="chip b">실총액 {{ '{:,}'.format(v.totals.unconditional_total_krw) if v.totals.unconditional_total_krw is not none else '확인 불가' }}원</span>
+      <span class="chip">옵션 {{ p.options|length }}개</span>
+      {% if v.totals.conditional_benefit_total_krw is not none %}<span class="chip a">조건부 혜택가 포함 {{ '{:,}'.format(v.totals.conditional_benefit_total_krw) }}원</span>{% endif %}
+    </div>
+    {% if v.findings %}
+    <ul class="small mt-1" style="padding-left:18px">
+      {% for f in v.findings %}
+      <li><b>{{ f.title }}</b>{% if f.amount_krw %} (+{{ '{:,}'.format(f.amount_krw) }}원){% endif %} <span class="muted">— {{ f.detail }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="small muted mt-1">발견된 함정 없음.</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% if d.cmp.scores %}
+<h2>용도별 점수 <span class="muted small" style="font-weight:500">· {{ d.use_case_label }}</span></h2>
+<div class="grid grid-2">
+  {% for s in d.cmp.scores %}
+  <div class="card">
+    <div class="section-head"><b>{{ s.name[:48] }}</b><span class="score">{{ s.score }}</span></div>
+    <div class="small muted">{{ s.reasons|join(' · ') }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+<h2>자주 묻는 질문</h2>
+<div class="faq">
+  {% for f in d.faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="btn-row mt-3">
+  <a class="btn btn-primary btn-sm" href="{{ base }}/compare?ids={{ d.a.category }}-{{ d.a.product_no }}&amp;ids={{ d.b.category }}-{{ d.b.product_no }}">비교표 도구에서 더 자세히</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/c/{{ d.a.category }}">{{ cat.name_ko }} 카테고리 전체</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/vs">{{ '다른 1:1 비교 보기' }}</a>
+</div>
+
+{% if d.related_pairs %}
+<h2>같은 카테고리 다른 비교</h2>
+<div class="grid grid-2">
+  {% for x in d.related_pairs %}
+  <a class="cat-card" href="{{ base }}/vs/{{ x.slug }}">
+    <b>{{ x.a.name_ko }} vs {{ x.b.name_ko }}</b>
+    <span>{{ x.reason }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

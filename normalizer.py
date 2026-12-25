@@ -1239,6 +1239,229 @@ def parse_tablet(title: str, kw: str) -> dict[str, Any]:
     return {"specs": sp, "notes": notes}
 
 
+def _parse_video_output(text: str) -> str | None:
+    """'8K/60Hz', '4K (3,840 x 2,160@30Hz)', 'HDMI 8K30', '4K 60Hz' 등에서 최대 영상 출력을 읽는다."""
+    t = text or ""
+    rank = {"4K": 4, "8K": 8}
+    best: tuple[str, int | None, bool] | None = None
+    for m in re.finditer(r"(8K|4K)", t, re.I):
+        res = m.group(1).upper()
+        window = t[m.end():m.end() + 60]
+        hz = None
+        hm = re.search(r"(?:@\s*|[,/(\s]x?\s*)(\d{2,3})\s*Hz", window, re.I)
+        if hm:
+            hz = int(hm.group(1))
+        else:
+            hm2 = re.search(r"(\d{2,3})\s*Hz", window[:30], re.I)
+            if hm2:
+                hz = int(hm2.group(1))
+            else:
+                cm = re.match(r"\s*[/(]?\s*(\d{2,3})(?!\d)", window)
+                if cm:
+                    hz = int(cm.group(1))
+        if hz is not None and not (20 <= hz <= 240):
+            hz = None
+        dual = bool(re.search(r"듀얼|dual", t[max(0, m.start() - 12): m.end() + 20], re.I))
+        if best is None or rank[res] > rank[best[0]] or (res == best[0] and (hz or 0) > (best[1] or 0)):
+            best = (res, hz, dual)
+    if best is None:
+        return None
+    res, hz, dual = best
+    label = f"{res}@{hz}Hz" if hz else res
+    return ("듀얼 " + label) if dual and hz else label
+
+
+def parse_cable(title: str, kw: str) -> dict[str, Any]:
+    """USB-C 케이블: 커넥터·최대 출력(W)·전류(A)·데이터(Gbps)·영상·길이·E-Marker·특징."""
+    text = f"{title} {kw}"
+    sp: dict[str, Any] = {}
+    notes: dict[str, str] = {}
+    low = text.lower()
+
+    connector = None
+    if re.search(r"c\s*to\s*c|c타입\s*to\s*c타입|c타입to ?c타입|type-?c to type-?c|usb-?c to usb-?c|usb-?c-?usb-?c|cm-?cm|c타입\s*-\s*c", low):
+        connector = "USB-C to USB-C"
+    elif re.search(r"cm-?cf|c to a|c타입\s*to\s*a|usb-?c to usb-?a", low):
+        connector = "USB-C to USB-A"
+    sp["connector"] = connector
+
+    powers = [int(x) for x in re.findall(r"(\d{2,3})\s*W\b", text, re.I)]
+    powers = [p for p in powers if 15 <= p <= 300]
+    sp["max_power_w"] = max(powers) if powers else None
+
+    amps = [float(x) for x in re.findall(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*A\b", text)]
+    amps = [a for a in amps if 1 <= a <= 10]
+    sp["max_current_a"] = max(amps) if amps else None
+
+    gbps = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*Gbps", text, re.I)]
+    if gbps:
+        rate: float | None = max(gbps)
+    else:
+        mbps = [float(x) for x in re.findall(r"(\d+)\s*Mbps", text, re.I)]
+        rate = round(max(mbps) / 1000.0, 2) if mbps else None
+    sp["data_rate_gbps"] = rate
+
+    sp["video_output"] = _parse_video_output(text)
+
+    length: float | None = None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*m\b", title, re.I)
+    if m and 0.05 <= float(m.group(1)) <= 10:
+        length = float(m.group(1))
+    if length is None:
+        m = re.search(r"(?:형태\s*)?길이\s*[:：]?\s*(\d+(?:\.\d+)?)\s*m\b", text, re.I)
+        if m:
+            length = float(m.group(1))
+    if length is None:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*cm\b", text, re.I)
+        if m:
+            length = round(float(m.group(1)) / 100.0, 2)
+    if length is None:
+        m = re.search(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*[mM](?=\s*(?:/|$))", kw)
+        if m and 0.05 <= float(m.group(1)) <= 10:
+            length = float(m.group(1))
+    sp["length_m"] = (int(length) if length is not None and float(length).is_integer() else length)
+
+    sp["e_marker"] = True if re.search(r"E-?Marker|이마커|이-?마커", text, re.I) else None
+
+    feats: list[str] = []
+    if re.search(r"꺾임|ㄱ자|ㄱ형|90도", text):
+        feats.append("꺾임(90도)")
+    if re.search(r"전력표시|디지털\s*디스플레이|PD LCD|LCD", text, re.I):
+        feats.append("전력 표시(LED/LCD)")
+    elif re.search(r"\bLED\b", text):
+        feats.append("LED")
+    if re.search(r"편조|패브릭|브레이드|braided", text, re.I):
+        feats.append("패브릭·편조")
+    if re.search(r"아머드|armored", text, re.I):
+        feats.append("아머드")
+    if re.search(r"2in1|2 in 1", text, re.I):
+        feats.append("2in1")
+    if re.search(r"PPS", text):
+        feats.append("PPS")
+    if re.search(r"플랫", text):
+        feats.append("플랫")
+    if re.search(r"메탈", text):
+        feats.append("메탈")
+    if re.search(r"과전류\s*차단", text):
+        feats.append("과전류 차단")
+    sp["feature"] = "·".join(dict.fromkeys(feats)) or None
+    return {"specs": sp, "notes": notes}
+
+
+def _hub_title_ports_total(title: str, text: str) -> int | None:
+    m = re.search(r"/(\d+)\s*포트(?:/|\)|\]|\s|$)", title)
+    if not m:
+        m = re.search(r"USB(?:허브|멀티허브|도킹스테이션)[^0-9]{0,10}(\d+)\s*포트", title)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"(\d+)\s*[- ]?in[- ]?1", title, re.I)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"(\d+)\s*[- ]?in[- ]?1", text, re.I)
+    if m:
+        return int(m.group(1))
+    m = re.search(r"(\d+)\s*포트", text)
+    return int(m.group(1)) if m else None
+
+
+def _hub_usb_a_ports(text: str, ports_total: int | None) -> int | None:
+    patterns = [
+        r"USB[\s-]?A[^/]{0,25}?(?:×|X)\s*(\d+)",
+        r"USB-?A\s+\d(?:\.\d)?\s+(\d+)\s*포트",
+        r"(?<![A-Za-z])A\s*\(\s*(\d+)\s*포트",
+        r"A포트\s*(\d+)\s*개",
+        r"USB\s*(?:A타입\s*)?(?:확장\s*[-–]\s*)?(?:\d(?:\.\d)?\s+)?(\d+)\s*포트",
+        r"USB\s*\d(?:\.\d)?\s*(\d+)\s*P\b",
+    ]
+    for pat in patterns:
+        vals = [int(x) for x in re.findall(pat, text, re.I)]
+        if vals:
+            # "USB 7포트"처럼 전체 포트 수를 반복 표기한 값이 섞이면 제외한다
+            if len(vals) >= 2 and ports_total in vals:
+                filtered = [v for v in vals if v != ports_total]
+                if filtered:
+                    vals = filtered
+            if len(vals) == 1 and ports_total is not None and vals[0] == ports_total:
+                return None  # 총 포트 수 표기만 있고 USB-A 개수인지 구분 불가
+            return sum(vals)
+    return None
+
+
+def _hub_usb_c_ports(text: str) -> int | None:
+    patterns = [
+        r"USB-?C[^/]{0,25}?(?:×|X)\s*(\d+)",
+        r"USB-?C\s*\(\s*(\d+)\s*포트",
+        r"USB3\.\d-C\s*\(\s*(\d+)\s*포트",
+        r"USB-?C\s+\d(?:\.\d)?\s+(\d+)\s*포트",
+        r"USB-?C\s+(\d+)\s*포트",
+        r"USB\s*C\s+(\d+)\s*P\b",
+        r"C포트\s*(\d+)\s*개",
+        r"C타입\s*(\d+)\s*포트",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text, re.I)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def parse_hub(title: str, kw: str) -> dict[str, Any]:
+    """USB-C 멀티허브·도킹스테이션: 유형·포트 수·HDMI·LAN·카드리더·PD·영상·USB 속도·전원 방식."""
+    text = f"{title} {kw}"
+    sp: dict[str, Any] = {}
+    notes: dict[str, str] = {}
+
+    sp["hub_type"] = "도킹스테이션" if re.search(r"도킹스테이션|도킹/|/도킹|DOCK\b", title, re.I) else "멀티허브"
+    sp["ports_total"] = _hub_title_ports_total(title, text)
+    sp["usb_a_ports"] = _hub_usb_a_ports(text, sp["ports_total"])
+    sp["usb_c_ports"] = _hub_usb_c_ports(text)
+
+    hdmi = None
+    m = re.search(r"HDMI\s*V?[\d.]*\s*\(\s*[x×]\s*(\d+)\s*\)", text, re.I)
+    if not m:
+        m = re.search(r"HDMI[^/]{0,12}?(?:×|X)\s*(\d+)P?", text, re.I)
+    if not m:
+        m = re.search(r"HDMI\s+(\d+)\s*포트", text, re.I)
+    if m:
+        hdmi = int(m.group(1))
+    elif re.search(r"HDMI", text, re.I):
+        hdmi = 1
+    sp["hdmi_ports"] = hdmi
+
+    sp["ethernet"] = bool(re.search(
+        r"RJ-?45|이더넷|기가비트\s*(?:이더넷|LAN|랜)|기가랜|Gigabit\s*(?:Ethernet|LAN)|1000\s*기가랜|랜\s*포트|LAN\s*포트|유선\s*LAN|HDMI-?1G\b",
+        text, re.I))
+    sp["card_reader"] = bool(re.search(
+        r"Micro\s*SD|MicroSD|MICRO-?SD|마이크로\s*SD|SD\s*카드|SD\s*/\s*Micro|SD\s*슬롯|카드리더", text, re.I))
+
+    pds: list[int] = []
+    for pat in [r"PD[^/]{0,25}?(\d{2,3})\s*W", r"최대\s*(\d{2,3})\s*W\s*(?:전력지원|입력|충전)",
+                r"충전\s*[:：]?\s*최대\s*(\d{2,3})\s*W", r"(\d{2,3})\s*W\s*PD"]:
+        pds += [int(x) for x in re.findall(pat, text, re.I)]
+    pds = [x for x in pds if 15 <= x <= 240]
+    sp["pd_input_w"] = max(pds) if pds else None
+
+    sp["max_video"] = _parse_video_output(text)
+
+    rates = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*Gbps", text, re.I)]
+    sp["data_rate_gbps"] = max(rates) if rates else None
+
+    pm = None
+    m = re.search(r"\[(유·무전원|무전원|유전원)", title)
+    if m:
+        pm = m.group(1)
+    elif re.search(r"유·무전원", text):
+        pm = "유·무전원"
+    elif re.search(r"유전원", text):
+        pm = "유전원"
+    elif re.search(r"무전원", text):
+        pm = "무전원"
+    sp["power_mode"] = pm
+    if pm == "무전원" and re.search(r"유전원", kw) and not re.search(r"유·무전원", kw):
+        notes["power_mode"] = "상품명 표기 '무전원' vs 스펙 키워드 '유전원' — 상품명 우선 기록"
+    return {"specs": sp, "notes": notes}
+
+
 PARSERS = {
     "laptop": parse_laptop,
     "monitor": parse_monitor,
@@ -1250,6 +1473,8 @@ PARSERS = {
     "charger": parse_charger,
     "headset": parse_headset,
     "tablet": parse_tablet,
+    "cable": parse_cable,
+    "hub": parse_hub,
 }
 
 

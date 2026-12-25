@@ -517,6 +517,21 @@ def evaluate_constraints(p: dict[str, Any], params: dict[str, Any], *, allow_unk
                 unknown(key, "ports_total", p["null_reasons"].get("ports_total", "포트 수 미표기"))
             elif v < value:
                 fail(key, value, v, f"포트 {v}개 < 최소 {value}개")
+        elif key in ("min_power_w", "min_data_rate_gbps", "min_hub_pd_w", "min_hdmi_ports"):
+            fld = {"min_power_w": "max_power_w", "min_data_rate_gbps": "data_rate_gbps",
+                   "min_hub_pd_w": "pd_input_w", "min_hdmi_ports": "hdmi_ports"}[key]
+            v = p["specs"].get(fld)
+            if v is None:
+                unknown(key, fld, p["null_reasons"].get(fld, f"{spec_label(cat, fld)} 미표기"))
+            elif v < value:
+                fail(key, value, v, f"{spec_label(cat, fld)} {v} < 최소 {value}")
+        elif key in ("require_e_marker", "require_ethernet"):
+            fld = "e_marker" if key == "require_e_marker" else "ethernet"
+            v = p["specs"].get(fld)
+            if v is None:
+                unknown(key, fld, p["null_reasons"].get(fld, f"{spec_label(cat, fld)} 표기 없음"))
+            elif value is True and v is not True:
+                fail(key, True, v, f"{spec_label(cat, fld)} 미표기/미지원")
         elif key == "require_powerbank":
             dt = p["specs"].get("device_type")
             want = "보조배터리" if value else "충전기"
@@ -1061,6 +1076,107 @@ def _score_tablet(p: dict[str, Any], values: dict[str, float]) -> dict[str, tupl
     }
 
 
+def _score_cable(p: dict[str, Any], values: dict[str, float]) -> dict[str, tuple[float, str]]:
+    sp = p["specs"]
+    w = sp.get("max_power_w")
+    power = 45.0 if w is None else clamp(15 + 36 * math.log10(max(1.0, w / 10)))
+    rate = sp.get("data_rate_gbps")
+    if rate is None:
+        data = 45.0
+        dnote = "데이터 속도 미표기(중립 45)"
+    else:
+        if rate < 1:
+            data = 35.0
+        elif rate < 5:
+            data = 55.0
+        elif rate < 10:
+            data = 68.0
+        elif rate < 20:
+            data = 78.0
+        elif rate < 40:
+            data = 88.0
+        elif rate < 80:
+            data = 95.0
+        else:
+            data = 100.0
+        dnote = f"데이터 {rate:g}Gbps"
+    vo = sp.get("video_output") or ""
+    if "8K" in vo:
+        data = clamp(data + 10)
+        dnote += f" · 영상 {vo}"
+    elif "4K" in vo:
+        data = clamp(data + 7)
+        dnote += f" · 영상 {vo}"
+    feats = 45.0
+    fparts = []
+    if sp.get("e_marker") is True:
+        feats += 18
+        fparts.append("E-Marker")
+    if sp.get("feature"):
+        feats += 15
+        fparts.append(sp["feature"])
+    lm = sp.get("length_m")
+    if lm is not None:
+        fparts.append(f"{lm:g}m")
+    amp = sp.get("max_current_a")
+    return {
+        "value": (values["value"], ""),
+        "power": (clamp(power), f"최대 {w if w is not None else '?'}W · " + (f"{amp:g}A" if amp is not None else "전류 미표기")),
+        "data": (clamp(data), dnote),
+        "features": (clamp(feats), " · ".join(fparts) or "특징 미표기"),
+    }
+
+
+def _score_hub(p: dict[str, Any], values: dict[str, float]) -> dict[str, tuple[float, str]]:
+    sp = p["specs"]
+    pts = sp.get("ports_total")
+    ports = 45.0 if pts is None else clamp(25 + 8 * pts)
+    mv = sp.get("max_video")
+    if not mv:
+        video = 45.0
+    elif "8K" in mv:
+        video = clamp(95 + (5 if ("@60" in mv or "@120" in mv) else 0))
+    elif "4K" in mv:
+        video = clamp(72 + (8 if ("@60" in mv or "@120" in mv) else 0) + (5 if "듀얼" in mv else 0))
+    else:
+        video = 50.0
+    conn = 25.0
+    cparts = []
+    if sp.get("ethernet"):
+        conn += 30
+        cparts.append("유선 LAN")
+    if sp.get("card_reader"):
+        conn += 15
+        cparts.append("SD 리더")
+    if sp.get("hdmi_ports"):
+        conn += 12 * min(sp["hdmi_ports"], 2)
+        cparts.append(f"HDMI {sp['hdmi_ports']}개")
+    if sp.get("usb_a_ports"):
+        conn += 6
+        cparts.append(f"USB-A {sp['usb_a_ports']}개")
+    pdw = sp.get("pd_input_w")
+    power = 45.0 if pdw is None else clamp(20 + 0.8 * pdw)
+    feat = 40.0
+    rate = sp.get("data_rate_gbps")
+    if rate is not None:
+        feat += 25 if rate >= 10 else 15 if rate >= 5 else 5
+    if sp.get("power_mode") == "유·무전원":
+        feat += 15
+    if pdw:
+        feat += 5
+    feat = clamp(feat)
+    portability = clamp(100 - max(0, (pts or 5) - 4) * 6 - (15 if sp.get("power_mode") == "유전원" else 0))
+    return {
+        "value": (values["value"], ""),
+        "ports": (clamp(ports), f"총 {pts if pts is not None else '?'}포트" + (f" · USB-A {sp['usb_a_ports']}" if sp.get("usb_a_ports") is not None else "") + (f" · USB-C {sp['usb_c_ports']}" if sp.get("usb_c_ports") is not None else "")),
+        "video": (clamp(video), f"영상 {mv or '미표기'}"),
+        "connectivity": (clamp(conn), " · ".join(cparts) or "확장 포트 미표기"),
+        "power": (clamp(power), f"PD 패스스루 {pdw if pdw is not None else '?'}W"),
+        "features": (clamp(feat), f"USB {rate if rate is not None else '?'}Gbps · {sp.get('power_mode') or '전원 방식 미표기'}"),
+        "portability": (portability, f"{pts if pts is not None else '?'}포트 · {sp.get('power_mode') or '?'}"),
+    }
+
+
 _SCORERS = {
     "laptop": _score_laptop,
     "monitor": _score_monitor,
@@ -1072,6 +1188,8 @@ _SCORERS = {
     "charger": _score_charger,
     "headset": _score_headset,
     "tablet": _score_tablet,
+    "cable": _score_cable,
+    "hub": _score_hub,
 }
 
 
@@ -1104,7 +1222,7 @@ def score_product(p: dict[str, Any], use_case: str, catalog: Catalog, *, budget_
         "coverage": "커버리지", "completeness": "구성 완성도(OS·RAM·SSD)", "feel": "타건감",
         "quiet": "저소음", "comfort": "편안함", "precision": "정밀도(DPI)", "suction": "흡입력",
         "runtime": "사용시간", "lightness": "가벼움", "power": "출력", "ports": "포트 수",
-        "sound": "사운드", "mic": "마이크",
+        "sound": "사운드", "mic": "마이크", "data": "데이터·영상", "video": "영상 출력",
     }
     reasons = []
     for dim, b in ranked[:3]:

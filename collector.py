@@ -1,7 +1,7 @@
 """AI Mall MVP — 실데이터 수집기 (컴퓨존 공개 상품 페이지).
 
 - 카테고리 목록(추천순 상위)에서 후보를 확인하고, `data/selection.json` 에 큐레이션한
-  실제 상품번호 139개(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿)의
+  실제 상품번호 180개(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브)의
   공개 상세 페이지에서 상품명·정규 스펙 키워드·가격(판매가/혜택가/정가/배송비)·옵션 목록을 수집한다.
 - 허위 가격·스펙을 만들지 않는다. 보이지 않는 값은 normalizer 가 null_reason 으로 남긴다.
 - 수집 시각(KSI ISO 8601), 원문 SHA-256, 원문 URL 을 모든 레코드에 기록한다.
@@ -27,6 +27,7 @@ from typing import Any
 
 import requests
 from bs4 import BeautifulSoup
+from urllib.parse import quote
 
 from config import DATA_DIR, COLLECTION_LOG_PATH, PRODUCTS_PATH, RAW_RECORDS_PATH
 from normalizer import clean_name, normalize_record
@@ -57,8 +58,45 @@ def _to_int(text: Any) -> int | None:
 # ---------------------------------------------------------------------------
 # 목록(추천순) 수집 — 선택 상품의 카테고리 내 순위와 목록 표기를 함께 남긴다.
 # ---------------------------------------------------------------------------
+def fetch_search_listing(query: str, session: requests.Session, pages: int = 1) -> list[dict[str, Any]]:
+    """컴퓨존 검색(search_list.php AJAX) 결과를 목록으로 수집한다 — 케이블·허브처럼
+    카테고리 DivNo 필터가 맞지 않는 품목에 사용한다."""
+    out: list[dict[str, Any]] = []
+    for page in range(1, pages + 1):
+        params = {
+            "actype": "list", "SearchType": "", "SearchText": query, "PreOrder": "recommand",
+            "PageCount": "60", "StartNum": str((page - 1) * 60), "PageNum": str(page), "ListType": "",
+            "BigDivNo": "", "MediumDivNo": "", "DivNo": "", "MinPrice": "", "MaxPrice": "",
+            "WhereQueryr": "", "MidArray": "", "SearchBottom": "", "SchMakerNo": "", "SearchMaker": "",
+            "MakerOrder": "", "SearchPrdMaker": "", "stock_check_N": "", "evt_check": "",
+            "freight_check": "", "compuzone_delivery": "", "quick_pickup": "",
+        }
+        headers = {
+            "Referer": f"{BASE}/search/search.htm?SearchProductKey={quote(query)}",
+            "X-Requested-With": "XMLHttpRequest",
+        }
+        r = session.get(f"{BASE}/search/search_list.php", params=params, headers=headers, timeout=30)
+        r.raise_for_status()
+        s = BeautifulSoup(r.content.decode("euc-kr", errors="ignore"), "lxml")
+        for li in s.select("li.li-obj"):
+            pno = (li.get("id") or "").replace("li-pno-", "").strip()
+            a = li.select_one("a.prd_info_name") or li.select_one(".prd_info_name")
+            pr = li.select_one(".prd_price")
+            if pno and pno not in {x["product_no"] for x in out}:
+                out.append({
+                    "product_no": pno,
+                    "list_rank": len(out) + 1,
+                    "list_name": _clean(a.get_text(" ", strip=True)) if a else "",
+                    "list_price_text": _clean(pr.get_text(" ", strip=True)) if pr else "",
+                })
+        time.sleep(0.3)
+    return out
+
+
 def fetch_category_listing(cat: str, session: requests.Session, pages: int = 2) -> list[dict[str, Any]]:
     meta = CATEGORIES[cat]["compuzone"]
+    if meta.get("search"):
+        return fetch_search_listing(meta["search"], session, pages=1)
     big, med = meta["big"], meta["medium"]
     out: list[dict[str, Any]] = []
     for page in range(1, pages + 1):
@@ -295,7 +333,8 @@ def load_selection() -> dict[str, list[str]]:
 def run_collect(only: list[str] | None = None, use_cache: bool = False,
                 delay: float = 0.35) -> dict[str, Any]:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    selection = load_selection()
+    full_selection = load_selection()
+    selection = full_selection
     if only:
         selection = {k: v for k, v in selection.items() if k in only}
 
@@ -346,7 +385,7 @@ def run_collect(only: list[str] | None = None, use_cache: bool = False,
     })
     RAW_RECORDS_PATH.write_text(json.dumps(raw_doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    products = build_products(raw_doc, selection)
+    products = build_products(raw_doc, full_selection)
     PRODUCTS_PATH.write_text(json.dumps(products, ensure_ascii=False, indent=1), encoding="utf-8")
 
     log = {
@@ -357,7 +396,7 @@ def run_collect(only: list[str] | None = None, use_cache: bool = False,
             cat: {
                 "selected": len(pnos),
                 "collected": sum(1 for p in pnos if p in raw_records),
-            } for cat, pnos in load_selection().items()
+            } for cat, pnos in full_selection.items()
         },
         "total_products": len(products["products"]),
         "missing_field_counts": _missing_counts(products["products"]),
@@ -395,7 +434,7 @@ def build_products(raw_doc: dict[str, Any], selection: dict[str, list[str]]) -> 
         "schema_version": "1.0",
         "name": "AI Mall",
         "description": (
-            "한국 소비자 전자제품(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿)의 "
+            "한국 소비자 전자제품(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브)의 "
             "공개 판매 페이지 실측 가격·스펙·옵션 정규화 카탈로그. 확인 불가 스펙은 null_reason 으로 표기."
         ),
         "generated_at": generated_at,

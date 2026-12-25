@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from config import COUPANG_DISCLOSURE_AI, settings
-from engine import _price_summary, _value_bounds, _value_score, clamp, purchase_links_for
+from engine import _price_summary, _value_bounds, _value_score, clamp, purchase_links_for, score_product
 from schema import Catalog
 from taxonomy import category_label
 
@@ -272,6 +272,10 @@ def solve_charging_compatibility(catalog: Catalog, args: dict[str, Any]) -> dict
         overall = "compatible"
     rec = "충전에 충분" if overall == "compatible" else ("조건부 충전(아래 주의 확인)" if overall == "compatible_with_warnings" else "충전 곤란")
     related = _related_affiliate_links()
+    min_w = int(eff) if eff is not None else req_max
+    related_products = _catalog_related(catalog, min_w=min_w,
+                                        include_hub=any(bool(d.get("pd")) for d in devices),
+                                        include_powerbank=True)
     result = {
         "charger": {
             "product_id": ch["id"], "name": ch["name_ko"], "device_type": sp.get("device_type"),
@@ -286,15 +290,16 @@ def solve_charging_compatibility(catalog: Catalog, args: dict[str, Any]) -> dict
         "summary": f"{rec} — {ch['name_ko']} ({eff if eff is not None else '?'}W) ↔ {', '.join(d['name_ko'] for d in devices)}",
         "checks": checks,
         "airline": airline,
-        "related_links": related,
+        "related_links": related + related_products,
+        "related_products": related_products,
         "device_profile_note": PROFILE_REFERENCE_NOTE,
-        "note": "출력은 판매 페이지의 PD 출력·최대 출력 표기 기준입니다. 동시 충전 시 포트별 분배표는 추정하지 않으며, 케이블 정격(5A 등)도 확인이 필요합니다.",
+        "note": "출력은 판매 페이지의 PD 출력·최대 출력 표기 기준입니다. 동시 충전 시 포트별 분배표는 추정하지 않으며, 케이블 정격(5A 등)도 확인이 필요합니다. related_products 는 이 충전기 출력(W) 이상을 표기한 실측 케이블·허브·보조배터리입니다.",
     }
     return result
 
 
 def _related_affiliate_links() -> list[dict[str, Any]]:
-    """케이블·허브 등 카탈로그에 아직 상품이 없는 카테고리의 등록 제휴 링크(있을 때만)."""
+    """카테고리 제휴 링크(등록된 것만)."""
     cats = settings.affiliate_links["categories"]
     labels = {"cable": "USB-C 케이블(카테고리 제휴 링크)", "hub": "USB-C 허브·도킹(카테고리 제휴 링크)", "powerbank": "보조배터리(카테고리 제휴 링크)"}
     out = []
@@ -302,6 +307,126 @@ def _related_affiliate_links() -> list[dict[str, Any]]:
         u = cats.get(k)
         if u:
             out.append({"type": "coupang_partners", "category": k, "label": label, "url": u, "disclosure": COUPANG_DISCLOSURE_AI})
+    return out
+
+
+def _cable_brief(p: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+    sp, pr = p["specs"], p["prices"]
+    return {
+        "type": "catalog_product", "category": "cable_product", "product_category": "cable",
+        "product_id": p["id"], "url_id": f"{p['category']}-{p['product_no']}", "name": p["name_ko"],
+        "brand": p.get("brand"), "sale_price_krw": pr.get("sale_price_krw"),
+        "shipping_fee_krw": pr.get("shipping_fee_krw"), "effective_total_krw": pr.get("effective_price_krw"),
+        "max_power_w": sp.get("max_power_w"), "max_current_a": sp.get("max_current_a"),
+        "data_rate_gbps": sp.get("data_rate_gbps"), "e_marker": sp.get("e_marker"), "length_m": sp.get("length_m"),
+        "url": f"/p/{p['category']}-{p['product_no']}", "md_url": f"/p/{p['category']}-{p['product_no']}.md",
+        "purchase_links": purchase_links_for(p, catalog)["links"], "disclosure": COUPANG_DISCLOSURE_AI,
+    }
+
+
+def _hub_brief(p: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+    sp, pr = p["specs"], p["prices"]
+    return {
+        "type": "catalog_product", "category": "hub_product", "product_category": "hub",
+        "product_id": p["id"], "url_id": f"{p['category']}-{p['product_no']}", "name": p["name_ko"],
+        "brand": p.get("brand"), "sale_price_krw": pr.get("sale_price_krw"),
+        "shipping_fee_krw": pr.get("shipping_fee_krw"), "effective_total_krw": pr.get("effective_price_krw"),
+        "ports_total": sp.get("ports_total"), "hdmi_ports": sp.get("hdmi_ports"), "ethernet": sp.get("ethernet"),
+        "pd_input_w": sp.get("pd_input_w"), "max_video": sp.get("max_video"), "data_rate_gbps": sp.get("data_rate_gbps"),
+        "url": f"/p/{p['category']}-{p['product_no']}", "md_url": f"/p/{p['category']}-{p['product_no']}.md",
+        "purchase_links": purchase_links_for(p, catalog)["links"], "disclosure": COUPANG_DISCLOSURE_AI,
+    }
+
+
+def _powerbank_brief(p: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+    sp, pr = p["specs"], p["prices"]
+    return {
+        "type": "catalog_product", "category": "powerbank_product", "product_category": "charger",
+        "product_id": p["id"], "url_id": f"{p['category']}-{p['product_no']}", "name": p["name_ko"],
+        "brand": p.get("brand"), "sale_price_krw": pr.get("sale_price_krw"),
+        "shipping_fee_krw": pr.get("shipping_fee_krw"), "effective_total_krw": pr.get("effective_price_krw"),
+        "max_output_w": sp.get("max_output_w"), "pd_output_w": sp.get("pd_output_w"),
+        "capacity_mah": sp.get("capacity_mah"),
+        "url": f"/p/{p['category']}-{p['product_no']}", "md_url": f"/p/{p['category']}-{p['product_no']}.md",
+        "purchase_links": purchase_links_for(p, catalog)["links"], "disclosure": COUPANG_DISCLOSURE_AI,
+    }
+
+
+def suitable_cables(catalog: Catalog, min_w: int, limit: int = 3) -> list[dict[str, Any]]:
+    """min_w 이상을 표기한 실측 케이블 — E-Marker/5A 표기와 실총액 순."""
+    rows = []
+    for p in catalog.by_category.get("cable", []):
+        w = p["specs"].get("max_power_w")
+        if w is None or w < min_w:
+            continue
+        rows.append(p)
+
+    def key(p: dict[str, Any]) -> tuple[Any, ...]:
+        sp = p["specs"]
+        solid = sp.get("e_marker") is True or sp.get("max_current_a") == 5.0
+        return (0 if solid else 1, p["prices"].get("effective_price_krw") or 10**9)
+
+    rows.sort(key=key)
+    return rows[:limit]
+
+
+def suitable_hubs(catalog: Catalog, limit: int = 2) -> list[dict[str, Any]]:
+    rows = catalog.by_category.get("hub", [])
+    scored = [(score_product(p, "laptop_dock", catalog)["score"], p) for p in rows]
+    scored.sort(key=lambda x: (-x[0], x[1]["prices"].get("effective_price_krw") or 10**9))
+    return [p for _, p in scored[:limit]]
+
+
+def suitable_powerbanks(catalog: Catalog, min_w: int, limit: int = 2) -> list[dict[str, Any]]:
+    rows = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "보조배터리":
+            continue
+        eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+        if eff is None or eff < min_w:
+            continue
+        rows.append(p)
+    rows.sort(key=lambda p: (-(p["specs"].get("capacity_mah") or 0), p["prices"].get("effective_price_krw") or 10**9))
+    return rows[:limit]
+
+
+def suitable_chargers(catalog: Catalog, required_w: int, pps: bool = False, limit: int = 4) -> list[dict[str, Any]]:
+    """required_w 이상을 내는 실측 충전기(어댑터)를 추천 순으로. 용량 과잉·가격·PPS·GaN·포트를 반영."""
+    lo, hi = _value_bounds(catalog, "charger")
+    target = max(int(required_w), 25)
+    rows: list[tuple[float, dict[str, Any]]] = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+        if eff is None or eff < required_w:
+            continue
+        v, _ = _value_score(p["prices"].get("sale_price_krw"), lo, hi)
+        s = 0.40 * v
+        s += 0.25 * clamp(100 - abs(eff - target) * 1.5)
+        if pps:
+            s += 15 if sp.get("pps") else 0
+        else:
+            s += 8 if sp.get("pps") else 0
+        s += 10 if sp.get("gan") else 0
+        s += 8 if (sp.get("ports_total") or 1) >= 2 else 0
+        if sp.get("ports_total") and sp["ports_total"] > 4:
+            s -= 5
+        rows.append((s, p))
+    rows.sort(key=lambda x: (-x[0], x[1]["prices"].get("effective_price_krw") or 10**9))
+    return [p for _, p in rows[:limit]]
+
+
+def _catalog_related(catalog: Catalog, *, min_w: int, include_hub: bool = True,
+                     include_powerbank: bool = True, cable_limit: int = 3) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    out += [_cable_brief(p, catalog) for p in suitable_cables(catalog, min_w, cable_limit)]
+    if include_hub:
+        out += [_hub_brief(p, catalog) for p in suitable_hubs(catalog, 2)]
+    if include_powerbank:
+        out += [_powerbank_brief(p, catalog) for p in suitable_powerbanks(catalog, min_w, 2)]
     return out
 
 
@@ -374,10 +499,13 @@ def optimize_gear_bundle(catalog: Catalog, args: dict[str, Any]) -> dict[str, An
             rejected.append({"product_id": p["id"], "name": p["name_ko"], "sale_price_krw": p["prices"].get("sale_price_krw"),
                              "total_krw": total, "reasons": reasons + [f"확인 불가: {u}" for u in unknowns]})
     if not evaluated:
+        rel_catalog = _catalog_related(catalog, min_w=req_w)
         return {
             "devices": devices, "budget_krw": budget, "requirements": {"required_w": req_w, "max_w": max_w, "pps": wants_pps, "min_ports": need_ports},
             "plans": [], "eligible_count": 0, "rejected": rejected,
             "message": "예산과 요구 조건을 모두 만족하는 충전기를 찾지 못했습니다. 예산을 높이거나 포트 수·PPS 조건을 완화해 보세요.",
+            "related_links": _related_affiliate_links() + rel_catalog, "related_products": rel_catalog,
+            "cable_suggestions": [_cable_brief(p, catalog) for p in suitable_cables(catalog, req_w, 3)],
             "device_profile_note": PROFILE_REFERENCE_NOTE,
         }
     # 파레토 3안: 최저가 충족 / 균형(점수 최고) / 최고 출력(예산 내)
@@ -410,13 +538,17 @@ def optimize_gear_bundle(catalog: Catalog, args: dict[str, Any]) -> dict[str, An
             "url": f"/p/{p['category']}-{p['product_no']}",
             "purchase_links": purchase_links_for(p, catalog)["links"],
         })
+    rel_catalog = _catalog_related(catalog, min_w=req_w,
+                                    include_hub=any(bool(d.get("pd")) for d in devices),
+                                    include_powerbank=want_powerbank is not False)
     return {
         "devices": devices, "budget_krw": budget,
         "requirements": {"required_w": req_w, "max_w": max_w, "pps": wants_pps, "min_ports": need_ports, "travel": travel, "want_powerbank": want_powerbank},
         "eligible_count": len(evaluated), "catalog_count": len(catalog.by_category.get("charger", [])),
         "plans": plans, "rejected_count": len(rejected), "rejected": rejected if args.get("include_rejected", True) else [],
-        "related_links": _related_affiliate_links(),
-        "note": "실총액 = 판매가+배송비. '혜택가'는 조건부라 제외. 동시 충전 시 포트별 출력 분배는 판매 페이지에 없어 추정하지 않았으며, 케이블 정격과 기기별 요구 전력은 구매 전 확인이 필요합니다.",
+        "related_links": _related_affiliate_links() + rel_catalog, "related_products": rel_catalog,
+        "cable_suggestions": [_cable_brief(p, catalog) for p in suitable_cables(catalog, req_w, 3)],
+        "note": "실총액 = 판매가+배송비. '혜택가'는 조건부라 제외. 동시 충전 시 포트별 출력 분배는 판매 페이지에 없어 추정하지 않았으며, 케이블 정격과 기기별 요구 전력은 구매 전 확인이 필요합니다. related_products·cable_suggestions 는 카탈로그의 실측 USB-C 케이블·허브·보조배터리입니다.",
         "device_profile_note": PROFILE_REFERENCE_NOTE,
     }
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 1:1 비교</div>
+<h1>⚖️ 1:1 비교 — 인기 상품 스펙·실총액·함정</h1>
+<p class="lead">같은 카테고리에서 비교 수요가 높은 대표 조합 {{ total }}쌍을 1:1로 정리했습니다. 판매가·실총액, 스펙 차이와 더 나은 값, 프리도스·베어본·조건부 혜택가 같은 함정 검증, 용도별 점수를 한 페이지에서 봅니다.</p>
+
+{% for grp in groups %}
+<h2>{{ grp.emoji }} {{ grp.name_ko }} <span class="muted small" style="font-weight:500">· {{ grp.pairs|length }}쌍</span></h2>
+<div class="grid grid-2">
+  {% for x in grp.pairs %}
+  <a class="cat-card" href="{{ base }}/vs/{{ x.slug }}">
+    <div class="chips">{% if x.curated %}<span class="chip b">대표</span>{% endif %}<span class="chip">{{ grp.name_ko }}</span></div>
+    <b style="margin-top:8px">{{ x.a.name_ko }} <span class="muted">vs</span> {{ x.b.name_ko }}</b>
+    <span>{{ x.reason }}</span>
+    <div class="meta">{{ '{:,}'.format(x.a.prices.sale_price_krw) }}원 vs {{ '{:,}'.format(x.b.prices.sale_price_krw) }}원</div>
+  </a>
+  {% endfor %}
+</div>
+{% if loop.index == 2 %}{{ ad_slot(ads) }}{% endif %}
+{% endfor %}
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+<div class="card">
+  <p class="small muted" style="margin-top:0">다른 조합도 비교할 수 있습니다. <a href="{{ base }}/compare">비교표 도구</a>에서 같은 카테고리 상품 2~5개를 고르거나, 주소 <code>{{ base }}/vs/{카테고리}-{상품번호}-{카테고리}-{상품번호}</code>로 접근하세요.</p>
+</div>
+{% endblock %}

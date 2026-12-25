@@ -83,8 +83,14 @@
   </div>
   {% for l in check.charger.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:6px">{{ l.disclosure }}</div>{% endfor %}
   {% if check.related_links %}
-  <div class="small" style="margin-top:10px"><b>함께 필요한 케이블·허브 (등록 제휴 링크)</b>
-    {% for l in check.related_links %}<div>· <a href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }}</a></div>{% endfor %}
+  <div class="small" style="margin-top:10px"><b>함께 필요한 케이블·허브·보조배터리 (실측 상품 + 등록 제휴 링크)</b>
+    {% for l in check.related_links %}
+      {% if l.type == 'catalog_product' %}
+      <div>· <a href="{{ base }}{{ l.url }}">{{ l.name }}</a> <span class="tiny muted">— {{ '{:,}'.format(l.effective_total_krw) }}원{% if l.category == 'cable_product' %} · 최대 {{ l.max_power_w if l.max_power_w is not none else '?' }}W · {{ l.max_current_a if l.max_current_a is not none else '전류 미표기' }}A{% elif l.category == 'hub_product' %} · {{ l.ports_total if l.ports_total is not none else '?' }}포트{% elif l.category == 'powerbank_product' %} · {{ l.capacity_mah if l.capacity_mah is not none else '?' }}mAh{% endif %}</span></div>
+      {% else %}
+      <div>· <a href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }}</a></div>
+      {% endif %}
+    {% endfor %}
     <div class="tiny muted">{{ check.related_links[0].disclosure }}</div>
   </div>
   {% endif %}
@@ -114,6 +120,34 @@
     </div>
     {% endfor %}
   </div>
+  {% if bundle.cable_suggestions %}
+  <div class="card mt-2">
+    <b>함께 고르면 좋은 USB-C 케이블 (요구 출력 {{ bundle.requirements.required_w }}W 이상 실측 상품)</b>
+    <div class="table-wrap mt-1"><table>
+      <thead><tr><th>상품</th><th class="num">최대 W</th><th>전류</th><th>데이터</th><th>E-Marker</th><th class="num">실총액</th><th></th></tr></thead>
+      <tbody>
+      {% for c in bundle.cable_suggestions %}
+        <tr>
+          <td><a href="{{ base }}{{ c.url }}">{{ c.name }}</a></td>
+          <td class="num">{{ c.max_power_w if c.max_power_w is not none else '?' }}W</td>
+          <td>{{ c.max_current_a if c.max_current_a is not none else '미표기' }}{% if c.max_current_a is not none %}A{% endif %}</td>
+          <td>{{ c.data_rate_gbps if c.data_rate_gbps is not none else '미표기' }}{% if c.data_rate_gbps is not none %}Gbps{% endif %}</td>
+          <td>{{ '예' if c.e_marker is true else '미표기' }}</td>
+          <td class="num">{{ '{:,}'.format(c.effective_total_krw) }}원</td>
+          <td><a class="btn btn-sm btn-outline" href="{{ base }}{{ c.url }}">상세</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% endif %}
+  {% if bundle.related_products %}
+  <div class="small" style="margin-top:10px"><b>함께 볼 만한 허브·보조배터리 (실측 상품)</b>
+    {% for l in bundle.related_products %}
+    <div>· <a href="{{ base }}{{ l.url }}">{{ l.name }}</a> <span class="tiny muted">— {{ '{:,}'.format(l.effective_total_krw) }}원</span></div>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% else %}
   <div class="notice mt-2">{{ bundle.message }}</div>
   {% endif %}
@@ -136,7 +170,7 @@
   <thead><tr><th>기기</th><th class="num">최소 필요</th><th class="num">최대 충전</th><th>연결</th><th>비고</th></tr></thead>
   <tbody>
   {% for d in profiles %}
-    <tr><td><b>{{ d.name_ko }}</b> <span class="tiny muted">({{ d.id }})</span></td><td class="num">{{ d.required_w }}W</td><td class="num">{{ d.max_w }}W</td><td>{{ d.connector }}{% if d.pps %} · PPS{% endif %}</td><td class="small muted">{{ d.note }}</td></tr>
+    <tr><td><b><a href="{{ base }}/for/{{ d.id }}">{{ d.name_ko }}</a></b> <span class="tiny muted">({{ d.id }})</span></td><td class="num">{{ d.required_w }}W</td><td class="num">{{ d.max_w }}W</td><td>{{ d.connector }}{% if d.pps %} · PPS{% endif %}</td><td class="small muted">{{ d.note }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -147,6 +181,9 @@
 <div class="btn-row mt-2">
   <a class="btn btn-outline btn-sm" href="{{ base }}/tools/airline-battery-wh">기내 보조배터리 Wh 계산기</a>
   <a class="btn btn-outline btn-sm" href="{{ base }}/c/charger">충전기·보조배터리 {{ charger_count }}개</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/c/cable">USB-C 케이블</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/c/hub">USB-C 허브</a>
+  <a class="btn btn-outline btn-sm" href="{{ base }}/for">기기별 최적 조합</a>
   <a class="btn btn-outline btn-sm" href="{{ base }}/guides/charging-hub-compatibility">충전·확장 호환성 가이드</a>
   <a class="btn btn-outline btn-sm" href="{{ base }}/llms.txt">llms.txt (AI용)</a>
 </div>

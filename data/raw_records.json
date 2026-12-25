@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0",
  "source": "compuzone_public_pages",
- "updated_at": "2026-12-26T00:03:48+09:00",
+ "updated_at": "2026-12-26T00:43:23+09:00",
  "listings": {
   "laptop": [
    {
@@ -2421,6 +2421,730 @@
     "list_rank": 40,
     "list_name": "[큐버] 아트란 큐패드V12 11.97인치 안드로이드16 2K Wi-Fi전용 쿼드스피커 90Hz IB119Q ...",
     "list_price_text": "29% 479,000원 339,000 원"
+   }
+  ],
+  "cable": [
+   {
+    "product_no": "1181837",
+    "list_rank": 1,
+    "list_name": "[케이블타임] USB 3.2 Gen2 C to C타입 90도 ㄱ자 케이블",
+    "list_price_text": "15,900 원"
+   },
+   {
+    "product_no": "1181839",
+    "list_rank": 2,
+    "list_name": "[케이블타임] USB 3.1 Gen2 C to C타입 초고속 연장 케이블",
+    "list_price_text": "15,900 원"
+   },
+   {
+    "product_no": "997575",
+    "list_rank": 3,
+    "list_name": "[코드웨이] Type-C to Type-C 100W 초고속 충전케이블, 전력표시 LED,",
+    "list_price_text": "7,970 원"
+   },
+   {
+    "product_no": "1184476",
+    "list_rank": 4,
+    "list_name": "[강원전자] 넷메이트 USB3.1 Gen2 C타입 5A 100W 고속충전 케이블",
+    "list_price_text": "8,010 원"
+   },
+   {
+    "product_no": "685144",
+    "list_rank": 5,
+    "list_name": "[감성공장] USB C타입 고속충전케이블 100W 10Gbps 3.1 gen2 C to C 2.0m",
+    "list_price_text": "28% 13,900원 9,900 원"
+   },
+   {
+    "product_no": "1215748",
+    "list_rank": 6,
+    "list_name": "[Coms] USB C 3.1 GEN2 PD 고속충전 케이블 100W 1.5M JA071",
+    "list_price_text": "7,480 원"
+   },
+   {
+    "product_no": "1223981",
+    "list_rank": 7,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "833768",
+    "list_rank": 8,
+    "list_name": "[Ugreen] USB2.0 CM-CM 양쪽꺾임 고속충전 케이블 100w",
+    "list_price_text": "12,900 원"
+   },
+   {
+    "product_no": "1026535",
+    "list_rank": 9,
+    "list_name": "[벤션] USB C타입 100W 양쪽 꺾임 케이블 [CM-CM]",
+    "list_price_text": "10,900 원"
+   },
+   {
+    "product_no": "1316413",
+    "list_rank": 10,
+    "list_name": "[soopii] 2in1 USB-C 노트북 고속충전 케이블 PD PPS 100W S94 [1.2M]",
+    "list_price_text": "15,900 원"
+   },
+   {
+    "product_no": "1406466",
+    "list_rank": 11,
+    "list_name": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L10, 1m",
+    "list_price_text": "11,400 원"
+   },
+   {
+    "product_no": "1406465",
+    "list_rank": 12,
+    "list_name": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L20, 2m",
+    "list_price_text": "9,090 원"
+   },
+   {
+    "product_no": "1200500",
+    "list_rank": 13,
+    "list_name": "[크래머] Kramer USB C to C Active AOC Hybrid 케이블, K-LOCK",
+    "list_price_text": "893,200 원"
+   },
+   {
+    "product_no": "1200502",
+    "list_rank": 14,
+    "list_name": "[크래머] Kramer USB C to C 타입 케이블, K-LOCK",
+    "list_price_text": "69,300 원"
+   },
+   {
+    "product_no": "1223983",
+    "list_rank": 15,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "1223975",
+    "list_rank": 16,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "1223977",
+    "list_rank": 17,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "1223979",
+    "list_rank": 18,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "1223973",
+    "list_rank": 19,
+    "list_name": "[코드웨이] Type-C to Type-C 고속 충전케이블, 팔레트 무광 실리콘,",
+    "list_price_text": "6,970 원"
+   },
+   {
+    "product_no": "1200504",
+    "list_rank": 20,
+    "list_name": "[크래머] USB C to C 타입 케이블, K-LOCK",
+    "list_price_text": "401,500 원"
+   },
+   {
+    "product_no": "948872",
+    "list_rank": 21,
+    "list_name": "[MG] USB C타입 100W 고속충전 연장 케이블 [CM-CF] 0.5M [TC-MF05]",
+    "list_price_text": "6,000 원"
+   },
+   {
+    "product_no": "685497",
+    "list_rank": 22,
+    "list_name": "[감성공장] USB C타입 고속충전케이블 100W 10Gbps 3.1 gen2 C to C 1.0m",
+    "list_price_text": "25% 11,900원 8,900 원"
+   },
+   {
+    "product_no": "1291844",
+    "list_rank": 23,
+    "list_name": "[MachLink] USB-C Gen2 플랫 100W 초고속충전 케이블, ML-CCP132 [블랙/13cm]",
+    "list_price_text": "5,800 원"
+   },
+   {
+    "product_no": "915285",
+    "list_rank": 24,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 USB C to C PD LCD 고속충전 케이블 1.2M [NEXT-CCD7120-100W]",
+    "list_price_text": "6,100 원"
+   },
+   {
+    "product_no": "1371940",
+    "list_rank": 25,
+    "list_name": "[(주)노바트론] 베스프로드 BP-UC240W40G USB4 40Gbps 240W USB C to C 케이블 8K/60Hz",
+    "list_price_text": "12,900 원"
+   },
+   {
+    "product_no": "1228527",
+    "list_rank": 26,
+    "list_name": "[Hyper] 하이퍼 Type-C to Type-C 초고속 충전 데이터 케이블 100W [2m]",
+    "list_price_text": "4,900 원"
+   },
+   {
+    "product_no": "1184474",
+    "list_rank": 27,
+    "list_name": "[강원전자] 넷메이트 USB2.0 C타입 5A 100W 고속충전 케이블",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1316321",
+    "list_rank": 28,
+    "list_name": "[티테크놀로지] USB C타입 100W 고속충전 연장 케이블 1M [T-USB32-MF-1M]",
+    "list_price_text": "4,500 원"
+   },
+   {
+    "product_no": "1192601",
+    "list_rank": 29,
+    "list_name": "[CableMate] 케이블메이트 CM-C5IN1 (USB허브/5포트/멀티허브) [CM4814] ▶ [무전원/C타입] ◀",
+    "list_price_text": "14% 13,500원 11,500 원"
+   },
+   {
+    "product_no": "1193904",
+    "list_rank": 30,
+    "list_name": "[CableMate] 케이블메이트 CM-C8IN1 (USB허브/8포트/멀티허브) [CM4815] ▶ [무전원/C타입] ◀",
+    "list_price_text": "19,000 원"
+   },
+   {
+    "product_no": "1389187",
+    "list_rank": 31,
+    "list_name": "[NEXI] 넥시 NX-6IN1DOCK 6in1 닌텐도스위치 스팀덱 [NX1756]",
+    "list_price_text": "39,800 원"
+   },
+   {
+    "product_no": "1406966",
+    "list_rank": 32,
+    "list_name": "[NEXI] 넥시 NX-11DOCK-LED [NX1814] (USB허브/도킹/11포트/멀티포트)",
+    "list_price_text": "58,800 원"
+   },
+   {
+    "product_no": "1371593",
+    "list_rank": 33,
+    "list_name": "[NEXI] 넥시 NX-8DOCK (USB허브/도킹스테이션/8포트/멀티허브) [NX1751] ▶ [무전원/C타입] ◀",
+    "list_price_text": "9,800 원"
+   },
+   {
+    "product_no": "1315721",
+    "list_rank": 34,
+    "list_name": "[액센코리아] MH11 8in1 100W 4K30 (USB허브/멀티허브/8포트) ▶ [무전원/C타입] ◀",
+    "list_price_text": "14,800 원"
+   },
+   {
+    "product_no": "1088375",
+    "list_rank": 35,
+    "list_name": "[대진아이티] ACRONET ZDK-8Q7 [USBC KVM스위치/2:1/8K/케이블 포함]",
+    "list_price_text": "56,000 원"
+   },
+   {
+    "product_no": "1009996",
+    "list_rank": 36,
+    "list_name": "[NEXI] 넥시 NX-C1221SW-8K / NX1304 [양방향 선택기/2:1/1:2]",
+    "list_price_text": "28,400 원"
+   },
+   {
+    "product_no": "1308449",
+    "list_rank": 37,
+    "list_name": "[Anyzone] 애니존 ANY-HUB6 슬림 4K 60Hz PD100W (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "10% 41,200원 37,000 원"
+   },
+   {
+    "product_no": "1280961",
+    "list_rank": 38,
+    "list_name": "[MAXTEK] 맥스텍 USB C타입 to AUX 오디오 Hi-Fi DAC+Type-C PD 100W 고속충전 듀얼 젠더 케이블 [MT861]",
+    "list_price_text": "9,700 원"
+   },
+   {
+    "product_no": "1394327",
+    "list_rank": 39,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 5.5x2.1 ML-DC5521",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1280960",
+    "list_rank": 40,
+    "list_name": "[MAXTEK] 맥스텍 USB C타입 to C타입 이어폰 오디오 Hi-Fi DAC+Type-C PD 100W 고속충전 듀얼 젠더 케이블 [MT862]",
+    "list_price_text": "9,700 원"
+   },
+   {
+    "product_no": "1158790",
+    "list_rank": 41,
+    "list_name": "[MachLink] C타입 USB4 젠더 40G PD 240W 변환 연장 M/F 90도 측면 꺾임 젠더, ML-CCDG4",
+    "list_price_text": "2,970 원"
+   },
+   {
+    "product_no": "1147599",
+    "list_rank": 42,
+    "list_name": "[노트킹] 노트북 충전 젠더, USB-C TO DC 100W",
+    "list_price_text": "4,000 원"
+   },
+   {
+    "product_no": "1394333",
+    "list_rank": 43,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 HP 호환 4.0×1.7 ML-DC4017H",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394322",
+    "list_rank": 44,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 충전 변환 케이블 1.8M IBM 호환 5.5x2.5 ML-CC5525I",
+    "list_price_text": "4,400 원"
+   },
+   {
+    "product_no": "991330",
+    "list_rank": 45,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 USB C타입 to DP 컨버터 [NEXT-DPA8012PD-8K]",
+    "list_price_text": "12,200 원"
+   },
+   {
+    "product_no": "1394313",
+    "list_rank": 46,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 충전 변환 케이블 1.8M 레노버 호환 4.0×1.7 ML-CC4017L",
+    "list_price_text": "4,400 원"
+   },
+   {
+    "product_no": "1394336",
+    "list_rank": 47,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 ASUS 호환 4.0×1.35 ML-DC4013A",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394339",
+    "list_rank": 48,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 DELL 호환 4.5×3.0 ML-DC4530D",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394058",
+    "list_rank": 49,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 HP 호환 7.4x5.0 ML-DC7450H",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394340",
+    "list_rank": 50,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 IBM 호환 5.5x2.5 ML-DC5525I",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394332",
+    "list_rank": 51,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 디스플레이 충전 변환 젠더 레노버 호환 4.0×1.7 ML-DC4017L",
+    "list_price_text": "5,300 원"
+   },
+   {
+    "product_no": "1394315",
+    "list_rank": 52,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 충전 변환 케이블 1.8M ASUS 호환 3.0×1.0 ML-CC3010A",
+    "list_price_text": "4,400 원"
+   },
+   {
+    "product_no": "1394320",
+    "list_rank": 53,
+    "list_name": "[MachLink] C타입 to DC 100W 노트북 충전 변환 케이블 1.8M HP 호환 4.5×3.0 ML-CC4530H",
+    "list_price_text": "4,400 원"
+   },
+   {
+    "product_no": "1235544",
+    "list_rank": 54,
+    "list_name": "[노트옵션] [P-11] USB-C TO DC 100W [5.5×1.7] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,400 원"
+   },
+   {
+    "product_no": "1235539",
+    "list_rank": 55,
+    "list_name": "[노트옵션] [P-1] USB-C TO DC 100W [3.0×1.0] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,060 원"
+   },
+   {
+    "product_no": "1235543",
+    "list_rank": 56,
+    "list_name": "[노트옵션] [P-2] USB-C TO DC 100W [3.5×1.35] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,130 원"
+   },
+   {
+    "product_no": "1235538",
+    "list_rank": 57,
+    "list_name": "[노트옵션] [P-3] USB-C TO DC 100W [4.0×1.35] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,400 원"
+   },
+   {
+    "product_no": "1235542",
+    "list_rank": 58,
+    "list_name": "[노트옵션] [P-5] USB-C TO DC 100W [5.5×2.5] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,400 원"
+   },
+   {
+    "product_no": "1235536",
+    "list_rank": 59,
+    "list_name": "[노트옵션] [P-6] USB-C TO DC 100W [5.5×2.1] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,400 원"
+   },
+   {
+    "product_no": "1235541",
+    "list_rank": 60,
+    "list_name": "[노트옵션] [P-7] USB-C TO DC 100W [4.5×3.0, 중앙핀] 노트북 디스플레이 충전 젠더",
+    "list_price_text": "6,430 원"
+   }
+  ],
+  "hub": [
+   {
+    "product_no": "750850",
+    "list_rank": 1,
+    "list_name": "[MBF] 엠비에프 MBF-UC8IN1AC (USB허브/8포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "35,300 원"
+   },
+   {
+    "product_no": "986533",
+    "list_rank": 2,
+    "list_name": "[코드웨이] LA71012A (USB허브/12포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+    "list_price_text": "69,950 원"
+   },
+   {
+    "product_no": "1371593",
+    "list_rank": 3,
+    "list_name": "[NEXI] 넥시 NX-8DOCK (USB허브/도킹스테이션/8포트/멀티허브) [NX1751] ▶ [무전원/C타입] ◀",
+    "list_price_text": "9,800 원"
+   },
+   {
+    "product_no": "750852",
+    "list_rank": 4,
+    "list_name": "[MBF] 엠비에프 MBF-UC6IN1 (USB 허브/6포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "27,300 원"
+   },
+   {
+    "product_no": "1269213",
+    "list_rank": 5,
+    "list_name": "[베이직기어] VH820 버티컬 10Gbps (USB허브/6포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "29,300 원"
+   },
+   {
+    "product_no": "1304276",
+    "list_rank": 6,
+    "list_name": "[베이직기어] VH710 버티컬 10Gbps (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "27,500 원"
+   },
+   {
+    "product_no": "1284134",
+    "list_rank": 7,
+    "list_name": "[Ugreen] UNO 시리즈 U-45155 7in1 (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "49,900 원"
+   },
+   {
+    "product_no": "1145814",
+    "list_rank": 8,
+    "list_name": "[Belkin] 벨킨 INC015bt 8in1 듀얼 디스플레이 Silicon Motion 4K (USB허브/8포트/멀티허브) ▶ [무전원/C타입 ◀",
+    "list_price_text": "149,000 원"
+   },
+   {
+    "product_no": "986535",
+    "list_rank": 9,
+    "list_name": "[코드웨이] LA7108A (USB허브/8포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+    "list_price_text": "34,750 원"
+   },
+   {
+    "product_no": "1248827",
+    "list_rank": 10,
+    "list_name": "[카멜마운트] 노트북 받침대, 11 in 1 멀티허브 스탠드 DSS1",
+    "list_price_text": "116,000 원"
+   },
+   {
+    "product_no": "950071",
+    "list_rank": 11,
+    "list_name": "[강원전자] NETmate NM-TCD01 (USB허브/도킹스테이션/12포트/멀티허브) ▶ [유전원/C타입] ◀",
+    "list_price_text": "152,000 원"
+   },
+   {
+    "product_no": "1352360",
+    "list_rank": 12,
+    "list_name": "[EFM] ipTIME UC305HDMI2 (USB허브/5포트/멀티허브)",
+    "list_price_text": "24,900 원"
+   },
+   {
+    "product_no": "1192601",
+    "list_rank": 13,
+    "list_name": "[CableMate] 케이블메이트 CM-C5IN1 (USB허브/5포트/멀티허브) [CM4814] ▶ [무전원/C타입] ◀",
+    "list_price_text": "14% 13,500원 11,500 원"
+   },
+   {
+    "product_no": "1209300",
+    "list_rank": 14,
+    "list_name": "[Ugreen] UNO U-35998 6in1 HDMI PD USB 3.2 [USB허브/6포트/멀티허브] ▶ [무전원/C타입] ◀",
+    "list_price_text": "35,900 원"
+   },
+   {
+    "product_no": "884722",
+    "list_rank": 15,
+    "list_name": "[Anyport] 애니포트 AP-TC61PUL (USB허브/6포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "22,900 원"
+   },
+   {
+    "product_no": "1224164",
+    "list_rank": 16,
+    "list_name": "[Ugreen] U-35999 6in1 4K 60Hz 2C 2A (USB허브/6포트/ 멀티허브] ▶ [무전원/C타입] ◀",
+    "list_price_text": "39,900 원"
+   },
+   {
+    "product_no": "1347757",
+    "list_rank": 17,
+    "list_name": "[HP] BR1U0UT 휴대용 4K HDMI (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "70,400 원"
+   },
+   {
+    "product_no": "1193904",
+    "list_rank": 18,
+    "list_name": "[CableMate] 케이블메이트 CM-C8IN1 (USB허브/8포트/멀티허브) [CM4815] ▶ [무전원/C타입] ◀",
+    "list_price_text": "19,000 원"
+   },
+   {
+    "product_no": "1134478",
+    "list_rank": 19,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 NEXTU-유가우 2299TCH-4K (USB멀티허브/9포트) ▶ [무전원/USB3.0] ◀",
+    "list_price_text": "35,400 원"
+   },
+   {
+    "product_no": "884721",
+    "list_rank": 20,
+    "list_name": "[Anyport] 애니포트 AP-TC51PH (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "16% 12,500원 10,500 원"
+   },
+   {
+    "product_no": "1346252",
+    "list_rank": 21,
+    "list_name": "[EFM] ipTIME UC312Nstation (USB허브/12포트/멀티허브도킹스테이션)",
+    "list_price_text": "69,000 원"
+   },
+   {
+    "product_no": "1135377",
+    "list_rank": 22,
+    "list_name": "[모비큐] 모비큐 EM-150P 썬더볼트 호환 (USB허브/15포트/도킹스테이션/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "111,500 원"
+   },
+   {
+    "product_no": "1251741",
+    "list_rank": 23,
+    "list_name": "[베이직기어] DS140 맥북 노트북 14in1 (USB허브/14포트/도킹스테이션/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "12% 56,000원 48,900 원"
+   },
+   {
+    "product_no": "1240201",
+    "list_rank": 24,
+    "list_name": "[코드웨이] LA7107B (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "17,250 원"
+   },
+   {
+    "product_no": "1154048",
+    "list_rank": 25,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 NEXTU-도크존 2297TCH-8K (USB멀티허브/10포트) ▶ [무전원/C타입] ◀",
+    "list_price_text": "40,600 원"
+   },
+   {
+    "product_no": "1315721",
+    "list_rank": 26,
+    "list_name": "[액센코리아] MH11 8in1 100W 4K30 (USB허브/멀티허브/8포트) ▶ [무전원/C타입] ◀",
+    "list_price_text": "14,800 원"
+   },
+   {
+    "product_no": "1347756",
+    "list_rank": 27,
+    "list_name": "[Belkin] 벨킨 INC027 8in1 듀얼 디스플레이 (USB허브/6포트/멀티 허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "129,000 원"
+   },
+   {
+    "product_no": "1352866",
+    "list_rank": 28,
+    "list_name": "[엘디네트웍스] ★200개한정특가★AP-TC710GHD DUAL HDMI (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "20% 44,900원 35,900 원"
+   },
+   {
+    "product_no": "797354",
+    "list_rank": 29,
+    "list_name": "[NEXI] 넥시 NX-UCH3P1L (USB허브/4포트/멀티허브) [NX409] [실버] ▶ [무전원/C타입] ◀",
+    "list_price_text": "13,770 원"
+   },
+   {
+    "product_no": "1202393",
+    "list_rank": 30,
+    "list_name": "[MBF] MBF-UC5IN1S 5in1 (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "8% 13,900원 12,700 원"
+   },
+   {
+    "product_no": "1250034",
+    "list_rank": 31,
+    "list_name": "[Dell] Pro 도크 - WD25 (210-BRMJ) (USB허브/10포트/도킹/멀티허브) ▶ [유전원] ◀",
+    "list_price_text": "299,000 원"
+   },
+   {
+    "product_no": "1265222",
+    "list_rank": 32,
+    "list_name": "[MachLink] 마하링크 USB-C 듀얼 HDMI 4K 변환 어댑터 PD충전 USB포트 멀티허브 ML-HUP100",
+    "list_price_text": "25,500 원"
+   },
+   {
+    "product_no": "1333211",
+    "list_rank": 33,
+    "list_name": "[OWC] Thunderbolt5 Dock 썬더볼트5 (도깅스테이션/11포트/멀티허브) ▶ [유전원/C타입] ◀",
+    "list_price_text": "516,880 원"
+   },
+   {
+    "product_no": "1252910",
+    "list_rank": 34,
+    "list_name": "[마이크로소프트] 서피스 USB C트래블허브(USB허브/5포트/멀티허브) [1E4-00005] ▶ [무전원/C타입] ◀",
+    "list_price_text": "158,000 원"
+   },
+   {
+    "product_no": "593938",
+    "list_rank": 35,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 Type-C 3.1 to HDMI/USB-A/PD 미러링 멀티 허브 컨버터 [NEXT-318TCH-PD]",
+    "list_price_text": "26,730 원"
+   },
+   {
+    "product_no": "1276412",
+    "list_rank": 36,
+    "list_name": "[Anyport] AP-TC830LAN (USB허브/8포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "20% 15,900원 12,650 원"
+   },
+   {
+    "product_no": "1375525",
+    "list_rank": 37,
+    "list_name": "[Ugreen] 유그린 UNO 클릭 CM889-75177 6in1 (USB허브/6포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+    "list_price_text": "39,900 원"
+   },
+   {
+    "product_no": "1352865",
+    "list_rank": 38,
+    "list_name": "[엘디네트웍스] ★200개한정특가★AP-TC71DH10G DP HDMI DUAL (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "20% 44,900원 35,900 원"
+   },
+   {
+    "product_no": "1280473",
+    "list_rank": 39,
+    "list_name": "[라이프썸] 노트북 받침대, 360도 회전형 7in1 멀티허브 C타입 [LFS-HA56]",
+    "list_price_text": "89,000 원"
+   },
+   {
+    "product_no": "1389187",
+    "list_rank": 40,
+    "list_name": "[NEXI] 넥시 NX-6IN1DOCK 6in1 닌텐도스위치 스팀덱 [NX1756]",
+    "list_price_text": "39,800 원"
+   },
+   {
+    "product_no": "1378550",
+    "list_rank": 41,
+    "list_name": "[강원전자] 넷메이트 NM-PMH501 (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "11,000 원"
+   },
+   {
+    "product_no": "971385",
+    "list_rank": 42,
+    "list_name": "[Coms] 컴스 FW452 (USB허브/8포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "17,850 원"
+   },
+   {
+    "product_no": "1375524",
+    "list_rank": 43,
+    "list_name": "[Ugreen] 유그린 UNO 클릭 CM889-75179 7in1 (USB허브/7포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+    "list_price_text": "49,900 원"
+   },
+   {
+    "product_no": "1308449",
+    "list_rank": 44,
+    "list_name": "[Anyzone] 애니존 ANY-HUB6 슬림 4K 60Hz PD100W (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "10% 41,200원 37,000 원"
+   },
+   {
+    "product_no": "750849",
+    "list_rank": 45,
+    "list_name": "[MBF] 엠비에프 MBF-UC5IN1 (USB 허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "26,700 원"
+   },
+   {
+    "product_no": "1401536",
+    "list_rank": 46,
+    "list_name": "[LANStar] LS-TVIEW 트윈뷰 4in1 (USB허브/4포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "26,500 원"
+   },
+   {
+    "product_no": "1306007",
+    "list_rank": 47,
+    "list_name": "[모비큐] 모비큐 EM-53HP 트리플모니터 3HDMI (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "48,950 원"
+   },
+   {
+    "product_no": "1341177",
+    "list_rank": 48,
+    "list_name": "[벤션] TQXHB 8K 터치 On Off 사생활 보호 (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "59,900 원"
+   },
+   {
+    "product_no": "593924",
+    "list_rank": 49,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 Type-C 3.1 to HDMI/USB-A/RJ-45/PD 미러링 멀티 허브 컨버터 NEXT-413TCH-DX [실버]",
+    "list_price_text": "19,710 원"
+   },
+   {
+    "product_no": "1195433",
+    "list_rank": 50,
+    "list_name": "[강원전자] 넷메이트 USB 올인원 도킹 스테이션 (usb허브/도킹/9포트/멀티허브) [NM-TCD13B] ▶ [유·무전원/C타입] ◀",
+    "list_price_text": "106,400 원"
+   },
+   {
+    "product_no": "1193281",
+    "list_rank": 51,
+    "list_name": "[코시] 코시 UH2267CA 멀티허브 (USB허브/4포트) ▶ [무전원/USB 2.0+C타입] ◀",
+    "list_price_text": "9,130 원"
+   },
+   {
+    "product_no": "1079837",
+    "list_rank": 52,
+    "list_name": "[Coms] 컴스 FW628 (USB허브/5포트/멀티허브) ▶ [무전원/A+C타입] ◀",
+    "list_price_text": "10,200 원"
+   },
+   {
+    "product_no": "1072700",
+    "list_rank": 53,
+    "list_name": "[이지넷유비쿼터스] 넥스트유 NEXTU-유바오 9722U3-CLIP (USB허브/5포트/멀티허브) ▶ [무전원/USB3.0] ◀",
+    "list_price_text": "16,900 원"
+   },
+   {
+    "product_no": "871754",
+    "list_rank": 54,
+    "list_name": "[Coms] 컴스 FW838 (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "20,300 원"
+   },
+   {
+    "product_no": "1311191",
+    "list_rank": 55,
+    "list_name": "[R.FOINT] 알포인트 RF-UH31GC LAN (USB허브/4포트/멀티허브) [RF018] ▶ [무전원/C타입] ◀",
+    "list_price_text": "19,300 원"
+   },
+   {
+    "product_no": "1302239",
+    "list_rank": 56,
+    "list_name": "[퓨전에프앤씨] 아이노트 CH48P (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "17,400 원"
+   },
+   {
+    "product_no": "1170633",
+    "list_rank": 57,
+    "list_name": "[장우컴퍼니] SSD 외장케이스, JW-I7 Dock 7포트 멀티허브 [M.2 NVMe/USB3.1]",
+    "list_price_text": "46,000 원"
+   },
+   {
+    "product_no": "1284515",
+    "list_rank": 58,
+    "list_name": "[모비큐] 모비큐 EM-50P USB4 썬더볼트3/4/5 호환 (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "13,900 원"
+   },
+   {
+    "product_no": "1269210",
+    "list_rank": 59,
+    "list_name": "[TP-LINK] 티피링크 UH7021C (USB허브/ 7포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "30,010 원"
+   },
+   {
+    "product_no": "1342606",
+    "list_rank": 60,
+    "list_name": "[벤션] CHYBB 10Gbps 2C 2A C (USB허브/5포트/멀티허브) ▶ [무전원/C타입] ◀",
+    "list_price_text": "26,900 원"
    }
   ]
  },
@@ -10754,6 +11478,1463 @@
    "list_rank": 36,
    "list_name": "[삼성전자] 60W 초고속 충전기 (C타입:1포트) [EP-T6010NBKGKR]",
    "list_price_text": "24% 59,400원 44,800 원"
+  },
+  "1184476": {
+   "category": "cable",
+   "product_no": "1184476",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1184476",
+   "source_title": "[강원전자] 넷메이트 USB3.1 Gen2 C타입 5A 100W 고속충전 케이블 1m [NM-UCC301PD]",
+   "keywords": "USB 3.1 Gen2, SuperSpeed+, 10Gbps, 패브릭, E-Marker, PD, 100W, 5A, 고속충전, USB-C, TypeC, 타입C, CMCM / 1m / C to C (CM-CM)",
+   "saju": "USB3.1 Gen2 C타입 5A 100W 고속충전 케이블",
+   "gosi": {
+    "품명 및 모델명": "넷메이트 USB3.1 Gen2 C타입 5A 100W 고속충전 케이블",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2024,06",
+    "제조자/수입자": "강원전자",
+    "제조국": "중국",
+    "크기, 무게": "1M /50G",
+    "주요사양": "USB3.1 Gen2 C타입 5A 100W 고속충전 케이블",
+    "품질보증기준": "제조원이 강원전자인 경우, 당사에서 판매하는 모든 제품에 대해 1년간 A/S를 보장합니다(소모품 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "MSIP-REM-MXA-IMC-21A-S-SC"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 8010,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 7660,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 8,010원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/1024/1184476/1184476_600.jpg",
+   "rating": 4.9,
+   "review_count": 44,
+   "retrieved_at": "2026-12-26T00:42:44+09:00",
+   "raw_sha256": "f2e0f4ce0b2133579aae9638380d0faa70e933cb9343ead4d58e25350fa1fb91",
+   "raw_byte_size": 378326,
+   "list_rank": 4,
+   "list_name": "[강원전자] 넷메이트 USB3.1 Gen2 C타입 5A 100W 고속충전 케이블",
+   "list_price_text": "8,010 원"
+  },
+  "1357298": {
+   "category": "cable",
+   "product_no": "1357298",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1357298",
+   "source_title": "[강원전자] 아머드 USB C타입 240W 고속충전 케이블 0.5m [NM-UCC05A]",
+   "keywords": "0.5m/C to C (CM-CM)",
+   "saju": "아머드 USB C타입 240W 고속충전 케이블",
+   "gosi": {
+    "품명 및 모델명": "아머드 USB C타입 240W 고속충전 케이블",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2026.06",
+    "제조자/수입자": "강원전자",
+    "제조국": "중국",
+    "크기, 무게": "500x12x6.5mm/40g",
+    "주요사양": "아머드 USB C타입 240W 고속충전 케이블",
+    "품질보증기준": "초기불량 1회 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "강원전자홈페이지",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 4600,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 4200,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 4,600원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0618/1357298/1357298_600.jpg",
+   "rating": 5.0,
+   "review_count": 1,
+   "retrieved_at": "2026-12-26T00:42:46+09:00",
+   "raw_sha256": "76cbcfa4e3aaa0f77d67ac64ba905ccb52c9cb9ade3b7ef56962bc02c260eb9b",
+   "raw_byte_size": 376149
+  },
+  "1087760": {
+   "category": "cable",
+   "product_no": "1087760",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1087760",
+   "source_title": "[soopii] 썬더볼트4 240W 케이블, S43 [0.4M]",
+   "keywords": "전력표시 / USB-C 4.0(DP 1.4)/Thunderbolt 3,4지원/단일 UHD(8K) : 7860x4320 @60Hz, 듀얼 UHD(4K) : 3840x2160 @144Hz/240W/ 40cm / C타입 - C to C (CM-CM) / 초고속충전&데이터전송 겸용 / 전원공급 : 240W / 충전속도 : 5A / 전송속도 : 40Gbps",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "썬더볼트4 240W 케이블, S43",
+    "정격전압": "해당없음",
+    "소비전력": "48V/5A 240W(Max)",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2023.08",
+    "제조자/수입자": "SOOPII/멜로디코리아(주)",
+    "제조국": "중국",
+    "크기, 무게": "40cm",
+    "주요사양": "해당없음",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "멜로디코리아(주) 02-713-1558",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 8900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 8450,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 8,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2023/1115/1087760/1087760_600.jpg",
+   "rating": 4.8,
+   "review_count": 68,
+   "retrieved_at": "2026-12-26T00:42:47+09:00",
+   "raw_sha256": "6554f220b4c0e7c6cace9659afe2a177cc17d57a73f230a65bde04541a20c5d4",
+   "raw_byte_size": 372562
+  },
+  "1228561": {
+   "category": "cable",
+   "product_no": "1228561",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1228561",
+   "source_title": "[OWC] Type C to C 케이블 썬더볼트5 PD 240W [0.8M] OWCCBLTB5C",
+   "keywords": "USB 케이블 / USB-C-USB-C / M-M형 / 형태 길이: 0.8m / 라운드형 / ㅡ자-ㅡ자 / 단자 메인단자: USB-C / 확장단자: USB-C / 정보 지원전력: 240W / 최대전류: 5A / USB4 / 120Gbps / 8K@120Hz / 특징 PD 3.1 / E-Marker / 썬더볼트 5",
+   "saju": "USB 케이블 / USB-C-USB-C / M-M형 / 형태 길이: 0.8m / 라운드형 / ㅡ자-ㅡ자 / 단자 메인단자: USB-C / 확장단자: USB-C / 정보 지원전력: 240W / 최대전류: 5A / USB4 / 120Gbps / 8K@120Hz / 특징 PD 3.1 / E-Marker",
+   "gosi": {
+    "품명 및 모델명": "Type C to C 케이블 썬더볼트5 PD 240W",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "25.03",
+    "제조자/수입자": "OWC / (주)서린씨앤아이",
+    "제조국": "대만",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "USB 케이블 / USB-C-USB-C / M-M형 / 형태 길이: 0.8m / 라운드형 / ㅡ자-ㅡ자 / 단자 메인단자: USB-C / 확장단자: USB-C / 정보 지원전력: 240W / 최대전류: 5A / USB4 / 120Gbps / 8K@120Hz / 특징 PD 3.1 / E-Marker",
+    "품질보증기준": "구매일로부터 3년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "(주)서린씨앤아이 / 070-4917-8889",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 49900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 44400,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 49,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0403/1228561/1228561_600.jpg",
+   "rating": 5.0,
+   "review_count": 3,
+   "retrieved_at": "2026-12-26T00:42:48+09:00",
+   "raw_sha256": "ffe6eee540f53d47c866a46ae1cceb228267837341e6052df3c4f43fa5e0464e",
+   "raw_byte_size": 375016
+  },
+  "997575": {
+   "category": "cable",
+   "product_no": "997575",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=997575",
+   "source_title": "[코드웨이] Type-C to Type-C 100W 초고속 충전케이블, 전력표시 LED, UL7171-1.2M [1.2m]",
+   "keywords": "USB C to C타입 / 100W 초고속 충전 지원 / 디지털 디스플레이 / 480Mbps 데이터 전송 / USB2.0 / C타입 to C타입 / 480Mbps / 데이터전송 / 초고속 충전 / 충전속도 : 5A / 전송속도 : 480Mbps / 초고속충전&데이터전송 겸용 / 전력표시 LED",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "Type-C to Type-C 100W 초고속 충전케이블, 전력표시 LED,",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2023년 02월",
+    "제조자/수입자": "코드웨이",
+    "제조국": "중국",
+    "크기, 무게": "1.2m",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "초기불량 1회 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "주식회사 티에프엔아이엔씨 / 1670-7921",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 7970,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 7370,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 7,970원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2023/0223/997575/997575_600.jpg",
+   "rating": 4.9,
+   "review_count": 369,
+   "retrieved_at": "2026-12-26T00:42:49+09:00",
+   "raw_sha256": "2e23fdd540f89c3b4cd302b47bcd575533edc5753d67ddeabaf992663aa0801c",
+   "raw_byte_size": 374879,
+   "list_rank": 3,
+   "list_name": "[코드웨이] Type-C to Type-C 100W 초고속 충전케이블, 전력표시 LED,",
+   "list_price_text": "7,970 원"
+  },
+  "1406466": {
+   "category": "cable",
+   "product_no": "1406466",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1406466",
+   "source_title": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L10, 1m",
+   "keywords": "1m/Type-C to Type-C/고속충전&데이터전송 겸용/초고속충전&데이터전송 겸용/전원공급 : 100W",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "j5create USB-C to C 100W 초고속충전 케이블 JUCX20L10, 1m",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 11400,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 9900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/1216/1406466/1406466_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:42:50+09:00",
+   "raw_sha256": "97e18d1226639281fdb1fbc5e248e3fbd0932fd91bdb8dd48ab79da372fbda11",
+   "raw_byte_size": 361114,
+   "list_rank": 11,
+   "list_name": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L10, 1m",
+   "list_price_text": "11,400 원"
+  },
+  "1406465": {
+   "category": "cable",
+   "product_no": "1406465",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1406465",
+   "source_title": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L20, 2m",
+   "keywords": "2m/Type-C to Type-C/고속충전&데이터전송 겸용/초고속충전&데이터전송 겸용/전원공급 : 100W",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "j5create USB-C to C 100W 초고속충전 케이블 JUCX20L20, 2m",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 9090,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 8890,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/1216/1406465/1406465_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:42:51+09:00",
+   "raw_sha256": "969a7e4336c26f7cb7fadfa782e3ff048d656ce10bedb55ed77433c1e8831c29",
+   "raw_byte_size": 361058,
+   "list_rank": 12,
+   "list_name": "[j5create] j5create USB-C to C 100W 초고속충전 케이블 JUCX20L20, 2m",
+   "list_price_text": "9,090 원"
+  },
+  "915285": {
+   "category": "cable",
+   "product_no": "915285",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=915285",
+   "source_title": "[이지넷유비쿼터스] 넥스트유 USB C to C PD LCD 고속충전 케이블 1.2M [NEXT-CCD7120-100W]",
+   "keywords": "USB-C TO C / PD LCD / 3DIGITAL / 20V 5A 100W / USB 2.0 / 480Mbps / 과전류차단 / 1.2M",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "넥스트유 USB C to C PD LCD 고속충전 케이블",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2022.05",
+    "제조자/수입자": "(주)이지넷유비쿼터스",
+    "제조국": "중국",
+    "크기, 무게": "길이 1.2m",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 6100,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 5850,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 3000,
+    "shipping_text": "3,000원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 3,000원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 6,100원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2022/0531/915285/915285_600.jpg",
+   "rating": 5.0,
+   "review_count": 12,
+   "retrieved_at": "2026-12-26T00:42:53+09:00",
+   "raw_sha256": "f9bc0f839aab27c38832ca44e8fcfae8c45f7d0a4141a2a10b427d20c40217e4",
+   "raw_byte_size": 370276,
+   "list_rank": 24,
+   "list_name": "[이지넷유비쿼터스] 넥스트유 USB C to C PD LCD 고속충전 케이블 1.2M [NEXT-CCD7120-100W]",
+   "list_price_text": "6,100 원"
+  },
+  "1380165": {
+   "category": "cable",
+   "product_no": "1380165",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1380165",
+   "source_title": "[ATEN] 에이텐 2L-3101P240 [240W USB-C to USB-C Braided Charging Cable]",
+   "keywords": "1m/Type-C to Type-C/초고속충전&데이터전송 겸용/전원공급 : 240W/충전속도 : 5A",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "에이텐 2L-3101P240 [240W USB-C to USB-C Braided Charging Cable]",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "해당없음",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 9500,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 9200,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 9,500원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0904/1380165/1380165_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:42:54+09:00",
+   "raw_sha256": "02e8f2a2edad21ad033600dd21d8d5a9a15fc93c38e273832dacf68c64ff7820",
+   "raw_byte_size": 363509
+  },
+  "685144": {
+   "category": "cable",
+   "product_no": "685144",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=685144",
+   "source_title": "[감성공장] USB C타입 고속충전케이블 100W 10Gbps 3.1 gen2 C to C 2.0m",
+   "keywords": "C타입/충전케이블/100W/CtoC/고속케이블 / C타입ToC타입 / 메탈케이블 / 케이블2M / 고속충전호환 / USB-PD지원",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "USB C타입 고속충전케이블 100W 10Gbps 3.1 gen2 C to C 2.0m",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "컴퓨존 고객센터 1588-8377",
+    "KC 인증정보": "/ 제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": 13900,
+    "sale_price_krw": 9900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 9500,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스)",
+    "shipping_note": "원문 표기 배송비: 2,500원(1박스)"
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2020/0703/685144/685144_600.jpg",
+   "rating": 5.0,
+   "review_count": 21,
+   "retrieved_at": "2026-12-26T00:42:55+09:00",
+   "raw_sha256": "87343eb3a98df80734702229671f9f43ab69387ac65a709dc1591f6c92db88cc",
+   "raw_byte_size": 368602,
+   "list_rank": 5,
+   "list_name": "[감성공장] USB C타입 고속충전케이블 100W 10Gbps 3.1 gen2 C to C 2.0m",
+   "list_price_text": "28% 13,900원 9,900 원"
+  },
+  "1184474": {
+   "category": "cable",
+   "product_no": "1184474",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1184474",
+   "source_title": "[강원전자] 넷메이트 USB2.0 C타입 5A 100W 고속충전 케이블 1m [NM-UCC201PD]",
+   "keywords": "USB2.0, USB, 480Mbps, 데이터전송, 패브릭, E-Marker, PD, 100W, 5A, 고속충전, CM-CM, USB-C, TypeC, C타입, 타입C / 1m / C to C (CM-CM)",
+   "saju": "USB2.0 C타입 5A 100W 고속충전 케이블",
+   "gosi": {
+    "품명 및 모델명": "넷메이트 USB2.0 C타입 5A 100W 고속충전 케이블",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2024,06",
+    "제조자/수입자": "강원전자",
+    "제조국": "중국",
+    "크기, 무게": "1M /50G",
+    "주요사양": "USB2.0 C타입 5A 100W 고속충전 케이블",
+    "품질보증기준": "제조원이 강원전자인 경우, 당사에서 판매하는 모든 제품에 대해 1년간 A/S를 보장합니다(소모품 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "MSIP-REM-MXA-IMC-21A-S-SC"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 5300,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 4850,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 5,300원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/1024/1184474/1184474_600.jpg",
+   "rating": 5.0,
+   "review_count": 15,
+   "retrieved_at": "2026-12-26T00:42:56+09:00",
+   "raw_sha256": "3d8b130abe96fbbd6cb6ecb8c6122179756b17f73af093d1610c69e9b3dc7903",
+   "raw_byte_size": 373201,
+   "list_rank": 27,
+   "list_name": "[강원전자] 넷메이트 USB2.0 C타입 5A 100W 고속충전 케이블",
+   "list_price_text": "5,300 원"
+  },
+  "1228527": {
+   "category": "cable",
+   "product_no": "1228527",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1228527",
+   "source_title": "[Hyper] 하이퍼 Type-C to Type-C 초고속 충전 데이터 케이블 100W [2m]",
+   "keywords": "USB 케이블 / USB-C-USB-C / M-M형 / 형태 길이: 2m / 로프형 / ㅡ자-ㅡ자 / 단자 메인단자: USB-C / 확장단자: USB-C / 정보 지원전력: 100W / 최대전류: 5A / USB 3.1 / 10Gbps / 2m / Type-C to Type-C / 고속충전&데이터전송 겸용 / 전원공급 : 100W / 전송속도 : 10Gbps",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "하이퍼 Type-C to Type-C 초고속 충전 데이터 케이블 100W",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 4900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 4400,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 4,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0403/1228527/1228527_600.jpg",
+   "rating": 5.0,
+   "review_count": 3,
+   "retrieved_at": "2026-12-26T00:42:57+09:00",
+   "raw_sha256": "747f289f723314da03ee8bd6aa70d5141d86aab9c710b2d16adf418513a75662",
+   "raw_byte_size": 370570,
+   "list_rank": 26,
+   "list_name": "[Hyper] 하이퍼 Type-C to Type-C 초고속 충전 데이터 케이블 100W [2m]",
+   "list_price_text": "4,900 원"
+  },
+  "1181837": {
+   "category": "cable",
+   "product_no": "1181837",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1181837",
+   "source_title": "[케이블타임] USB 3.2 Gen2 C to C타입 90도 ㄱ자 케이블 0.5M / CU24E",
+   "keywords": "Type C / USB C / C타입 한쪽 꺾임 / 속도 20Gbps / 5A / PD 100W / 해상도 4K 60Hz / UHD / HDR / 나일론 편조 재킷 / USB 3.2 Gen 2x2 / 이마커 칩셋 / 0.5m / USB 케이블 / C to C (CM-CM)",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "USB 3.2 Gen2 C to C타입 90도 ㄱ자 케이블",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "해당없음",
+    "제조자/수입자": "케이블타임",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "02-703-8826",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 15900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 10400,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 15,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/1016/1181837/1181837_600.jpg",
+   "rating": 5.0,
+   "review_count": 10,
+   "retrieved_at": "2026-12-26T00:42:58+09:00",
+   "raw_sha256": "20e8805769877042a89c5696b1ec53b2429cf5ed1f6cef49fc0c4ee22795fe00",
+   "raw_byte_size": 377556,
+   "list_rank": 1,
+   "list_name": "[케이블타임] USB 3.2 Gen2 C to C타입 90도 ㄱ자 케이블",
+   "list_price_text": "15,900 원"
+  },
+  "1316413": {
+   "category": "cable",
+   "product_no": "1316413",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1316413",
+   "source_title": "[soopii] 2in1 USB-C 노트북 고속충전 케이블 PD PPS 100W  S94 [1.2M]",
+   "keywords": "1.2m/2in1케이블/충전케이블/100W/노트북케이블",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "2in1 USB-C 노트북 고속충전 케이블 PD PPS 100W S94",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "해당없음",
+    "제조자/수입자": "해당없음",
+    "제조국": "중국",
+    "크기, 무게": "해당없음",
+    "주요사양": "해당없음",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "(주)멜로디코리아 010-4105-1918",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 15900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 9900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 15,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0127/1316413/1316413_600.jpg",
+   "rating": 5.0,
+   "review_count": 2,
+   "retrieved_at": "2026-12-26T00:43:00+09:00",
+   "raw_sha256": "9d19b7225b98b99aadd393246148d5e7a95c4cf1924cf57992ca8ba85bdead71",
+   "raw_byte_size": 370726,
+   "list_rank": 10,
+   "list_name": "[soopii] 2in1 USB-C 노트북 고속충전 케이블 PD PPS 100W S94 [1.2M]",
+   "list_price_text": "15,900 원"
+  },
+  "1371940": {
+   "category": "cable",
+   "product_no": "1371940",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1371940",
+   "source_title": "[(주)노바트론] 베스프로드 BP-UC240W40G USB4 40Gbps 240W USB C to C 케이블 8K/60Hz",
+   "keywords": "1.5m/Type-C to Type-C/초고속충전&데이터전송 겸용/덱스 지원/오디오 지원/영상출력(4K) 지원/전원공급 : 15W/전원공급 : 18W/전원공급 : 20W/전원공급 : 30W/전원공급 : 40W/전원공급 : 45W/전원공급 : 60W/전원공급 : 65W/전원공급 : 66W/전원공급 : 100W/전원공급 : 120W/전원공급 : 140W/전원공급 : 240W/충전속도 : 5A/전송속도 : 40Gbps",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "베스프로드 BP-UC240W40G USB4 40Gbps 240W USB C to C 케이블 8K/60Hz",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2024년12월",
+    "제조자/수입자": "주식회사 노바트론",
+    "제조국": "중국",
+    "크기, 무게": "150Cm/75g",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "010-2448-3383",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 12900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 10900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0803/1371940/1371940_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:43:01+09:00",
+   "raw_sha256": "c5c5f6bb24ddda7a7af2965d2be6e2cb01be16b3bf3c700533a78dd0ecab7d28",
+   "raw_byte_size": 361555,
+   "list_rank": 25,
+   "list_name": "[(주)노바트론] 베스프로드 BP-UC240W40G USB4 40Gbps 240W USB C to C 케이블 8K/60Hz",
+   "list_price_text": "12,900 원"
+  },
+  "1389675": {
+   "category": "cable",
+   "product_no": "1389675",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1389675",
+   "source_title": "[삼성전자] 45W 초고속 충전 케이블 USB C to C 케이블 5A, 1.0m EP-DN975",
+   "keywords": "1m/Type-C to Type-C/전원공급 : 45W",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "45W 초고속 충전 케이블 USB C to C 케이블 5A, 1.0m EP-DN975",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 14000,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 11500,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스)",
+    "shipping_note": "원문 표기 배송비: 2,500원(1박스)"
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/1015/1389675/1389675_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:43:02+09:00",
+   "raw_sha256": "9ff6a09842fd4c4d9116951232b555916e17ec1df345edebfce3d5bc2a1561c3",
+   "raw_byte_size": 357846
+  },
+  "1371593": {
+   "category": "hub",
+   "product_no": "1371593",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1371593",
+   "source_title": "[NEXI] 넥시 NX-8DOCK (USB허브/도킹스테이션/8포트/멀티허브) [NX1751] ▶ [무전원/C타입] ◀",
+   "keywords": "USB3.1 Type-C Gen1 인터페이스 / USB3.0 A(1포트) + USB2.0 A(1포트) + USB-C(1포트) 허브포트 / HDMI 포트 / 이더넷 포트 / PD 충전 100W(20V/5A) 포트 / SD, MicroSD 카드리더기 슬롯 / LED 인디케이터 / 4K (3,840 x 2,160@30Hz) 최대해상도 / HDMI V1.4 / DP Alt Mode 및 썬더볼트 3 규격 호환 / 5Gbps 전송속도 / 무전원 / HDCP 지원",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "넥시 NX-8DOCK (USB허브/도킹스테이션/8포트/멀티허브) [NX1751]",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2026.07",
+    "제조자/수입자": "(주)리버네트워크",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "166-4284",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 9800,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 9400,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 3000,
+    "shipping_text": "3,000원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 3,000원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 9,800원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0731/1371593/1371593_600.jpg",
+   "rating": 4.7,
+   "review_count": 26,
+   "retrieved_at": "2026-12-26T00:43:05+09:00",
+   "raw_sha256": "59140979792d3790bb707032e409fb67d96f1f26fa8602837d757a2aec9372d4",
+   "raw_byte_size": 377115,
+   "list_rank": 3,
+   "list_name": "[NEXI] 넥시 NX-8DOCK (USB허브/도킹스테이션/8포트/멀티허브) [NX1751] ▶ [무전원/C타입] ◀",
+   "list_price_text": "9,800 원"
+  },
+  "1385864": {
+   "category": "hub",
+   "product_no": "1385864",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1385864",
+   "source_title": "[NEXI] 넥시 NX-UC71MH 7in1 (USB허브/7포트/멀티허브) [NX1790] ▶ [무전원/C타입] ◀",
+   "keywords": "USB3.1 Type-C Gen2 인터페이스 / HDMI V2.0 (x2) + USB3.1 A(2포트) + USB3.1-C (1포트)허브 + PD 충전 포트 + 기가비트 이더넷 포트 / 10Gbps 전송속도 / 듀얼 4K (3,840 x 2,160@60Hz) 최대해상도 / DP Alt Mode 및 썬더볼트 3, 4 규격 호환 / LED 인디케이터 / HDCP 2.2 지원 / 플러그 앤 플레이, 핫스왑 화면 복제 및 확장 / / 재질: 알루미늄 메탈 / 무전원",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "넥시 NX-UC71MH 7in1 (USB허브/7포트/멀티허브) [NX1790]",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2026.09",
+    "제조자/수입자": "(주)리버네트워크",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "1668-4284",
+    "KC 인증정보": "R-R-RN7-NX-1790"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 29800,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 25300,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 3000,
+    "shipping_text": "3,000원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 3,000원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 29,800원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0929/1385864/1385864_2_600.jpg",
+   "rating": 4.5,
+   "review_count": 2,
+   "retrieved_at": "2026-12-26T00:43:06+09:00",
+   "raw_sha256": "11ea4ba1d1eebaef03b033e0e2471d56ec8678da7d53b6a280118b1ba3710f7f",
+   "raw_byte_size": 377798
+  },
+  "1266307": {
+   "category": "hub",
+   "product_no": "1266307",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1266307",
+   "source_title": "[EFM] ipTIME UC306HDMI-1G (USB허브/6포트/멀티포트) ▶ [무전원/C타입] ◀",
+   "keywords": "USB-C/무전원/USB3.0(5Gbps)/USB 2포트/C타입 1포트/PD포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "ipTIME UC306HDMI-1G (USB허브/6포트/멀티포트)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2025.07",
+    "제조자/수입자": "㈜이에프엠네트웍스",
+    "제조국": "중국",
+    "크기, 무게": "124*29*16.2 mm / 58g",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "R-R-EFM-UC306HDMI1G"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 32600,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 27600,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0730/1266307/1266307_600.jpg",
+   "rating": 5.0,
+   "review_count": 47,
+   "retrieved_at": "2026-12-26T00:43:07+09:00",
+   "raw_sha256": "a6a4dafc7a83da9f6b82691ba12624c4bf5ca28f74cbb540fc124cc64b63fc08",
+   "raw_byte_size": 375237
+  },
+  "1352360": {
+   "category": "hub",
+   "product_no": "1352360",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1352360",
+   "source_title": "[EFM] ipTIME UC305HDMI2 (USB허브/5포트/멀티허브)",
+   "keywords": "USB-C/무전원/USB3.2(5Gbps)/PD포트/HDMI포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "ipTIME UC305HDMI2 (USB허브/5포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2026.05",
+    "제조자/수입자": "㈜이에프엠네트웍스",
+    "제조국": "중국",
+    "크기, 무게": "100*30.2*10.4 mm / 46g",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 24900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 19400,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 3000,
+    "shipping_text": "3,000원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 3,000원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 24,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0601/1352360/1352360_600.jpg",
+   "rating": 4.4,
+   "review_count": 3,
+   "retrieved_at": "2026-12-26T00:43:08+09:00",
+   "raw_sha256": "193dd54f0bf90fb08869a8f6df815f774b5fc21b2dae06082d2e15865dcd4944",
+   "raw_byte_size": 374895,
+   "list_rank": 12,
+   "list_name": "[EFM] ipTIME UC305HDMI2 (USB허브/5포트/멀티허브)",
+   "list_price_text": "24,900 원"
+  },
+  "1284134": {
+   "category": "hub",
+   "product_no": "1284134",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1284134",
+   "source_title": "[Ugreen] UNO 시리즈 U-45155  7in1  (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "keywords": "USB-C/USBC타입허브/유전원USB허브/무전원USB허브/도킹스테이션/ 독/유·무전원/USB3.0(5Gbps)/USB 7포트/C타입 2포트/PD포트/RJ45포트/HDMI포트/삼성DEX 지원/OTG기능/USB전원포트/Type-C포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "UNO 시리즈 U-45155 7in1 (USB허브/7포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2025.09",
+    "제조자/수입자": "유그린",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "02-703-8826 에이스정보통신(주)",
+    "KC 인증정보": "R-R-Br9-CM888"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 49900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 43900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0924/1284134/1284134_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:43:10+09:00",
+   "raw_sha256": "3a8ea9b2c9da340eba823e890968f0fa9939d51661934eeea6cb4d70813fab9f",
+   "raw_byte_size": 362980,
+   "list_rank": 7,
+   "list_name": "[Ugreen] UNO 시리즈 U-45155 7in1 (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "list_price_text": "49,900 원"
+  },
+  "1192601": {
+   "category": "hub",
+   "product_no": "1192601",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1192601",
+   "source_title": "[CableMate] 케이블메이트 CM-C5IN1 (USB허브/5포트/멀티허브) [CM4814] ▶ [무전원/C타입] ◀",
+   "keywords": "USB 허브 / 5포트 / 5IN1 멀티 허브 / PC연결 단자 : Type-C / 케이블일체형 / USB C타입 / 미러링 / 삼성DeX 지원 / 닌텐도스위치 지원 / 플러그앤플레이 / USB PD / 충전: 최대 100W / USB 허브 : USB A타입 확장 - USB 3.0 1포트, USB 2.0 1포트 / 멀티컨버터 : 5포트 / 영상출력 단자 : HDMI 4K@30Hz / 랜포트 단자 : 이더넷 100Mbps / 무전원 / USBC타입허브 / USB2.0(480Mbps) / USB3.0(5Gbps) / 1포트 / HDMI포트 / RJ45포트 / PD포트 / Type-C포트 / 충전전용포트 / 무전원USB허브",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "케이블메이트 CM-C5IN1 (USB허브/5포트/멀티허브) [CM4814]",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "중국",
+    "크기, 무게": "해당없음",
+    "주요사양": "해당없음",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "제품 상세정보에서 확인가능"
+   },
+   "price": {
+    "list_price_krw": 13500,
+    "sale_price_krw": 11500,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 10000,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 11,500원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/1127/1192601/1192601_600.jpg",
+   "rating": 4.9,
+   "review_count": 250,
+   "retrieved_at": "2026-12-26T00:43:11+09:00",
+   "raw_sha256": "8f7c277f457809bcb0ae27405479d5b5fbfb82088ac095d4d302777d08f1e2db",
+   "raw_byte_size": 378047,
+   "list_rank": 13,
+   "list_name": "[CableMate] 케이블메이트 CM-C5IN1 (USB허브/5포트/멀티허브) [CM4814] ▶ [무전원/C타입] ◀",
+   "list_price_text": "14% 13,500원 11,500 원"
+  },
+  "986535": {
+   "category": "hub",
+   "product_no": "986535",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=986535",
+   "source_title": "[코드웨이] LA7108A (USB허브/8포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+   "keywords": "USB허브 / USB C타입 to 랜 / RJ-45(UTP) / 유·무전원 / USB 3포트 / C타입 1포트 / RJ45포트 / HDMI포트 / SD/Micro SD 슬롯 / PD포트 / USB3.0(5Gbps)",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "LA7108A (USB허브/8포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2022년 1월",
+    "제조자/수입자": "코드웨이",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "초기불량 1회 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "주식회사 티에프엔아이엔씨 / 1670-7921",
+    "KC 인증정보": "R-R-TFn-HMS1616A10 / 해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 34750,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 32750,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 34,750원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2023/0120/986535/986535_600.jpg",
+   "rating": 4.9,
+   "review_count": 196,
+   "retrieved_at": "2026-12-26T00:43:12+09:00",
+   "raw_sha256": "be9c6e980924b009e245b25f16a31a64f3faca8a19e6449bcc9a1a1ec45bd686",
+   "raw_byte_size": 396150,
+   "list_rank": 9,
+   "list_name": "[코드웨이] LA7108A (USB허브/8포트/멀티허브) ▶ [유·무전원/C타입] ◀",
+   "list_price_text": "34,750 원"
+  },
+  "750850": {
+   "category": "hub",
+   "product_no": "750850",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=750850",
+   "source_title": "[MBF] 엠비에프 MBF-UC8IN1AC (USB허브/8포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "keywords": "USB C 입력 /1000 기가랜포트 / USB3.0 3P 허브/USB C 1P 충전/ SD 카드리더기 / MICRO-SD 카드리더기 /넷플릭스 완벽호환/닌텐도 스위치 호환/맥북 지원 / USB3.0(5Gbps) / Type-C포트 / HDMI포트 / RJ45포트 / SD/Micro SD 슬롯 / MicroB포트/ 멀티포트 / 멀티허브 / 맥 호환 / 스위치 호환 / C타입 1포트/HDMI 확장",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "엠비에프 MBF-UC8IN1AC (USB허브/8포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2021.01",
+    "제조자/수입자": "MBF",
+    "제조국": "중국",
+    "크기, 무게": "43x234x15/65g",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "(주)엠비에프 070-8260-3499",
+    "KC 인증정보": "/ R-R-MbF-MBF-UC8IN1AC"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 35300,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 32800,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2021/0112/750850/750850_600.jpg",
+   "rating": 5.0,
+   "review_count": 725,
+   "retrieved_at": "2026-12-26T00:43:13+09:00",
+   "raw_sha256": "2717286d927b7189c00d9abec0019a7a316c4088207802cfc7e872ddcb5ba18e",
+   "raw_byte_size": 375244,
+   "list_rank": 1,
+   "list_name": "[MBF] 엠비에프 MBF-UC8IN1AC (USB허브/8포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "list_price_text": "35,300 원"
+  },
+  "1224164": {
+   "category": "hub",
+   "product_no": "1224164",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1224164",
+   "source_title": "[Ugreen] U-35999 6in1 4K 60Hz  2C 2A (USB허브/6포트/ 멀티허브] ▶ [무전원/C타입] ◀",
+   "keywords": "USB3.2 10Gbps / HDMI출력 4K 60HZ / PD 100W/ C포트 2개 A포트 2개 / 유·무전원 / 무전원USB허브 / 유전원USB허브 / USBC타입허브 / 듀얼 USB-C 타입 / USB3.2(10Gbps) / 6포트 / 3포트 / Type-C포트 / PD포트 / HDMI포트 / 삼성DEX 지원 / USB 2포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "U-35999 6in1 4K 60Hz 2C 2A (USB허브/6포트/ 멀티허브]",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2025.03",
+    "제조자/수입자": "유그린",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "02-703-8826 에이스정보통신",
+    "KC 인증정보": "R-R-APN-ActiveC213"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 39900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 36900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0320/1224164/1224164_600.jpg",
+   "rating": 4.9,
+   "review_count": 12,
+   "retrieved_at": "2026-12-26T00:43:14+09:00",
+   "raw_sha256": "10607b0381321b430f4f483a2b67495b12fa9fd539d80900dbbf7ef9df6be059",
+   "raw_byte_size": 374759,
+   "list_rank": 16,
+   "list_name": "[Ugreen] U-35999 6in1 4K 60Hz 2C 2A (USB허브/6포트/ 멀티허브] ▶ [무전원/C타입] ◀",
+   "list_price_text": "39,900 원"
+  },
+  "1304276": {
+   "category": "hub",
+   "product_no": "1304276",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1304276",
+   "source_title": "[베이직기어] VH710 버티컬 10Gbps (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "keywords": "USB-C/USB-A/무전원USB허브/USBC타입허브/유·무전원/USB3.2(10Gbps)/USB 7포트/C타입 3포트/Type-C포트/케이블포함 / USB 4포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "VH710 버티컬 10Gbps (USB허브/7포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 27500,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 24000,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 27,500원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/1211/1304276/1304276_600.jpg",
+   "rating": 5.0,
+   "review_count": 22,
+   "retrieved_at": "2026-12-26T00:43:15+09:00",
+   "raw_sha256": "e92df3a0c96feb76a36be290a2fd930652d00701ad243f721dd7f6facf4266d2",
+   "raw_byte_size": 376899,
+   "list_rank": 6,
+   "list_name": "[베이직기어] VH710 버티컬 10Gbps (USB허브/7포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "list_price_text": "27,500 원"
+  },
+  "1269213": {
+   "category": "hub",
+   "product_no": "1269213",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1269213",
+   "source_title": "[베이직기어] VH820 버티컬 10Gbps (USB허브/6포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "keywords": "USB-A+C/무전원USB허브/유·무전원/USB3.1(10Gbps)/USB3.2(10Gbps)/USB 4포트/C타입 2포트/SD/Micro SD 슬롯/USB전원포트/Type-C포트/케이블포함 / USB-C",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "VH820 버티컬 10Gbps (USB허브/6포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "R-R-TPG-UH7020C"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 29300,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 25300,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 29,300원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0807/1269213/1269213_600.jpg",
+   "rating": 4.8,
+   "review_count": 52,
+   "retrieved_at": "2026-12-26T00:43:16+09:00",
+   "raw_sha256": "21a373aa3df3a1aebbff975c61f58c2e8a97993c41701a6d2c76e3f3c20a7e36",
+   "raw_byte_size": 376475,
+   "list_rank": 5,
+   "list_name": "[베이직기어] VH820 버티컬 10Gbps (USB허브/6포트/멀티허브) ▶ [무전원/C타입] ◀",
+   "list_price_text": "29,300 원"
+  },
+  "1389187": {
+   "category": "hub",
+   "product_no": "1389187",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1389187",
+   "source_title": "[NEXI] 넥시 NX-6IN1DOCK 6in1 닌텐도스위치 스팀덱 [NX1756]",
+   "keywords": "NX1756 / NX-6IN1DOCK / 6-in-1 USB Type-C 도킹스테이션 / USB3.1 Type-C Gen1 인터페이스 / USB-A 데이터 포트×2 / USB-C 데이터 포트×1 / HDMI×1 / RJ45 기가비트 LAN×1 / USB-C PD 충전×1 / USB 데이터 최대 5Gbps / HDMI 2.1 / 최대 4K 3840×2160@120Hz / Gigabit Ethernet 최대 1Gbps / PD3.0 최대 100W 입력 /",
+   "saju": "NX1756 / NX-6IN1DOCK / 6-in-1 USB Type-C 도킹스테이션 / USB3.1 Type-C Gen1 인터페이스 / USB-A 데이터 포트×2 / USB-C 데이터 포트×1 / HDMI×1 / RJ45 기가비트 LAN×1 / USB-C PD 충전×1 / USB 데이터 최대 5Gbps / HDMI 2.1 / 최대 4K 3840×2160@120Hz / Gigabit Ethernet 최대 1Gbps / PD3.0 최대 100W 입력 / DP Alt Mode 지원 기기 영상출력 / Plug & Play / Hot Swap / 거치형 스탠드 / 화면전환 버튼 / 일체형 USB-C 연결 케이블 / 닌텐도스위치·스팀덱·ROG Ally 등 휴대용 게임기 및 USB-C 기기 활용",
+   "gosi": {
+    "품명 및 모델명": "넥시 NX-6IN1DOCK 6in1 닌텐도스위치 스팀덱 [NX1756]",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2026.10",
+    "제조자/수입자": "(주)리버네트워크",
+    "제조국": "중국",
+    "크기, 무게": "120(W) x 98(H) x 29.8(D)mm / 무게 127g",
+    "주요사양": "NX1756 / NX-6IN1DOCK / 6-in-1 USB Type-C 도킹스테이션 / USB3.1 Type-C Gen1 인터페이스 / USB-A 데이터 포트×2 / USB-C 데이터 포트×1 / HDMI×1 / RJ45 기가비트 LAN×1 / USB-C PD 충전×1 / USB 데이터 최대 5Gbps / HDMI 2.1 / 최대 4K 3840×2160@120Hz / Gigabit Ethernet 최대 1Gbps / PD3.0 최대 100W 입력 / DP Alt Mode 지원 기기 영상출력 / Plug & Play / Hot Swap / 거치형 스탠드 / 화면전환 버튼 / 일체형 USB-C 연결 케이블 / 닌텐도스위치·스팀덱·ROG Ally 등 휴대용 게임기 및 USB-C 기기 활용",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "1668-4284",
+    "KC 인증정보": "R-R-RN7-NX-1756"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 39800,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 34800,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 3000,
+    "shipping_text": "3,000원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 3,000원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 39,800원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/1014/1389187/1389187_600.jpg",
+   "rating": null,
+   "review_count": null,
+   "retrieved_at": "2026-12-26T00:43:17+09:00",
+   "raw_sha256": "238d5ec35d88e4a2e31061f4eea8a01e0485a6e2cb03d32b36dcf75ae835bf89",
+   "raw_byte_size": 365668,
+   "list_rank": 40,
+   "list_name": "[NEXI] 넥시 NX-6IN1DOCK 6in1 닌텐도스위치 스팀덱 [NX1756]",
+   "list_price_text": "39,800 원"
+  },
+  "1346252": {
+   "category": "hub",
+   "product_no": "1346252",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1346252",
+   "source_title": "[EFM] ipTIME UC312Nstation  (USB허브/12포트/멀티허브도킹스테이션)",
+   "keywords": "USB-C/무전원/USB3.2(5Gbps)/USB 4포트/C타입 2포트/PD포트/RJ45포트/SD/Micro SD 슬롯/HDMI포트/Type-C포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "ipTIME UC312Nstation (USB허브/12포트/멀티허브도킹스테이션)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2025.12",
+    "제조자/수입자": "㈜이에프엠네트웍스",
+    "제조국": "중국",
+    "크기, 무게": "276*73*21.5 mm / 258g",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "R-R-EFM-IPTIMEUC312NS"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 69000,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 63500,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2026/0506/1346252/1346252_600.jpg",
+   "rating": 5.0,
+   "review_count": 1,
+   "retrieved_at": "2026-12-26T00:43:18+09:00",
+   "raw_sha256": "3b311b5e840bded0249031bf2571d0ff517a38400a727af8468bbcbf762bec0f",
+   "raw_byte_size": 373469,
+   "list_rank": 21,
+   "list_name": "[EFM] ipTIME UC312Nstation (USB허브/12포트/멀티허브도킹스테이션)",
+   "list_price_text": "69,000 원"
+  },
+  "1251741": {
+   "category": "hub",
+   "product_no": "1251741",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1251741",
+   "source_title": "[베이직기어] DS140  맥북 노트북 14in1 (USB허브/14포트/도킹스테이션/멀티허브) ▶ [무전원/C타입] ◀",
+   "keywords": "도킹스테이션/ 독/USB-C/USBC타입허브/USB3.2(10Gbps)/USB3.1(10Gbps)/USB2.0(480Mbps)/13포트/3포트/PD포트/RJ45포트/HDMI포트/SD/Micro SD 슬롯/Type-C포트/3.5mm 오디오 잭/충전전용포트/케이블포함 / 유전원",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "DS140 맥북 노트북 14in1 (USB허브/14포트/도킹스테이션/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "에너지소비효율등급": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "제품 상세정보에서 확인가능",
+    "제조자/수입자": "제품 상세정보에서 확인가능",
+    "제조국": "제품 상세정보에서 확인가능",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "R-R-NXT-HV5445SMW"
+   },
+   "price": {
+    "list_price_krw": 56000,
+    "sale_price_krw": 48900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 42900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 48,900원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0618/1251741/1251741_2_600.jpg",
+   "rating": 5.0,
+   "review_count": 5,
+   "retrieved_at": "2026-12-26T00:43:19+09:00",
+   "raw_sha256": "4dd5e3e244b289b438d1e5b6e526865086080e06dde209a9fd49f710d3a83b99",
+   "raw_byte_size": 377054,
+   "list_rank": 23,
+   "list_name": "[베이직기어] DS140 맥북 노트북 14in1 (USB허브/14포트/도킹스테이션/멀티허브) ▶ [무전원/C타입] ◀",
+   "list_price_text": "12% 56,000원 48,900 원"
+  },
+  "1154048": {
+   "category": "hub",
+   "product_no": "1154048",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1154048",
+   "source_title": "[이지넷유비쿼터스] 넥스트유 NEXTU-도크존 2297TCH-8K (USB멀티허브/10포트) ▶ [무전원/C타입] ◀",
+   "keywords": "USB-C 10 in 1 HDMI 멀티 어댑터/ HDMI 8K30 / HDMI v2.1 / USB-A(5G) X3P / USB-C(5G) X1P / SD3.0/MicroSD/Gigabit LAN/ Audio out / PD 3.0 (100W) / USBC타입허브 / 무전원USB허브 / HDMI포트 / PD포트 / Type-C포트 / SD/Micro SD 슬롯 / 3.5mm 오디오 잭 / RJ45포트 / USB3.0(5Gbps) / 3포트 / 1포트 / C타입 2포트",
+   "saju": "USB-C 10 in 1 HDMI 멀티 어댑터/ HDMI 8K30 / HDMI v2.1 / USB-A(5G) X3P / USB-C(5G) X1P / SD3.0/MicroSD/Gigabit LAN/ Audio out / PD 3.0 (100W)",
+   "gosi": {
+    "품명 및 모델명": "넥스트유 NEXTU-도크존 2297TCH-8K (USB멀티허브/10포트) ▶ [무전원/C타입] ◀",
+    "정격전압": "해당없음",
+    "소비전력": "해당없음",
+    "에너지소비효율등급": "해당없음",
+    "동일모델의 출시년월": "2024.06",
+    "제조자/수입자": "(주)이지넷 유비쿼터스",
+    "제조국": "중국",
+    "크기, 무게": "52.2*106*15.5 67g 케이블 10cm",
+    "주요사양": "USB-C 10 in 1 HDMI 멀티 어댑터/ HDMI 8K30 / HDMI v2.1 / USB-A(5G) X3P / USB-C(5G) X1P / SD3.0/MicroSD/Gigabit LAN/ Audio out / PD 3.0 (100W)",
+    "품질보증기준": "구매일로부터 1년 (소비자과실 제외)",
+    "A/S 책임자와 전화번호": "02-715-0372",
+    "KC 인증정보": "R-R-NXT-5522U310G"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 40600,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 39100,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/0618/1154048/1154048_600.jpg",
+   "rating": 4.9,
+   "review_count": 75,
+   "retrieved_at": "2026-12-26T00:43:20+09:00",
+   "raw_sha256": "f01bc7ebccfce85247386b1485c68e482ae0325b80c106dbe131bd09d5938df9",
+   "raw_byte_size": 374777,
+   "list_rank": 25,
+   "list_name": "[이지넷유비쿼터스] 넥스트유 NEXTU-도크존 2297TCH-8K (USB멀티허브/10포트) ▶ [무전원/C타입] ◀",
+   "list_price_text": "40,600 원"
+  },
+  "1209300": {
+   "category": "hub",
+   "product_no": "1209300",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1209300",
+   "source_title": "[Ugreen] UNO U-35998 6in1 HDMI PD USB 3.2 [USB허브/6포트/멀티허브] ▶ [무전원/C타입] ◀",
+   "keywords": "HDMI 4K60Hz/100W PD충전/USB-A 3.2 2포트/USB-C 3.2 2포트/상태표시LED/10Gbps데이터전송/단락회로,과전압,과열,과전력 보호/케이블길이 20cm내외 / 유·무전원 / 무전원USB허브 / 유전원USB허브 / USBC타입허브 / 도킹스테이션/ 독 / USB3.2(10Gbps) / 6포트 / 3포트 / Type-C포트 / PD포트 / USB전원포트 / HDMI포트 / USB 2포트",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "UNO U-35998 6in1 HDMI PD USB 3.2 [USB허브/6포트/멀티허브]",
+    "법의 의한 인증, 허가 확인사항": "해당없음",
+    "제조국 또는 원산지": "중국",
+    "제조자/수입자": "유그린/베라킷",
+    "A/S 책임자와 전화번호": "02-703-8826",
+    "KC 인증정보": "해당없음"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 35900,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 33900,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 0,
+    "shipping_text": "무료배송",
+    "shipping_note": null
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2025/0204/1209300/1209300_600.jpg",
+   "rating": 4.9,
+   "review_count": 53,
+   "retrieved_at": "2026-12-26T00:43:21+09:00",
+   "raw_sha256": "663c20aee3e6932687ba518704022486dcde1ac14485e06c446c6ea821a14cb3",
+   "raw_byte_size": 373212,
+   "list_rank": 14,
+   "list_name": "[Ugreen] UNO U-35998 6in1 HDMI PD USB 3.2 [USB허브/6포트/멀티허브] ▶ [무전원/C타입] ◀",
+   "list_price_text": "35,900 원"
+  },
+  "1145814": {
+   "category": "hub",
+   "product_no": "1145814",
+   "source_url": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1145814",
+   "source_title": "[Belkin] 벨킨 INC015bt  8in1 듀얼 디스플레이 Silicon Motion 4K (USB허브/8포트/멀티허브) ▶ [무전원/C타입 ◀",
+   "keywords": "맥북, 윈도우즈, 크롬 호환 노트북 / 4K UHD 듀얼 모니터 지원 / USB-C, USB-A, HDMI / 최대 100W 전력지원 / 최대 100bps 전송 속도 / USBC타입허브 / 무전원USB허브 / 8포트 / VGA포트 / HDMI포트 / USB3.2(10Gbps) / 3포트 / RJ45포트 / PD포트 / 이더넷 / 모니터 / 충전기 / 맥북 / 노트북 / 크롬 / 윈도우",
+   "saju": "",
+   "gosi": {
+    "품명 및 모델명": "벨킨 INC015bt 8in1 듀얼 디스플레이 Silicon Motion 4K (USB허브/8포트/멀티허브)",
+    "정격전압": "제품 상세정보에서 확인가능",
+    "소비전력": "제품 상세정보에서 확인가능",
+    "동일모델의 출시년월": "2024.01.10",
+    "제조자/수입자": "벨킨/디지월드",
+    "제조국": "중국",
+    "크기, 무게": "제품 상세정보에서 확인가능",
+    "주요사양": "제품 상세정보에서 확인가능",
+    "품질보증기준": "제품 상세정보에서 확인가능",
+    "A/S 책임자와 전화번호": "제품 상세정보에서 확인가능",
+    "KC 인증정보": "CPU-E25869"
+   },
+   "price": {
+    "list_price_krw": null,
+    "sale_price_krw": 149000,
+    "benefit_price_krw": null,
+    "hidden_price_krw": 146500,
+    "hidden_price_note": "상세 페이지 HTML 에 display:none 으로만 존재하는 2차 가격(결제수단·회원 조건에 따라 달라질 수 있음 — 원문에 어떤 가격인지 라벨 미표기)",
+    "benefit_breakdown": [],
+    "benefit_breakdown_text": null,
+    "benefit_notes": [],
+    "shipping_fee_krw": 2500,
+    "shipping_text": "2,500원(1박스) 택배무료 안내",
+    "shipping_note": "1박스당 2,500원 표기. 비회원·일반 회원 기준 600,000원 이상 구매 시 택배 무료(회원 등급별 기준 상이). 기본 구성(판매가 149,000원)이 기준금액 이상이면 배송비 0원으로 계산."
+   },
+   "options": [],
+   "image_url": "https://image3.compuzone.co.kr/img/product_img/2024/0520/1145814/1145814_600.jpg",
+   "rating": 4.7,
+   "review_count": 44,
+   "retrieved_at": "2026-12-26T00:43:22+09:00",
+   "raw_sha256": "cf32db099b7a853bf580894f614275317f07c6e15c9c736edd2ab98dea581310",
+   "raw_byte_size": 378084,
+   "list_rank": 8,
+   "list_name": "[Belkin] 벨킨 INC015bt 8in1 듀얼 디스플레이 Silicon Motion 4K (USB허브/8포트/멀티허브) ▶ [무전원/C타입 ◀",
+   "list_price_text": "149,000 원"
   }
  }
 }

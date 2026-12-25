@@ -193,6 +193,8 @@ details summary{cursor:pointer;font-weight:700}
       <a href="{{ base }}/compare" class="{% if current_path.startswith('/compare') %}active{% endif %}">비교</a>
       <a href="{{ base }}/verify" class="{% if current_path.startswith('/verify') %}active{% endif %}">옵션 검증</a>
       <a href="{{ base }}/compatibility" class="{% if current_path.startswith('/compatibility') %}active{% endif %}">호환성</a>
+      <a href="{{ base }}/for" class="{% if current_path.startswith('/for') %}active{% endif %}">기기별 조합</a>
+      <a href="{{ base }}/vs" class="{% if current_path.startswith('/vs') %}active{% endif %}">1:1 비교</a>
       <a href="{{ base }}/guides" class="{% if current_path.startswith('/guides') %}active{% endif %}">가이드</a>
       <a href="{{ base }}/llms.txt" class="nav-ai" title="AI 에이전트용 안내">AI/MCP</a>
     </nav>
@@ -230,6 +232,8 @@ details summary{cursor:pointer;font-weight:700}
           <li><a href="{{ base }}/verify">옵션 함정·실총액 검사</a></li>
           <li><a href="{{ base }}/compatibility">조합 호환성 판정</a></li>
           <li><a href="{{ base }}/tools/charging">충전기 호환성 계산기</a></li>
+          <li><a href="{{ base }}/for">기기별 최적 충전 조합</a></li>
+          <li><a href="{{ base }}/vs">인기 상품 1:1 비교</a></li>
           <li><a href="{{ base }}/tools/airline-battery-wh">기내 보조배터리 Wh 계산기</a></li>
           <li><a href="{{ base }}/guides">구매 가이드</a></li>
           <li><a href="{{ base }}/llms.txt">llms.txt (AI용)</a></li>

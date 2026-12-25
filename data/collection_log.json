@@ -1,7 +1,7 @@
 {
- "started_at": "2026-12-26T00:03:48+09:00",
- "finished_at": "2026-12-26T00:03:48+09:00",
- "mode": "cache",
+ "started_at": "2026-12-26T00:42:40+09:00",
+ "finished_at": "2026-12-26T00:43:23+09:00",
+ "mode": "network",
  "categories": {
   "laptop": {
    "selected": 20,
@@ -42,9 +42,17 @@
   "tablet": {
    "selected": 10,
    "collected": 10
+  },
+  "cable": {
+   "selected": 16,
+   "collected": 16
+  },
+  "hub": {
+   "selected": 17,
+   "collected": 17
   }
  },
- "total_products": 147,
+ "total_products": 180,
  "missing_field_counts": {
   "laptop": {
    "cpu_brand": 0,
@@ -213,6 +221,29 @@
    "microsd_max_gb": 5,
    "water_resist": 9,
    "thickness_mm": 4
+  },
+  "cable": {
+   "connector": 1,
+   "max_power_w": 0,
+   "max_current_a": 5,
+   "data_rate_gbps": 6,
+   "video_output": 12,
+   "length_m": 0,
+   "e_marker": 12,
+   "feature": 6
+  },
+  "hub": {
+   "hub_type": 0,
+   "ports_total": 0,
+   "usb_a_ports": 4,
+   "usb_c_ports": 4,
+   "hdmi_ports": 2,
+   "ethernet": 0,
+   "card_reader": 0,
+   "pd_input_w": 10,
+   "max_video": 9,
+   "data_rate_gbps": 0,
+   "power_mode": 1
   }
  }
 }

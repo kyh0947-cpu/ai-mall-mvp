@@ -157,3 +157,39 @@
 3. **AdSense**: 새 사이트(도메인)를 AdSense 계정에 추가·소유권(meta/ads.txt는 이미 코드 반영)·검토 요청. `ADSENSE_SLOT_ID` 설정 시 광고 단위 표시.
 4. **쿠팡파트너스**: 노트북·모니터 등 나머지 카테고리 링크 발급·`data/affiliate_links.json` 추가, AI몰 채널 등록 후 배너 1072409를 `COUPANG_BANNER_HTML`로 설정.
 5. **데이터 갱신·확장**: 크론 재수집, 케이블·허브 상품 추가(60종 목표), 가이드 25편 확장, JSON-LD `@graph` 전환, `/for/{a}-{b}`·`/vs/{a}-vs-{b}` 페이지(선택).
+
+---
+
+## 7. 2차 고도화 (v0.2.0, 2026-12-26) — 0원 모드 유입 훅 확장
+
+> 근거: 영목님 지시("도메인 안 사고 0원 모드로 기대수익 극대화"), `소통.md` M-32(배포 URL `https://ai-mall-mvp.onrender.com`), M-33(나머지 카테고리 쿠팡 링크 9종), G-18(`/for` 60~80·`/vs` 120~180·`/chain` 50 URL 제안).
+
+| 항목 | 1차 (v0.1.0) | 2차 (v0.2.0) |
+|---|---:|---:|
+| 카테고리 | 10개 | **12개** (USB-C 케이블, USB-C 허브 추가) |
+| 상품 | 147개 | **180개** (케이블 16 + 허브 17 = 33개 추가, 기존 147개 불변) |
+| 가이드 | 11편 | **26편** (각 1,500자 이상, 롱테일 15편 추가) |
+| 사람용 도구 | `/tools/charging` 등 | **`/for`·`/for/{device_profile}` 15종**, **`/vs`·`/vs/{id_a}-{id_b}` 147쌍** (+각 `.md`) |
+| 제휴 링크 | M-31 4종 | **M-33 9종 추가 → 13개 카테고리 전부 연결** |
+| 통합 테스트 | 62개 | **69개** |
+
+### 7.1 케이블·허브 실상품 수집
+- 컴퓨존 카테고리 API의 `DivNo` 필터 대신 **검색 AJAX(`search/search_list.php?actype=list`) → 상세 페이지** 경로로 수집(`collector.fetch_search_listing`). 상세 수집은 기존 `fetch_detail`/`parse_detail_html` 그대로 사용해 URL·확인시각·원문 sha256·가격·옵션을 보존한다.
+- 새 파서 `normalize.parse_cable` / `parse_hub` + 스키마 8·11개 키. 판매 페이지에 없는 값(전류·E-Marker·PD 패스스루 W·영상 주사율 등)은 `null` + `null_reasons`로 남겼다.
+- `charging.solve_charging_compatibility`·`optimize_gear_bundle` 응답에 `related_products`(실측 케이블·허브·보조배터리)와 `cable_suggestions`를 추가하고, `related_links` 끝에 `type=catalog_product` 항목으로 붙였다(기존 카테고리 제휴 링크 3종은 유지).
+- `recommend_by_constraints`가 새 카테고리를 지원하도록 스코어러(`_score_cable`, `_score_hub`)와 제약조건(`min_power_w`, `min_data_rate_gbps`, `require_e_marker`, `min_hub_pd_w`, `min_hdmi_ports`, `require_ethernet`, `min_ports` 허브 확장)을 추가.
+
+### 7.2 검색·AI 유입 훅 (0원 모드)
+- **가이드 26편**: USB-C 100W/240W·5A·E-Marker, 허브·도킹스테이션, 기내 보조배터리 Wh, 노트북 USB-C PD, GaN 멀티 포트, 노트북 배터리 Wh, 모니터 PPI·주사율, 미니PC 홈서버, 공유기 Wi-Fi 7·2.5G, 프리도스 윈도우 비용, 노트북 무게·휴대성, 대학생 예산별, 썬더볼트·USB4, PPS 등. 모두 새 카테고리·실측 상품 예시와 연결된다.
+- **`/for/{profile}`**: 기기 프로파일 15종 × 충전기(3~4)·케이블(3)·허브(3)·보조배터리(2) 조합, 예상 조합 총액, 호환 판정(`solve_charging_compatibility` 실호출), FAQ·JSON-LD. `.md` 미러 제공.
+- **`/vs/{id_a}-{id_b}`**: 같은 카테고리 1:1 비교. `compare_products`의 스펙 차이·더 나은 값·용도 점수 + `verify_option_trap`의 프리도스·베어본·조건부 혜택가·배송비 함정 + 실총액 차이를 SSR로 렌더. `.md` 미러 제공. 큐레이션 38쌍 + 카테고리별 상위 5개 상품 조합(자동)으로 총 **147쌍**을 `sitemap.xml`·`llms.txt`/`llms-full.txt`·`/vs` 목록에 반영.
+- `sitemap.xml` 총 392개 URL(정적 12 + 카테고리 12 + 상품 180 + 가이드 26 + `/for` 15 + `/vs` 147). 1차(178개 URL)에서 214개 신규 URL 추가 — 이 중 `/for`·`/vs` 롱테일 162개가 G-18의 `/for`·`/vs` 120~180 목표와 정합. `/chain`은 이번 범위 밖(차기 후보).
+
+### 7.3 제휴 링크 반영
+- `data/affiliate_links.json` categories: M-31의 `charger`·`powerbank`·`cable`·`hub` 유지 + M-33의 9종(`laptop`, `monitor`, `mini-pc`, `router`, `keyboard`, `mouse`, `vacuum`, `headset`, `tablet`) 추가. 13개 카테고리 전부 `https://link.coupang.com/a/...` 실링크로 검증 통과(`is_coupang_affiliate_url`).
+- `SITE_BASE_URL` 환경변수는 기존 `base_url()` 구현을 그대로 존중한다(M-32: Render에서 `https://ai-mall-mvp.onrender.com` 설정 중).
+
+### 7.4 검증
+- `python3 -m unittest discover -s tests` → **69 tests OK**.
+- 로컬 `uvicorn server:app --port 8010` 기동 후 신규 라우트 HTTP 200 확인: `/for`, `/for/macbook-air(.md)`, `/for/galaxy-s`, `/for/gaming-laptop`, `/vs`, `/vs/laptop-1327342-laptop-1346483(.md)`, `/vs/hub-1266307-hub-1352360`, `/c/cable`, `/c/hub`, `/guides/usb-c-cable-100w-240w`, `/guides/airline-powerbank-wh`, `/tools/charging`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `/health`, `/p/cable-1184476`, `/p/hub-1371593`.
+- MCP 실호출(`POST /mcp`): `solve_charging_compatibility`(macbook-air+galaxy-s × charger-1345295) → `overall=compatible_with_warnings`, `related_products`에 실측 케이블 3·허브 2·보조배터리 2 연결 확인. `optimize_gear_bundle`(60000원) → 3안 + `cable_suggestions` 3종(100W) 확인.

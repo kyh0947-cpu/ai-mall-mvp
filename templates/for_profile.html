@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/for">기기별 충전 조합</a> › {{ d.profile.name_ko }}</div>
+<h1>⚡ {{ d.profile.name_ko }} 충전 조합</h1>
+<p class="lead">요구 최소 <b>{{ d.profile.required_w }}W</b> · 표기 최대 <b>{{ d.profile.max_w }}W</b>{% if d.profile.pps %} · PPS 지원 기기{% endif %}{% if not d.profile.pd %} · PD 충전 불필요 기기{% endif %}. 이 기준을 충족하는 실측 충전기·USB-C 케이블·허브·보조배터리를 카탈로그에서 골라 조합과 예상 총액을 계산했습니다.</p>
+
+<div class="card" style="padding:14px 16px">
+  <div class="chips">
+    <span class="chip b">최소 {{ d.profile.required_w }}W</span>
+    <span class="chip b">최대 {{ d.profile.max_w }}W</span>
+    <span class="chip">연결 {{ d.profile.connector }}</span>
+    <span class="chip">{{ 'PPS 필요' if d.profile.pps else 'PPS 불필요' }}</span>
+    <span class="chip">{{ 'PD 충전' if d.profile.pd else 'PD 불필요' }}</span>
+    <span class="chip">{{ d.profile.note }}</span>
+  </div>
+  <div class="tiny muted mt-1">{{ d.profile_note }}</div>
+  <div class="btn-row mt-1">
+    <a class="btn btn-sm btn-primary" href="{{ base }}/tools/charging?mode=check&amp;device={{ d.profile_id }}">충전 호환성 계산기에서 직접 판정</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/for/{{ d.profile_id }}.md">.md 미러 (AI용)</a>
+  </div>
+</div>
+
+{% if d.combo['items'] %}
+<h2>추천 조합과 예상 총액</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>역할</th><th>상품</th><th class="num">실총액(판매가+배송비)</th><th>메모</th></tr></thead>
+      <tbody>
+        {% for it in d.combo['items'] %}
+        <tr>
+          <td><b>{{ it.role }}</b></td>
+          <td><a href="{{ base }}{{ it.url }}">{{ it.name }}</a></td>
+          <td class="num">{{ '{:,}'.format(it.total_krw) }}원</td>
+          <td class="small muted">{{ it.note }}</td>
+        </tr>
+        {% endfor %}
+        <tr><td colspan="2"><b>조합 합계</b></td><td class="num best">{{ '{:,}'.format(d.combo.total_krw) }}원</td><td class="small muted">혜택가(조건부) 제외 · 필수 구성(충전기+케이블) 기준</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% if d.combo.cable_included %}
+  <div class="notice mt-1">추천 충전기는 케이블이 포함된 구성입니다. 판매 페이지에 케이블 정격(5A 등)이 표기되지 않았을 수 있으므로 100W 이상 출력에서는 5A 케이블을 확인하세요.</div>
+  {% endif %}
+  <div class="tiny muted mt-1">허브·보조배터리는 용도에 따라 선택 추가하는 구성으로, 위 합계에는 포함하지 않았습니다.</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+
+<h2>추천 충전기 <span class="muted small" style="font-weight:500">· 요구 출력 이상 충족 {{ d.chargers|length }}종</span></h2>
+{% if d.chargers %}
+<div class="grid grid-3">
+  {% for x in d.chargers %}
+  <div>
+    {{ product_card(x, base) }}
+    <div class="card" style="padding:10px 12px;margin-top:8px">
+      <div class="chips">
+        <span class="chip b">PD {{ x.pd_w if x.pd_w is not none else '?' }}W</span>
+        <span class="chip">총 {{ x.ports_total if x.ports_total is not none else '?' }}포트</span>
+        <span class="chip">{{ 'PPS' if x.pps else 'PPS 미표기' }}</span>
+        <span class="chip">{{ x.cable_included or '케이블 미표기' }}</span>
+      </div>
+      {% if x.check %}
+      <div class="mt-1"><span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(x.check.overall,'gray') }}">{{ x.check.label }}</span></div>
+      <div class="tiny muted">{{ x.check.summary }}</div>
+      {% endif %}
+      <div class="btn-row mt-1">
+        <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ x.url_id }}">스펙 보기</a>
+        <a class="btn btn-sm btn-outline" href="{{ base }}/tools/charging?mode=check&amp;device={{ d.profile_id }}&amp;charger_id={{ x.url_id }}">이 충전기로 판정</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="notice">요구 출력을 충족하는 충전기를 카탈로그에서 찾지 못했습니다. <a href="{{ base }}/c/charger">충전기 카테고리</a>에서 직접 확인하세요.</div>
+{% endif %}
+
+<h2>함께 쓰기 좋은 USB-C 케이블 <span class="muted small" style="font-weight:500">· {{ d.cable_min_w }}W 이상 기준 {{ d.cables|length }}종</span></h2>
+{% if d.cables %}
+<div class="grid grid-3">
+  {% for x in d.cables %}
+  <div>
+    {{ product_card(x, base) }}
+    <div class="card" style="padding:10px 12px;margin-top:8px">
+      <div class="chips">
+        <span class="chip b">최대 {{ x.max_power_w if x.max_power_w is not none else '?' }}W</span>
+        <span class="chip">{{ (x.max_current_a|string ~ 'A') if x.max_current_a is not none else '전류 미표기' }}</span>
+        <span class="chip">{{ (x.data_rate_gbps|string ~ 'Gbps') if x.data_rate_gbps is not none else '데이터 미표기' }}</span>
+        <span class="chip">{{ 'E-Marker' if x.e_marker is true else 'E-Marker 미표기' }}</span>
+        <span class="chip">{{ x.length_m if x.length_m is not none else '?' }}m</span>
+        {% if x.video_output %}<span class="chip">{{ x.video_output }}</span>{% endif %}
+      </div>
+      <div class="btn-row mt-1"><a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ x.url_id }}">스펙 보기</a></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="tiny muted mt-1">100W 이상 충전에는 5A·E-Marker(또는 240W EPR) 케이블이 필요합니다. 판매 페이지에 전류·E-Marker 표기가 없으면 '미표기(확인 불가)'로 둡니다. <a href="{{ base }}/c/cable">USB-C 케이블 전체 보기 →</a></div>
+{% else %}
+<div class="notice">기준 출력을 표기한 USB-C 케이블이 카탈로그에 없습니다. <a href="{{ base }}/c/cable">USB-C 케이블 카테고리</a>에서 확인하세요.</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+
+{% if d.hubs %}
+<h2>노트북·태블릿용 USB-C 허브·도킹 <span class="muted small" style="font-weight:500">· 선택 추가</span></h2>
+<div class="grid grid-3">
+  {% for x in d.hubs %}
+  <div>
+    {{ product_card(x, base) }}
+    <div class="card" style="padding:10px 12px;margin-top:8px">
+      <div class="chips">
+        <span class="chip b">총 {{ x.ports_total if x.ports_total is not none else '?' }}포트</span>
+        <span class="chip">{{ 'HDMI ' ~ x.hdmi_ports ~ '개' if x.hdmi_ports is not none else 'HDMI 미표기' }}</span>
+        <span class="chip">{{ '유선 LAN' if x.ethernet else '유선 LAN 없음' }}</span>
+        <span class="chip">{{ (('PD ' ~ x.pd_input_w ~ 'W') if x.pd_input_w is not none else 'PD 출력 미표기') }}</span>
+        <span class="chip">{{ x.max_video or '영상 미표기' }}</span>
+        <span class="chip">{{ (x.data_rate_gbps|string ~ 'Gbps') if x.data_rate_gbps is not none else 'USB 속도 미표기' }}</span>
+      </div>
+      <div class="btn-row mt-1"><a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ x.url_id }}">스펙 보기</a></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="tiny muted mt-1">노트북·태블릿이 USB-C DisplayPort Alt Mode를 지원해야 허브의 HDMI가 동작합니다. PD 패스스루의 노트북 실제 공급 W는 판매 페이지에 없으면 추정하지 않습니다. <a href="{{ base }}/c/hub">USB-C 허브 전체 보기 →</a></div>
+{% endif %}
+
+{% if d.powerbanks %}
+<h2>보조배터리 <span class="muted small" style="font-weight:500">· 선택 추가 · PD {{ d.profile.required_w }}W 이상</span></h2>
+<div class="grid grid-3">
+  {% for x in d.powerbanks %}
+  <div>
+    {{ product_card(x, base) }}
+    <div class="card" style="padding:10px 12px;margin-top:8px">
+      <div class="chips">
+        <span class="chip b">{{ '{:,}'.format(x.capacity_mah) if x.capacity_mah else '?' }}mAh</span>
+        <span class="chip">약 {{ x.wh if x.wh is not none else '?' }}Wh</span>
+        <span class="chip">PD/최대 {{ x.pd_output_w if x.pd_output_w is not none else (x.max_output_w if x.max_output_w is not none else '?') }}W</span>
+        <span class="chip">{{ x.airline_label or '기내 기준 확인 불가' }}</span>
+      </div>
+      <div class="btn-row mt-1"><a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ x.url_id }}">스펙 보기</a></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads) }}
+
+<h2>자주 묻는 질문</h2>
+<div class="faq">
+  {% for f in d.faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<h2>다른 기기 조합</h2>
+<div class="chips">
+  {% for o in d.other_profiles %}{% if o.id != d.profile_id %}
+  <a class="chip-link" href="{{ base }}/for/{{ o.id }}">{{ o.name_ko }} <span class="tiny muted">{{ o.required_w }}W</span></a>
+  {% endif %}{% endfor %}
+</div>
+
+{% if guides %}
+<h2>관련 가이드</h2>
+<div class="grid grid-2">
+  {% for g in guides %}
+  <a class="cat-card" href="{{ base }}/guides/{{ g.slug }}"><b>{{ g.title }}</b><span>{{ g.description }}</span><div class="meta">{{ g.read_min }}분 읽기</div></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card mt-3">
+  <h3>AI 에이전트용 요약</h3>
+  <p class="small muted" style="margin-top:0">이 페이지의 마크다운 미러: <a href="{{ base }}/for/{{ d.profile_id }}.md">{{ base }}/for/{{ d.profile_id }}.md</a> · MCP <code>solve_charging_compatibility</code>에 <code>devices:["{{ d.profile_id }}"]</code>와 <code>charger_id</code>를 넣으면 같은 판정을 계산합니다.</p>
+</div>
+{% endblock %}

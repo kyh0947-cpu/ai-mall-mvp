@@ -1,9 +1,9 @@
-# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.1.0)
+# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.2.0)
 
 사람은 HTML로, AI 에이전트는 **원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)**로 같은 실측 데이터·판단 엔진을 호출하는 무료 쇼핑 비교 허브입니다.
-한국 소비자 전자제품 **10개 카테고리 147개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
+한국 소비자 전자제품 **12개 카테고리 180개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿 + 2차 고도화로 **USB-C 케이블 16종·USB-C 허브 17종** 추가)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> 3자 논의(`소통.md` P-23, G-17, M-24~31) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고.
+> 3자 논의(`소통.md` P-23, G-17, M-24~35, G-18) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고. 2차 고도화(2026-12-26): 케이블·허브 실상품 수집, 가이드 26편, `/for/{device_profile}`·`/vs/{id_a}-{id_b}` SSR 비교 페이지, M-33 나머지 카테고리 제휴 링크 9종 반영.
 
 ## 주요 기능
 
@@ -15,8 +15,8 @@
 | `check_compatibility` | 노트북×모니터(공통 단자·USB-C PD 출력·고주사율), 노트북×충전기(PD W), 헤드셋·키보드·마우스 연결, 공유기(회선·LAN 포트) |
 | `compare_products` | 같은 카테고리 2~5개 정규 스펙·가격 비교표 + 더 나은 값 + 용도별 점수 |
 | `search_products` | 키워드·카테고리·브랜드·가격·플래그 검색 (`/data/products.json` 전체 카탈로그 포함) |
-| `solve_charging_compatibility` | 기기 프로파일 15종 × 충전기 실측 스펙: PD 출력·PPS·포트·100W+ 5A 케이블·보조배터리 Wh. 포트 분배표는 없으면 `unknown`(추정 금지) |
-| `optimize_gear_bundle` | 기기·예산 → 충전 번들 3안(최저가 충족 / 추천 균형 / 최고 출력) + 탈락 사유 |
+| `solve_charging_compatibility` | 기기 프로파일 15종 × 충전기 실측 스펙: PD 출력·PPS·포트·100W+ 5A 케이블·보조배터리 Wh. **실측 USB-C 케이블·허브·보조배터리를 `related_products`·`related_links`로 연결**. 포트 분배표는 없으면 `unknown`(추정 금지) |
+| `optimize_gear_bundle` | 기기·예산 → 충전 번들 3안(최저가 충족 / 추천 균형 / 최고 출력) + 탈락 사유 + **`cable_suggestions`(요구 출력 이상 실측 케이블)**
 | `check_airline_powerbank` | Wh = mAh ÷ 1000 × V, 100/160Wh 기내 반입 기준 판정 |
 | `get_purchase_links` | **등록된** 쿠팡파트너스 링크(`https://link.coupang.com/...`만) + 판매처 출처 URL + 공정위 고지. 미등록이면 임의 링크 생성 안 함 |
 | `list_categories` | 카테고리·용도·제약조건 목록 |
@@ -24,18 +24,20 @@
 ### 사람용 페이지
 - `/` 홈, `/c/{category}` 카테고리(필터·정렬), `/p/{category}-{product_no}` 상품(가격·스펙·옵션·함정·호환성)
 - `/recommend` 제약조건 추천 계산기, `/compare` 비교표, `/verify` 옵션 함정·총액 검사, `/compatibility` 조합 호환성
+- **`/for`·`/for/{device_profile}`** 기기별 최적 충전기·케이블·허브·보조배터리 호환 조합 15종(예상 조합 총액·호환 판정), **`/vs`·`/vs/{id_a}-{id_b}`** 같은 카테고리 인기 상품 1:1 스펙·실총액·함정 비교 147쌍
 - `/tools/charging` 충전기 호환성·예산 번들 3안, `/tools/airline-battery-wh` 기내 보조배터리 Wh 계산기
-- `/guides`·`/guides/{slug}` 가이드 11편(각 1,500자 이상), `/search`, `/about`, `/privacy`, `/stats`
+- `/guides`·`/guides/{slug}` 가이드 **26편**(각 1,500자 이상 — USB-C 100W/240W 케이블, 허브·도킹, 기내 보조배터리 Wh, 노트북 PD 충전기, GaN 멀티 충전기, 배터리 Wh, 모니터 해상도·주사율, 미니PC 홈서버, 공유기 Wi-Fi 7, 프리도스 윈도우 비용, 썬더볼트·USB4, PPS 등), `/search`, `/about`, `/privacy`, `/stats`
 - 광고·제휴: 사람용 HTML에만 AdSense(기본 `ca-pub-4753942266685279`) + 공정위 고지. 쿠팡 배너는 `COUPANG_BANNER_HTML` env가 있을 때만. **`.md`·`llms.txt`·MCP JSON·JSON-LD에는 광고 스크립트/배너 없음.**
 
 ### AI 에이전트용 표면
 - `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md`
-- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`
+- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`**
 - `GET /.well-known/mcp.json` (서버 카드·툴 10개 스키마)
 - **`POST /mcp`** JSON-RPC 2.0 (Streamable HTTP, 무인증·읽기 전용, CORS 허용)
 - 행위: `initialize` → `tools/list` → `tools/call` (`content[text]` + `structuredContent` + `isError`), 알림 202, 배치 지원
-- Schema.org: 상품 `Product`+`Offer`(+`additionalProperty`), 카테고리 `CollectionPage`+`ItemList`, 가이드 `Article`+`FAQPage`, 도구 `WebApplication`, `BreadcrumbList`
+- Schema.org: 상품 `Product`+`Offer`(+`additionalProperty`), 카테고리 `CollectionPage`+`ItemList`, 가이드 `Article`+`FAQPage`, `/for`·`/vs` `FAQPage`+`ItemList`+`BreadcrumbList`, 도구 `WebApplication`
 - `GET /data/products.json`, `/data/products/{url_id}.json`, `/data/stats.json`, `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/ads.txt`, `/health`
+- 라이브 배포(M-32): `https://ai-mall-mvp.onrender.com` (`SITE_BASE_URL` env로 canonical·sitemap 반영)
 
 ## 빠른 시작
 
@@ -47,7 +49,7 @@ python3 -m uvicorn server:app --host 0.0.0.0 --port 8000
 docker build -t ai-mall-mvp . && docker run -p 8000:8000 ai-mall-mvp
 ```
 
-- 사람용: http://127.0.0.1:8000/
+- 사람용: http://127.0.0.1:8000/ · 기기별 조합: `/for` · 1:1 비교: `/vs`
 - MCP: `POST http://127.0.0.1:8000/mcp`
 - 매니페스트: http://127.0.0.1:8000/.well-known/mcp.json
 - 상태: http://127.0.0.1:8000/health
@@ -87,7 +89,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -d
 python3 -m unittest discover -s tests -v
 ```
 
-62개 통합 테스트: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), 서버 라우트 전부(147 상품 페이지 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
+62개에서 **69개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
 
 ## 환경변수
 
@@ -103,14 +105,15 @@ python3 -m unittest discover -s tests -v
 | `CONTACT_EMAIL` | (빈 값) | About/Privacy 문의 이메일 |
 | `PRICE_STALE_DAYS` | `14` | (예약) 가격 신선도 기준 |
 
-`data/affiliate_links.json` 현재 등록(M-31, Muse): `charger`→`jLYyWfQqdg`, `powerbank`→`jLYzEEae4a`, `cable`→`jLYAoVvrc4`, `hub`→`jLYA0IKL3A`.
-`https://link.coupang.com/…` 이외의 URL은 무시됩니다. 등록되지 않은 상품·카테고리는 판매처 원문 링크만 표시합니다.
+`data/affiliate_links.json` 현재 등록(M-31 Muse 4종 + **M-33 Muse 9종**, 2026-12-26 00:32 KST): `charger`→`jLYyWfQqdg`, `powerbank`→`jLYzEEae4a`, `cable`→`jLYAoVvrc4`, `hub`→`jLYA0IKL3A`, `laptop`→`jL2WycoQ8G`, `monitor`→`jL2W74IOAe`, `mini-pc`→`jL2XDRNnOe`, `router`→`jL2Yc0GYlo`, `keyboard`→`jL2YOHV5mC`, `mouse`→`jL2ZkQizls`, `vacuum`→`jL2ZPFQwVg`, `headset`→`jL20nPXjwG`, `tablet`→`jL201Qgf6q`.
+`https://link.coupang.com/…` 이외의 URL은 무시됩니다. 등록되지 않은 상품은 판매처 원문 링크만 표시합니다.
 
 ## 데이터 수집·갱신
 
 ```bash
-python3 collector.py                      # 선택 147개 상세 재수집 (data/raw_records.json, data/products.json, data/collection_log.json)
-python3 collector.py --only charger       # 카테고리 일부만
+python3 collector.py                      # 선택 180개 상세 재수집 (data/raw_records.json, data/products.json, data/collection_log.json)
+python3 collector.py --only charger       # 카테고리 일부만 (나머지 카테고리 데이터는 유지)
+python3 collector.py --only cable hub      # 케이블·허브는 컴퓨존 검색(search_list.php AJAX)으로 목록을 잡아 수집
 python3 collector.py --from-cache         # 수집된 raw_records.json 으로 정규화만 다시 (네트워크 불필요)
 ```
 
@@ -144,21 +147,23 @@ ai-mall-mvp/
 ├─ schema.py          Catalog 로더·가격/스펙 헬퍼·JSON-LD
 ├─ normalizer.py      컴퓨존 원문 → 정규 상품 레코드(카테고리별 파서 10종)
 ├─ collector.py       목록·상세 수집·정규화·data/products.json 생성
-├─ taxonomy.py        카테고리·스펙 스키마·용도 가중치·제약조건 정의
-├─ guides.py          가이드 11편 콘텐츠
+├─ taxonomy.py        카테고리 12종·스펙 스키마·용도 가중치·제약조건 정의
+├─ comparisons.py     /vs 1:1 비교 대표 조합·슬러그 파싱
+├─ guides.py          가이드 26편 콘텐츠
 ├─ stats.py           경로·에이전트·MCP 툴 통계(IP/UA 원문 미저장)
 ├─ config.py          환경변수·광고/제휴 설정
-├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, about, privacy, stats, search, 404
-├─ data/              products.json(147), raw_records.json, selection.json, collection_log.json, affiliate_links.json
-├─ tests/test_mvp.py  통합 테스트 62개
+├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, for_index, for_profile, vs_index, vs, about, privacy, stats, search, 404
+├─ data/              products.json(180), raw_records.json, selection.json, collection_log.json, affiliate_links.json
+├─ tests/test_mvp.py  통합 테스트 69개
 ├─ DESIGN.md · README.md · Dockerfile · render.yaml · requirements.txt
 ```
 
 ## 알려진 한계
 
-- 케이블·USB허브 상품은 아직 미수집(컴퓨존 카테고리 DivNo 필터 미해결). M-31 등록 제휴 링크만 `related_links`·`/tools/charging`에 노출.
+- 케이블·허브는 컴퓨존 검색 결과 상위에서 수동 큐레이션(케이블 16·허브 17)한 품목이며, 판매 페이지에 없는 스펙(전류·E-Marker·PD 패스스루 W·영상 주사율 등)은 `null`/확인 불가로 남깁니다. 일부 허브의 USB-A/USB-C 포트 개수는 총 포트 수 표기만 있어 구분 불가로 null 처리했습니다.
 - 기기 충전 프로파일 15종은 제조사 공개 사양·일반 통용 기준의 **참고값**(응답에 `reference_only=true`·안내 문구 포함). 정확한 값은 기기 설명서 확인.
 - 멀티 포트 동시 충전 시 포트별 출력 분배표(allocation matrix)는 판매 페이지에 없어 추정하지 않고 `unknown`으로 표시.
+- 케이블 정격·E-Marker·허브 전원 방식 등은 판매 페이지 키워드 표기에 의존하므로 표기 누락 제품은 '미표기/확인 불가'로 구분됩니다.
 - 가격은 수집 시점(2026-12-25~26) 기준이며 재고·쿠폰은 변동됩니다. 구매 전 판매처 원문 확인이 필요합니다.
 - `/stats`는 Render 무료 플랜 재시작·재배포 시 초기화될 수 있습니다.
 - 자동 수집 스케줄러(크론)는 아직 없습니다. `collector.py`를 수동·외부 크론으로 실행해야 합니다.

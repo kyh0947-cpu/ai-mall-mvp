@@ -40,6 +40,7 @@ from render import (
     catalog_md,
     category_md,
     data_updated,
+    for_profile_md,
     guide_md,
     product_md,
     render_about,
@@ -47,6 +48,8 @@ from render import (
     render_compare,
     render_compatibility,
     render_error,
+    render_for_index,
+    render_for_profile,
     render_guide,
     render_guides,
     render_home,
@@ -59,12 +62,17 @@ from render import (
     render_tool_airline,
     render_tool_charging,
     render_verify,
+    render_vs,
+    render_vs_index,
+    vs_md,
 )
+from comparisons import curated_pairs
+from charging import list_device_profiles
 from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -214,6 +222,48 @@ def guide_page(slug: str, request: Request):
     return _html(html, status)
 
 
+# ---------------------------------------------------------------------------
+# 기기별 최적 조합 (/for) · 1:1 비교 (/vs)
+# ---------------------------------------------------------------------------
+
+@app.get("/for", response_class=HTMLResponse)
+def for_index_page(request: Request):
+    return _html(render_for_index(get_catalog(), base_url(request)))
+
+
+@app.get("/for/{profile_id}.md")
+def for_profile_markdown(profile_id: str, request: Request):
+    body = for_profile_md(get_catalog(), base_url(request), profile_id)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/for/{profile_id}", response_class=HTMLResponse)
+def for_profile_page(profile_id: str, request: Request):
+    html, status = render_for_profile(get_catalog(), base_url(request), profile_id)
+    return _html(html, status)
+
+
+@app.get("/vs", response_class=HTMLResponse)
+def vs_index_page(request: Request):
+    return _html(render_vs_index(get_catalog(), base_url(request)))
+
+
+@app.get("/vs/{slug}.md")
+def vs_markdown(slug: str, request: Request):
+    body = vs_md(get_catalog(), base_url(request), slug)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/vs/{slug}", response_class=HTMLResponse)
+def vs_page(slug: str, request: Request):
+    html, status = render_vs(get_catalog(), base_url(request), slug)
+    return _html(html, status)
+
+
 @app.get("/tools/airline-battery-wh", response_class=HTMLResponse)
 def tool_airline_page(request: Request):
     html, status = render_tool_airline(get_catalog(), base_url(request), dict(request.query_params))
@@ -271,7 +321,7 @@ def home_md(request: Request):
     lines = [
         "# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
         "",
-        f"> 실측 상품 {len(catalog.products)}개 · 10개 카테고리 · 기준 {catalog.retrieved_at} · 출처 컴퓨존",
+        f"> 실측 상품 {len(catalog.products)}개 · {len(CATEGORY_ORDER)}개 카테고리 · 기준 {catalog.retrieved_at} · 출처 컴퓨존",
         f"> HTML: {b}/ · llms.txt: {b}/llms.txt · MCP: POST {b}/mcp · 매니페스트: {b}/.well-known/mcp.json",
         "",
         "## 카테고리",
@@ -284,7 +334,19 @@ def home_md(request: Request):
         "- recommend_by_constraints: 예산·용도·제약조건 → 추천·탈락 사유·실총액",
         "- verify_option_trap: 프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비 실총액 검증",
         "- check_compatibility: 노트북×모니터(USB-C PD·단자)·충전기·공유기 호환성",
-        "- compare_products, search_products, get_purchase_links, list_categories",
+        "- solve_charging_compatibility: 기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh)",
+        "- optimize_gear_bundle: 예산 내 충전 번들 3안 + 실측 USB-C 케이블·허브·보조배터리 연결",
+        "- compare_products, search_products, get_purchase_links, list_categories, check_airline_powerbank",
+        "",
+        f"## 기기별 최적 충전 조합 (/for, {len(list_device_profiles())}종)",
+    ]
+    for d in list_device_profiles():
+        lines.append(f"- {d['name_ko']}: {b}/for/{d['id']} (md: {b}/for/{d['id']}.md) — 최소 {d['required_w']}W / 최대 {d['max_w']}W")
+    pairs = curated_pairs(catalog)
+    lines += ["", f"## 1:1 비교 (/vs, {len(pairs)}쌍)"]
+    for x in pairs:
+        lines.append(f"- {x['a']['name_ko']} vs {x['b']['name_ko']}: {b}/vs/{x['slug']} (md: {b}/vs/{x['slug']}.md)")
+    lines += [
         "",
         f"## 가이드 ({len(GUIDES)}편)",
     ]
@@ -415,6 +477,7 @@ def sitemap(request: Request):
         ("/", "1.0", "daily"), ("/recommend", "0.9", "weekly"), ("/compare", "0.8", "weekly"),
         ("/verify", "0.9", "weekly"), ("/compatibility", "0.8", "weekly"), ("/guides", "0.8", "weekly"),
         ("/tools/charging", "0.9", "weekly"), ("/tools/airline-battery-wh", "0.8", "weekly"),
+        ("/for", "0.9", "weekly"), ("/vs", "0.8", "weekly"),
         ("/about", "0.4", "monthly"), ("/privacy", "0.3", "monthly"),
     ]
     for c in CATEGORY_ORDER:
@@ -423,6 +486,10 @@ def sitemap(request: Request):
         urls.append((f"/p/{url_id(p)}", "0.8", "daily"))
     for g in GUIDES:
         urls.append((f"/guides/{g['slug']}", "0.7", "weekly"))
+    for d in list_device_profiles():
+        urls.append((f"/for/{d['id']}", "0.8", "weekly"))
+    for x in curated_pairs(catalog):
+        urls.append((f"/vs/{x['slug']}", "0.7", "weekly"))
     parts = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, prio, freq in urls:

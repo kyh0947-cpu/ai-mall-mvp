@@ -22,6 +22,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import engine  # noqa: E402
 import guides as guides_mod  # noqa: E402
+import comparisons  # noqa: E402
 import server  # noqa: E402
 from config import settings  # noqa: E402
 from mcp_tools import TOOL_NAMES, TOOLS  # noqa: E402
@@ -42,11 +43,47 @@ def mcp_call(client: TestClient, name: str, arguments: dict, id_: int = 1) -> di
 class CatalogTests(unittest.TestCase):
     def test_catalog_size_and_categories(self):
         self.assertGreaterEqual(len(CATALOG.products), 100)
-        self.assertEqual(len(CATALOG.products), 147)
-        self.assertEqual(len(CATALOG.by_category), 10)
+        self.assertEqual(len(CATALOG.products), 180)
+        self.assertEqual(len(CATALOG.by_category), 12)
         self.assertEqual(set(CATALOG.by_category.keys()), set(CATEGORY_ORDER))
         for c in CATEGORY_ORDER:
             self.assertGreaterEqual(len(CATALOG.by_category[c]), 8, c)
+        # 1차 147개(10카테고리) 데이터는 그대로 유지된다
+        legacy = {"laptop": 20, "monitor": 18, "router": 12, "mini-pc": 15, "keyboard": 12,
+                  "mouse": 13, "vacuum": 15, "charger": 20, "headset": 12, "tablet": 10}
+        self.assertEqual(sum(legacy.values()), 147)
+        for c, n in legacy.items():
+            self.assertEqual(len(CATALOG.by_category[c]), n, c)
+
+    def test_cable_and_hub_products(self):
+        cables = CATALOG.by_category["cable"]
+        hubs = CATALOG.by_category["hub"]
+        self.assertGreaterEqual(len(cables), 10)
+        self.assertGreaterEqual(len(hubs), 10)
+        # 케이블: 100W·240W 실측 상품이 모두 있고, 5A·E-Marker·데이터 속도가 파싱됐다
+        pw = {p["specs"].get("max_power_w") for p in cables}
+        self.assertIn(100, pw)
+        self.assertIn(240, pw)
+        self.assertGreaterEqual(sum(1 for p in cables if p["specs"].get("max_current_a") == 5.0), 8)
+        self.assertGreaterEqual(sum(1 for p in cables if p["specs"].get("e_marker") is True), 3)
+        self.assertGreaterEqual(sum(1 for p in cables if (p["specs"].get("data_rate_gbps") or 0) >= 10), 5)
+        self.assertGreaterEqual(sum(1 for p in cables if p["specs"].get("connector") == "USB-C to USB-C"), len(cables) - 1)
+        for p in cables:
+            self.assertIn(p["specs"].get("connector"), ("USB-C to USB-C", None), p["id"])
+            self.assertIn(p["specs"].get("max_power_w"), (45, 100, 240), p["id"])
+            self.assertIsNotNone(p["specs"].get("length_m"), p["id"])
+        # 허브: 포트 수·HDMI·유선 LAN·PD·USB 속도가 실측으로 들어왔다
+        self.assertGreaterEqual(sum(1 for p in hubs if p["specs"].get("ethernet") is True), 10)
+        self.assertGreaterEqual(sum(1 for p in hubs if (p["specs"].get("hdmi_ports") or 0) >= 1), 10)
+        for p in hubs:
+            self.assertIsInstance(p["specs"].get("ports_total"), int, p["id"])
+            self.assertIsNotNone(p["specs"].get("data_rate_gbps"), p["id"])
+            self.assertIn(p["specs"].get("hub_type"), ("멀티허브", "도킹스테이션"))
+        # 검색으로 케이블·허브가 잡힌다
+        res = engine.tool_search_products(CATALOG, {"query": "240W 케이블", "category": "cable", "limit": 5})
+        self.assertGreater(res["total_matched"], 0)
+        res2 = engine.tool_search_products(CATALOG, {"query": "도킹스테이션", "category": "hub", "limit": 5})
+        self.assertGreater(res2["total_matched"], 0)
 
     def test_unique_ids_and_no_duplicates(self):
         ids = [p["id"] for p in CATALOG.products]
@@ -167,9 +204,14 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(p["category"], "mini-pc", p["id"])
 
     def test_guides_quality(self):
-        self.assertGreaterEqual(len(guides_mod.GUIDES), 8)
+        self.assertGreaterEqual(len(guides_mod.GUIDES), 25)
         slugs = [g["slug"] for g in guides_mod.GUIDES]
         self.assertEqual(len(slugs), len(set(slugs)))
+        for required in ("usb-c-cable-100w-240w", "usb-c-hub-docking-guide", "airline-powerbank-wh",
+                         "laptop-usb-c-pd-charger", "freedos-windows-license-cost"):
+            self.assertIn(required, slugs)
+        for g in guides_mod.GUIDES:
+            self.assertIn(g.get("category"), CATEGORIES, g["slug"])
         for g in guides_mod.GUIDES:
             text = (g["title"] + g["description"] + g["intro"]
                     + " ".join(b.get("h2", "") + b.get("p", "") + " ".join(b.get("ul", [])) for b in g["blocks"])
@@ -345,16 +387,27 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(st2["인터넷 회선 속도 대응"], "warning")
 
     def test_default_registered_coupang_links(self):
-        # M-31 등록 링크(충전기·보조배터리·케이블·허브) — 데이터 파일이 기본으로 사용된다
+        # M-31 등록 링크(충전기·보조배터리·케이블·허브) + M-33 나머지 카테고리 9종 — 데이터 파일이 기본으로 사용된다
         ch = engine.tool_get_purchase_links(self.cat, {"product_ids": ["charger-1345295"]})["links"][0]
         cp = [l for l in ch["links"] if l["type"] == "coupang_partners"][0]
         self.assertEqual(cp["url"], "https://link.coupang.com/a/jLYyWfQqdg")
         pb = engine.tool_get_purchase_links(self.cat, {"product_ids": ["charger-1346438"]})["links"][0]
         cp2 = [l for l in pb["links"] if l["type"] == "coupang_partners"][0]
         self.assertEqual(cp2["url"], "https://link.coupang.com/a/jLYzEEae4a")  # 보조배터리 전용 링크
-        # 노트북 카테고리는 아직 등록 링크 없음 → 임의 생성하지 않는다
+        # M-33: 노트북 등 나머지 카테고리도 카테고리 제휴 링크가 연결된다(scope=category)
         lap = engine.tool_get_purchase_links(self.cat, {"product_ids": ["laptop-1327342"]})["links"][0]
-        self.assertFalse(any(l["type"] == "coupang_partners" for l in lap["links"]))
+        lcp = [l for l in lap["links"] if l["type"] == "coupang_partners"][0]
+        self.assertEqual(lcp["url"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertEqual(lcp["scope"], "category")
+        aff = settings.affiliate_links
+        self.assertEqual(len(aff["categories"]), 13)
+        for key in ("laptop", "monitor", "mini-pc", "router", "keyboard", "mouse", "vacuum", "headset", "tablet",
+                    "charger", "powerbank", "cable", "hub"):
+            self.assertTrue(aff["categories"].get(key), key)
+        # 새 케이블·허브 카탈로그 상품도 카테고리 링크를 받는다
+        cab = engine.tool_get_purchase_links(self.cat, {"product_ids": ["cable-1184476"]})["links"][0]
+        self.assertEqual([l for l in cab["links"] if l["type"] == "coupang_partners"][0]["url"],
+                         "https://link.coupang.com/a/jLYAoVvrc4")
 
     def test_get_purchase_links_no_fake_urls(self):
         with mock.patch.dict(os.environ, {"COUPANG_AFFILIATE_LINKS": json.dumps({"items": {}, "categories": {}})}, clear=False):
@@ -398,8 +451,8 @@ class EngineTests(unittest.TestCase):
         res2 = engine.tool_search_products(self.cat, {"category": "router", "sort": "price_asc", "flags": {"has_options": True}})
         self.assertEqual(res2["total_matched"], 0)
         cats = engine.tool_list_categories(self.cat, {})
-        self.assertEqual(len(cats["categories"]), 10)
-        self.assertEqual(cats["total_products"], 147)
+        self.assertEqual(len(cats["categories"]), 12)
+        self.assertEqual(cats["total_products"], 180)
 
     def test_compare_and_recommend_values_do_not_depend_on_affiliate(self):
         # 제휴 링크 유무와 무관하게 점수/순위가 동일해야 한다
@@ -526,6 +579,67 @@ class ChargingTests(unittest.TestCase):
         b3 = self.bundle(self.cat, {"devices": ["iphone-usbc"], "budget_krw": 60000, "want_powerbank": True})
         self.assertTrue(all(pl["device_type"] == "보조배터리" for pl in b3["plans"]))
 
+    def test_solve_charging_related_real_products(self):
+        # related_links·related_products 가 실제 카탈로그 케이블·허브·보조배터리와 연결된다
+        r = self.solve(self.cat, {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
+        rel = r["related_products"]
+        self.assertTrue(any(x["category"] == "cable_product" for x in rel))
+        self.assertTrue(any(x["category"] == "hub_product" for x in rel))
+        for x in rel:
+            q = self.cat.find(x["product_id"])
+            self.assertIsNotNone(q, x["product_id"])
+            self.assertEqual(x["url"], f"/p/{q['category']}-{q['product_no']}")
+            self.assertTrue(x["purchase_links"])
+        cables = [x for x in rel if x["category"] == "cable_product"]
+        self.assertGreaterEqual(len(cables), 2)
+        for c in cables:
+            self.assertGreaterEqual(c["max_power_w"], 67)
+        # related_links 에도 실측 상품 항목이 함께 들어가고, 카테고리 제휴 링크는 유지된다
+        self.assertTrue(any(l["type"] == "catalog_product" for l in r["related_links"]))
+        cats = {l["category"]: l["url"] for l in r["related_links"] if l["type"] == "coupang_partners"}
+        self.assertEqual(cats["cable"], "https://link.coupang.com/a/jLYAoVvrc4")
+        self.assertEqual(cats["hub"], "https://link.coupang.com/a/jLYA0IKL3A")
+        # 140W 충전기는 240W 케이블만 연결된다
+        r2 = self.solve(self.cat, {"devices": ["gaming-laptop"], "charger_id": "charger-1224233"})
+        c2 = [x for x in r2["related_products"] if x["category"] == "cable_product"]
+        self.assertTrue(c2)
+        self.assertTrue(all(x["max_power_w"] >= 140 for x in c2))
+
+    def test_optimize_bundle_cable_suggestions_and_related(self):
+        b = self.bundle(self.cat, {"devices": ["macbook-air", "iphone-usbc"], "budget_krw": 60000, "want_powerbank": False})
+        self.assertTrue(b["cable_suggestions"])
+        for c in b["cable_suggestions"]:
+            self.assertGreaterEqual(c["max_power_w"], 35)
+            self.assertTrue(self.cat.find(c["product_id"]))
+        self.assertTrue(any(x["category"] == "hub_product" for x in b["related_products"]))
+        self.assertIn("related_links", b)
+        # 예산이 너무 낮아도 관련 케이블 제안은 실측으로 제공
+        b2 = self.bundle(self.cat, {"devices": ["macbook-pro-14"], "budget_krw": 20000})
+        self.assertTrue(b2["cable_suggestions"])
+        self.assertTrue(all(c["max_power_w"] >= 96 for c in b2["cable_suggestions"]))
+
+    def test_cable_hub_recommend_and_compat(self):
+        rec = engine.tool_recommend_by_constraints(self.cat, {
+            "category": "cable", "use_case": "charging", "constraints": {"min_power_w": 100}, "limit": 5})
+        self.assertGreaterEqual(rec["eligible_count"], 5)
+        for r in rec["recommendations"]:
+            p = self.cat.find(r["product_id"])
+            self.assertGreaterEqual(p["specs"]["max_power_w"], 100)
+        rec2 = engine.tool_recommend_by_constraints(self.cat, {
+            "category": "hub", "use_case": "laptop_dock", "budget_krw": 50000,
+            "constraints": {"require_ethernet": True}, "limit": 5})
+        self.assertGreaterEqual(rec2["eligible_count"], 3)
+        for r in rec2["recommendations"]:
+            self.assertLessEqual(r["total_krw"], 50000)
+            p = self.cat.find(r["product_id"])
+            self.assertTrue(p["specs"]["ethernet"])
+        # require_e_marker=True → E-Marker 표기 상품만 통과, 미표기는 탈락 사유에 남는다
+        rec3 = engine.tool_recommend_by_constraints(self.cat, {
+            "category": "cable", "constraints": {"require_e_marker": True}, "limit": 10})
+        self.assertGreaterEqual(rec3["eligible_count"], 3)
+        for d in rec3["disqualified"]:
+            self.assertTrue(d["reasons"])
+
 
 class ServerTests(unittest.TestCase):
     @classmethod
@@ -544,8 +658,9 @@ class ServerTests(unittest.TestCase):
     def test_html_routes(self):
         p1 = CATALOG.products[0]
         paths = ["/", "/c/laptop", "/c/monitor", "/c/router", "/c/mini-pc", "/c/keyboard", "/c/mouse", "/c/vacuum",
-                 "/c/charger", "/c/headset", "/c/tablet", f"/p/{url_id(p1)}", "/p/laptop-1327342", "/compare", "/recommend",
-                 "/verify", "/compatibility", "/guides", "/guides/laptop-freedos-total-cost", "/about", "/privacy", "/stats", "/search"]
+                 "/c/charger", "/c/headset", "/c/tablet", "/c/cable", "/c/hub", f"/p/{url_id(p1)}", "/p/laptop-1327342", "/compare", "/recommend",
+                 "/verify", "/compatibility", "/guides", "/guides/laptop-freedos-total-cost", "/guides/usb-c-cable-100w-240w",
+                 "/for", "/for/macbook-air", "/vs", "/vs/laptop-1327342-laptop-1346483", "/about", "/privacy", "/stats", "/search"]
         for path in paths:
             r = self._get(path)
             self.assertEqual(r.status_code, 200, path)
@@ -554,7 +669,7 @@ class ServerTests(unittest.TestCase):
             self.assertNotIn("None", r.text[:2000], path)
 
     def test_all_product_pages_render(self):
-        # 139개 전부 렌더 오류 없이 200
+        # 180개 전부 렌더 오류 없이 200
         import html as _html
         for p in CATALOG.products:
             r = self._get(f"/p/{url_id(p)}")
@@ -564,10 +679,54 @@ class ServerTests(unittest.TestCase):
             r = self._get(f"/c/{c}")
             self.assertEqual(r.status_code, 200, c)
 
+    def test_for_profile_pages(self):
+        from charging import DEVICE_PROFILES
+        self.assertEqual(len(DEVICE_PROFILES), 15)
+        for d in DEVICE_PROFILES:
+            r = self._get(f"/for/{d['id']}")
+            self.assertEqual(r.status_code, 200, d["id"])
+            self.assertIn(d["name_ko"][:4], r.text)
+            self.assertIn("추천 충전기", r.text)
+            self.assertIn(f"{d['required_w']}W", r.text)
+            md = self._get(f"/for/{d['id']}.md")
+            self.assertEqual(md.status_code, 200, d["id"])
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn("추천 충전기", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text)
+        r_bad = self._get("/for/nope-profile")
+        self.assertEqual(r_bad.status_code, 404)
+        self.assertEqual(self._get("/for/nope-profile.md").status_code, 404)
+
+    def test_vs_pages(self):
+        pairs = comparisons.curated_pairs(CATALOG)
+        self.assertGreaterEqual(len(pairs), 20)
+        for x in pairs[:8]:
+            r = self._get(f"/vs/{x['slug']}")
+            self.assertEqual(r.status_code, 200, x["slug"])
+            self.assertIn("스펙 차이", r.text)
+            self.assertIn("함정·옵션 검증", r.text)
+            md = self._get(f"/vs/{x['slug']}.md")
+            self.assertEqual(md.status_code, 200, x["slug"])
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn("함정·옵션 검증", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text)
+        # 전체 큐레이션 쌍이 200
+        for x in pairs:
+            self.assertEqual(self._get(f"/vs/{x['slug']}").status_code, 200, x["slug"])
+        # 다른 카테고리 조합·없는 상품은 404
+        self.assertEqual(self._get("/vs/laptop-1327342-monitor-1387529").status_code, 404)
+        self.assertEqual(self._get("/vs/nope").status_code, 404)
+        self.assertEqual(self._get("/vs/laptop-1327342-laptop-1327342").status_code, 404)
+
     def test_404s(self):
         self.assertEqual(self._get("/c/nope").status_code, 404)
         self.assertEqual(self._get("/p/nope").status_code, 404)
         self.assertEqual(self._get("/guides/nope").status_code, 404)
+        self.assertEqual(self._get("/for/nope").status_code, 404)
+        self.assertEqual(self._get("/vs/nope").status_code, 404)
+        self.assertEqual(self._get("/vs/laptop-1327342-monitor-1387529").status_code, 404)
         self.assertEqual(self._get("/llms.txt").status_code, 200)
 
     def test_adsense_and_disclosure_on_human_pages(self):
@@ -707,9 +866,15 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(len(mf["tools"]), 10)
         self.assertEqual({t["name"] for t in mf["tools"]}, set(TOOL_NAMES))
         self.assertEqual(mf["transport"]["endpoint"], "http://testserver/mcp")
-        self.assertEqual(mf["productCount"], 147)
-        self.assertEqual(len(mf["categories"]), 10)
+        self.assertEqual(mf["productCount"], 180)
+        self.assertEqual(len(mf["categories"]), 12)
         self.assertEqual(self._get("/mcp.json").status_code, 200)
+        # llms-full 에 /for·/vs 미러가 반영된다
+        full = self._get("/llms-full.txt").text
+        self.assertIn("/for/macbook-air.md", full)
+        self.assertIn("/vs/laptop-1327342-laptop-1346483.md", full)
+        for bad in ("adsbygoogle", "<script", "googlesyndication"):
+            self.assertNotIn(bad, full)
 
     def test_tool_pages(self):
         r = self._get("/tools/airline-battery-wh?capacity_mah=20000")
@@ -740,22 +905,28 @@ class ServerTests(unittest.TestCase):
         self.assertIn("Sitemap: http://testserver/sitemap.xml", rb)
         sm = self._get("/sitemap.xml").text
         self.assertTrue(sm.startswith("<?xml"))
-        self.assertEqual(sm.count("<loc>"), 10 + 10 + len(CATALOG.products) + len(guides_mod.GUIDES))
+        expected_locs = (12 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
+                         + 15 + len(comparisons.curated_pairs(CATALOG)))
+        self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
         self.assertIn("http://testserver/p/laptop-1327342</loc>", sm)
         self.assertIn("http://testserver/c/laptop</loc>", sm)
+        self.assertIn("http://testserver/c/cable</loc>", sm)
+        self.assertIn("http://testserver/for/macbook-air</loc>", sm)
+        self.assertIn("http://testserver/vs/laptop-1327342-laptop-1346483</loc>", sm)
+        self.assertIn("http://testserver/guides/usb-c-cable-100w-240w</loc>", sm)
         st = self._get("/stats").text
         self.assertIn("방문·MCP 통계", st)
         h = self._get("/health").json()
         self.assertEqual(h["status"], "ok")
-        self.assertEqual(h["products"], 147)
+        self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 10)
 
     def test_data_endpoints(self):
         d = self._get("/data/products.json").json()
-        self.assertEqual(len(d["products"]), 147)
-        self.assertEqual(d["stats"]["total_products"], 147)
+        self.assertEqual(len(d["products"]), 180)
+        self.assertEqual(d["stats"]["total_products"], 180)
         one = self._get("/data/products/laptop-1327342.json").json()
         self.assertEqual(one["product_id"], "aimall:laptop:1327342")
         self.assertIn("verify_summary", one)
@@ -782,7 +953,7 @@ class ServerTests(unittest.TestCase):
 
     def test_mcp_all_tools_via_http(self):
         cases = [
-            ("list_categories", {}, lambda sc: sc["total_products"] == 147),
+            ("list_categories", {}, lambda sc: sc["total_products"] == 180),
             ("search_products", {"query": "노트북", "limit": 3}, lambda sc: sc["returned"] <= 3),
             ("compare_products", {"product_ids": ["laptop-1327342", "laptop-1388256"]}, lambda sc: len(sc["products"]) == 2),
             ("recommend_by_constraints", {"category": "laptop", "budget_krw": 1200000, "constraints": {"require_os": "windows"}}, lambda sc: sc["eligible_count"] >= 1),
@@ -804,6 +975,21 @@ class ServerTests(unittest.TestCase):
             self.assertTrue(check(sc), name)
             # 텍스트 content가 structuredContent와 같은 JSON을 담는다
             self.assertEqual(json.loads(res["content"][0]["text"]), sc)
+
+    def test_mcp_charging_related_links_real_products(self):
+        j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
+        sc = j["result"]["structuredContent"]
+        self.assertTrue(any(x["category"] == "cable_product" for x in sc["related_products"]))
+        self.assertTrue(any(x["category"] == "hub_product" for x in sc["related_products"]))
+        self.assertTrue(any(l["type"] == "catalog_product" for l in sc["related_links"]))
+        j2 = mcp_call(self.client, "optimize_gear_bundle", {"devices": ["macbook-air", "iphone-usbc"], "budget_krw": 60000, "want_powerbank": False})
+        sc2 = j2["result"]["structuredContent"]
+        self.assertTrue(sc2["cable_suggestions"])
+        self.assertTrue(sc2["related_products"])
+        # 상품 페이지가 노출하는 /for·/vs 링크가 실제로 열린다
+        p = self._get("/p/cable-1184476")
+        self.assertEqual(p.status_code, 200)
+        self.assertIn("100W", p.text)
 
     def test_mcp_errors_and_batch(self):
         j = mcp_call(self.client, "search_products", {"category": "bogus"})

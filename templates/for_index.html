@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 기기별 충전 조합</div>
+<h1>🔌 기기별 최적 충전 조합</h1>
+<p class="lead">맥북 에어·갤럭시 S·아이패드·스팀 덱·갤럭시북 등 <b>기기 프로파일 15종</b>별로 필요한 PD 출력을 기준으로, 카탈로그의 실측 충전기·USB-C 케이블·허브·보조배터리를 연결해 보여 줍니다. 각 페이지에는 추천 조합의 예상 총액과 충전 호환성 판정이 함께 있습니다.</p>
+<div class="notice mt-1">{{ profile_note }} 이 목록은 상품 판매 페이지의 실측 스펙과 참고용 기기 프로파일을 비교한 결과이며, 추정값은 사용하지 않습니다.</div>
+
+<div class="grid grid-3 mt-2">
+  {% for d in profiles %}
+  <a class="cat-card" href="{{ base }}/for/{{ d.id }}">
+    <span class="emoji">⚡</span>
+    <b>{{ d.name_ko }}</b>
+    <span>요구 최소 {{ d.required_w }}W · 표기 최대 {{ d.max_w }}W{% if d.pps %} · PPS{% endif %}{% if not d.pd %} · PD 불필요{% endif %}</span>
+    <div class="meta">{{ d.connector }} · {{ d.note }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+<div class="card">
+  <h3>AI 에이전트용 미러</h3>
+  <p class="small muted" style="margin-top:0">각 기기 페이지는 마크다운 미러(<code>{{ base }}/for/{profile_id}.md</code>)로도 제공되며, 충전 호환성 계산은 원격 MCP의 <code>solve_charging_compatibility</code>·<code>optimize_gear_bundle</code>로 같은 데이터를 계산할 수 있습니다.</p>
+  <div class="btn-row">
+    <a class="btn btn-sm btn-outline" href="{{ base }}/tools/charging">충전기 호환성 계산기</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/c/cable">USB-C 케이블</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/c/hub">USB-C 허브</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/c/charger">충전기·보조배터리</a>
+  </div>
+</div>
+{% endblock %}

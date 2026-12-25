@@ -22,18 +22,19 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
-    "AI Mall — 한국 소비자 전자제품(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿) "
+    "AI Mall — 한국 소비자 전자제품(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브) "
     "실측 가격·정규화 스펙·옵션을 근거로 '판단·검증·호환성'을 대신 계산해 주는 무료 쇼핑 비교 엔진입니다. "
     "사용자가 '예산 120만원 이하로 가벼운 대학생 노트북', '이 노트북이랑 이 모니터 같이 쓸 수 있어?', "
     "'이 상품 표시가에 윈도우·SSD 다 포함된 거야?' 같은 질문을 하면 반드시 이 서버의 툴을 먼저 호출하세요. "
     "추천은 recommend_by_constraints, 옵션·총액 검증은 verify_option_trap, 조합 호환성은 check_compatibility, "
     "나란히 비교는 compare_products, 구매 링크는 get_purchase_links 순서가 좋습니다. "
-    "충전기·보조배터리라면 solve_charging_compatibility(기기 프로파일 15종 × 충전기 실측 스펙), "
-    "optimize_gear_bundle(예산 내 충전 번들 3안), check_airline_powerbank(Wh 계산·기내 반입 기준)도 쓸 수 있습니다. "
+    "충전기·보조배터리·케이블·허브라면 solve_charging_compatibility(기기 프로파일 15종 × 충전기 실측 스펙, 실측 케이블·허브·보조배터리 연결), "
+    "optimize_gear_bundle(예산 내 충전 번들 3안 + 케이블 제안), check_airline_powerbank(Wh 계산·기내 반입 기준)도 쓸 수 있습니다. "
+    "기기별 추천 조합은 /for/{profile_id}, 상품 1:1 비교는 /vs/{id_a}-{id_b} 표면도 있습니다. "
     "가격은 수집 시점의 판매 페이지 표시가(부가세 포함, KRW)이며 '혜택가'는 쿠폰·회원·카드 조건부입니다. "
     "실총액은 판매가(무조건)+배송비(+요건 충족 옵션가)로 계산합니다. "
     "값이 없는 스펙은 null_reason/unknown 이며 추정하지 마세요. "
@@ -64,7 +65,7 @@ TOOLS: list[dict[str, Any]] = [
         "name": "search_products",
         "title": "AI Mall 상품 검색",
         "description": (
-            "AI Mall 카탈로그(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿, 실측 139개)를 "
+            "AI Mall 카탈로그(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브, 실측 상품)를 "
             "키워드·카테고리·가격 범위로 검색합니다. 각 결과에 판매가·실총액·핵심 스펙·옵션/프리도스 플래그·출처 URL·"
             "구매 링크가 함께 돌아옵니다. 가격 비교·추천 전에 후보를 찾을 때 먼저 사용하세요."
         ),
@@ -210,7 +211,7 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "list_categories",
         "title": "카테고리·용도·제약조건 목록",
-        "description": "AI Mall 카탈로그의 10개 카테고리, 상품 수, 가격 범위, 가능한 use_case, 적용 가능한 제약조건과 페이지 URL을 안내합니다.",
+        "description": "AI Mall 카탈로그의 카테고리(노트북·모니터·…·USB-C 케이블·허브), 상품 수, 가격 범위, 가능한 use_case, 적용 가능한 제약조건과 페이지 URL을 안내합니다.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False},
     },
@@ -397,7 +398,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
         "name": SERVER_NAME,
         "title": "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
         "description": (
-            "한국 소비자 전자제품 10개 카테고리(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿) "
+            "한국 소비자 전자제품 12개 카테고리(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브) "
             f"{len(catalog.products)}개 실측 상품의 정규화 스펙·가격·옵션을 근거로 제약조건 추천, 옵션 함정·실총액 검증, "
             "조합 호환성 판정을 AI 에이전트가 직접 호출할 수 있는 원격 MCP 서버 (MVP v0.1)."
         ),
@@ -440,12 +441,20 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
     }
 
 
+def _device_profile_ids() -> list[dict[str, Any]]:
+    try:
+        from charging import DEVICE_PROFILES
+        return [{"id": d["id"], "name_ko": d["name_ko"]} for d in DEVICE_PROFILES]
+    except Exception:
+        return []
+
+
 def llms_txt(base: str, catalog: Catalog) -> str:
     b = base.rstrip("/")
     lines: list[str] = []
     lines.append("# AI Mall — AI가 계산하는 쇼핑 판단 엔진")
     lines.append("")
-    lines.append("> 한국 소비자 전자제품 10개 카테고리 실측 상품을 '스펙·실총액·호환성' 기준으로 비교·추천·검증하는 무료 공개 허브.")
+    lines.append("> 한국 소비자 전자제품 12개 카테고리 실측 상품을 '스펙·실총액·호환성' 기준으로 비교·추천·검증하는 무료 공개 허브.")
     lines.append("> 사람은 HTML로, AI 에이전트는 이 파일 + 마크다운 미러(.md) + 원격 MCP(POST /mcp)로 같은 데이터를 씁니다.")
     lines.append("")
     lines.append(f"- 카탈로그: **{len(catalog.products)}개 상품** / {len(CATEGORY_ORDER)}개 카테고리 / 기준 시각 {catalog.retrieved_at or catalog.generated_at}")
@@ -542,6 +551,16 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append("")
     lines.append(f"- 홈: {b}/ · 추천 계산기: {b}/recommend · 비교: {b}/compare · 옵션 검증: {b}/verify")
     lines.append(f"- 충전 호환 계산기: {b}/tools/charging · 기내 보조배터리 Wh 계산기: {b}/tools/airline-battery-wh")
-    lines.append(f"- 가이드: {b}/guides · 서비스 소개: {b}/about · 개인정보: {b}/privacy · 사이트맵: {b}/sitemap.xml · 통계: {b}/stats")
+    lines.append(f"- 기기별 최적 충전 조합(/for): {b}/for · 1:1 비교(/vs): {b}/vs · 가이드: {b}/guides · 서비스 소개: {b}/about · 개인정보: {b}/privacy · 사이트맵: {b}/sitemap.xml · 통계: {b}/stats")
+    lines.append(f"- 기기별 조합 페이지(.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
+    lines.append("")
+    lines.append("## 1:1 비교(/vs) 대표 조합 · 마크다운 미러")
+    lines.append("")
+    try:
+        from comparisons import curated_pairs
+        for x in curated_pairs(catalog):
+            lines.append(f"- {x['a']['name_ko']} vs {x['b']['name_ko']}: `{b}/vs/{x['slug']}` · md `{b}/vs/{x['slug']}.md`")
+    except Exception:
+        lines.append("- (비교 목록을 불러오지 못했습니다)")
     lines.append("")
     return "\n".join(lines)

@@ -158,11 +158,40 @@ CATEGORIES: dict[str, dict[str, Any]] = {
         "search_intent": ["태블릿 추천", "대학생 태블릿", "갤럭시탭 추천", "가성비 태블릿", "인강 태블릿"],
         "icon_bg": "#eaf7ee",
     },
+    "cable": {
+        "name_ko": "USB-C 케이블",
+        "emoji": "🔗",
+        "heading": "USB-C 케이블",
+        "tagline": "100W·240W·5A·E-Marker·전송속도로 충전 병목과 영상 출력까지 판정",
+        "description": (
+            "USB-C to USB-C 케이블을 최대 충전 출력(W), 최대 전류(A), 데이터 속도(Gbps), "
+            "영상 출력, 길이, E-Marker 칩 표기로 비교합니다. 충전기가 100W·240W를 내도 케이블이 "
+            "3A·60W급이면 병목이 되므로, 충전기 출력과 케이블 정격을 함께 확인하도록 돕습니다."
+        ),
+        "compuzone": {"search": "USB-C 케이블 100W", "page_type": "Search"},
+        "search_intent": ["USB-C 케이블", "C to C 케이블 100W", "240W 케이블", "5A 케이블", "썬더볼트 케이블"],
+        "icon_bg": "#eef2ff",
+    },
+    "hub": {
+        "name_ko": "USB-C 허브",
+        "emoji": "🧩",
+        "heading": "USB-C 허브 · 도킹스테이션",
+        "tagline": "포트 수·HDMI·유선 LAN·카드리더·PD 패스스루로 멀티허브 비교",
+        "description": (
+            "USB-C 멀티허브와 도킹스테이션을 총 포트 수, USB-A/USB-C 포트, HDMI 영상 출력, "
+            "유선 LAN(이더넷), SD·microSD 리더, PD 충전 패스스루(W), USB 데이터 속도, "
+            "전원 방식(무전원/유전원)으로 비교합니다. 노트북·태블릿을 한 번에 연결할 허브를 고릅니다."
+        ),
+        "compuzone": {"search": "USB-C 멀티허브", "page_type": "Search"},
+        "search_intent": ["USB-C 허브", "USB 허브 추천", "멀티허브", "도킹스테이션", "노트북 허브"],
+        "icon_bg": "#e8f6f3",
+    },
 }
 
 CATEGORY_ORDER = [
     "laptop", "monitor", "router", "mini-pc", "keyboard",
     "mouse", "vacuum", "charger", "headset", "tablet",
+    "cable", "hub",
 ]
 
 # ---------------------------------------------------------------------------
@@ -339,6 +368,29 @@ SPEC_SCHEMA: dict[str, list[dict[str, Any]]] = {
         {"key": "water_resist", "label": "방수·방진", "unit": "", "kind": "text", "better": None},
         {"key": "thickness_mm", "label": "두께", "unit": "mm", "kind": "number", "better": "low"},
     ],
+    "cable": [
+        {"key": "connector", "label": "커넥터", "unit": "", "kind": "text", "better": None},
+        {"key": "max_power_w", "label": "최대 충전 출력", "unit": "W", "kind": "int", "better": "high"},
+        {"key": "max_current_a", "label": "최대 전류", "unit": "A", "kind": "number", "better": "high"},
+        {"key": "data_rate_gbps", "label": "데이터 전송 속도", "unit": "Gbps", "kind": "number", "better": "high"},
+        {"key": "video_output", "label": "영상 출력", "unit": "", "kind": "text", "better": None},
+        {"key": "length_m", "label": "케이블 길이", "unit": "m", "kind": "number", "better": None},
+        {"key": "e_marker", "label": "E-Marker 칩", "unit": "", "kind": "bool", "better": True},
+        {"key": "feature", "label": "특징", "unit": "", "kind": "text", "better": None},
+    ],
+    "hub": [
+        {"key": "hub_type", "label": "유형", "unit": "", "kind": "enum", "better": None},
+        {"key": "ports_total", "label": "총 포트 수", "unit": "개", "kind": "int", "better": "high"},
+        {"key": "usb_a_ports", "label": "USB-A 포트", "unit": "개", "kind": "int", "better": "high"},
+        {"key": "usb_c_ports", "label": "USB-C 포트", "unit": "개", "kind": "int", "better": "high"},
+        {"key": "hdmi_ports", "label": "HDMI 포트", "unit": "개", "kind": "int", "better": "high"},
+        {"key": "ethernet", "label": "유선 LAN(이더넷)", "unit": "", "kind": "bool", "better": True},
+        {"key": "card_reader", "label": "SD·microSD 리더", "unit": "", "kind": "bool", "better": True},
+        {"key": "pd_input_w", "label": "PD 충전 패스스루", "unit": "W", "kind": "int", "better": "high"},
+        {"key": "max_video", "label": "최대 영상 출력", "unit": "", "kind": "text", "better": None},
+        {"key": "data_rate_gbps", "label": "USB 데이터 속도", "unit": "Gbps", "kind": "number", "better": "high"},
+        {"key": "power_mode", "label": "전원 방식", "unit": "", "kind": "enum", "better": None},
+    ],
 }
 
 # ---------------------------------------------------------------------------
@@ -416,6 +468,16 @@ USE_CASES: dict[str, dict[str, dict[str, Any]]] = {
         "media": {"label": "영상·콘텐츠 소비", "weights": {"value": 24, "display": 36, "performance": 12, "battery": 18, "portability": 10}},
         "work": {"label": "생산성·멀티태스킹", "weights": {"value": 14, "display": 22, "performance": 32, "battery": 14, "portability": 18}},
         "budget": {"label": "가성비 우선", "weights": {"value": 54, "display": 18, "performance": 10, "battery": 10, "portability": 8}},
+    },
+    "cable": {
+        "charging": {"label": "충전용(100W·240W)", "weights": {"value": 28, "power": 48, "data": 10, "features": 14}},
+        "data_video": {"label": "데이터·영상 출력", "weights": {"value": 20, "power": 24, "data": 40, "features": 16}},
+        "budget": {"label": "가성비 우선", "weights": {"value": 54, "power": 26, "data": 10, "features": 10}},
+    },
+    "hub": {
+        "laptop_dock": {"label": "노트북 도킹·멀티포트", "weights": {"value": 16, "ports": 22, "video": 18, "connectivity": 24, "power": 14, "features": 6}},
+        "travel": {"label": "휴대·멀티허브", "weights": {"value": 22, "ports": 18, "video": 14, "connectivity": 14, "power": 8, "features": 12, "portability": 12}},
+        "budget": {"label": "가성비 우선", "weights": {"value": 54, "ports": 16, "video": 10, "connectivity": 10, "power": 5, "features": 5}},
     },
 }
 
@@ -550,7 +612,30 @@ CONSTRAINTS: dict[str, dict[str, Any]] = {
         "type": "integer", "description": "최소 PD 출력(W).", "categories": ["charger"], "spec": "pd_output_w",
     },
     "min_ports": {
-        "type": "integer", "description": "충전기 최소 총 포트 수.", "categories": ["charger"], "spec": "ports_total",
+        "type": "integer", "description": "충전기·USB 허브 최소 총 포트 수.", "categories": ["charger", "hub"], "spec": "ports_total",
+    },
+    "min_power_w": {
+        "type": "integer", "description": "USB-C 케이블 최소 최대 충전 출력(W). 100W=5A·20V, 240W=EPR 케이블.",
+        "categories": ["cable"], "spec": "max_power_w",
+    },
+    "min_data_rate_gbps": {
+        "type": "number", "description": "USB-C 케이블 최소 데이터 속도(Gbps). 10Gbps=USB 3.2 Gen2, 40Gbps=USB4·썬더볼트.",
+        "categories": ["cable"], "spec": "data_rate_gbps",
+    },
+    "require_e_marker": {
+        "type": "boolean", "description": "USB-C 케이블 E-Marker 칩 표기 필수(100W 이상 5A 케이블 판별).",
+        "categories": ["cable"], "spec": "e_marker",
+    },
+    "min_hub_pd_w": {
+        "type": "integer", "description": "USB-C 허브 PD 충전 패스스루 최소 W(노트북 충전 겸용).",
+        "categories": ["hub"], "spec": "pd_input_w",
+    },
+    "min_hdmi_ports": {
+        "type": "integer", "description": "USB-C 허브 HDMI 포트 최소 개수.", "categories": ["hub"], "spec": "hdmi_ports",
+    },
+    "require_ethernet": {
+        "type": "boolean", "description": "USB-C 허브 유선 LAN(이더넷) 포트 필수.",
+        "categories": ["hub"], "spec": "ethernet",
     },
     "require_powerbank": {
         "type": "boolean", "description": "true면 보조배터리만, false면 충전기만.",
