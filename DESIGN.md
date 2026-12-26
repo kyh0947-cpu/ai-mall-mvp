@@ -162,7 +162,7 @@
 
 ## 7. 2차 고도화 (v0.2.0, 2026-12-26) — 0원 모드 유입 훅 확장
 
-> 근거: 영목님 지시("도메인 안 사고 0원 모드로 기대수익 극대화"), `소통.md` M-32(배포 URL `https://ai-mall-mvp.onrender.com`), M-33(나머지 카테고리 쿠팡 링크 9종), G-18(`/for` 60~80·`/vs` 120~180·`/chain` 50 URL 제안).
+> 근거: 운영자 지시("도메인 안 사고 0원 모드로 기대수익 극대화"), `소통.md` M-32(배포 URL `https://ai-mall-mvp.onrender.com`), M-33(나머지 카테고리 쿠팡 링크 9종), G-18(`/for` 60~80·`/vs` 120~180·`/chain` 50 URL 제안).
 
 | 항목 | 1차 (v0.1.0) | 2차 (v0.2.0) |
 |---|---:|---:|
@@ -193,3 +193,38 @@
 - `python3 -m unittest discover -s tests` → **69 tests OK**.
 - 로컬 `uvicorn server:app --port 8010` 기동 후 신규 라우트 HTTP 200 확인: `/for`, `/for/macbook-air(.md)`, `/for/galaxy-s`, `/for/gaming-laptop`, `/vs`, `/vs/laptop-1327342-laptop-1346483(.md)`, `/vs/hub-1266307-hub-1352360`, `/c/cable`, `/c/hub`, `/guides/usb-c-cable-100w-240w`, `/guides/airline-powerbank-wh`, `/tools/charging`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `/health`, `/p/cable-1184476`, `/p/hub-1371593`.
 - MCP 실호출(`POST /mcp`): `solve_charging_compatibility`(macbook-air+galaxy-s × charger-1345295) → `overall=compatible_with_warnings`, `related_products`에 실측 케이블 3·허브 2·보조배터리 2 연결 확인. `optimize_gear_bundle`(60000원) → 3안 + `cable_suggestions` 3종(100W) 확인.
+
+---
+
+## 8. 3차 고도화 (v0.3.0, 2026-12-26) — IndexNow + /chain 호환 조합·체결 페이지
+
+> 근거: `downloads/소통_0800.md` G-19(2026-12-26 01:07), M-36(웹마스터 메타 태그), M-37(IndexNow 키 파일이 없어 핑 미실행). 수익 모델은 무료 웹 서버(`ai-mall-mvp.onrender.com`) + 쿠팡파트너스(`AF2767320`) 단독.
+
+### 8.1 IndexNow
+- `indexnow.json`: host `ai-mall-mvp.onrender.com`, key `dc2a1df61f8d15b6aad21091c6f205f8`(32자 hex, 공개 식별자), key_location `https://ai-mall-mvp.onrender.com/dc2a1df61f8d15b6aad21091c6f205f8.txt`, endpoints Bing·Naver·IndexNow Shared.
+- 서버: 맨 마지막 라우트로 `GET /{key}.txt` → 키 문자열을 `text/plain` 으로 서빙(다른 경로는 기존 HTML 404). `INDEXNOW_KEY` 환경변수가 있으면 `indexnow.json` 의 key 를 우선 덮어쓴다(`settings.indexnow_key_env` → `server.indexnow_config()`).
+- `/health` 에 `indexnow_key_file`, `indexnow_host`, `sitemap_urls`, `chains` 추가.
+- `scripts/indexnow_ping.py`: URL 목록을 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만든다(433 URL). `--live`(Bing/Naver/IndexNow 공용에 POST), `--check-key`(keyLocation 서빙 확인 후 제출), `--from-live-sitemap`(배포된 sitemap.xml 의 `<loc>` 사용), `--include-md`(`.md` 미러 추가), `--self-test`(검증기 9건), `--limit`. 기본은 dry-run 으로 `data/indexnow_payload_preview.json` 저장.
+
+### 8.2 `/chain` 호환 조합·체결 페이지 (40개 체인 + 목록 = 41 URL)
+- `chains.py` 가 기기 프로파일 15종(USB-C 연결 14종; 무선 자기인 스마트워치 제외)을 축으로 조합을 자동 구성한다.
+
+| 유형 | 대상 | 구성 규칙 |
+|---|---|---|
+| `essential` (최소 필수) | USB-C 프로파일 14종 | 요구 출력 이상 충전기 중 실총액 최저(PPS 기기는 PPS 우선). 케이블이 동봉(`포함`/`동봉`·`미포함` 구분)이 아니면 정격 충족 최저가 케이블(1m 이상 우선) |
+| `complete` (완전체) | PD 프로파일 13종 | `suitable_chargers` 1순위 중 케이블 미포함 충전기 우선 + `suitable_cables(max_w)` 1순위 + HDMI·유선 LAN 갖춘 최저가 허브 + 요구 출력 충족 최저가 보조배터리(허브는 노트북·태블릿·휴대 게임기, 보조배터리는 휴대 기기 프로파일에만) |
+| `premium` (최고 사양) | PD 프로파일 13종 | 기기 최대 전력의 2배(최소 100W) 이내 최고 출력 충전기 + 최고 규격 케이블(최대 W·데이터 속도·영상·E-Marker 순) + HDMI·LAN·PD 입력·영상 규격·USB 속도·포트 수가 가장 앞선 허브 + 최대 용량 보조배터리 |
+
+- 조합 근거: 모든 구성품은 카탈로그 실상품(가격·스펙·출처 보존). 합계 = 구성품 `effective_price_krw`(조건 없는 판매가+배송비) 합산, 조건부 혜택가 제외.
+- 호환성 판정: `solve_charging_compatibility` 를 선택 충전기 + 선택 케이블 정격(`cable_max_w`·`cable_max_a`)으로 실호출. 허브(영상·PD 패스스루)·보조배터리(Wh·기내 기준)는 별도 참고 판정으로 붙인다.
+- **Negative Proof**: 프로파일별 주의(게이밍 노트북 DC 어댑터, 스위치 15V 2.6A, 스팀 덱 45W 등) + 멀티 포트 분배표 미확인 + 100W+ 5A·E-Marker + 짧은 케이블 + 허브 PD 패스스루/영상 스펙 미표기 + 보조배터리 Wh·항공사 승인 + 프리도스·옵션 함정 + "본체는 합계 미포함".
+- **손실회피 카피**: 선택된 케이블·충전기·허브·보조배터리 실제 금액을 넣어 생성(예: "케이블 52,400원을 아끼려다 3A 케이블에 물리면 100W 충전기가 60W로 묶입니다").
+- **UI**: 번들/조합 계산기(체크박스 `data-price` → 합계·개수 실시간 재계산, 제외 행 흐리게), Negative Proof 카드(위험·주의·참고), 하단 고정 **Sticky Decision Bar**(합계·선택 수 + 쿠팡 제휴 CTA + 공정위 고지), 부품별 구매 링크 표(쿠팡 카테고리 제휴 + 판매처 원문), 노트북·태블릿 기기 후보(USB-C PD·충전 W 표기 모델, 프리도스 배지, 카테고리 제휴 링크).
+- **제휴 링크**: `data/affiliate_links.json` 13개 카테고리 등록분을 `purchase_links_for` 로 사용(충전기→`charger`, 보조배터리→`powerbank`, 케이블→`cable`, 허브→`hub`, 기기 후보→`laptop`/`tablet`). 상품 단위 링크가 등록되면 그 링크가 우선.
+- **AI 표면**: `.md` 미러 `/chain.md`, `/chain/{slug}.md`(구성·합계·호환 판정·Negative Proof·손실회피·FAQ·기기 후보·제휴 링크·고지, 스크립트/광고 없음), MCP 툴 `list_chains`(11번째; 인수 `slug`·`profile_id`·`type`·`limit`), `/llms.txt`·`/llms-full.txt`·`/index.md`·`/sitemap.xml`·`/for/{profile}`·`/for/{profile}.md` 연결, `llms.txt` 의 `/chain` 절.
+- `stats.path_group`: `/chain*` → `chain_html`/`chain_md`, `/for`·`/vs` → `for_vs_html`.
+
+### 8.3 검증
+- `python3 -m unittest discover -s tests` → **82 tests OK** (기존 70 + ChainTests 8 + IndexNowTests 4).
+- 신규 테스트: 체인 수/URL 예산(≤50)·합계 정합성·타입 규칙(essential ≤ complete ≤ premium, 게이밍 DC·프리도스 경고, 기기 후보), 체인 HTML 변환 UI 요소(계산기·스티키 바·Negative Proof·손실회피·제휴 rel/고지)·.md 광고 미오염, 카테고리 제휴 링크 4종+기기 카테고리 링크, 404, MCP `list_chains`(목록·상세·필터·오류·광고 미오염), sitemap/llms/index 링크, IndexNow 설정·`/{key}.txt` 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드와 sitemap.xml 일치·self-test 9건·dry-run.
+- sitemap URL: 392 → **433개**(+`/chain` 1 + 체인 40).

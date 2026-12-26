@@ -1,13 +1,14 @@
-# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.2.0)
+# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.3.0)
 
 사람은 HTML로, AI 에이전트는 **원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)**로 같은 실측 데이터·판단 엔진을 호출하는 무료 쇼핑 비교 허브입니다.
 한국 소비자 전자제품 **12개 카테고리 180개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿 + 2차 고도화로 **USB-C 케이블 16종·USB-C 허브 17종** 추가)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> 3자 논의(`소통.md` P-23, G-17, M-24~35, G-18) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고. 2차 고도화(2026-12-26): 케이블·허브 실상품 수집, 가이드 26편, `/for/{device_profile}`·`/vs/{id_a}-{id_b}` SSR 비교 페이지, M-33 나머지 카테고리 제휴 링크 9종 반영.
+> 3자 논의(`소통.md` P-23, G-17, M-24~37, G-18, G-19) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고.
+> 3차 고도화(2026-12-26, v0.3.0): **IndexNow 키 파일 서빙(`/{key}.txt`)·`scripts/indexnow_ping.py`**, **호환 조합 체인 `/chain`·`/chain/{slug}` 40개**(번들 계산기·Negative Proof·Sticky Decision Bar·손실회피 카피), MCP 툴 **`list_chains`**(11번째), `/chain.md`·`/chain/{slug}.md` 미러.
 
 ## 주요 기능
 
-### 판단·검증 엔진 (MCP 툴 10개)
+### 판단·검증 엔진 (MCP 툴 11개)
 | 툴 | 하는 일 |
 |---|---|
 | `recommend_by_constraints` | 예산·용도·무게·RAM·OS 포함·단자 등 하드 제약 → 통과/탈락 사유, **옵션 충족 실총액 재계산**, 용도별 점수 breakdown |
@@ -20,19 +21,22 @@
 | `check_airline_powerbank` | Wh = mAh ÷ 1000 × V, 100/160Wh 기내 반입 기준 판정 |
 | `get_purchase_links` | **등록된** 쿠팡파트너스 링크(`https://link.coupang.com/...`만) + 판매처 출처 URL + 공정위 고지. 미등록이면 임의 링크 생성 안 함 |
 | `list_categories` | 카테고리·용도·제약조건 목록 |
+| `list_chains` | 기기 프로파일별 **호환 조합 체인**(최소 필수·완전체·최고 사양): 구성품 실총액·실측 스펙·호환성 판정·Negative Proof 경고·**부품별 쿠팡 제휴 구매 링크**(공정위 고지 포함). `slug` 를 주면 상세(FAQ 포함) |
 
 ### 사람용 페이지
 - `/` 홈, `/c/{category}` 카테고리(필터·정렬), `/p/{category}-{product_no}` 상품(가격·스펙·옵션·함정·호환성)
 - `/recommend` 제약조건 추천 계산기, `/compare` 비교표, `/verify` 옵션 함정·총액 검사, `/compatibility` 조합 호환성
 - **`/for`·`/for/{device_profile}`** 기기별 최적 충전기·케이블·허브·보조배터리 호환 조합 15종(예상 조합 총액·호환 판정), **`/vs`·`/vs/{id_a}-{id_b}`** 같은 카테고리 인기 상품 1:1 스펙·실총액·함정 비교 147쌍
+- **`/chain`·`/chain/{slug}`** 호환 조합 체인 **40개**(essential 14 · complete 13 · premium 13): 번들/조합 계산기(체크박스로 부품별 포함·제외 시 합계 재계산), Negative Proof(미지원·오작동·옵션 함정 경고), Sticky Decision Bar(하단 고정 합계·구매 CTA), 손실회피·실수방지 카피, 부품별 쿠팡 카테고리 제휴 링크(13개 카테고리 등록분), 노트북·태블릿 기기 후보
 - `/tools/charging` 충전기 호환성·예산 번들 3안, `/tools/airline-battery-wh` 기내 보조배터리 Wh 계산기
 - `/guides`·`/guides/{slug}` 가이드 **26편**(각 1,500자 이상 — USB-C 100W/240W 케이블, 허브·도킹, 기내 보조배터리 Wh, 노트북 PD 충전기, GaN 멀티 충전기, 배터리 Wh, 모니터 해상도·주사율, 미니PC 홈서버, 공유기 Wi-Fi 7, 프리도스 윈도우 비용, 썬더볼트·USB4, PPS 등), `/search`, `/about`, `/privacy`, `/stats`
 - 광고·제휴: 사람용 HTML에만 AdSense(기본 `ca-pub-4753942266685279`) + 공정위 고지. 쿠팡 배너는 `COUPANG_BANNER_HTML` env가 있을 때만. **`.md`·`llms.txt`·MCP JSON·JSON-LD에는 광고 스크립트/배너 없음.**
 
 ### AI 에이전트용 표면
 - `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md`
-- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`**
-- `GET /.well-known/mcp.json` (서버 카드·툴 10개 스키마)
+- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`, `/chain.md`, `/chain/{slug}.md`**
+- `GET /.well-known/mcp.json` (서버 카드·툴 11개 스키마)
+- `GET /{indexnow_key}.txt` — IndexNow 소유확인 키 파일(기본 `dc2a1df61f8d15b6aad21091c6f205f8.txt`, `INDEXNOW_KEY` 환경변수로 덮어쓰기 가능)
 - **`POST /mcp`** JSON-RPC 2.0 (Streamable HTTP, 무인증·읽기 전용, CORS 허용)
 - 행위: `initialize` → `tools/list` → `tools/call` (`content[text]` + `structuredContent` + `isError`), 알림 202, 배치 지원
 - Schema.org: 상품 `Product`+`Offer`(+`additionalProperty`), 카테고리 `CollectionPage`+`ItemList`, 가이드 `Article`+`FAQPage`, `/for`·`/vs` `FAQPage`+`ItemList`+`BreadcrumbList`, 도구 `WebApplication`
@@ -49,10 +53,23 @@ python3 -m uvicorn server:app --host 0.0.0.0 --port 8000
 docker build -t ai-mall-mvp . && docker run -p 8000:8000 ai-mall-mvp
 ```
 
-- 사람용: http://127.0.0.1:8000/ · 기기별 조합: `/for` · 1:1 비교: `/vs`
+- 사람용: http://127.0.0.1:8000/ · 기기별 조합: `/for` · 조합 체인: `/chain` · 1:1 비교: `/vs`
 - MCP: `POST http://127.0.0.1:8000/mcp`
 - 매니페스트: http://127.0.0.1:8000/.well-known/mcp.json
 - 상태: http://127.0.0.1:8000/health
+
+### IndexNow 핑
+
+```bash
+python3 scripts/indexnow_ping.py                 # dry-run: 페이로드 생성·검증 (data/indexnow_payload_preview.json)
+python3 scripts/indexnow_ping.py --self-test     # 검증기 자체 테스트 9건
+python3 scripts/indexnow_ping.py --live --check-key   # 키 파일 서빙 확인 후 Bing·Naver·IndexNow 공용에 제출
+python3 scripts/indexnow_ping.py --from-live-sitemap --live   # 배포된 https://ai-mall-mvp.onrender.com/sitemap.xml 의 <loc> 사용
+```
+
+- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **433개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 180 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40).
+- `--include-md` 를 주면 `/p`·`/c`·`/guides`·`/for`·`/vs`·`/chain` 의 `.md` 미러 URL 도 추가됩니다.
+- `INDEXNOW_KEY` 환경변수가 있으면 `indexnow.json` 의 key 를 덮어쓰며(서버 `/{key}.txt` 도 같은 값), keyLocation 도 `https://{host}/{key}.txt` 로 맞춥니다.
 
 ### MCP 호출 예 (curl)
 
@@ -89,7 +106,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -d
 python3 -m unittest discover -s tests -v
 ```
 
-62개에서 **69개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
+62개에서 **82개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
 
 ## 환경변수
 
@@ -102,6 +119,7 @@ python3 -m unittest discover -s tests -v
 | `COUPANG_BANNER_HTML` | (빈 값) | 등록한 쿠팡 배너 HTML(예: 배너 1072409). 있을 때만 사람용 HTML에 출력 |
 | `COUPANG_AFFILIATE_LINKS` | `data/affiliate_links.json` | `{"items":{"aimall:laptop:1327342":"https://link.coupang.com/..."},"categories":{"charger":"https://link.coupang.com/..."}}` |
 | `SITE_BASE_URL` | 요청 호스트 | 커스텀 도메인(예: `https://aimall.example.com`) |
+| `INDEXNOW_KEY` | `indexnow.json`의 key | IndexNow 키 덮어쓰기(8~128자 `[A-Za-z0-9-]`). 바꾸면 `indexnow.json`·재배포도 함께 |
 | `CONTACT_EMAIL` | (빈 값) | About/Privacy 문의 이메일 |
 | `PRICE_STALE_DAYS` | `14` | (예약) 가격 신선도 기준 |
 
@@ -142,6 +160,9 @@ ai-mall-mvp/
 ├─ server.py          FastAPI 앱(라우트·미들웨어·정적 생성)
 ├─ engine.py          판단·검증·호환성·추천 엔진 (MCP 7툴 구현)
 ├─ charging.py        충전 호환성 솔버·번들 최적화·기내 Wh 계산기 (G-17 툴 3종)
+├─ chains.py          호환 조합 체인 40개(구성품 선택·호환 판정·Negative Proof·손실회피·list_chains 툴)
+├─ indexnow.json      IndexNow host·key·key_location·endpoints
+├─ scripts/indexnow_ping.py  sitemap.xml 기준 IndexNow 제출 스크립트
 ├─ mcp_tools.py       MCP 툴 스키마·JSON-RPC 디스패치·llms.txt·매니페스트
 ├─ render.py          Jinja2 HTML 렌더링 + .md 미러 생성
 ├─ schema.py          Catalog 로더·가격/스펙 헬퍼·JSON-LD
@@ -152,9 +173,9 @@ ai-mall-mvp/
 ├─ guides.py          가이드 26편 콘텐츠
 ├─ stats.py           경로·에이전트·MCP 툴 통계(IP/UA 원문 미저장)
 ├─ config.py          환경변수·광고/제휴 설정
-├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, for_index, for_profile, vs_index, vs, about, privacy, stats, search, 404
+├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, for_index, for_profile, vs_index, vs, chain_index, chain, about, privacy, stats, search, 404
 ├─ data/              products.json(180), raw_records.json, selection.json, collection_log.json, affiliate_links.json
-├─ tests/test_mvp.py  통합 테스트 69개
+├─ tests/test_mvp.py  통합 테스트 82개
 ├─ DESIGN.md · README.md · Dockerfile · render.yaml · requirements.txt
 ```
 
@@ -167,3 +188,5 @@ ai-mall-mvp/
 - 가격은 수집 시점(2026-12-25~26) 기준이며 재고·쿠폰은 변동됩니다. 구매 전 판매처 원문 확인이 필요합니다.
 - `/stats`는 Render 무료 플랜 재시작·재배포 시 초기화될 수 있습니다.
 - 자동 수집 스케줄러(크론)는 아직 없습니다. `collector.py`를 수동·외부 크론으로 실행해야 합니다.
+- `/chain` 조합은 **액세서리(충전기·케이블·허브·보조배터리)만의 합계**입니다. 노트북·태블릿·폰 본체 가격은 포함되지 않습니다.
+- `/chain` 의 `premium`(최고 사양) 조합은 요구 전력의 2배(최소 100W) 이내 최고 출력 충전기·최고 규격 케이블을 고르는 규칙이라, 일부 기기에서는 과잉 사양일 수 있습니다(각 페이지의 Negative Proof 에 경고를 표시).

@@ -1,0 +1,11 @@
+{
+  "host": "ai-mall-mvp.onrender.com",
+  "key": "dc2a1df61f8d15b6aad21091c6f205f8",
+  "key_location": "https://ai-mall-mvp.onrender.com/dc2a1df61f8d15b6aad21091c6f205f8.txt",
+  "endpoints": {
+    "bing": "https://www.bing.com/indexnow",
+    "naver": "https://searchadvisor.naver.com/indexnow",
+    "indexnow_shared": "https://api.indexnow.org/indexnow"
+  },
+  "note": "IndexNow 키(공개 식별자, 비밀 아님). 서버는 GET /{key}.txt 로 이 키를 그대로 서빙하며, INDEXNOW_KEY 환경변수를 설정하면 그 값이 우선합니다(같이 갱신하세요). 도메인을 바꾸면 host·key_location 도 함께 바꾸세요. key 는 8~128자 [a-zA-Z0-9-]."
+}

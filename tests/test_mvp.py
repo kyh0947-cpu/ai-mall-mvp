@@ -23,6 +23,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import engine  # noqa: E402
 import guides as guides_mod  # noqa: E402
 import comparisons  # noqa: E402
+import chains  # noqa: E402
 import server  # noqa: E402
 from config import settings  # noqa: E402
 from mcp_tools import TOOL_NAMES, TOOLS  # noqa: E402
@@ -660,7 +661,7 @@ class ServerTests(unittest.TestCase):
         paths = ["/", "/c/laptop", "/c/monitor", "/c/router", "/c/mini-pc", "/c/keyboard", "/c/mouse", "/c/vacuum",
                  "/c/charger", "/c/headset", "/c/tablet", "/c/cable", "/c/hub", f"/p/{url_id(p1)}", "/p/laptop-1327342", "/compare", "/recommend",
                  "/verify", "/compatibility", "/guides", "/guides/laptop-freedos-total-cost", "/guides/usb-c-cable-100w-240w",
-                 "/for", "/for/macbook-air", "/vs", "/vs/laptop-1327342-laptop-1346483", "/about", "/privacy", "/stats", "/search"]
+                 "/for", "/for/macbook-air", "/vs", "/vs/laptop-1327342-laptop-1346483", "/chain", "/chain/macbook-air-complete", "/about", "/privacy", "/stats", "/search"]
         for path in paths:
             r = self._get(path)
             self.assertEqual(r.status_code, 200, path)
@@ -883,7 +884,7 @@ class ServerTests(unittest.TestCase):
             self.assertNotIn(bad, llms)
         mf = self._get("/.well-known/mcp.json").json()
         self.assertEqual(len(mf["tools"]), len(TOOL_NAMES))
-        self.assertEqual(len(mf["tools"]), 10)
+        self.assertEqual(len(mf["tools"]), 11)
         self.assertEqual({t["name"] for t in mf["tools"]}, set(TOOL_NAMES))
         self.assertEqual(mf["transport"]["endpoint"], "http://testserver/mcp")
         self.assertEqual(mf["productCount"], 180)
@@ -925,8 +926,8 @@ class ServerTests(unittest.TestCase):
         self.assertIn("Sitemap: http://testserver/sitemap.xml", rb)
         sm = self._get("/sitemap.xml").text
         self.assertTrue(sm.startswith("<?xml"))
-        expected_locs = (12 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
-                         + 15 + len(comparisons.curated_pairs(CATALOG)))
+        expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
+                         + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG)))
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -935,13 +936,17 @@ class ServerTests(unittest.TestCase):
         self.assertIn("http://testserver/c/cable</loc>", sm)
         self.assertIn("http://testserver/for/macbook-air</loc>", sm)
         self.assertIn("http://testserver/vs/laptop-1327342-laptop-1346483</loc>", sm)
+        self.assertIn("http://testserver/chain</loc>", sm)
+        self.assertIn("http://testserver/chain/macbook-air-complete</loc>", sm)
         self.assertIn("http://testserver/guides/usb-c-cable-100w-240w</loc>", sm)
         st = self._get("/stats").text
         self.assertIn("방문·MCP 통계", st)
         h = self._get("/health").json()
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
-        self.assertEqual(len(h["mcp_tools"]), 10)
+        self.assertEqual(len(h["mcp_tools"]), 11)
+        self.assertEqual(h["version"], "0.3.0")
+        self.assertEqual(h["chains"], len(chains.list_chains(CATALOG)))
 
     def test_data_endpoints(self):
         d = self._get("/data/products.json").json()
@@ -1059,6 +1064,249 @@ class ServerTests(unittest.TestCase):
         # IP 나 원문 UA가 저장되지 않는다
         raw = self.client.get("/data/stats.json").text
         self.assertNotIn("Mozilla/", raw)
+
+
+class ChainTests(unittest.TestCase):
+    """3차 고도화(G-19): /chain 호환 조합·체결 페이지."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cls.chains = chains.list_chains(CATALOG)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_chains_catalog_and_url_budget(self):
+        self.assertGreaterEqual(len(self.chains), 30)
+        self.assertLessEqual(len(self.chains) + 1, 50)  # /chain 목록 포함 최대 50 URL
+        slugs = [c["slug"] for c in self.chains]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        self.assertEqual({c["type"] for c in self.chains}, {"essential", "complete", "premium"})
+        for c in self.chains:
+            self.assertTrue(c["components"], c["slug"])
+            self.assertEqual(c["total_krw"], sum(x["price_krw"] for x in c["components"]), c["slug"])
+            self.assertGreater(c["total_krw"], 0)
+            self.assertTrue(c["negative_proofs"], c["slug"])
+            self.assertGreaterEqual(len(c["loss_avoidance"]), 3, c["slug"])
+            self.assertIn(c["checks_overall"], {"compatible", "compatible_with_warnings", "incompatible", "unknown"})
+            self.assertTrue(c["checks"], c["slug"])
+            # 모든 구성품은 카탈로그 실상품이다
+            for comp in c["components"]:
+                self.assertIsNotNone(CATALOG.find(comp["product_id"]), comp["product_id"])
+                self.assertGreater(comp["price_krw"], 0)
+
+    def test_chain_type_rules(self):
+        by_slug = {c["slug"]: c for c in self.chains}
+        # 맥북 에어 완전체: 충전기 + 케이블 + 허브 + 보조배터리
+        complete = by_slug["macbook-air-complete"]
+        self.assertEqual([x["role_key"] for x in complete["components"]], ["charger", "cable", "hub", "powerbank"])
+        # 최소 필수는 완전체보다 저렴하다
+        for c in self.chains:
+            if c["type"] == "essential":
+                comp = by_slug.get(c["profile_id"] + "-complete")
+                if comp:
+                    self.assertLessEqual(c["total_krw"], comp["total_krw"], c["profile_id"])
+        # 최고 사양은 완전체보다 비싸다
+        for c in self.chains:
+            if c["type"] == "premium":
+                comp = by_slug.get(c["profile_id"] + "-complete")
+                if comp:
+                    self.assertGreaterEqual(c["total_krw"], comp["total_krw"], c["profile_id"])
+        # 게이밍 노트북은 DC 어댑터 경고, 노트북 체인은 프리도스 함정 경고가 붙는다
+        gl = by_slug["gaming-laptop-complete"]
+        titles = " ".join(p["title"] + " " + p["detail"] for p in gl["negative_proofs"])
+        self.assertIn("DC 어댑터", titles)
+        self.assertIn("프리도스", titles)
+        # 노트북/태블릿 체인에는 실측 기기 후보가 붙는다
+        self.assertTrue(complete["device_candidates"])
+        self.assertEqual(complete["device_category"], "laptop")
+        self.assertTrue(by_slug["galaxy-tab-complete"]["device_candidates"])
+        self.assertEqual(by_slug["galaxy-tab-complete"]["device_category"], "tablet")
+
+    def test_chain_index_pages(self):
+        r = self.client.get("/chain")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/html", r.headers["content-type"])
+        self.assertIn("호환 조합 체인", r.text)
+        self.assertIn("/chain/macbook-air-complete", r.text)
+        self.assertIn("list_chains", r.text)
+        md = self.client.get("/chain.md")
+        self.assertEqual(md.status_code, 200)
+        self.assertIn("text/markdown", md.headers["content-type"])
+        self.assertIn("## 완전체 조합 (complete)", md.text)
+        for c in self.chains:
+            self.assertIn(c["slug"], md.text)
+            self.assertIn(c["slug"], r.text)
+        for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+            self.assertNotIn(bad, md.text)
+
+    def test_chain_pages_render_with_conversion_ui(self):
+        for c in self.chains:
+            slug = c["slug"]
+            r = self.client.get(f"/chain/{slug}")
+            self.assertEqual(r.status_code, 200, slug)
+            self.assertIn("text/html", r.headers["content-type"])
+            self.assertIn(c["name"].split(" ")[0][:4], r.text)
+            for needle in ("번들·조합 계산기", "bundle-check", "data-price=", "stickyTotal", "decision-bar",
+                           "Negative Proof", "손실회피", "rel=\"nofollow sponsored noopener\"",
+                           "쿠팡 파트너스 활동의 일환으로", f"{c['total_krw']:,}원"):
+                self.assertIn(needle, r.text, f"{slug}: {needle}")
+            self.assertIn("<script>", r.text, slug)  # 번들 계산기·스티키 바 스크립트(사람용 HTML에만)
+            md = self.client.get(f"/chain/{slug}.md")
+            self.assertEqual(md.status_code, 200, slug)
+            self.assertIn("text/markdown", md.headers["content-type"])
+            for needle in ("Negative Proof", "호환성 판정", "손실회피", "자주 묻는 질문", "쿠팡 파트너스 활동의 일환으로",
+                           "https://link.coupang.com/", f"{c['total_krw']:,}원"):
+                self.assertIn(needle, md.text, f"{slug}: {needle}")
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, f"{slug}: {bad}")
+
+    def test_chain_affiliate_links_all_registered_categories(self):
+        # 완전체 체인 .md 에 충전기·케이블·허브·보조배터리 대표 카테고리 제휴 링크가 실린다
+        md = self.client.get("/chain/macbook-air-complete.md").text
+        for url in ("jLYyWfQqdg", "jLYAoVvrc4", "jLYA0IKL3A", "jLYzEEae4a"):
+            self.assertIn(url, md)
+        # 노트북·태블릿 기기 후보 섹션에는 해당 카테고리 제휴 링크(M-33)가 붙는다
+        html = self.client.get("/chain/macbook-air-complete").text
+        self.assertIn("jL2WycoQ8G", html)  # laptop
+        self.assertIn("jL201Qgf6q", self.client.get("/chain/galaxy-tab-complete").text)  # tablet
+        # 등록된 13개 카테고리 링크는 모두 link.coupang.com 실링크다
+        reg = settings.affiliate_links["categories"]
+        self.assertEqual(len(reg), 13)
+        for slug, url in reg.items():
+            self.assertTrue(url.startswith("https://link.coupang.com/"), slug)
+
+    def test_chain_404(self):
+        self.assertEqual(self.client.get("/chain/nope").status_code, 404)
+        self.assertEqual(self.client.get("/chain/nope.md").status_code, 404)
+        self.assertEqual(self.client.get("/chain/macbook-air.md").status_code, 404)
+
+    def test_list_chains_mcp_tool(self):
+        j = mcp_call(self.client, "list_chains", {})
+        res = j["result"]
+        self.assertFalse(res["isError"])
+        sc = res["structuredContent"]
+        self.assertEqual(sc["total_chains"], len(self.chains))
+        self.assertEqual(sc["returned"], len(self.chains))
+        self.assertIn("쿠팡 파트너스 활동의 일환으로", sc["affiliate_disclosure"])
+        for row in sc["chains"]:
+            self.assertTrue(row["components"])
+            self.assertTrue(row["negative_proof_titles"])
+            for comp in row["components"]:
+                self.assertTrue(comp["coupang_url"].startswith("https://link.coupang.com/"), comp["product_id"])
+        text = json.dumps(j, ensure_ascii=False)
+        for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+            self.assertNotIn(bad, text)
+        # slug 상세 — 구성품별 purchase_links(제휴+출처)·공정위 고지·FAQ·손실회피
+        detail = mcp_call(self.client, "list_chains", {"slug": "macbook-air-complete"})["result"]["structuredContent"]
+        self.assertEqual(detail["slug"], "macbook-air-complete")
+        self.assertEqual(detail["component_count"], 4)
+        self.assertIn("faq", detail)
+        self.assertTrue(detail["loss_avoidance"])
+        self.assertIn("쿠팡 파트너스 활동의 일환으로", detail["affiliate_disclosure"])
+        for comp in detail["components"]:
+            self.assertTrue(any(l["type"] == "coupang_partners" and l["url"].startswith("https://link.coupang.com/")
+                                for l in comp["purchase_links"]), comp["product_id"])
+            self.assertTrue(comp["purchase_links"][0]["disclosure"] or comp["purchase_links"])
+        # 필터
+        f1 = mcp_call(self.client, "list_chains", {"profile_id": "galaxy-tab", "type": "essential"})["result"]["structuredContent"]
+        self.assertEqual(f1["returned"], 1)
+        self.assertEqual(f1["chains"][0]["slug"], "galaxy-tab-essential")
+        f2 = mcp_call(self.client, "list_chains", {"type": "premium", "limit": 3})["result"]["structuredContent"]
+        self.assertEqual(f2["returned"], 3)
+        # 오류
+        for bad_args in ({"slug": "nope"}, {"profile_id": "nope"}, {"type": "bogus"}):
+            jb = mcp_call(self.client, "list_chains", bad_args)
+            self.assertTrue(jb["result"]["isError"], bad_args)
+
+    def test_chain_linked_from_for_and_llms(self):
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/for/macbook-air").text)
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/for/macbook-air.md").text)
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/llms.txt").text)
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/index.md").text)
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/chain.md").text)
+        self.assertIn("/chain", self.client.get("/").text)
+
+
+class IndexNowTests(unittest.TestCase):
+    """IndexNow 키 파일 서빙·핑 스크립트."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cls.cfg = json.loads((ROOT / "indexnow.json").read_text(encoding="utf-8"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_indexnow_config(self):
+        self.assertEqual(self.cfg["host"], "ai-mall-mvp.onrender.com")
+        self.assertRegex(self.cfg["key"], r"^[a-f0-9]{32}$")
+        self.assertEqual(self.cfg["key_location"], f"https://ai-mall-mvp.onrender.com/{self.cfg['key']}.txt")
+        for ep in ("bing", "naver", "indexnow_shared"):
+            self.assertIn(ep, self.cfg["endpoints"])
+            self.assertTrue(self.cfg["endpoints"][ep].startswith("https://"))
+
+    def test_key_file_route(self):
+        key = self.cfg["key"]
+        r = self.client.get(f"/{key}.txt")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/plain", r.headers["content-type"])
+        self.assertEqual(r.text, key)
+        self.assertEqual(self.client.get(f"/{key[:-1]}0.txt").status_code, 404)
+        self.assertEqual(self.client.get("/other.txt").status_code, 404)
+        h = self.client.get("/health").json()
+        self.assertEqual(h["indexnow_key_file"], f"/{key}.txt")
+        self.assertEqual(h["indexnow_host"], "ai-mall-mvp.onrender.com")
+
+    def test_env_override_key(self):
+        with mock.patch.dict(os.environ, {"INDEXNOW_KEY": "aimall0123456789"}, clear=False):
+            r = self.client.get("/aimall0123456789.txt")
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.text, "aimall0123456789")
+            self.assertEqual(self.client.get(f"/{self.cfg['key']}.txt").status_code, 404)
+            h = self.client.get("/health").json()
+            self.assertEqual(h["indexnow_key_file"], "/aimall0123456789.txt")
+
+    def test_ping_script_payload_matches_sitemap(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("indexnow_ping", ROOT / "scripts" / "indexnow_ping.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        cfg = mod.load_config()
+        self.assertEqual(cfg["key"], self.cfg["key"])
+        paths = mod.local_sitemap_paths()
+        urls = mod.build_url_list(cfg["host"], paths)
+        payload = mod.build_payload(cfg, urls)
+        self.assertEqual(mod.validate_payload(payload), [])
+        # 서버 sitemap.xml(433개)과 같은 URL 집합
+        sm = self.client.get("/sitemap.xml").text
+        locs = re.findall(r"<loc>([^<]+)</loc>", sm)
+        self.assertEqual(len(urls), len(locs))
+        self.assertEqual(set(urls), {u.replace("http://testserver", "https://ai-mall-mvp.onrender.com") for u in locs})
+        self.assertTrue(all(u.startswith("https://ai-mall-mvp.onrender.com/") for u in urls))
+        self.assertIn("https://ai-mall-mvp.onrender.com/chain/macbook-air-complete", urls)
+        # --include-md 는 .md 미러를 추가한다
+        md_urls = mod.build_url_list(cfg["host"], paths, include_md=True)
+        self.assertGreater(len(md_urls), len(urls))
+        self.assertIn("https://ai-mall-mvp.onrender.com/chain/macbook-air-complete.md", md_urls)
+        # 자체 테스트 통과
+        self.assertEqual(mod.run_self_test(cfg), 0)
+        # dry-run 실행 → 미리보기 파일 생성
+        with tempfile.TemporaryDirectory() as td:
+            prev = Path(td) / "preview.json"
+            with mock.patch.object(mod, "PREVIEW_FILE", prev):
+                self.assertEqual(mod.main(["--limit", "10"]), 0)
+            doc = json.loads(prev.read_text(encoding="utf-8"))
+            self.assertEqual(len(doc["urlList"]), 10)
+            self.assertEqual(doc["host"], "ai-mall-mvp.onrender.com")
 
 
 if __name__ == "__main__":

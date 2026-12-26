@@ -19,6 +19,12 @@
     <a class="btn btn-sm btn-primary" href="{{ base }}/tools/charging?mode=check&amp;device={{ d.profile_id }}">충전 호환성 계산기에서 직접 판정</a>
     <a class="btn btn-sm btn-outline" href="{{ base }}/for/{{ d.profile_id }}.md">.md 미러 (AI용)</a>
   </div>
+  {% if chains %}
+  <div class="btn-row mt-1">
+    <span class="tiny muted">조합 체인(번들 계산기·실수 방지 경고 포함):</span>
+    {% for ch in chains %}<a class="btn btn-sm btn-outline" href="{{ base }}/chain/{{ ch.slug }}">{{ ch.type_emoji }} {{ ch.type_label }} {{ '{:,}'.format(ch.total_krw) }}원</a>{% endfor %}
+  </div>
+  {% endif %}
 </div>
 
 {% if d.combo['items'] %}

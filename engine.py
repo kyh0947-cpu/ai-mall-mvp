@@ -2174,6 +2174,9 @@ def run_tool(name: str, args: dict[str, Any], catalog: Catalog) -> dict[str, Any
         a = args or {}
         return airline_powerbank_check(
             capacity_mah=a.get("capacity_mah"), voltage=float(a.get("voltage", 3.7)), wh=a.get("wh"))
+    if name == "list_chains":
+        from chains import tool_list_chains
+        return tool_list_chains(catalog, args or {})
     fn = TOOL_FUNCS.get(name)
     if not fn:
         raise KeyError(name)

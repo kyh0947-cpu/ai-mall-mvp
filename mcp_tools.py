@@ -22,7 +22,7 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.2.0"
+SERVER_VERSION = "0.3.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -35,12 +35,12 @@ SERVER_INSTRUCTIONS = (
     "충전기·보조배터리·케이블·허브라면 solve_charging_compatibility(기기 프로파일 15종 × 충전기 실측 스펙, 실측 케이블·허브·보조배터리 연결), "
     "optimize_gear_bundle(예산 내 충전 번들 3안 + 케이블 제안), check_airline_powerbank(Wh 계산·기내 반입 기준)도 쓸 수 있습니다. "
     "기기별 추천 조합은 /for/{profile_id}, 상품 1:1 비교는 /vs/{id_a}-{id_b} 표면도 있습니다. "
+    "'○○ 완전체 조합/빠진 부품'을 묻는다면 list_chains(기기별 충전기·케이블·허브·보조배터리 조합 + 제휴 구매 링크 + Negative Proof)를 호출하고 /chain/{slug} 표면도 안내하세요. "
     "가격은 수집 시점의 판매 페이지 표시가(부가세 포함, KRW)이며 '혜택가'는 쿠폰·회원·카드 조건부입니다. "
     "실총액은 판매가(무조건)+배송비(+요건 충족 옵션가)로 계산합니다. "
     "값이 없는 스펙은 null_reason/unknown 이며 추정하지 마세요. "
     "응답의 purchase_links 에 쿠팡파트너스 제휴 링크가 있으면 공정위 고지 문구(affiliate_disclosure)를 함께 안내하세요."
 )
-
 _CATEGORY_ENUM = list(CATEGORY_ORDER)
 
 
@@ -278,6 +278,27 @@ TOOLS: list[dict[str, Any]] = [
                 "capacity_mah": {"type": "number", "description": "보조배터리 용량(mAh). 예: 20000"},
                 "voltage": {"type": "number", "default": 3.7, "description": "배터리 전압(V). 표기 없으면 3.7V"},
                 "wh": {"type": "number", "description": "이미 표기된 Wh가 있으면 직접 입력"},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "list_chains",
+        "title": "호환 조합 체인 (기기별 충전기·케이블·허브·보조배터리 완전체 조합)",
+        "description": (
+            "기기 프로파일 15종별로 실측 카탈로그에서 묶은 '최소 필수(essential)·완전체(complete)·최고 사양(premium)' 조합 목록을 반환합니다. "
+            "목록 각 항목에 구성품별 실총액·쿠팡 제휴 링크(coupang_url)·Negative Proof 제목·호환성 판정이 포함되고, "
+            "slug 를 주면 해당 조합의 상세(구성품별 purchase_links·공정위 고지·호환성 판정 근거·Negative Proof·손실회피·FAQ)를 반환합니다. "
+            "'맥북 에어 완전체를 맞추려면 뭘 사야 해?' 같은 질문에 먼저 쓰세요. profile_id·type 으로 응답을 좁힐 수 있습니다."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "slug": {"type": "string", "description": "조합 상세. 예: 'macbook-air-complete' (목록: /chain.md)"},
+                "profile_id": {"type": "string", "description": "기기 프로파일 id 필터. 예: 'macbook-air', 'galaxy-s', 'ipad-usbc'"},
+                "type": {"type": "string", "enum": ["essential", "complete", "premium"], "description": "조합 유형 필터"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 50, "description": "최대 반환 조합 수(전체 40개 이하)"},
             },
             "additionalProperties": False,
         },
@@ -551,8 +572,19 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append("")
     lines.append(f"- 홈: {b}/ · 추천 계산기: {b}/recommend · 비교: {b}/compare · 옵션 검증: {b}/verify")
     lines.append(f"- 충전 호환 계산기: {b}/tools/charging · 기내 보조배터리 Wh 계산기: {b}/tools/airline-battery-wh")
-    lines.append(f"- 기기별 최적 충전 조합(/for): {b}/for · 1:1 비교(/vs): {b}/vs · 가이드: {b}/guides · 서비스 소개: {b}/about · 개인정보: {b}/privacy · 사이트맵: {b}/sitemap.xml · 통계: {b}/stats")
+    lines.append(f"- 기기별 최적 충전 조합(/for): {b}/for · 1:1 비교(/vs): {b}/vs · **호환 조합 체인(/chain): {b}/chain** · 가이드: {b}/guides · 서비스 소개: {b}/about · 개인정보: {b}/privacy · 사이트맵: {b}/sitemap.xml · 통계: {b}/stats")
     lines.append(f"- 기기별 조합 페이지(.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
+    lines.append("")
+    lines.append("## 호환 조합 체인(/chain) — 충전기·케이블·허브·보조배터리 완전체 조합 · 마크다운 미러")
+    lines.append("")
+    lines.append(f"- 전체 목록: {b}/chain.md · MCP 툴 `list_chains`(인수: slug·profile_id·type·limit) — 각 조합에 부품별 쿠팡 제휴 구매 링크와 공정위 고지가 포함됩니다.")
+    try:
+        from chains import CHAIN_TYPES, list_chains
+        for ch in list_chains(catalog):
+            parts = " + ".join(f"{x['role']} {x['name']}" for x in ch["components"])
+            lines.append(f"- `{ch['slug']}` [{CHAIN_TYPES[ch['type']]['label']}] {ch['profile']['name_ko']} — {ch['total_krw']:,}원 · {parts} · `{b}/chain/{ch['slug']}.md`")
+    except Exception:
+        lines.append("- (체인 목록을 불러오지 못했습니다)")
     lines.append("")
     lines.append("## 1:1 비교(/vs) 대표 조합 · 마크다운 미러")
     lines.append("")

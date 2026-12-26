@@ -371,6 +371,7 @@ def render_home(catalog: Catalog, base: str) -> str:
         {"name": "solve_charging_compatibility", "short": "기기 프로파일 15종 × 충전기 PD·PPS·포트·5A 케이블 판정"},
         {"name": "optimize_gear_bundle", "short": "예산 내 충전 번들 3안(최저가·균형·최고출력)"},
         {"name": "check_airline_powerbank", "short": "보조배터리 Wh 계산·기내 반입 기준(100/160Wh)"},
+        {"name": "list_chains", "short": "기기별 호환 조합(충전기·케이블·허브·보조배터리) + 제휴 구매 링크 + 함정 경고"},
     ]
     ctx = base_ctx(
         catalog, base, path="/",
@@ -980,7 +981,8 @@ def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[st
     ctx = base_ctx(catalog, base, path=f"/for/{profile_id}", md_path=f"/for/{profile_id}.md",
                    title=title, description=desc, jsonld=[faq_ld, item_list, crumb])
     guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:4]
-    ctx.update({"d": data, "guides": guides})
+    from chains import chains_for_profile
+    ctx.update({"d": data, "guides": guides, "chains": chains_for_profile(catalog, profile_id)})
     return render("for_profile.html", **ctx), 200
 
 
@@ -1047,6 +1049,9 @@ def for_profile_md(catalog: Catalog, base: str, profile_id: str) -> str | None:
         L.append(f["a"])
         L.append("")
     L.append("## 관련 링크")
+    from chains import chains_for_profile
+    for ch in chains_for_profile(catalog, profile_id):
+        L.append(f"- 조합 체인({ch['type_label']}): {base}/chain/{ch['slug']} · {base}/chain/{ch['slug']}.md")
     L.append(f"- 충전 호환 계산기: {base}/tools/charging?mode=check&device={profile_id}")
     L.append(f"- 충전기 카테고리: {base}/c/charger.md · 케이블: {base}/c/cable.md · 허브: {base}/c/hub.md")
     L.append(f"- 기기별 조합 목록: {base}/for")
@@ -1208,6 +1213,175 @@ def vs_md(catalog: Catalog, base: str, slug: str) -> str | None:
     L.append(f"- 비교표 도구: {base}/compare?ids={url_id(a)}&ids={url_id(b)}")
     L.append(f"- 카테고리: {base}/c/{a['category']}.md · 1:1 비교 목록: {base}/vs")
     L.append("- 제휴 고지: " + COUPANG_DISCLOSURE_AI)
+    L.append("")
+    return "\n".join(L)
+
+
+def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for c in chain["components"]:
+        p = catalog.find(c["product_id"])
+        links = purchase_links_for(p, catalog)["links"] if p else []
+        out.append({**c,
+                    "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+    return out
+
+
+def render_chain_index(catalog: Catalog, base: str) -> str:
+    from chains import CHAIN_TYPE_ORDER, CHAIN_TYPES, list_chains
+    chains = list_chains(catalog)
+    groups = []
+    for t in CHAIN_TYPE_ORDER:
+        rows = [c for c in chains if c["type"] == t]
+        if rows:
+            groups.append({"type": t, "meta": CHAIN_TYPES[t], "chains": rows})
+    ctx = base_ctx(catalog, base, path="/chain", md_path="/chain.md",
+                   title="호환 조합 체인 — 충전기·케이블·허브 완전체 조합 | AI 몰",
+                   description="기기 프로파일 15종별로 충전기·케이블·허브·보조배터리를 실측 카탈로그에서 묶은 '최소 필수·완전체·최고 사양' 조합. 구성품 실총액 합계, 호환성 판정, 빠진 부품·함정 경고(Negative Proof), 부품별 쿠팡 제휴 링크를 한 페이지에 제공합니다.")
+    ctx.update({"groups": groups, "total": len(chains)})
+    return render("chain_index.html", **ctx)
+
+
+def render_chain(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
+    from chains import chain_by_slug, list_chains
+    ch = chain_by_slug(catalog, slug)
+    if not ch:
+        return render_not_found(catalog, base, "없는 조합 체인입니다."), 404
+    comps = _chain_comps_with_links(catalog, ch)
+    all_chains = list_chains(catalog)
+    related = [c for c in all_chains if c["profile_id"] == ch["profile_id"] and c["slug"] != ch["slug"]]
+    related += [c for c in all_chains if c["type"] == ch["type"] and c["profile_id"] != ch["profile_id"]][:4]
+    primary_link = None
+    for c in comps:
+        if c["coupang_links"]:
+            primary_link = c["coupang_links"][0]["url"]
+            break
+    cat_link = None
+    if ch.get("device_category"):
+        cat_link = settings.affiliate_links["categories"].get(ch["device_category"])
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in ch["faq"]]}
+    item_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": ch["name"],
+               "numberOfItems": len(comps),
+               "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{base}/p/{c['url_id']}",
+                    "item": {"@type": "Product", "name": c["name"],
+                             "offers": {"@type": "Offer", "priceCurrency": "KRW", "price": c["sale_price_krw"],
+                                        "url": f"{base}/p/{c['url_id']}"}}}
+                   for i, c in enumerate(comps)]}
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": "호환 조합 체인", "item": f"{base}/chain"},
+        {"@type": "ListItem", "position": 3, "name": ch["name"], "item": f"{base}/chain/{ch['slug']}"}]}
+    ctx = base_ctx(catalog, base, path=f"/chain/{ch['slug']}", md_path=f"/chain/{ch['slug']}.md",
+                   title=ch["title"], description=ch["description"], jsonld=[faq_ld, item_ld, crumb])
+    guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:3]
+    ctx.update({"d": ch, "comps": comps, "related": related, "primary_link": primary_link,
+                "device_cat_link": cat_link, "guides": guides})
+    return render("chain.html", **ctx), 200
+
+
+def chain_index_md(catalog: Catalog, base: str) -> str:
+    from chains import CHAIN_TYPE_ORDER, CHAIN_TYPES, list_chains
+    chains = list_chains(catalog)
+    b = base.rstrip("/")
+    L: list[str] = []
+    L.append("# AI Mall 호환 조합 체인 (/chain) — 충전기·케이블·허브 완전체 조합 (마크다운 미러)")
+    L.append("")
+    L.append(f"> HTML: {b}/chain · 조합 {len(chains)}개 · 카탈로그 기준 {catalog.retrieved_at or catalog.generated_at} · 출처 컴퓨존")
+    L.append("> 기기 프로파일별 '최소 필수(essential) / 완전체(complete) / 최고 사양(premium)' 조합입니다. 합계는 구성품의 조건 없는 판매가+배송비(실총액) 합산이며 조건부 혜택가는 제외했습니다.")
+    L.append("> 각 조합 페이지(.md)에 구성품별 쿠팡파트너스 제휴 링크·공정위 고지, 호환성 판정, Negative Proof(미지원·오작동·함정 경고)가 있습니다.")
+    L.append("")
+    for t in CHAIN_TYPE_ORDER:
+        rows = [c for c in chains if c["type"] == t]
+        if not rows:
+            continue
+        meta = CHAIN_TYPES[t]
+        L.append(f"## {meta['label']} ({t}) — {len(rows)}개")
+        L.append(f"{meta['description']}")
+        L.append("")
+        L.append("| slug | 기기 | 합계(실총액) | 구성품 | HTML | 마크다운 |")
+        L.append("|---|---|---:|---|---|---|")
+        for c in rows:
+            parts = " + ".join(f"{x['role']} {x['name']}" for x in c["components"])
+            L.append(f"| `{c['slug']}` | {_md_escape(c['profile']['name_ko'])} | {won(c['total_krw'])} | {_md_escape(parts)} | {b}/chain/{c['slug']} | {b}/chain/{c['slug']}.md |")
+        L.append("")
+    L.append("## 관련 링크")
+    L.append(f"- 기기별 충전 조합: {b}/for · 충전 호환 계산기: {b}/tools/charging")
+    L.append(f"- MCP: `list_chains` 툴(인수 `profile_id`·`type`·`slug`·`limit`) — 조합 목록과 부품별 제휴 구매 링크 반환")
+    L.append("- 제휴 고지: " + COUPANG_DISCLOSURE_AI)
+    L.append("")
+    return "\n".join(L)
+
+
+def chain_md(catalog: Catalog, base: str, slug: str) -> str | None:
+    from chains import chain_by_slug
+    ch = chain_by_slug(catalog, slug)
+    if not ch:
+        return None
+    b = base.rstrip("/")
+    prof = ch["profile"]
+    comps = _chain_comps_with_links(catalog, ch)
+    L: list[str] = []
+    L.append(f"# {ch['name']} — 호환 조합 체인 (AI Mall 마크다운 미러)")
+    L.append("")
+    L.append(f"> HTML: {b}/chain/{ch['slug']} · 유형 `{ch['type']}`({ch['type_label']}) — {ch['type_tagline']}")
+    L.append(f"> 기기 프로파일 `{ch['profile_id']}` · 요구 최소 {prof['required_w']}W / 표기 최대 {prof['max_w']}W · PPS {'필요' if prof.get('pps') else '불필요'} · PD {'필요' if prof.get('pd') else '불필요'} · 연결 {prof.get('connector')}")
+    L.append(f"> 기준 {ch['retrieved_at']} · 출처 컴퓨존 · 기기 프로파일은 참고값입니다.")
+    L.append("")
+    L.append(f"## 조합 구성 — {len(comps)}종 · 합계 {won(ch['total_krw'])}")
+    L.append("")
+    L.append("| 역할 | 상품 | 실총액(판매가+배송비) | 핵심 스펙 | 쿠팡 제휴 링크 | 상세 |")
+    L.append("|---|---|---:|---|---|---|")
+    for c in comps:
+        link = c["coupang_links"][0]["url"] if c["coupang_links"] else "(등록된 제휴 링크 없음)"
+        L.append(f"| {c['role']} | {_md_escape(c['name'])} | {won(c['price_krw'])} | {_md_escape(' · '.join(c['chips'][:4]))} | {link} | {b}/p/{c['url_id']}.md |")
+    L.append(f"| **합계** |  | **{won(ch['total_krw'])}** | 조건부 혜택가 제외 · 구성품 실총액 합산 |  |  |")
+    L.append("")
+    L.append("- 제휴 고지: " + COUPANG_DISCLOSURE_AI)
+    L.append("- 구매 링크는 data/affiliate_links.json 에 등록된 쿠팡파트너스 카테고리 링크입니다. 상품 단위 제휴 링크가 등록되면 `get_purchase_links` 가 상품 링크를 우선 반환합니다.")
+    L.append("")
+    L.append(f"## 호환성 판정 — {ch['checks_overall_label']} (`{ch['checks_overall']}`)")
+    L.append("")
+    if ch["checks_summary"]:
+        L.append(f"- {ch['checks_summary']}")
+    L.append("")
+    L.append("| 항목 | 판정 | 근거 |")
+    L.append("|---|---|---|")
+    for ck in ch["checks"]:
+        L.append(f"| {_md_escape(ck['check'])} | {ck['status_label']} | {_md_escape(ck['detail'])} |")
+    L.append("")
+    L.append("## Negative Proof — 미지원·오작동·함정 경고")
+    L.append("")
+    for p in ch["negative_proofs"]:
+        L.append(f"- [{p['severity']}] **{_md_escape(p['title'])}** — {_md_escape(p['detail'])}")
+    L.append("")
+    L.append("## 손실회피·실수방지")
+    L.append("")
+    for s in ch["loss_avoidance"]:
+        L.append(f"- {_md_escape(s)}")
+    L.append("")
+    L.append("## 자주 묻는 질문")
+    L.append("")
+    for f in ch["faq"]:
+        L.append(f"### {f['q']}")
+        L.append(f["a"])
+        L.append("")
+    if ch["device_candidates"]:
+        L.append(f"## 이 조합이 맞는 {ch['device_category_name']} 후보 (본체는 합계 미포함)")
+        L.append("")
+        for dc in ch["device_candidates"]:
+            flags = f" [{', '.join(dc['flags'])}]" if dc["flags"] else ""
+            L.append(f"- {_md_escape(dc['name'])} — {won(dc['price_krw'])}{flags} · {b}/p/{dc['url_id']}.md")
+        L.append(f"- {ch['device_category_name']} 카테고리: {b}/c/{ch['device_category']}.md")
+        L.append("")
+    L.append("## 관련 링크·MCP")
+    L.append(f"- 기기별 충전 조합: {b}/for/{ch['profile_id']} · 마크다운 {b}/for/{ch['profile_id']}.md")
+    L.append(f"- 충전 호환 계산기: {b}/tools/charging?mode=check&device={ch['profile_id']}")
+    L.append(f"- 전체 체인 목록: {b}/chain · 마크다운 {b}/chain.md")
+    L.append(f"- MCP: `POST {b}/mcp` → `list_chains` {{\"slug\": \"{ch['slug']}\"}} 로 같은 조합·제휴 링크 JSON을 받습니다.")
+    L.append("- 가격은 수집 시점 기준이며 실제 결제 가격과 다를 수 있습니다. 구매 전 판매처 원문을 확인하세요.")
     L.append("")
     return "\n".join(L)
 

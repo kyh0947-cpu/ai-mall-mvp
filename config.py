@@ -16,6 +16,7 @@ RAW_RECORDS_PATH = DATA_DIR / "raw_records.json"
 COLLECTION_LOG_PATH = DATA_DIR / "collection_log.json"
 GUIDES_PATH = DATA_DIR / "guides.json"
 AFFILIATE_CONFIG_PATH = DATA_DIR / "affiliate_links.json"
+INDEXNOW_CONFIG_PATH = ROOT / "indexnow.json"
 
 # 운영자 Google AdSense 게시자 ID (M-24: pub-4753942266685279). 새 사이트는 AdSense 계정에
 # 사이트를 추가·검토 요청해야 하며, ads.txt/meta 는 같은 게시자 ID 를 사용한다.
@@ -156,6 +157,11 @@ class Settings:
     @property
     def contact_email(self) -> str:
         return os.environ.get("CONTACT_EMAIL", "").strip()
+
+    @property
+    def indexnow_key_env(self) -> str:
+        """INDEXNOW_KEY 환경변수(있으면 indexnow.json 의 key 보다 우선)."""
+        return os.environ.get("INDEXNOW_KEY", "").strip()
 
 
 settings = Settings()

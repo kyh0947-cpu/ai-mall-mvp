@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">홈</a> › 호환 조합 체인</div>
+<h1>🔗 호환 조합 체인 — 충전기·케이블·허브 완전체 조합</h1>
+<p class="lead">기기 프로파일별로 실측 카탈로그에서 <b>충전기 · USB-C 케이블 · 허브 · 보조배터리</b>를 골라 묶은 <b>완전체 조합 {{ total }}개</b>입니다. 조합마다 구성품 실총액 합계, 호환성 판정, 빠진 부품·함정 경고(Negative Proof), 부품별 쿠팡파트너스 제휴 링크를 한 페이지에 담았습니다. .md 미러와 MCP <code>list_chains</code> 툴로도 같은 데이터를 받을 수 있습니다.</p>
+
+<div class="btn-row">
+  <a class="btn btn-sm btn-outline" href="{{ base }}/chain.md">전체 목록 .md (AI용)</a>
+  <a class="btn btn-sm btn-outline" href="{{ base }}/for">기기별 충전 조합</a>
+  <a class="btn btn-sm btn-outline" href="{{ base }}/tools/charging">충전 호환 계산기</a>
+  <a class="btn btn-sm btn-outline" href="{{ base }}/llms.txt">llms.txt</a>
+</div>
+
+{% for g in groups %}
+<h2>{{ g.meta.emoji }} {{ g.meta.label }} <span class="muted small" style="font-weight:500">· {{ g.chains|length }}개 — {{ g.meta.tagline }}</span></h2>
+<p class="small muted">{{ g.meta.description }}</p>
+<div class="grid grid-3">
+  {% for c in g.chains %}
+  <a class="cat-card" href="{{ base }}/chain/{{ c.slug }}">
+    <b>{{ c.profile.name_ko }}</b>
+    <span>{{ c.type_tagline }}</span>
+    <div class="chips mt-1">
+      <span class="chip b">합계 {{ '{:,}'.format(c.total_krw) }}원</span>
+      <span class="chip">{{ c.components|length }}종</span>
+      <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(c.checks_overall, 'gray') }}">{{ c.checks_overall_label }}</span>
+    </div>
+    <div class="meta">{% for x in c.components %}{{ x.role }}{% if not loop.last %} + {% endif %}{% endfor %}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+
+{{ ad_slot(ads) }}
+{{ coupang_banner(ads) }}
+
+<div class="card mt-3">
+  <h3>AI 에이전트용 안내</h3>
+  <p class="small muted" style="margin-top:0">조합 목록 마크다운: <a href="{{ base }}/chain.md">{{ base }}/chain.md</a> · 조합 상세: <code>{base}/chain/{{ '{slug}' }}.md</code></p>
+  <p class="small muted">MCP <code>POST {{ base }}/mcp</code> → <code>list_chains</code> (인수: <code>slug</code>·<code>profile_id</code>·<code>type</code>·<code>limit</code>) — 구성품·실총액·호환성 판정·Negative Proof·쿠팡 제휴 구매 링크(공정위 고지 포함)를 JSON으로 반환합니다. .md·MCP 응답에는 광고 스크립트가 들어가지 않습니다.</p>
+</div>
+{% endblock %}

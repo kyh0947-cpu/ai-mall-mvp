@@ -22,6 +22,7 @@ services:
       # COUPANG_AFFILIATE_LINKS: {"items":{"aimall:laptop:1327342":"https://link.coupang.com/..."},"categories":{"laptop":"https://link.coupang.com/..."}}
       # SITE_BASE_URL: 커스텀 도메인 (예: https://aimall.example.com). 비우면 요청 호스트 기준.
       # CONTACT_EMAIL: About/개인정보 문의 이메일
+      # INDEXNOW_KEY: IndexNow 키 덮어쓰기(기본은 indexnow.json 의 키. 바꾸면 indexnow.json 도 같이 갱신)
       - key: SITE_BASE_URL
         sync: false
       - key: ADSENSE_SLOT_ID

@@ -8,12 +8,12 @@
   <h2 style="margin-top:0">무엇을 하는가</h2>
   <ul>
     <li><b>카테고리별 실측 카탈로그</b>: 노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브 {{ total_products }}개 상품. 각 상품은 출처 URL·확인 시각·원문 해시를 함께 저장하며, 표기되지 않은 값은 추정하지 않고 '확인 불가'와 사유를 표시합니다.</li>
-    <li><b>기기별 조합·1:1 비교</b>: <a href="{{ base }}/for">/for</a>(기기 프로파일 15종별 충전기·케이블·허브·보조배터리 조합)와 <a href="{{ base }}/vs">/vs</a>(같은 카테고리 인기 상품 1:1 스펙·실총액·함정 비교) 페이지는 정적 SSR과 <code>.md</code> 미러로 제공합니다.</li>
+    <li><b>기기별 조합·1:1 비교·체인</b>: <a href="{{ base }}/for">/for</a>(기기 프로파일 15종별 충전기·케이블·허브·보조배터리 조합), <a href="{{ base }}/chain">/chain</a>(최소 필수·완전체·최고 사양 호환 조합 + 번들 계산기 + Negative Proof 경고 + 부품별 제휴 링크), <a href="{{ base }}/vs">/vs</a>(같은 카테고리 인기 상품 1:1 스펙·실총액·함정 비교) 페이지는 정적 SSR과 <code>.md</code> 미러로 제공합니다.</li>
     <li><b>옵션 함정·실총액 계산</b>: 프리도스(OS 미포함), 베어본(RAM·저장장치·OS 별도), '추가'와 '교체' 옵션, 품절 옵션, 기본가보다 저렴한 옵션, 조건부 '혜택가', 배송비 기준금액을 분리해 보여줍니다.</li>
     <li><b>제약조건 추천·탈락 사유</b>: 예산·무게·RAM·OS 포함·단자·Wi-Fi 규격 등으로 후보를 거르고, 요건을 옵션으로 채우는 경우 가장 저렴한 충족 옵션 가격으로 총액을 다시 계산해 채점합니다.</li>
     <li><b>조합 호환성 판정</b>: 노트북×모니터(공통 영상 단자, USB-C PD 충전 출력), 노트북×충전기(PD 출력), 헤드셋·키보드·마우스 연결(USB·블루투스·3.5mm), 공유기(회선 속도·LAN 포트 수)를 판정합니다.</li>
     <li><b>충전·확장 호환성 도구</b>: 기기 프로파일 15종과 충전기·보조배터리 실측 스펙을 비교하는 <a href="{{ base }}/tools/charging">충전기 호환성 계산기·예산 번들 3안</a>, mAh를 Wh로 환산해 기내 반입 기준을 판정하는 <a href="{{ base }}/tools/airline-battery-wh">보조배터리 Wh 계산기</a>.</li>
-    <li><b>AI 에이전트 표면</b>: <a href="{{ base }}/llms.txt">llms.txt</a>, <a href="{{ base }}/.well-known/mcp.json">MCP 매니페스트</a>, <code>POST {{ base }}/mcp</code> — 10개 툴(<code>search_products</code>, <code>compare_products</code>, <code>recommend_by_constraints</code>, <code>verify_option_trap</code>, <code>check_compatibility</code>, <code>get_purchase_links</code>, <code>list_categories</code>, <code>solve_charging_compatibility</code>, <code>optimize_gear_bundle</code>, <code>check_airline_powerbank</code>), 상품별 스펙·가격 JSON-LD(Product·Offer), 카테고리/상품/가이드 <code>.md</code> 미러, <code>sitemap.xml</code>·<code>robots.txt</code>.</li>
+    <li><b>AI 에이전트 표면</b>: <a href="{{ base }}/llms.txt">llms.txt</a>, <a href="{{ base }}/.well-known/mcp.json">MCP 매니페스트</a>, <code>POST {{ base }}/mcp</code> — 11개 툴(<code>search_products</code>, <code>compare_products</code>, <code>recommend_by_constraints</code>, <code>verify_option_trap</code>, <code>check_compatibility</code>, <code>get_purchase_links</code>, <code>list_categories</code>, <code>solve_charging_compatibility</code>, <code>optimize_gear_bundle</code>, <code>check_airline_powerbank</code>, <code>list_chains</code>), 상품별 스펙·가격 JSON-LD(Product·Offer), 카테고리/상품/가이드/조합 <code>.md</code> 미러, <code>sitemap.xml</code>·<code>robots.txt</code>, IndexNow 키 파일.</li>
   </ul>
 </div>
 

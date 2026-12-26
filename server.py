@@ -5,9 +5,9 @@
   uvicorn server:app --host 0.0.0.0 --port 8000
 
 표면:
-  사람용: /, /c/{cat}, /p/{id}, /compare, /recommend, /verify, /compatibility, /guides, /guides/{slug}, /search, /about, /privacy, /stats
-  AI용  : /llms.txt, /.well-known/mcp.json, POST /mcp, /c/{cat}.md, /p/{id}.md, /guides/{slug}.md, /catalog.md, /index.md,
-          /data/products.json, /data/products/{id}.json, /sitemap.xml, /robots.txt, /data/stats.json
+  사람용: /, /c/{cat}, /p/{id}, /compare, /recommend, /verify, /compatibility, /guides, /guides/{slug}, /for, /for/{profile}, /vs, /vs/{slug}, /chain, /chain/{slug}, /search, /about, /privacy, /stats
+  AI용  : /llms.txt, /.well-known/mcp.json, POST /mcp, /c/{cat}.md, /p/{id}.md, /guides/{slug}.md, /for/{profile}.md, /vs/{slug}.md, /chain.md, /chain/{slug}.md, /catalog.md, /index.md,
+          /data/products.json, /data/products/{id}.json, /sitemap.xml, /robots.txt, /data/stats.json, /{indexnow_key}.txt
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from config import COUPANG_DISCLOSURE_HTML, PRODUCTS_PATH, settings
+from config import COUPANG_DISCLOSURE_HTML, INDEXNOW_CONFIG_PATH, PRODUCTS_PATH, settings
 from engine import _brief, purchase_links_for, tool_verify_option_trap
 from guides import GUIDE_BY_SLUG, GUIDES
 from mcp_tools import (
@@ -39,12 +39,16 @@ from render import (
     ads_ctx,
     catalog_md,
     category_md,
+    chain_index_md,
+    chain_md,
     data_updated,
     for_profile_md,
     guide_md,
     product_md,
     render_about,
     render_category,
+    render_chain,
+    render_chain_index,
     render_compare,
     render_compatibility,
     render_error,
@@ -67,12 +71,13 @@ from render import (
     vs_md,
 )
 from comparisons import curated_pairs
+from chains import list_chains
 from charging import list_device_profiles
 from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -100,6 +105,18 @@ def base_url(request: Request) -> str:
     host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
     return f"{scheme}://{host}".rstrip("/")
 
+
+def indexnow_config() -> dict[str, Any]:
+    """indexnow.json 로드(없으면 빈 dict). INDEXNOW_KEY 환경변수가 key 를 덮어쓴다."""
+    cfg: dict[str, Any] = {}
+    if INDEXNOW_CONFIG_PATH.exists():
+        try:
+            cfg = json.loads(INDEXNOW_CONFIG_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            cfg = {}
+    key = settings.indexnow_key_env or str(cfg.get("key") or "").strip()
+    host = str(cfg.get("host") or "").strip().rstrip("/")
+    return {"host": host, "key": key, "key_location": str(cfg.get("key_location") or (f"https://{host}/{key}.txt" if host and key else ""))}
 
 class TimingStatsMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
@@ -264,6 +281,34 @@ def vs_page(slug: str, request: Request):
     return _html(html, status)
 
 
+# ---------------------------------------------------------------------------
+# 호환 조합 체인 (/chain, /chain/{slug}) — 3차 고도화(G-19)
+# ---------------------------------------------------------------------------
+
+@app.get("/chain", response_class=HTMLResponse)
+def chain_index_page(request: Request):
+    return _html(render_chain_index(get_catalog(), base_url(request)))
+
+
+@app.get("/chain.md")
+def chain_index_markdown(request: Request):
+    return _md(chain_index_md(get_catalog(), base_url(request)))
+
+
+@app.get("/chain/{slug}.md")
+def chain_markdown(slug: str, request: Request):
+    body = chain_md(get_catalog(), base_url(request), slug)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/chain/{slug}", response_class=HTMLResponse)
+def chain_page(slug: str, request: Request):
+    html, status = render_chain(get_catalog(), base_url(request), slug)
+    return _html(html, status)
+
+
 @app.get("/tools/airline-battery-wh", response_class=HTMLResponse)
 def tool_airline_page(request: Request):
     html, status = render_tool_airline(get_catalog(), base_url(request), dict(request.query_params))
@@ -336,7 +381,7 @@ def home_md(request: Request):
         "- check_compatibility: 노트북×모니터(USB-C PD·단자)·충전기·공유기 호환성",
         "- solve_charging_compatibility: 기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh)",
         "- optimize_gear_bundle: 예산 내 충전 번들 3안 + 실측 USB-C 케이블·허브·보조배터리 연결",
-        "- compare_products, search_products, get_purchase_links, list_categories, check_airline_powerbank",
+        "- compare_products, search_products, get_purchase_links, list_categories, check_airline_powerbank, list_chains",
         "",
         f"## 기기별 최적 충전 조합 (/for, {len(list_device_profiles())}종)",
     ]
@@ -346,6 +391,10 @@ def home_md(request: Request):
     lines += ["", f"## 1:1 비교 (/vs, {len(pairs)}쌍)"]
     for x in pairs:
         lines.append(f"- {x['a']['name_ko']} vs {x['b']['name_ko']}: {b}/vs/{x['slug']} (md: {b}/vs/{x['slug']}.md)")
+    lines += ["", f"## 호환 조합 체인 (/chain, {len(list_chains(catalog))}개)"]
+    lines.append(f"- 전체: {b}/chain (md: {b}/chain.md) — 기기별 '최소 필수(essential)·완전체(complete)·최고 사양(premium)' 충전기+케이블+허브+보조배터리 조합. 구성품 실총액 합계·호환성 판정·Negative Proof·부품별 쿠팡 제휴 링크 포함")
+    for x in list_chains(catalog):
+        lines.append(f"- {x['name']}: {b}/chain/{x['slug']} (md: {b}/chain/{x['slug']}.md) — {x['total_krw']:,}원 · " + " + ".join(c["role"] for c in x["components"]))
     lines += [
         "",
         f"## 가이드 ({len(GUIDES)}편)",
@@ -470,14 +519,24 @@ def ads_txt():
 
 @app.get("/sitemap.xml")
 def sitemap(request: Request):
-    catalog = get_catalog()
     b = base_url(request)
+    catalog = get_catalog()
     lastmod = (catalog.retrieved_at or catalog.generated_at or "2026-12-25")[:10]
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path, prio, freq in sitemap_urls(catalog):
+        parts.append(f"  <url><loc>{b}{path}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
+    parts.append("</urlset>")
+    return Response("\n".join(parts) + "\n", media_type="application/xml; charset=utf-8")
+
+
+def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
+    """sitemap.xml 에 들어가는 (경로, priority, changefreq) 목록 — 라우트와 IndexNow 핑 스크립트가 공유한다."""
     urls: list[tuple[str, str, str]] = [
         ("/", "1.0", "daily"), ("/recommend", "0.9", "weekly"), ("/compare", "0.8", "weekly"),
         ("/verify", "0.9", "weekly"), ("/compatibility", "0.8", "weekly"), ("/guides", "0.8", "weekly"),
         ("/tools/charging", "0.9", "weekly"), ("/tools/airline-battery-wh", "0.8", "weekly"),
-        ("/for", "0.9", "weekly"), ("/vs", "0.8", "weekly"),
+        ("/for", "0.9", "weekly"), ("/vs", "0.8", "weekly"), ("/chain", "0.9", "weekly"),
         ("/about", "0.4", "monthly"), ("/privacy", "0.3", "monthly"),
     ]
     for c in CATEGORY_ORDER:
@@ -490,12 +549,9 @@ def sitemap(request: Request):
         urls.append((f"/for/{d['id']}", "0.8", "weekly"))
     for x in curated_pairs(catalog):
         urls.append((f"/vs/{x['slug']}", "0.7", "weekly"))
-    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
-             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, prio, freq in urls:
-        parts.append(f"  <url><loc>{b}{path}</loc><lastmod>{lastmod}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
-    parts.append("</urlset>")
-    return Response("\n".join(parts) + "\n", media_type="application/xml; charset=utf-8")
+    for x in list_chains(catalog):
+        urls.append((f"/chain/{x['slug']}", "0.8", "weekly"))
+    return urls
 
 
 @app.get("/favicon.ico")
@@ -506,17 +562,36 @@ def favicon():
 @app.get("/health")
 def health():
     catalog = get_catalog()
+    inow = indexnow_config()
     return JSONResponse({
         "status": "ok", "app": "ai-mall-mvp", "version": APP_VERSION,
         "products": len(catalog.products),
         "categories": {c: len(catalog.by_category.get(c, [])) for c in CATEGORY_ORDER},
+        "chains": len(list_chains(catalog)),
         "catalog_retrieved_at": catalog.retrieved_at,
         "mcp_endpoint": "/mcp", "mcp_tools": [t["name"] for t in TOOLS],
         "protocol_version": DEFAULT_PROTOCOL, "server_name": SERVER_NAME, "server_version": SERVER_VERSION,
         "adsense_enabled": ads_ctx()["enabled"], "coupang_partners_id": settings.coupang_partners_id,
         "coupang_banner_html_configured": bool(settings.coupang_banner_html),
         "affiliate_links_registered": {"items": len(settings.affiliate_links["items"]), "categories": len(settings.affiliate_links["categories"])},
+        "indexnow_key_file": f"/{inow['key']}.txt" if inow.get("key") else None,
+        "indexnow_host": inow.get("host") or None,
+        "sitemap_urls": len(sitemap_urls(catalog)),
     })
+
+
+# ---------------------------------------------------------------------------
+# IndexNow 키 파일 (GET /{key}.txt) — 반드시 마지막에 등록한다
+# ---------------------------------------------------------------------------
+
+@app.get("/{filename}")
+def indexnow_key_file(filename: str, request: Request):
+    cfg = indexnow_config()
+    key = cfg.get("key") or ""
+    if key and filename == f"{key}.txt":
+        return PlainTextResponse(key, media_type="text/plain; charset=utf-8",
+                                 headers={"Cache-Control": "public, max-age=3600"})
+    return HTMLResponse(render_not_found(get_catalog(), base_url(request), None), status_code=404)
 
 
 # ---------------------------------------------------------------------------

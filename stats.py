@@ -69,6 +69,10 @@ def path_group(path: str) -> str:
         return "product_md" if p.endswith(".md") else "product_html"
     if p.startswith("/c/"):
         return "category_md" if p.endswith(".md") else "category_html"
+    if p.startswith("/for") or p.startswith("/vs") or p.startswith("/chain"):
+        if p.startswith("/chain"):
+            return "chain_md" if p.endswith(".md") else "chain_html"
+        return "for_vs_html"
     if p.startswith("/guides"):
         return "guides"
     if p.startswith("/compare") or p.startswith("/recommend") or p.startswith("/verify") or p.startswith("/compatibility"):
