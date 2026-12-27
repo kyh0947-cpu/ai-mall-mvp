@@ -55,6 +55,22 @@ _UA_BROWSERS: list[tuple[str, str]] = [
     ("Chrome", r"chrome/"), ("Safari", r"safari/"), ("Firefox", r"firefox/"), ("Edg", r"edg/"),
 ]
 
+# G-29 니치 포지셔닝(충전·호환·옵션 함정·Wh·체인) 핵심 지표용 MCP 툴 그룹
+NICHE_TOOL_GROUPS: dict[str, list[str]] = {
+    "charging": ["solve_charging_compatibility", "optimize_gear_bundle"],
+    "compatibility": ["check_compatibility"],
+    "option_trap": ["verify_option_trap", "recommend_by_constraints"],
+    "wh_airline": ["check_airline_powerbank"],
+    "chains": ["list_chains"],
+}
+NICHE_POSITIONING = "Compatibility, Option-Trap & Wh Verification Engine"
+# English-first 표면(경로 그룹) — 영문 유입 비중 계산용
+ENGLISH_GROUPS = ("en_home", "en_chain_html", "en_chain_md", "en_airline_wh", "en_solve", "en_about")
+# 콘텐츠 방문(유입)으로 보는 그룹 — health·기계파일·리다이렉트 제외
+CONTENT_GROUPS = ("home", "home_ko", "category_html", "category_md", "product_html", "product_md",
+                  "chain_html", "chain_md", "for_vs_html", "engine_ui", "guides", "llms", "static_pages",
+                  "en_home", "en_chain_html", "en_chain_md", "en_airline_wh", "en_solve", "en_about")
+
 
 def classify_agent(user_agent: str) -> str:
     ua = (user_agent or "").lower()
@@ -71,12 +87,27 @@ def path_group(path: str) -> str:
     p = path or "/"
     if p == "/":
         return "home"
+    if p == "/ko":
+        return "home_ko"
+    if p == "/en":
+        return "en_home"
     if p in ("/mcp", "/.well-known/mcp.json"):
         return "mcp"
     if p.startswith("/go/"):
         return "go_redirect"
     if p == "/llms.txt":
         return "llms"
+    # English-first 표면 (Day 6) — 영문 유입 비중 지표
+    if p.startswith("/en/chain"):
+        return "en_chain_md" if p.endswith(".md") else "en_chain_html"
+    if p.startswith("/en/tools/airline-battery-wh"):
+        return "en_airline_wh"
+    if p.startswith("/en/solve"):
+        return "en_solve"
+    if p.startswith("/en/about"):
+        return "en_about"
+    if p.startswith("/en/"):
+        return "en_other"
     if p.startswith("/p/"):
         return "product_md" if p.endswith(".md") else "product_html"
     if p.startswith("/c/"):
@@ -270,6 +301,7 @@ class Stats:
         cum["affiliate_clicks_by_target"] = dict(sorted(cum["affiliate_clicks_by_target"].items(), key=lambda kv: -kv[1])[:30])
         d["session"] = session
         d["cumulative"] = cum
+        d["niche_scorecard"] = self._niche_scorecard(cum)
         d["session_started_at"] = self.session_started_at
         d["stats_basis"] = ("최상위 합계(total_requests·mcp_calls·affiliate_clicks 등)는 '이번 배포 세션'(프로세스 시작 이후), "
                             "cumulative 는 '누적 기준'(data/stats_seed.json 시드 + 이번 세션)입니다. "
@@ -280,3 +312,41 @@ class Stats:
         d["generated_at"] = datetime.now(KST).isoformat(timespec="seconds")
         d.pop("early_observation", None)
         return d
+
+    @staticmethod
+    def _niche_scorecard(cum: dict[str, Any]) -> dict[str, Any]:
+        """G-29: 니치 포지셔닝(충전·호환·옵션 함정·Wh·체인)에 맞춘 핵심 지표 요약(누적 기준)."""
+        mcp_tools = cum.get("mcp_tools") or {}
+        mcp_total = int(cum.get("mcp_calls") or 0)
+        groups: dict[str, dict[str, Any]] = {}
+        niche_calls = 0
+        for g, names in NICHE_TOOL_GROUPS.items():
+            per = {n: int(mcp_tools.get(n, 0) or 0) for n in names}
+            tot = sum(per.values())
+            niche_calls += tot
+            groups[g] = {"total": tot, "tools": per}
+        by_group = cum.get("by_group") or {}
+        content_views = sum(int(by_group.get(g, 0) or 0) for g in CONTENT_GROUPS)
+        en_views = sum(int(by_group.get(g, 0) or 0) for g in ENGLISH_GROUPS)
+        clicks = int(cum.get("affiliate_clicks") or 0)
+        clicks_by_source = cum.get("affiliate_clicks_by_source") or {}
+        en_clicks = sum(int(v or 0) for k, v in clicks_by_source.items() if str(k).startswith("en"))
+
+        def pct(a: int, b: int) -> float | None:
+            return round(100.0 * a / b, 1) if b else None
+
+        return {
+            "positioning": NICHE_POSITIONING,
+            "basis": "cumulative (seed + current session)",
+            "mcp_total_calls": mcp_total,
+            "niche_tool_calls": niche_calls,
+            "niche_tool_share_pct": pct(niche_calls, mcp_total),
+            "mcp_tool_groups": groups,
+            "content_views": content_views,
+            "english_surface_views": en_views,
+            "english_surface_share_pct": pct(en_views, content_views),
+            "affiliate_clicks": clicks,
+            "affiliate_clicks_from_english": en_clicks,
+            "click_rate_pct": pct(clicks, content_views),
+            "clicks_per_100_views": round(100.0 * clicks / content_views, 2) if content_views else None,
+        }

@@ -18,6 +18,24 @@
   </div>
 </div>
 
+{% if stats.niche_scorecard %}{% set ns = stats.niche_scorecard %}
+<div class="card mt-2">
+  <div class="section-head">
+    <h3 style="margin:0">🎯 니치 스코어카드 — {{ ns.positioning }}</h3>
+    <span class="tiny muted">누적 기준 · G-29 핵심 지표(충전·호환·옵션 함정·Wh·체인)</span>
+  </div>
+  <div class="grid grid-4 mt-1">
+    <div><div class="tiny muted">니치 MCP 툴 호출 / 전체</div><div class="score">{{ '{:,}'.format(ns.niche_tool_calls) }} <span style="font-size:14px">/ {{ '{:,}'.format(ns.mcp_total_calls) }}</span></div><div class="tiny muted">비중 {{ ns.niche_tool_share_pct if ns.niche_tool_share_pct is not none else '—' }}%</div></div>
+    <div><div class="tiny muted">콘텐츠 방문(health 제외)</div><div class="score">{{ '{:,}'.format(ns.content_views) }}</div><div class="tiny muted">경로 그룹 합계</div></div>
+    <div><div class="tiny muted">영문 표면 방문</div><div class="score">{{ '{:,}'.format(ns.english_surface_views) }}</div><div class="tiny muted">비중 {{ ns.english_surface_share_pct if ns.english_surface_share_pct is not none else '—' }}%</div></div>
+    <div><div class="tiny muted">제휴 클릭률 (클릭 / 콘텐츠 방문)</div><div class="score">{{ ns.click_rate_pct if ns.click_rate_pct is not none else '—' }}<span style="font-size:14px">%</span></div><div class="tiny muted">클릭 {{ ns.affiliate_clicks }}건 · 영문 유입 {{ ns.affiliate_clicks_from_english }}건</div></div>
+  </div>
+  <div class="table-wrap mt-2"><table><thead><tr><th>니치 그룹</th><th class="num">MCP 호출</th><th>툴별</th></tr></thead><tbody>
+    {% for g, gd in ns.mcp_tool_groups.items() %}<tr><td><code>{{ g }}</code></td><td class="num">{{ gd.total }}</td><td class="tiny">{% for tk, tv in gd.tools.items() %}{{ tk }} {{ tv }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
 <div class="grid grid-2 mt-2">
   <div class="card">
     <h3>경로 그룹별 요청</h3>

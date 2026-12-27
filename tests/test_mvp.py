@@ -1069,7 +1069,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.6.0")
+        self.assertEqual(h["version"], "0.7.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1565,7 +1565,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.6.0")
+        self.assertEqual(mf["server"]["version"], "0.7.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1605,7 +1605,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.6.0")
+        self.assertEqual(sj["version"], "0.7.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1715,7 +1715,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.6.0", llms)
+        self.assertIn("## Latest updates (v0.7.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2000,7 +2000,7 @@ class StatsSeedTests(unittest.TestCase):
 
 
 class Day6EnglishFirstTests(unittest.TestCase):
-    """Day 6 (v0.6.0): English-first global surfaces — / · /ko · /en/... · llms · manifest · ads · units · freshness."""
+    """Day 6 (v0.7.0): English-first global surfaces — / · /ko · /en/... · llms · manifest · ads · units · freshness."""
 
     @classmethod
     def setUpClass(cls):
@@ -2305,7 +2305,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.6.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.7.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -2426,6 +2426,295 @@ class Day6EnglishFirstTests(unittest.TestCase):
         self.assertTrue(r.headers["location"].startswith("https://link.coupang.com/"))
 
 
+
+
+class Day7McpEnglishAndMetricsTests(unittest.TestCase):
+    """Day 7 (v0.7.0): MCP English mirror (*_en) · 니치 스코어카드(/stats) · 주간 결산 리포트."""
+
+    HANGUL = re.compile(r"[가-힣]")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _call(self, name, args):
+        j = mcp_call(self.client, name, args)
+        self.assertNotIn("error", j, j)
+        res = j["result"]
+        self.assertFalse(res.get("isError"), res)
+        return res["structuredContent"]
+
+    def _assert_en_clean(self, obj, path="$"):
+        """모든 *_en 필드 값에 한글이 없어야 한다."""
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k.endswith("_en"):
+                    vals = v if isinstance(v, list) else [v]
+                    for s in vals:
+                        if isinstance(s, str):
+                            self.assertIsNone(self.HANGUL.search(s), f"{path}.{k}: {s[:80]}")
+                else:
+                    self._assert_en_clean(v, f"{path}.{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                self._assert_en_clean(v, f"{path}[{i}]")
+
+    def _missing_en(self, obj, path="$"):
+        """한국어 문자열 leaf 중 *_en 형제가 없는 것들."""
+        missing = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k.endswith("_en"):
+                    continue
+                tkey = "name_en" if k == "name_ko" and "name_en" in obj else f"{k}_en"
+                if isinstance(v, str) and self.HANGUL.search(v):
+                    if not isinstance(obj.get(tkey), str) or self.HANGUL.search(str(obj.get(tkey))):
+                        missing.append(f"{path}.{k}: {v[:60]}")
+                elif isinstance(v, list) and v and all(isinstance(x, str) for x in v):
+                    if any(self.HANGUL.search(x) for x in v) and not isinstance(obj.get(tkey), list):
+                        missing.append(f"{path}.{k}[]")
+                else:
+                    missing += self._missing_en(v, f"{path}.{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                missing += self._missing_en(v, f"{path}[{i}]")
+        return missing
+
+    # ---- check_airline_powerbank: label_en / detail_en ----
+    def test_airline_powerbank_english_fields(self):
+        a = self._call("check_airline_powerbank", {"capacity_mah": 20000})
+        self.assertEqual(a["verdict"], "allowed")
+        self.assertIn("기내 반입 가능", a["label"])        # 한국어 원본 보존
+        self.assertEqual(a["label_en"], "Carry-on allowed (no airline approval required)")
+        self.assertIn("100 Wh or less", a["detail_en"])
+        self.assertIn("ICAO/IATA", a["rules_reference"]["basis_en"])
+        self.assertIn("carry-on only", a["rules_reference"]["note_en"])
+        b = self._call("check_airline_powerbank", {"capacity_mah": 30000})
+        self.assertEqual(b["verdict"], "airline_approval_required")
+        self.assertIn("Airline approval required", b["label_en"])
+        c = self._call("check_airline_powerbank", {"wh": 250})
+        self.assertEqual(c["verdict"], "forbidden")
+        self.assertIn("Not allowed", c["label_en"])
+        for r in (a, b, c):
+            self._assert_en_clean(r, "airline")
+
+    # ---- solve_charging_compatibility ----
+    def test_charging_solver_english_fields(self):
+        r = self._call("solve_charging_compatibility", {"charger_id": "charger-1403920", "device": "macbook-air"})
+        self.assertTrue(r["summary_en"])
+        self.assertIn("MacBook Air", r["summary_en"])
+        self.assertIn("Conditional charging", r["summary_en"])
+        self.assertEqual(r["charger"]["name_en"], "McDoDo PD charger 67 W 2-port GaN")
+        self.assertTrue(r["charger"]["cable_included_en"])
+        self.assertEqual(r["devices"][0]["name_en"], "MacBook Air (M2/M3)")
+        self.assertIn("W+", r["devices"][0]["note_en"])
+        for c in r["checks"]:
+            self.assertTrue(c["check_en"] and c["detail_en"], c)
+        self.assertIn("USB-C port", {c["check_en"] for c in r["checks"]})
+        self.assertTrue(r["note_en"] and r["next_step_en"] and r["device_profile_note_en"])
+        self.assertIn("seller-printed", r["evidence"]["methodology_en"])
+        self._assert_en_clean(r, "solver")
+        # PPS 기기(갤럭시)는 PPS 주의 문구가 영문으로 나온다
+        g = self._call("solve_charging_compatibility", {"charger_id": "charger-1403920", "device": "galaxy-s"})
+        self.assertTrue(any("PPS" in c["detail_en"] for c in g["checks"]))
+        self._assert_en_clean(g, "solver-galaxy")
+
+    # ---- optimize_gear_bundle ----
+    def test_bundle_optimizer_english_fields(self):
+        r = self._call("optimize_gear_bundle", {"devices": ["macbook-air"], "budget_krw": 60000,
+                                            "travel": True, "want_powerbank": True, "include_rejected": True})
+        self.assertGreaterEqual(len(r["plans"]), 1)
+        for p in r["plans"]:
+            self.assertTrue(p["label_en"], p.get("label"))
+            self.assertTrue(all(self.HANGUL.search(x) is None for x in p["why_en"]))
+            self.assertTrue(all(self.HANGUL.search(x) is None for x in p["warnings_en"]))
+        self.assertTrue(r["rejected"])
+        for x in r["rejected"]:
+            self.assertTrue(all(self.HANGUL.search(s) is None for s in x["reasons_en"]), x["reasons"][:2])
+        self._assert_en_clean(r, "bundle")
+
+    # ---- check_compatibility / verify_option_trap ----
+    def test_compatibility_and_option_trap_english(self):
+        cc = self._call("check_compatibility", {"product_ids": ["laptop-1288125", "monitor-1387529"]})
+        self.assertTrue(cc["note_en"])
+        checks = cc.get("pairs", [{}])[0].get("checks") if cc.get("pairs") else cc.get("checks")
+        self.assertTrue(checks)
+        for c in checks:
+            self.assertTrue(c.get("check_en") and c.get("detail_en"), c)
+        self._assert_en_clean(cc, "compatibility")
+        vt = self._call("verify_option_trap", {"product_id": "laptop-1327342", "include_benefit_price": True})
+        self.assertTrue(vt["findings"])
+        for f in vt["findings"]:
+            self.assertTrue(f["title_en"] and f["detail_en"], f)
+        self.assertTrue(vt["verdict_summary_en"])
+        self.assertTrue(vt["totals"].get("note_en"))
+        self.assertTrue(vt["option_resolution"].get("note_en"))
+        self._assert_en_clean(vt, "option_trap")
+
+    # ---- chains · scenarios · categories · search ----
+    def test_chains_scenarios_categories_search_english(self):
+        lc = self._call("list_chains", {})
+        self.assertTrue(lc["note_en"])
+        self.assertEqual(lc["available_types"]["complete"], "완전체 조합")   # 한국어 원본 보존
+        self.assertEqual(lc["available_types"]["complete_en"], "Complete kit")
+        row = lc["chains"][0]
+        self.assertTrue(row["type_label_en"] and row["profile_name_en"])
+        self.assertTrue(row["negative_proof_titles_en"])
+        self.assertTrue(all(self.HANGUL.search(x) is None for x in row["negative_proof_titles_en"]))
+        self.assertTrue(lc["scenarios"][0]["name_en"] and lc["scenarios"][0]["hook_en"])
+        self._assert_en_clean(lc, "chains")
+        # 시나리오 상세: i18n_en.SCENARIO_EN 영문 정렬
+        sc = self._call("list_chains", {"slug": "macbook-air-m5-4k60-one-cable"})
+        self.assertIn("single-cable", sc["name_en"])
+        self.assertTrue(sc["hook_en"] and sc["checks_summary_en"])
+        self.assertTrue(all(self.HANGUL.search(c["check_en"] or "") is None for c in sc["checks"]))
+        self.assertTrue(all(self.HANGUL.search(f["q_en"] or "") is None for f in sc["faq"]))
+        self.assertTrue(all(self.HANGUL.search(x) is None for x in sc["loss_avoidance_en"]))
+        self._assert_en_clean(sc, "scenario")
+        # 체인 상세
+        ch = self._call("list_chains", {"slug": "macbook-air-complete"})
+        self.assertTrue(ch["description_en"] and ch["price_note_en"] and ch["next_step_en"])
+        self.assertTrue(ch["faq"][0]["q_en"] and ch["faq"][0]["a_en"])
+        self._assert_en_clean(ch, "chain_detail")
+        # categories
+        cats = self._call("list_categories", {})
+        c0 = cats["categories"][0]
+        self.assertTrue(c0["tagline_en"])
+        self.assertTrue(c0["name_en"])
+        for k, v in c0["constraints"].items():
+            if isinstance(v, str):
+                self.assertIsNone(self.HANGUL.search(c0["constraints"].get(f"{k}_en", "")), k)
+        for k, v in c0["use_cases"].items():
+            self.assertIsNone(self.HANGUL.search(str(c0["use_cases"].get(f"{k}_en", v))), k)
+        self._assert_en_clean(cats, "categories")
+        # search: 상품명·브랜드·스펙 라벨·노트
+        sp = self._call("search_products", {"category": "charger", "limit": 5})
+        r0 = sp["results"][0]
+        self.assertTrue(r0["name_en"])
+        if r0.get("brand") and self.HANGUL.search(r0["brand"]):
+            self.assertTrue(r0["brand_en"] and self.HANGUL.search(r0["brand_en"]) is None)
+        self.assertTrue(all(self.HANGUL.search(x["label_en"]) is None for x in r0["key_specs"]))
+        self.assertTrue(sp["note_en"] and sp["affiliate_disclosure_en"])
+        self._assert_en_clean(sp, "search")
+
+    # ---- 전체 스윕: 한국어 leaf 마다 *_en 형제가 있고, *_en 값에는 한글이 없다 ----
+    def test_all_tools_english_mirror_complete(self):
+        sweep = [
+            ("search_products", {"query": "노트북", "limit": 3}),
+            ("compare_products", {"product_ids": ["laptop-1327342", "laptop-1342565"]}),
+            ("recommend_by_constraints", {"category": "laptop", "limit": 3, "include_disqualified": True}),
+            ("verify_option_trap", {"product_id": "mini-pc-1353937"}),
+            ("check_compatibility", {"product_ids": ["laptop-1288125", "monitor-1387529"]}),
+            ("check_compatibility", {"product_ids": ["router-1227829"], "internet_speed_mbps": 2500, "wired_devices": 5}),
+            ("get_purchase_links", {"product_ids": ["laptop-1327342", "charger-1337873"]}),
+            ("list_categories", {}),
+            ("solve_charging_compatibility", {"charger_id": "charger-1337873", "device": "iphone-usbc"}),
+            ("optimize_gear_bundle", {"devices": ["galaxy-s"], "budget_krw": 40000, "include_rejected": True}),
+            ("check_airline_powerbank", {"capacity_mah": 26800}),
+            ("list_chains", {"profile_id": "galaxy-s"}),
+            ("list_chains", {"slug": "flight-100wh-laptop-powerbank"}),
+        ]
+        for name, args in sweep:
+            res = self._call(name, args)
+            self._assert_en_clean(res, name)
+            missing = self._missing_en(res, name)
+            self.assertEqual(missing, [], f"{name} missing *_en: {missing[:5]}")
+            # text 미러(JSON 문자열)에도 *_en 이 포함된다
+            j = mcp_call(self.client, name, args)
+            self.assertIn("_en", j["result"]["content"][0]["text"])
+
+    # ---- /stats 니치 스코어카드 + 경로 그룹 ----
+    def test_niche_scorecard_and_english_path_groups(self):
+        from stats import path_group
+        self.assertEqual(path_group("/ko"), "home_ko")
+        self.assertEqual(path_group("/en/chain/macbook-air-complete"), "en_chain_html")
+        self.assertEqual(path_group("/en/chain/macbook-air-complete.md"), "en_chain_md")
+        self.assertEqual(path_group("/en/solve"), "en_solve")
+        self.assertEqual(path_group("/en/tools/airline-battery-wh"), "en_airline_wh")
+        self.assertEqual(path_group("/en/about"), "en_about")
+        self.client.get("/en/solve", headers={"User-Agent": "Mozilla/5.0"})
+        self.client.get("/ko", headers={"User-Agent": "Mozilla/5.0"})
+        self._call("check_airline_powerbank", {"capacity_mah": 20000})
+        st = self.client.get("/data/stats.json").json()
+        ns = st["niche_scorecard"]
+        self.assertEqual(ns["positioning"], "Compatibility, Option-Trap & Wh Verification Engine")
+        self.assertIn("wh_airline", ns["mcp_tool_groups"])
+        self.assertGreaterEqual(ns["mcp_tool_groups"]["wh_airline"]["total"], 1)
+        self.assertGreaterEqual(ns["english_surface_views"], 1)
+        self.assertIn("click_rate_pct", ns)
+        for k in ("charging", "compatibility", "option_trap", "wh_airline", "chains"):
+            self.assertIn(k, ns["mcp_tool_groups"])
+        html = self.client.get("/stats").text
+        self.assertIn("니치 스코어카드", html)
+        self.assertIn("Compatibility, Option-Trap &amp; Wh Verification Engine", html)
+
+    # ---- 주간 결산 리포트 (metrics_snapshot.py --weekly-report) ----
+    def test_weekly_report_and_gate_evaluation(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("metrics_snapshot", ROOT / "scripts" / "metrics_snapshot.py")
+        ms = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ms)
+        # Gate A/B/C
+        self.assertEqual(ms.evaluate_gates(sales_krw=150000, clicks=10, visits=50, ctr=0.2)["gate"], "A")
+        self.assertEqual(ms.evaluate_gates(sales_krw=0, clicks=150, visits=50, ctr=3.0)["gate"], "A")
+        self.assertEqual(ms.evaluate_gates(sales_krw=None, clicks=20, visits=200, ctr=0.10)["gate"], "B")
+        self.assertEqual(ms.evaluate_gates(sales_krw=None, clicks=40, visits=600, ctr=0.0667)["gate"], "B")
+        self.assertEqual(ms.evaluate_gates(sales_krw=None, clicks=40, visits=400, ctr=0.10)["gate"], "C")
+        # 니치 툴 그룹
+        nb = ms.niche_tool_breakdown({"check_airline_powerbank": 3, "solve_charging_compatibility": 2, "search_products": 1})
+        self.assertEqual(nb["wh_airline"]["total"], 3)
+        self.assertEqual(nb["charging"]["total"], 2)
+        self.assertEqual(nb["search_compare"]["total"], 1)
+        snaps = [
+            {"at": "2026-12-27T10:00:00+09:00", "ai_mall": {"health": {"version": "0.6.0"}, "stats": {
+                "session": {"affiliate_clicks": 0}, "cumulative": {"total_requests": 1000, "mcp_calls": 10, "mcp_errors": 1,
+                    "affiliate_clicks": 5, "by_group": {"health": 800, "product_html": 50, "en_solve": 5},
+                    "by_agent": {"GPTBot": 100}, "by_day": {"2026-12-27": 1000}, "mcp_tools": {"check_airline_powerbank": 5},
+                    "affiliate_clicks_by_day": {"2026-12-27": 5}, "affiliate_clicks_by_source": {"en_solve": 5}}}},
+             "kspechub": {"health": {"version": "0.1.0"}, "stats": {"total_hits": 3, "cumulative": {"total_hits": 153, "mcp_requests": 148},
+                                     "by_bot": {"MCP_Client": 3}, "by_surface": {"mcp": 3}, "mcp": {"requests": 3, "tools": {"search_specs": 1}}}}},
+            {"at": "2026-12-27T20:00:00+09:00", "ai_mall": {"health": {"version": "0.6.0"}, "stats": {
+                "session": {"affiliate_clicks": 2}, "cumulative": {"total_requests": 1200, "mcp_calls": 14, "mcp_errors": 1,
+                    "affiliate_clicks": 7, "by_group": {"health": 900, "product_html": 60, "en_solve": 20, "en_chain_html": 10},
+                    "by_agent": {"GPTBot": 120}, "by_day": {"2026-12-26": 50, "2026-12-27": 1150},
+                    "mcp_tools": {"check_airline_powerbank": 6, "solve_charging_compatibility": 3},
+                    "affiliate_clicks_by_day": {"2026-12-26": 2, "2026-12-27": 5},
+                    "affiliate_clicks_by_source": {"en_solve": 5, "day5_verify": 2}}}},
+             "kspechub": {"health": {"version": "0.1.0"}, "stats": {"total_hits": 1, "cumulative": {"total_hits": 154, "mcp_requests": 149},
+                                     "by_bot": {"Other": 1}, "by_surface": {"item": 1}, "mcp": {"requests": 0, "tools": {}}}}},
+        ]
+        txt = ms.build_weekly_report(snaps)
+        self.assertIn("Week 1 주간 결산 리포트", txt)
+        self.assertIn("Gate 판정", txt)
+        self.assertIn("공식 리포트 미입력", txt)
+        self.assertIn("K-SpecHub", txt)
+        self.assertIn("wh_airline", txt)
+        self.assertIn("/go", txt)
+        official = {"period": "2026-12-25 ~ 2026-12-27", "as_of": "2026-12-27", "source": "Coupang Partners",
+                    "clicks": 6, "orders": 1, "sales_krw": 20000, "commission_krw": 600,
+                    "by_day": {"2026-12-27": {"clicks": 6, "orders": 1, "sales_krw": 20000}}}
+        txt2 = ms.build_weekly_report(snaps, official)
+        self.assertIn("일치율", txt2)
+        self.assertIn("20,000원", txt2)
+        self.assertIn("차이", txt2)
+        self.assertNotIn("공식 리포트 미입력", txt2)
+        # write_weekly_report + load_snapshots(파일 무시: freshness 등)
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "2026-12-27.json").write_text(json.dumps({"date": "2026-12-27", "snapshots": snaps}, ensure_ascii=False), encoding="utf-8")
+            (d / "freshness.json").write_text(json.dumps({"checked_at": "x", "stale_count": 0}), encoding="utf-8")
+            (d / "coupang_partners_report.json").write_text(json.dumps(official, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(len(ms.load_snapshots(d)), 2)
+            p, t = ms.write_weekly_report(d)
+            self.assertEqual(p.name, "week1-summary.md")
+            self.assertIn("일치율", t)   # coupang_partners_report.json 자동 채택
+            self.assertTrue(p.exists())
 
 
 if __name__ == "__main__":

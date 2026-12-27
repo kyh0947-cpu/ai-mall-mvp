@@ -18,11 +18,12 @@ from typing import Any, Callable
 
 from config import COUPANG_DISCLOSURE_AI, settings
 from engine import run_tool
+from mcp_en import localize_en
 from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.6.0"
+SERVER_VERSION = "0.7.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -367,9 +368,12 @@ def _single(payload: Any, catalog: Catalog, base: str,
     if method == "resources/list":
         b = base.rstrip("/")
         return {"jsonrpc": "2.0", "id": rpc_id, "result": {"resources": [
-            {"name": "llms_txt", "uri": f"{b}/llms.txt", "mimeType": "text/plain", "description": "AI용 안내·툴 호출 가이드"},
-            {"name": "products_json", "uri": f"{b}/data/products.json", "mimeType": "application/json", "description": "전체 정규화 카탈로그"},
-            {"name": "catalog_md", "uri": f"{b}/catalog.md", "mimeType": "text/markdown", "description": "카탈로그 마크다운 요약"},
+            {"name": "llms_txt", "uri": f"{b}/llms.txt", "mimeType": "text/plain", "description": "AI용 안내·툴 호출 가이드",
+             "description_en": "Guide and tool-call guide for AI agents (English-first)"},
+            {"name": "products_json", "uri": f"{b}/data/products.json", "mimeType": "application/json", "description": "전체 정규화 카탈로그",
+             "description_en": "Full normalized catalog"},
+            {"name": "catalog_md", "uri": f"{b}/catalog.md", "mimeType": "text/markdown", "description": "카탈로그 마크다운 요약",
+             "description_en": "Catalog markdown summary"},
         ]}}
     if method == "prompts/list":
         return {"jsonrpc": "2.0", "id": rpc_id, "result": {"prompts": []}}
@@ -385,6 +389,8 @@ def _single(payload: Any, catalog: Catalog, base: str,
         ok = False
         try:
             result = run_tool(name, arguments, catalog, base=base)
+            # Day 7 (v0.7.0): English mirror — 모든 한국어 문자열 옆에 *_en 형제 필드를 붙인다.
+            result = localize_en(result, catalog, tool=name)
             ok = True
             text = json.dumps(result, ensure_ascii=False)
             return {"jsonrpc": "2.0", "id": rpc_id, "result": {
@@ -434,6 +440,7 @@ _SCENARIO_SLUGS = [
 
 
 def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
+    from i18n_en import CATEGORY_EN
     b = base.rstrip("/")
     obs = catalog.retrieved_at or catalog.generated_at
     return {
@@ -541,7 +548,8 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
         "stats": f"{b}/stats",
         "productCount": len(catalog.products),
         "categories": [
-            {"slug": c, "name_ko": CATEGORIES[c]["name_ko"], "url": f"{b}/c/{c}", "md_url": f"{b}/c/{c}.md",
+            {"slug": c, "name_ko": CATEGORIES[c]["name_ko"], "name_en": CATEGORY_EN.get(c, {}).get("name", c),
+             "url": f"{b}/c/{c}", "md_url": f"{b}/c/{c}.md",
              "product_count": len(catalog.by_category.get(c, []))}
             for c in CATEGORY_ORDER
         ],
@@ -713,8 +721,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (affiliate link status unavailable)")
     lines.append("")
-    lines.append("## Latest updates (v0.6.0 · 2026-12-27)")
+    lines.append("## Latest updates (v0.7.0 · 2026-12-27)")
     lines.append("")
+    lines.append("- **v0.7.0 (2026-12-27)**: **MCP English mirror** — every Korean string in MCP tool responses now carries a sibling `*_en` field (string → `<key>_en`, string array → `<key>_en` array; `name_ko` → `name_en`), e.g. `check_airline_powerbank.label_en` / `detail_en` / `rules_reference.basis_en`·`note_en`, charging-solver `checks[].check_en`·`detail_en`, `summary_en`, `note_en`, `next_step_en`, bundle `plans[].label_en`·`why_en`·`warnings_en`, option-trap `findings[].title_en`·`detail_en`·`verdict_summary_en`, chain/scenario English text (reusing `i18n_en.SCENARIO_EN` for the 5 scenarios), category/constraint/use-case English, product `name_en` (spec-based English label) and `brand_en`. Korean fields are preserved unchanged. Also `/stats` adds a **niche scorecard** (charging · compatibility · option trap · Wh · chains MCP call share, English-surface share, click rate), `scripts/metrics_snapshot.py --weekly-report` writes `week1-summary.md` (weekly/daily totals, Gate A/B/C, `/go` clicks vs the Coupang Partners official report), and `stats.path_group` classifies `/ko` and `/en/*` surfaces.")
     lines.append("- **v0.6.0 (2026-12-27)**: **English-first global switch** — home `/` is now English-first (Korean home at `/ko`), new English pages `/en/chain/{slug}` (5 scenario guides), `/en/tools/airline-battery-wh`, `/en/solve`, `/en/about` with `.md` mirrors, `lang=\"en\"`, hreflang en/ko/x-default and English FAQPage/WebApplication/TechArticle JSON-LD; llms.txt, llms-full.txt, `.well-known/mcp.json`, MCP tool descriptions and `index.md` rebuilt English-first around the **Compatibility, Option-Trap & Wh Verification Engine** positioning; methods snippets (W, V, A, Wh, Gbps, Hz, kg), null_reason and observed_at conventions published; robots.txt explicitly allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, Applebot-Extended, Bingbot; Glama connector backlink on `/about`, `/en/about` and README; `scripts/metrics_snapshot.py` deltas calculated on cumulative totals (no negative delta after a session reset). All Korean URLs (/p, /for, /vs, /chain, /guides, /go) preserved.")
     lines.append("- **v0.5.0 (2026-12-27)**: Scenario guides 5 (`/chain/{slug}`): `macbook-air-m5-4k60-one-cable`, `macbook-galaxy-s25-100w-travel`, `2-5g-internet-wifi7-cat6a-chain`, `flight-100wh-laptop-powerbank`, `galaxy-tab-s11-dex-4k-hub`. MCP `list_chains` scenarios field.")
     lines.append("- **v0.4.0 (2026-12-27)**: `/go/p/{url_id}` · `/go/c/{category}` click logger & 302 redirects, 39 individual product affiliate links, Sticky CTA & disclosure badge, MCP `purchase_url` / `purchase_links` and `evidence` URLs.")
