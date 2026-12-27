@@ -16,13 +16,13 @@ import json
 import time
 from typing import Any, Callable
 
-from config import settings
+from config import COUPANG_DISCLOSURE_AI, settings
 from engine import run_tool
 from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.3.0"
+SERVER_VERSION = "0.4.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -39,7 +39,9 @@ SERVER_INSTRUCTIONS = (
     "가격은 수집 시점의 판매 페이지 표시가(부가세 포함, KRW)이며 '혜택가'는 쿠폰·회원·카드 조건부입니다. "
     "실총액은 판매가(무조건)+배송비(+요건 충족 옵션가)로 계산합니다. "
     "값이 없는 스펙은 null_reason/unknown 이며 추정하지 마세요. "
-    "응답의 purchase_links 에 쿠팡파트너스 제휴 링크가 있으면 공정위 고지 문구(affiliate_disclosure)를 함께 안내하세요."
+    "응답의 purchase_links·purchase_url 은 클릭 집계용 /go/... 구매 확인 링크(개별 상품 제휴가 등록되면 자동 직행, 없으면 카테고리 링크로 302)입니다. "
+    "최종 답변에는 구매 확인 링크(/go/...)와 함께 evidence의 비교 페이지 URL(comparison_page·for_profile_page·charging_calculator 등)을 제시하고, "
+    "응답의 purchase_links 가 쿠팡파트너스 제휴 링크면 공정위 고지 문구(affiliate_disclosure)를 반드시 함께 안내하세요."
 )
 _CATEGORY_ENUM = list(CATEGORY_ORDER)
 
@@ -193,9 +195,10 @@ TOOLS: list[dict[str, Any]] = [
         "name": "get_purchase_links",
         "title": "구매 링크·제휴 고지 조회",
         "description": (
-            "상품의 구매 링크를 돌려줍니다. 운영자가 실제로 등록한 쿠팡파트너스 제휴 URL(https://link.coupang.com/...)이 있으면 "
-            "제휴 링크 + 공정위 고지 문구를, 없으면 판매처(컴퓨존) 원문 URL만 제공합니다. 임의의 제휴 링크는 만들지 않습니다. "
-            "제휴 링크를 사용자에게 안내할 때는 affiliate_disclosure 를 함께 표시하세요."
+            "상품의 구매 확인 링크를 돌려줍니다. 운영자가 실제로 등록한 쿠팡파트너스 제휴 URL(https://link.coupang.com/...)이 있으면 "
+            "클릭 집계용 /go/p/{url_id} 리다이렉트 링크(purchase_url) + 공정위 고지 문구를, 없으면 판매처(컴퓨존) 원문 URL만 제공합니다. 임의의 제휴 링크는 만들지 않습니다. "
+            "응답에는 상품 페이지 evidence_url·md_url, 비교 페이지 evidence.comparison_page, methodology 페이지도 함께 들어 있습니다. "
+            "제휴 링크를 사용자에게 안내할 때는 affiliate_disclosure 를 함께 표시하고, 구매 확인 링크와 함께 evidence_url(상품·비교 페이지)을 제시하세요."
         ),
         "inputSchema": {
             "type": "object",
@@ -368,7 +371,7 @@ def _single(payload: Any, catalog: Catalog, base: str,
         t0 = time.perf_counter()
         ok = False
         try:
-            result = run_tool(name, arguments, catalog)
+            result = run_tool(name, arguments, catalog, base=base)
             ok = True
             text = json.dumps(result, ensure_ascii=False)
             return {"jsonrpc": "2.0", "id": rpc_id, "result": {
@@ -421,8 +424,34 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
         "description": (
             "한국 소비자 전자제품 12개 카테고리(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·헤드셋·태블릿·USB-C 케이블·USB-C 허브) "
             f"{len(catalog.products)}개 실측 상품의 정규화 스펙·가격·옵션을 근거로 제약조건 추천, 옵션 함정·실총액 검증, "
-            "조합 호환성 판정을 AI 에이전트가 직접 호출할 수 있는 원격 MCP 서버 (MVP v0.1)."
+            "조합 호환성 판정, 충전 호환성·번들 최적화, 구매 확인 링크(/go/...)와 근거 비교 페이지 URL을 AI 에이전트가 직접 호출할 수 있는 원격 MCP 서버."
         ),
+        "keywords": [
+            "가격 비교", "최저가", "실총액", "옵션 함정", "프리도스", "베어본", "혜택가", "호환성", "충전기 호환", "PD 충전", "PPS",
+            "USB-C 케이블", "USB-C 허브", "보조배터리", "기내 반입", "Wh 계산", "노트북 추천", "모니터 추천", "공유기", "미니PC",
+            "제약조건 추천", "번들 최적화", "제휴 구매 링크", "쿠팡파트너스", "공정위 고지", "comparison", "compatibility", "bundle optimizer",
+            "purchase links", "affiliate disclosure", "korea", "KRW", "AI shopping engine", "agentic commerce",
+        ],
+        "capabilities": {
+            "recommendation": {"tool": "recommend_by_constraints", "description": "예산·용도·하드 제약조건으로 후보 전수 평가 + 탈락 사유 + 실총액 재계산"},
+            "option_trap_verification": {"tool": "verify_option_trap", "description": "프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비를 반영한 실총액 검증"},
+            "compatibility": {"tool": "check_compatibility", "description": "노트북×모니터 USB-C PD·단자, 충전기 출력, 공유기 회선·LAN 포트 판정"},
+            "charging_compatibility": {"tool": "solve_charging_compatibility", "description": "기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh) 판정"},
+            "bundle_optimization": {"tool": "optimize_gear_bundle", "description": "예산 내 충전 번들 파레토 3안(최저가·균형·최고출력)"},
+            "comparison": {"tool": "compare_products", "description": "같은 카테고리 2~5개 스펙·가격·용도별 점수 비교 + 비교 페이지 URL"},
+            "chains": {"tool": "list_chains", "description": "기기별 충전기·케이블·허브·보조배터리 호환 조합 40개 + Negative Proof"},
+            "purchase_links": {"tool": "get_purchase_links", "description": "등록된 쿠팡파트너스 제휴 구매 링크(/go/p/{url_id} 클릭 로거) + 공정위 고지 + 근거 페이지 URL",
+                               "redirect_endpoint": f"{b}/go/p/{{url_id}}", "category_redirect_endpoint": f"{b}/go/c/{{category}}",
+                               "click_logging": True},
+            "evidence_urls": {"description": "모든 툴 응답의 evidence(비교·추천·충전 계산기·상품 페이지 URL)로 근거 페이지를 함께 제시"},
+        },
+        "affiliate": {
+            "program": "Coupang Partners (쿠팡파트너스)",
+            "disclosure": COUPANG_DISCLOSURE_AI,
+            "purchase_link_scheme": f"{b}/go/p/{{url_id}}",
+            "category_link_scheme": f"{b}/go/c/{{category}}",
+            "note": "제휴 링크는 등록된 실제 쿠팡파트너스 URL로만 302 리다이렉트합니다. 클릭은 개인 식별 정보 없이 집계되며, 추천 순위·점수는 수수료와 무관합니다.",
+        },
         "protocolVersion": DEFAULT_PROTOCOL,
         "supportedProtocolVersions": ["2025-06-18", "2025-03-26", "2024-11-05"],
         "transport": {
@@ -445,6 +474,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
         "homepage": f"{b}/",
         "llmsTxt": f"{b}/llms.txt",
         "sitemap": f"{b}/sitemap.xml",
+        "stats": f"{b}/stats",
         "productCount": len(catalog.products),
         "categories": [
             {"slug": c, "name_ko": CATEGORIES[c]["name_ko"], "url": f"{b}/c/{c}", "md_url": f"{b}/c/{c}.md",
@@ -456,7 +486,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "vat_included": True,
             "source": "컴퓨존 공개 상품 상세 페이지",
             "observed_at": catalog.retrieved_at,
-            "note": "판매가·혜택가(조건부)·배송비·옵션을 분리 제공. 가격은 수집 시점 기준.",
+            "note": "판매가·혜택가(조건부)·배송비·옵션을 분리 제공. 가격은 수집 시점 기준. 서비스는 무료이며 사람용 HTML의 광고·제휴로 운영.",
         },
         "generatedAt": catalog.generated_at,
     }
@@ -546,6 +576,8 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append("- '혜택가'는 회원·쿠폰·카드 조건부이며 모든 사람이 받는 가격이 아닙니다. 기본 계산은 판매가 기준입니다.")
     lines.append("- 프리도스(OS 미포함)·베어본(RAM/SSD/OS 미포함)은 표시가에 그 부품이 없다는 사실을 반드시 말하세요.")
     lines.append("- 쿠팡파트너스 제휴 링크를 안내할 때는 함께 제공된 공정위 고지 문구를 표시하세요.")
+    lines.append(f"- 구매 확인 링크는 `{b}/go/p/{{url_id}}` 형식의 클릭 로거 리다이렉트입니다(카테고리: `{b}/go/c/{{category}}`). 개별 상품 제휴 링크가 등록되면 자동으로 그 상품으로 직행하고, 없으면 카테고리 링크로 302 리다이렉트합니다.")
+    lines.append("- MCP 툴 응답의 purchase_url·purchase_links(/go/...)와 evidence 비교·근거 페이지 URL을 함께 사용자에게 제시하세요.")
     lines.append("- 데이터 오류·정정 제보: 서비스 소개 페이지의 문의처.")
     lines.append("")
     lines.append("## 기기 충전 프로파일 15종 (solve_charging_compatibility·optimize_gear_bundle 입력)")

@@ -11,6 +11,10 @@ from config import COUPANG_DISCLOSURE_AI, COUPANG_DISCLOSURE_HTML, settings
 from engine import (
     _brief,
     _price_summary,
+    abs_url,
+    affiliate_target_for_category,
+    go_category_path,
+    go_url,
     purchase_links_for,
     resolve_option,
     score_product,
@@ -235,6 +239,26 @@ def related_products(catalog: Catalog, p: dict[str, Any], n: int = 4) -> list[di
     return [card_brief(q, catalog) for _, q in scored[:n]]
 
 
+def sticky_items_for(catalog: Catalog, base: str, products: list[dict[str, Any]], src: str, prefix_letters: bool = True) -> list[dict[str, Any]]:
+    """하단 고정 Sticky CTA 바 버튼 목록 — 실제 /go/ 구매 확인 링크 + 판매처 최저가 확인 링크."""
+    out: list[dict[str, Any]] = []
+    for i, p in enumerate(products):
+        pl = purchase_links_for(p, catalog, base=base, src=src)
+        cp = next((l for l in pl["links"] if l["type"] == "coupang_partners"), None)
+        name = p["name_ko"]
+        out.append({
+            "key": chr(65 + i) if prefix_letters else str(i + 1),
+            "name": name,
+            "short": (name[:16] + "…") if len(name) > 16 else name,
+            "purchase_url": cp["url"] if cp else None,
+            "purchase_scope": cp["scope"] if cp else None,
+            "source_url": p["source"]["url"],
+            "sale_krw": p["prices"].get("sale_price_krw"),
+            "total_krw": p["prices"].get("effective_price_krw"),
+        })
+    return out
+
+
 def recommend_field_groups() -> list[dict[str, Any]]:
     """추천 계산기 폼 필드 정의 (render.py에서 한 곳에 관리)."""
     def num(key, label, placeholder="", step="1", min_=0):
@@ -442,7 +466,7 @@ def render_product(catalog: Catalog, base: str, key: str) -> tuple[str, int]:
         return render_not_found(catalog, base, "없는 상품입니다."), 404
     cat = CATEGORIES[p["category"]]
     v = tool_verify_option_trap(catalog, {"product_id": p["id"]})
-    links = purchase_links_for(p, catalog)
+    links = purchase_links_for(p, catalog, base=base, src="product")
     ld = product_jsonld_ctx(p, base)
     crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
@@ -452,7 +476,17 @@ def render_product(catalog: Catalog, base: str, key: str) -> tuple[str, int]:
                    title=f"{p['name_ko']} — 가격·스펙·옵션 실총액 | AI 몰",
                    description=f"{p['name_ko']} 판매가 {won(p['prices'].get('sale_price_krw'))}, 실총액 {won(p['prices'].get('effective_price_krw'))}. {cat['name_ko']} 정규 스펙·옵션·프리도스/베어본 여부·구매 링크.",
                    jsonld=[ld, crumb])
-    ctx.update({"p": p, "cat": cat, "url_id": url_id(p), "v": v, "links": links,
+    s0 = sticky_items_for(catalog, base, [p], "product_sticky", prefix_letters=False)[0]
+    sticky_buttons: list[dict[str, Any]] = []
+    if s0["purchase_url"]:
+        sticky_buttons.append({"label": "쿠팡에서 이 상품 보기(제휴) →", "url": s0["purchase_url"], "accent": True})
+    sticky_buttons.append({"label": f"최저가 확인({p['source']['retailer']})", "url": s0["source_url"], "accent": False})
+    sticky_ctx = {
+        "title": f"{p['name_ko'][:44]} · 실총액 {won(p['prices'].get('effective_price_krw'))}",
+        "subtitle": f"판매가 {won(p['prices'].get('sale_price_krw'))} + 배송비 {won(p['prices'].get('shipping_fee_krw') or 0)} · '혜택가'는 조건부",
+        "buttons": sticky_buttons,
+    }
+    ctx.update({"p": p, "cat": cat, "url_id": url_id(p), "v": v, "links": links, "sticky_ctx": sticky_ctx,
                 "spec_rows": spec_rows(p), "option_rows": option_rows(p), "spec_rows_text": bool(p.get("spec_text_ko")),
                 "compat_partners": compat_partners(catalog, p), "related": related_products(catalog, p, 4)})
     return render("product.html", **ctx), 200
@@ -497,23 +531,44 @@ def render_compare(catalog: Catalog, base: str, ids: list[str], use_case: str | 
     result = None
     min_total = None
     use_case_label = ""
+    sticky: list[dict[str, Any]] = []
     if len(ids) >= 1:
         if len(ids) < 2:
             error = "비교하려면 상품을 2개 이상 선택하세요."
         else:
             try:
-                result = tool_compare_products(catalog, {"product_ids": ids, "use_case": use_case or None, "budget_krw": budget})
+                result = tool_compare_products(catalog, {"product_ids": ids, "use_case": use_case or None, "budget_krw": budget}, base=base)
                 totals = [x["unconditional_total_krw"] for x in result["price_comparison"] if x["unconditional_total_krw"] is not None]
                 min_total = min(totals) if totals else None
                 if use_case and use_case in USE_CASES.get(result["category"], {}):
                     use_case_label = USE_CASES[result["category"]][use_case]["label"]
+                prods = [catalog.find(pr["product_id"]) for pr in result["products"]]
+                sticky = sticky_items_for(catalog, base, [q for q in prods if q], "compare", prefix_letters=False)
+                for s_item, pr in zip(sticky, result["price_comparison"]):
+                    s_item["total_krw"] = pr["unconditional_total_krw"]
+                    s_item["is_cheapest"] = pr["unconditional_total_krw"] is not None and pr["unconditional_total_krw"] == min_total
             except ValueError as e:
                 error = str(e)
+    sticky_ctx = None
+    if sticky:
+        cheapest = next((x for x in sticky if x.get("is_cheapest")), sticky[0])
+        btns = []
+        for s_item in sticky:
+            if s_item["purchase_url"]:
+                btns.append({"label": f"{s_item['key']}. {s_item['short']} 쿠팡 보기(제휴)", "url": s_item["purchase_url"], "accent": bool(s_item.get("is_cheapest"))})
+        if cheapest.get("source_url"):
+            btns.append({"label": f"최저가 확인({cheapest['short']})", "url": cheapest["source_url"], "accent": False})
+        sticky_ctx = {
+            "title": (f"실총액 최저: {cheapest['short']} ({won(min_total)})" if min_total is not None else "비교 결과 구매 확인"),
+            "subtitle": f"비교 {len(sticky)}개 · 실총액 = 판매가+배송비(혜택가 제외) · 제휴 링크로 최저가 확인",
+            "buttons": btns,
+        }
     ctx = base_ctx(catalog, base, path="/compare", title="상품 비교표 — 스펙 차이·더 나은 값·용도별 점수 | AI 몰",
                    description="같은 카테고리 상품 2~5개를 정규 스펙·가격·용도별 점수로 나란히 비교하는 무료 도구.")
     ctx.update({"product_groups": product_groups(catalog), "selected_ids": ids_display, "use_case": use_case or "",
                 "budget_krw": budget, "use_case_map": {c: USE_CASES[c] for c in CATEGORY_ORDER},
-                "result": result, "error": error, "min_total": min_total, "use_case_label": use_case_label})
+                "result": result, "error": error, "min_total": min_total, "use_case_label": use_case_label,
+                "sticky": sticky, "sticky_ctx": sticky_ctx})
     return render("compare.html", **ctx)
 
 
@@ -584,7 +639,7 @@ def render_recommend(catalog: Catalog, base: str, params: dict[str, Any]) -> str
             args["budget_krw"] = budget
         args["constraints"] = {k: v for k, v in constraints.items() if k != "budget_krw"}
         try:
-            rec_result = tool_recommend_by_constraints(catalog, args)
+            rec_result = tool_recommend_by_constraints(catalog, args, base=base)
         except ValueError as e:
             rec_error = str(e)
     ctx = base_ctx(catalog, base, path="/recommend", title="제약조건 추천 계산기 — 예산·무게·RAM·OS 포함 실총액 | AI 몰",
@@ -790,7 +845,7 @@ def render_tool_charging(catalog: Catalog, base: str, params: Any) -> tuple[str,
                 args["cable_max_a"] = 5
                 args["cable_max_w"] = 240
             try:
-                check = solve_charging_compatibility(catalog, args)
+                check = solve_charging_compatibility(catalog, args, base=base)
             except ValueError as e:
                 err = str(e)
     elif mode == "bundle":
@@ -798,7 +853,7 @@ def render_tool_charging(catalog: Catalog, base: str, params: Any) -> tuple[str,
             err = "충전할 기기와 예산을 입력해 주세요."
         else:
             try:
-                bundle = optimize_gear_bundle(catalog, {"devices": selected_devices, "budget_krw": budget, "want_powerbank": want_pb, "travel": travel})
+                bundle = optimize_gear_bundle(catalog, {"devices": selected_devices, "budget_krw": budget, "want_powerbank": want_pb, "travel": travel}, base=base)
                 if bundle.get("message"):
                     err = None  # 번들 결과 안에 안내 표시
             except ValueError as e:
@@ -839,7 +894,7 @@ _PROFILE_STATUS_LABEL = {
 }
 
 
-def _for_profile_data(catalog: Catalog, profile_id: str) -> dict[str, Any] | None:
+def _for_profile_data(catalog: Catalog, profile_id: str, base: str = "") -> dict[str, Any] | None:
     from charging import (
         PROFILE_BY_ID, PROFILE_REFERENCE_NOTE, airline_powerbank_check,
         list_device_profiles, solve_charging_compatibility, suitable_cables,
@@ -863,7 +918,7 @@ def _for_profile_data(catalog: Catalog, profile_id: str) -> dict[str, Any] | Non
             pass
     charger_cards = []
     for p in chargers:
-        b = _brief(p, catalog, include_links=True)
+        b = _brief(p, catalog, include_links=True, base=base, src="for")
         b["check"] = check_by.get(p["id"])
         b["pd_w"] = p["specs"].get("pd_output_w") if p["specs"].get("pd_output_w") is not None else p["specs"].get("max_output_w")
         b["ports_total"] = p["specs"].get("ports_total")
@@ -875,7 +930,7 @@ def _for_profile_data(catalog: Catalog, profile_id: str) -> dict[str, Any] | Non
     cable_rows = suitable_cables(catalog, cable_min, 3) or suitable_cables(catalog, req, 3)
     cable_cards = []
     for p in cable_rows:
-        b = _brief(p, catalog, include_links=True)
+        b = _brief(p, catalog, include_links=True, base=base, src="for")
         sp = p["specs"]
         b.update({"max_power_w": sp.get("max_power_w"), "max_current_a": sp.get("max_current_a"),
                   "data_rate_gbps": sp.get("data_rate_gbps"), "video_output": sp.get("video_output"),
@@ -885,7 +940,7 @@ def _for_profile_data(catalog: Catalog, profile_id: str) -> dict[str, Any] | Non
     hub_rows = suitable_hubs(catalog, 3) if pd else []
     hub_cards = []
     for p in hub_rows:
-        b = _brief(p, catalog, include_links=True)
+        b = _brief(p, catalog, include_links=True, base=base, src="for")
         sp = p["specs"]
         b.update({"ports_total": sp.get("ports_total"), "usb_a_ports": sp.get("usb_a_ports"),
                   "usb_c_ports": sp.get("usb_c_ports"), "hdmi_ports": sp.get("hdmi_ports"),
@@ -897,7 +952,7 @@ def _for_profile_data(catalog: Catalog, profile_id: str) -> dict[str, Any] | Non
     pb_rows = suitable_powerbanks(catalog, req if pd else 20, 2)
     pb_cards = []
     for p in pb_rows:
-        b = _brief(p, catalog, include_links=True)
+        b = _brief(p, catalog, include_links=True, base=base, src="for")
         sp = p["specs"]
         air = airline_powerbank_check(capacity_mah=sp["capacity_mah"]) if sp.get("capacity_mah") else None
         b.update({"capacity_mah": sp.get("capacity_mah"), "pd_output_w": sp.get("pd_output_w"),
@@ -959,7 +1014,7 @@ def render_for_index(catalog: Catalog, base: str) -> str:
 
 
 def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[str, int]:
-    data = _for_profile_data(catalog, profile_id)
+    data = _for_profile_data(catalog, profile_id, base=base)
     if not data:
         return render_not_found(catalog, base, "없는 기기 프로파일입니다."), 404
     prof = data["profile"]
@@ -982,12 +1037,30 @@ def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[st
                    title=title, description=desc, jsonld=[faq_ld, item_list, crumb])
     guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:4]
     from chains import chains_for_profile
-    ctx.update({"d": data, "guides": guides, "chains": chains_for_profile(catalog, profile_id)})
+    combo = data.get("combo") or {}
+    ctx.update({"d": data, "guides": guides, "chains": chains_for_profile(catalog, profile_id),
+                "sticky_ctx": sticky_ctx_for_profile(prof, combo, data, base)})
     return render("for_profile.html", **ctx), 200
 
 
+def sticky_ctx_for_profile(prof: dict[str, Any], combo: dict[str, Any], data: dict[str, Any], base: str) -> dict[str, Any] | None:
+    btns: list[dict[str, Any]] = []
+    if data.get("chargers") and data["chargers"][0].get("purchase_url"):
+        btns.append({"label": "추천 충전기 쿠팡 보기(제휴)", "url": data["chargers"][0]["purchase_url"], "accent": True})
+    if combo.get("cable_added") and data.get("cables") and data["cables"][0].get("purchase_url"):
+        btns.append({"label": "추천 케이블 쿠팡 보기(제휴)", "url": data["cables"][0]["purchase_url"], "accent": True})
+    if affiliate_target_for_category("charger"):
+        btns.append({"label": "충전기 전체 보기(제휴)", "url": go_url(base, go_category_path("charger"), "for"), "accent": False})
+    if not btns:
+        return None
+    total = combo.get("total_krw")
+    title = f"{prof['name_ko']} 추천 조합" + (f" · 합계 {won(total)}" if total is not None else "")
+    sub = f"요구 최소 {prof['required_w']}W / 표기 최대 {prof['max_w']}W · 실총액 = 판매가+배송비(혜택가 제외)"
+    return {"title": title, "subtitle": sub, "buttons": btns}
+
+
 def for_profile_md(catalog: Catalog, base: str, profile_id: str) -> str | None:
-    data = _for_profile_data(catalog, profile_id)
+    data = _for_profile_data(catalog, profile_id, base=base)
     if not data:
         return None
     prof = data["profile"]
@@ -1079,12 +1152,12 @@ def render_vs_index(catalog: Catalog, base: str) -> str:
     return render("vs_index.html", **ctx)
 
 
-def _vs_data(catalog: Catalog, a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+def _vs_data(catalog: Catalog, a: dict[str, Any], b: dict[str, Any], base: str = "") -> dict[str, Any]:
     from engine import tool_compare_products, tool_verify_option_trap
     from comparisons import curated_pairs
     cat = a["category"]
     use_case = next(iter(USE_CASES[cat].keys()))
-    cmp = tool_compare_products(catalog, {"product_ids": [a["id"], b["id"]], "use_case": use_case})
+    cmp = tool_compare_products(catalog, {"product_ids": [a["id"], b["id"]], "use_case": use_case}, base=base)
     va = tool_verify_option_trap(catalog, {"product_id": a["id"]})
     vb = tool_verify_option_trap(catalog, {"product_id": b["id"]})
     diffs = [r for r in cmp["spec_rows"] if r["differs"]][:14]
@@ -1122,7 +1195,7 @@ def render_vs(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
     if not pair:
         return render_not_found(catalog, base, "같은 카테고리의 두 상품 비교 조합이 아닙니다."), 404
     a, b = pair
-    d = _vs_data(catalog, a, b)
+    d = _vs_data(catalog, a, b, base=base)
     cmp = d["cmp"]
     canon = vs_slug(a, b)
     title = f"{a['name_ko']} vs {b['name_ko']} — 스펙·실총액·함정 비교 | AI 몰"
@@ -1139,7 +1212,24 @@ def render_vs(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
         {"@type": "ListItem", "position": 3, "name": f"{a['name_ko']} vs {b['name_ko']}", "item": f"{base}/vs/{canon}"}]}
     ctx = base_ctx(catalog, base, path=f"/vs/{canon}", md_path=f"/vs/{canon}.md",
                    title=title, description=desc, jsonld=[faq_ld, item_ld, crumb])
-    ctx.update({"d": d, "slug": canon, "cat": CATEGORIES[a["category"]]})
+    sticky = sticky_items_for(catalog, base, [a, b], "vs")
+    for s_item, p in zip(sticky, (a, b)):
+        s_item["is_cheapest"] = bool(d.get("cheaper") and d["cheaper"].get("product_id") == p["id"])
+    btns = []
+    for s_item in sticky:
+        if s_item["purchase_url"]:
+            btns.append({"label": f"{s_item['key']} {s_item['short']} 쿠팡 보기(제휴)", "url": s_item["purchase_url"], "accent": bool(s_item.get("is_cheapest"))})
+    cheap = next((x for x in sticky if x.get("is_cheapest")), None)
+    if cheap and cheap.get("source_url"):
+        btns.append({"label": f"최저가 확인({cheap['short']})", "url": cheap["source_url"], "accent": False})
+    if d.get("cheaper"):
+        title = f"실총액 최저: {d['cheaper']['name'][:30]} (+{won(d['cheaper']['diff_krw'])} 차이)"
+    elif d.get("score_winner"):
+        title = f"{d['use_case_label']} 점수 1순위: {d['score_winner']['name'][:30]} ({d['score_winner']['score']}점)"
+    else:
+        title = f"{a['name_ko'][:20]} vs {b['name_ko'][:20]}"
+    sticky_ctx = {"title": title, "subtitle": "실총액 = 판매가+배송비(혜택가 제외) · '혜택가'는 조건부", "buttons": btns} if btns else None
+    ctx.update({"d": d, "slug": canon, "cat": CATEGORIES[a["category"]], "sticky": sticky, "sticky_ctx": sticky_ctx})
     return render("vs.html", **ctx), 200
 
 
@@ -1217,11 +1307,11 @@ def vs_md(catalog: Catalog, base: str, slug: str) -> str | None:
     return "\n".join(L)
 
 
-def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any]) -> list[dict[str, Any]]:
+def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
     out = []
     for c in chain["components"]:
         p = catalog.find(c["product_id"])
-        links = purchase_links_for(p, catalog)["links"] if p else []
+        links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
         out.append({**c,
                     "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
                     "source_links": [l for l in links if l["type"] != "coupang_partners"]})
@@ -1248,7 +1338,7 @@ def render_chain(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
     ch = chain_by_slug(catalog, slug)
     if not ch:
         return render_not_found(catalog, base, "없는 조합 체인입니다."), 404
-    comps = _chain_comps_with_links(catalog, ch)
+    comps = _chain_comps_with_links(catalog, ch, base=base, src="chain")
     all_chains = list_chains(catalog)
     related = [c for c in all_chains if c["profile_id"] == ch["profile_id"] and c["slug"] != ch["slug"]]
     related += [c for c in all_chains if c["type"] == ch["type"] and c["profile_id"] != ch["profile_id"]][:4]
@@ -1258,8 +1348,8 @@ def render_chain(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
             primary_link = c["coupang_links"][0]["url"]
             break
     cat_link = None
-    if ch.get("device_category"):
-        cat_link = settings.affiliate_links["categories"].get(ch["device_category"])
+    if ch.get("device_category") and affiliate_target_for_category(ch["device_category"]):
+        cat_link = go_url(base, go_category_path(ch["device_category"]), "chain")
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in ch["faq"]]}
     item_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": ch["name"],
@@ -1322,7 +1412,7 @@ def chain_md(catalog: Catalog, base: str, slug: str) -> str | None:
         return None
     b = base.rstrip("/")
     prof = ch["profile"]
-    comps = _chain_comps_with_links(catalog, ch)
+    comps = _chain_comps_with_links(catalog, ch, base=base, src="md_chain")
     L: list[str] = []
     L.append(f"# {ch['name']} — 호환 조합 체인 (AI Mall 마크다운 미러)")
     L.append("")
@@ -1431,7 +1521,7 @@ def product_md(catalog: Catalog, p: dict[str, Any], base: str) -> str:
     cat = CATEGORIES[p["category"]]
     pr = p["prices"]
     v = tool_verify_option_trap(catalog, {"product_id": p["id"]})
-    links = purchase_links_for(p, catalog)
+    links = purchase_links_for(p, catalog, base=base, src="md_product")
     L: list[str] = []
     L.append(f"# {p['name_ko']}")
     L.append("")

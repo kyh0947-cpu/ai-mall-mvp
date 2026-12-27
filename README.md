@@ -1,10 +1,16 @@
-# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.3.0)
+# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.4.0)
 
 사람은 HTML로, AI 에이전트는 **원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)**로 같은 실측 데이터·판단 엔진을 호출하는 무료 쇼핑 비교 허브입니다.
 한국 소비자 전자제품 **12개 카테고리 180개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿 + 2차 고도화로 **USB-C 케이블 16종·USB-C 허브 17종** 추가)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
 > 3자 논의(`소통.md` P-23, G-17, M-24~37, G-18, G-19) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고.
 > 3차 고도화(2026-12-26, v0.3.0): **IndexNow 키 파일 서빙(`/{key}.txt`)·`scripts/indexnow_ping.py`**, **호환 조합 체인 `/chain`·`/chain/{slug}` 40개**(번들 계산기·Negative Proof·Sticky Decision Bar·손실회피 카피), MCP 툴 **`list_chains`**(11번째), `/chain.md`·`/chain/{slug}.md` 미러.
+> Day 2·3 전환 코드(2026-12-27, v0.4.0): **`/go/p/{url_id}`·`/go/c/{category}` 클릭 로거 & 302 리다이렉트**(개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크; `logs/requests.jsonl`·`/data/stats.json` `affiliate_clicks` 집계), **Sticky CTA + 공정위 대가성 고지 배지**(`/p/...`·`/compare`·`/vs/...`·`/for/...`·`/chain/...`), **MCP 응답에 `/go/...` 구매 확인 링크 + `evidence` 비교·근거 페이지 URL**, `.well-known/mcp.json` keywords·capabilities 보강, `registry_manifest/server.json`.
+
+### `/go` 클릭 로거 & 리다이렉트
+- `GET /go/p/{url_id}` — 상품의 실제 제휴 목적지(등록된 개별 `items` 링크 우선, 없으면 해당 카테고리 링크, 충전기 안 보조배터리는 `powerbank` 링크)로 **302**. 등록 링크가 없으면 임의 URL 없이 상품 페이지로 보낸다.
+- `GET /go/c/{category}` — 등록된 13개 카테고리 링크(`charger`·`powerbank`·`cable`·`hub`·`laptop` 등)로 302. `GET /go/{category}` 짧은 형식도 허용.
+- 클릭은 `logs/requests.jsonl`에 `type: affiliate_click` 이벤트로 적재되고 `/data/stats.json`·`/stats`의 `affiliate_clicks`(대상·범위·카테고리·유입원 `src`·에이전트 분류·날짜별)에 집계된다. IP·User-Agent 원문은 저장하지 않는다.
 
 ## 주요 기능
 
@@ -19,7 +25,7 @@
 | `solve_charging_compatibility` | 기기 프로파일 15종 × 충전기 실측 스펙: PD 출력·PPS·포트·100W+ 5A 케이블·보조배터리 Wh. **실측 USB-C 케이블·허브·보조배터리를 `related_products`·`related_links`로 연결**. 포트 분배표는 없으면 `unknown`(추정 금지) |
 | `optimize_gear_bundle` | 기기·예산 → 충전 번들 3안(최저가 충족 / 추천 균형 / 최고 출력) + 탈락 사유 + **`cable_suggestions`(요구 출력 이상 실측 케이블)**
 | `check_airline_powerbank` | Wh = mAh ÷ 1000 × V, 100/160Wh 기내 반입 기준 판정 |
-| `get_purchase_links` | **등록된** 쿠팡파트너스 링크(`https://link.coupang.com/...`만) + 판매처 출처 URL + 공정위 고지. 미등록이면 임의 링크 생성 안 함 |
+| `get_purchase_links` | **등록된** 쿠팡파트너스 링크(`https://link.coupang.com/...`만)로 302하는 **`/go/p/{url_id}` 클릭 로거 링크** + 판매처 출처 URL + 공정위 고지 + `evidence`(상품·비교 페이지 URL). 미등록이면 임의 링크 생성 안 함 |
 | `list_categories` | 카테고리·용도·제약조건 목록 |
 | `list_chains` | 기기 프로파일별 **호환 조합 체인**(최소 필수·완전체·최고 사양): 구성품 실총액·실측 스펙·호환성 판정·Negative Proof 경고·**부품별 쿠팡 제휴 구매 링크**(공정위 고지 포함). `slug` 를 주면 상세(FAQ 포함) |
 

@@ -11,6 +11,22 @@
   {% endif %}
 {% endmacro %}
 
+{% macro aff_badge(ads) %}<div class="aff-badge" role="note" aria-label="제휴(대가성) 고지"><span class="tag">제휴 링크 포함</span><span>{{ ads.disclosure_html }}</span></div>{% endmacro %}
+
+{% macro sticky_cta(sc, ads) %}{% if sc %}<div class="sticky-spacer" aria-hidden="true"></div>
+<div class="sticky-cta" role="region" aria-label="구매 확인 바로가기">
+  <div class="sticky-in">
+    <div class="sticky-info">
+      <div class="sticky-title">{{ sc.title }}</div>
+      {% if sc.subtitle %}<div class="sticky-sub">{{ sc.subtitle }}</div>{% endif %}
+    </div>
+    <div class="btn-row sticky-btns">
+      {% for b in sc.buttons if b.url %}<a class="btn btn-sm {{ 'btn-accent' if b.accent else 'btn-outline' }}" href="{{ b.url }}" rel="nofollow sponsored noopener" target="_blank">{{ b.label }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="sticky-disc">{{ ads.disclosure_html }}</div>
+</div>{% endif %}{% endmacro %}
+
 {% macro coupang_banner(ads) %}
   {% if ads.banner_html %}
   <div class="coupang-banner">

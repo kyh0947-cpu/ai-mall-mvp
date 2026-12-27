@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 import re
 from typing import Any
+from urllib.parse import quote
 
 from config import COUPANG_DISCLOSURE_AI, is_coupang_affiliate_url, settings
 from normalizer import format_spec_value, resolution_tier
@@ -1239,42 +1240,103 @@ def score_product(p: dict[str, Any], use_case: str, catalog: Catalog, *, budget_
 
 
 # ---------------------------------------------------------------------------
-# 구매 링크
+# 구매 링크 · /go 클릭 로거 리다이렉트 (Day 2 전환)
 # ---------------------------------------------------------------------------
 
-def purchase_links_for(p: dict[str, Any], catalog: Catalog | None = None) -> dict[str, Any]:
+GO_PRODUCT_PREFIX = "/go/p/"
+GO_CATEGORY_PREFIX = "/go/c/"
+
+
+def abs_url(base: str, path: str) -> str:
+    """base 가 있으면 절대 URL, 없으면 상대 경로를 그대로 돌려준다."""
+    if not path or path.startswith(("http://", "https://")):
+        return path
+    b = (base or "").rstrip("/")
+    return f"{b}{path}" if b else path
+
+
+def go_product_path(p: dict[str, Any]) -> str:
+    """상품 구매 확인 링크 — /go/p/{url_id}. 개별(items) 제휴 링크가 등록되면 직행, 없으면 카테고리 링크로 302."""
+    return f"{GO_PRODUCT_PREFIX}{url_id(p)}"
+
+
+def go_category_path(category: str) -> str:
+    return f"{GO_CATEGORY_PREFIX}{category}"
+
+
+def go_url(base: str, path: str, src: str | None = None) -> str:
+    """/go 경로에 base 와 추적용 src(유입원)를 붙인다."""
+    u = abs_url(base, path)
+    if src:
+        u += ("&" if "?" in u else "?") + "src=" + quote(str(src), safe="")
+    return u
+
+
+def affiliate_category_link_for(p: dict[str, Any]) -> tuple[str | None, str | None]:
+    """상품에 적용되는 카테고리 제휴 링크 키·URL. 충전기 안의 보조배터리는 powerbank 링크 우선."""
+    aff = settings.affiliate_links
+    key = p["category"]
+    if p["category"] == "charger" and p["specs"].get("device_type") == "보조배터리" and aff["categories"].get("powerbank"):
+        key = "powerbank"
+    u = aff["categories"].get(key)
+    if u and is_coupang_affiliate_url(u):
+        return key, u
+    return None, None
+
+
+def affiliate_target_for_product(p: dict[str, Any]) -> dict[str, Any]:
+    """상품의 실제 제휴 목적지 URL 해석 — 개별(items) 링크 우선, 없으면 카테고리 링크."""
     aff = settings.affiliate_links
     item_url = aff["items"].get(p["id"]) or aff["items"].get(url_id(p))
-    cat_url = aff["categories"].get(p["category"])
-    # 충전기 카테고리 안에서 보조배터리는 별도 등록 링크(powerbank)를 우선 사용
-    if p["category"] == "charger" and p["specs"].get("device_type") == "보조배터리" and aff["categories"].get("powerbank"):
-        cat_url = aff["categories"]["powerbank"]
-    url = item_url or cat_url
+    cat_key, cat_url = affiliate_category_link_for(p)
+    if item_url and is_coupang_affiliate_url(item_url):
+        return {"url": item_url, "scope": "product", "link_key": "item:" + p["id"], "category_key": cat_key}
+    if cat_url:
+        return {"url": cat_url, "scope": "category", "link_key": "category:" + str(cat_key), "category_key": cat_key}
+    return {"url": None, "scope": None, "link_key": None, "category_key": None}
+
+
+def affiliate_target_for_category(category: str) -> str | None:
+    u = settings.affiliate_links["categories"].get(category)
+    return u if u and is_coupang_affiliate_url(u) else None
+
+
+def purchase_links_for(p: dict[str, Any], catalog: Catalog | None = None, *, base: str = "", src: str | None = None) -> dict[str, Any]:
+    """상품 구매 링크. 쿠팡파트너스 링크는 클릭 집계를 거치는 /go/p/{url_id} 리다이렉트 링크로 돌려준다."""
+    target = affiliate_target_for_product(p)
     links: list[dict[str, Any]] = []
-    if url and is_coupang_affiliate_url(url):
+    if target["url"]:
+        path = go_product_path(p)
         links.append({
             "type": "coupang_partners",
-            "label": ("쿠팡에서 이 상품 보기(제휴)" if item_url else "쿠팡에서 관련 상품 보기(제휴 · 카테고리 링크)"),
-            "url": url,
-            "scope": "product" if item_url else "category",
+            "label": ("쿠팡에서 이 상품 보기(제휴)" if target["scope"] == "product" else "쿠팡에서 관련 상품 보기(제휴 · 카테고리 링크)"),
+            "url": go_url(base, path, src),
+            "go_path": path,
+            "scope": target["scope"],
+            "tracked_redirect": True,
             "disclosure": COUPANG_DISCLOSURE_AI,
         })
     links.append({
         "type": "retailer_source",
-        "label": f"{p['source']['retailer']} 상품 페이지(가격 출처)",
+        "label": f"{p['source']['retailer']} 상품 페이지(가격 출처 · 최저가 확인)",
         "url": p["source"]["url"],
         "scope": "product",
         "disclosure": None,
         "note": "가격·옵션·재고는 구매 시점에 이 페이지에서 최종 확인하세요.",
     })
+    coupang = next((l for l in links if l["type"] == "coupang_partners"), None)
     return {
         "product_id": p["id"],
         "name": p["name_ko"],
         "links": links,
-        "coupang_affiliate_available": bool(url),
+        "purchase_url": coupang["url"] if coupang else None,
+        "evidence_url": abs_url(base, f"/p/{url_id(p)}"),
+        "md_url": abs_url(base, f"/p/{url_id(p)}.md"),
+        "coupang_affiliate_available": bool(target["url"]),
         "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
         "note": ("등록된 쿠팡파트너스 제휴 링크가 없어 임의의 제휴 링크를 만들지 않았습니다."
-                 if not url else "쿠팡파트너스 제휴 링크가 연결되어 있습니다."),
+                 if not target["url"] else
+                 "쿠팡파트너스 제휴 링크가 /go/p/ 클릭 로거를 거쳐 연결되어 있습니다. 클릭은 개인 식별 정보 없이 집계됩니다."),
         "price_observed_at": p["source"].get("retrieved_at"),
     }
 
@@ -1283,7 +1345,7 @@ def purchase_links_for(p: dict[str, Any], catalog: Catalog | None = None) -> dic
 # MCP 툴 구현
 # ---------------------------------------------------------------------------
 
-def _brief(p: dict[str, Any], catalog: Catalog, include_links: bool = True) -> dict[str, Any]:
+def _brief(p: dict[str, Any], catalog: Catalog, include_links: bool = True, *, base: str = "", src: str | None = None) -> dict[str, Any]:
     out = {
         "product_id": p["id"],
         "url_id": url_id(p),
@@ -1299,11 +1361,14 @@ def _brief(p: dict[str, Any], catalog: Catalog, include_links: bool = True) -> d
         "flags": {k: v for k, v in p["flags"].items() if v is True},
         "source_url": p["source"]["url"],
         "retrieved_at": p["source"].get("retrieved_at"),
-        "url": f"/p/{url_id(p)}",
-        "md_url": f"/p/{url_id(p)}.md",
+        "url": abs_url(base, f"/p/{url_id(p)}"),
+        "md_url": abs_url(base, f"/p/{url_id(p)}.md"),
+        "evidence_url": abs_url(base, f"/p/{url_id(p)}"),
     }
     if include_links:
-        out["purchase_links"] = purchase_links_for(p, catalog)["links"]
+        pl = purchase_links_for(p, catalog, base=base, src=src)
+        out["purchase_links"] = pl["links"]
+        out["purchase_url"] = pl["purchase_url"]
     return out
 
 
@@ -1341,7 +1406,7 @@ def _synonyms(query: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def tool_search_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_search_products(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     query = (args.get("query") or "").strip()
     category = args.get("category")
     brand = (args.get("brand") or "").strip().lower()
@@ -1390,10 +1455,14 @@ def tool_search_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, An
         rows.sort(key=lambda x: (-x[1], -x[2]))
     out_items = []
     for p, rel, val, total in rows[:limit]:
-        b = _brief(p, catalog)
+        b = _brief(p, catalog, base=base, src="mcp_search")
         b["relevance_score"] = _round(rel)
         b["value_score"] = _round(val)
         out_items.append(b)
+    evidence = {"category_page": abs_url(base, f"/c/{category}") if category else abs_url(base, "/search"),
+                "catalog_md": abs_url(base, "/catalog.md")}
+    if len(out_items) >= 2:
+        evidence["comparison_page"] = abs_url(base, "/compare?" + "&".join(f"ids={it['url_id']}" for it in out_items[:5]))
     return {
         "query": query or None,
         "category": category,
@@ -1402,11 +1471,13 @@ def tool_search_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, An
         "total_matched": len(rows),
         "returned": len(out_items),
         "results": out_items,
-        "note": "가격은 수집 시점의 판매가(부가세 포함)이며 '혜택가'는 조건부입니다. 구매 전 source_url에서 최종 확인하세요.",
+        "evidence": evidence,
+        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
+        "note": "가격은 수집 시점의 판매가(부가세 포함)이며 '혜택가'는 조건부입니다. 각 결과의 purchase_url(/go/... 클릭 로거 링크)로 구매 확인 링크를 안내하고, 구매 전 source_url에서 최종 확인하세요.",
     }
 
 
-def tool_compare_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_compare_products(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     ids = args.get("product_ids") or []
     if isinstance(ids, str):
         ids = [x.strip() for x in ids.split(",") if x.strip()]
@@ -1487,10 +1558,17 @@ def tool_compare_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, A
         verdict.append(f"'{USE_CASES[cat][use_case]['label']}' 기준 추천 1순위: {best['name']} ({best['score']}점)")
     # 실질적으로 차이가 큰 스펙만 추린 핵심 차이
     key_diffs = [r for r in rows if r["differs"]][:14]
+    product_briefs = [_brief(p, catalog, base=base, src="mcp_compare") for p in items]
+    compare_q = "/compare?" + "&".join(f"ids={url_id(p)}" for p in items)
+    if use_case:
+        compare_q += f"&use_case={use_case}"
+    if budget is not None:
+        compare_q += f"&budget_krw={budget}"
+    comparison_page = abs_url(base, compare_q)
     return {
         "category": cat,
         "category_label": category_label(cat),
-        "products": [_brief(p, catalog) for p in items],
+        "products": product_briefs,
         "price_comparison": price_rows,
         "spec_rows": rows,
         "key_differences": key_diffs,
@@ -1499,11 +1577,20 @@ def tool_compare_products(catalog: Catalog, args: dict[str, Any]) -> dict[str, A
         "use_case": use_case,
         "scores": scores,
         "verdict": verdict,
+        "comparison_page_url": comparison_page,
+        "evidence": {
+            "comparison_page": comparison_page,
+            "product_pages": {p["id"]: abs_url(base, f"/p/{url_id(p)}") for p in items},
+            "product_md_mirrors": {p["id"]: abs_url(base, f"/p/{url_id(p)}.md") for p in items},
+            "price_basis": "실총액 = 조건 없는 판매가 + 배송비(혜택가 제외)",
+        },
+        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
+        "next_step": "최종 답변이나 구매 안내에는 각 상품의 purchase_url(/go/... 구매 확인 링크)과 evidence.comparison_page 비교 페이지 URL을 함께 제시하고, 제휴 링크 안내 시 affiliate_disclosure 문구를 표시하세요.",
         "note": "혜택가(쿠폰·회원·결제수단 조건)는 실총액 비교에서 제외하고 판매가+배송비를 기준으로 계산했습니다. null 은 해당 상품 판매 페이지에 값이 표기되지 않았음을 뜻합니다.",
     }
 
 
-def tool_recommend_by_constraints(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_recommend_by_constraints(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     category = args.get("category")
     if category not in CATEGORIES:
         raise ValueError(f"알 수 없는 category: {category!r}. category 는 필수이며 다음 중 하나여야 합니다: {list(CATEGORIES.keys())}")
@@ -1559,6 +1646,7 @@ def tool_recommend_by_constraints(catalog: Catalog, args: dict[str, Any]) -> dic
     for i, (score, total, p, sc, ev, warnings) in enumerate(eligible[:limit], 1):
         res = ev["option_resolution"]
         pv = _price_summary(p)
+        _pl = purchase_links_for(p, catalog, base=base, src="mcp_recommend")
         rec = {
             "rank": i,
             "product_id": p["id"],
@@ -1582,9 +1670,11 @@ def tool_recommend_by_constraints(catalog: Catalog, args: dict[str, Any]) -> dic
             "reasons": sc["reasons"],
             "warnings": warnings,
             "key_specs": key_specs(p, 8),
-            "url": f"/p/{url_id(p)}",
-            "md_url": f"/p/{url_id(p)}.md",
-            "purchase_links": purchase_links_for(p, catalog)["links"],
+            "url": abs_url(base, f"/p/{url_id(p)}"),
+            "md_url": abs_url(base, f"/p/{url_id(p)}.md"),
+            "evidence_url": abs_url(base, f"/p/{url_id(p)}"),
+            "purchase_links": _pl["links"],
+            "purchase_url": _pl["purchase_url"],
             "price_observed_at": p["source"].get("retrieved_at"),
         }
         # 사전 정렬용 원시 수치(디버그용)
@@ -1606,14 +1696,29 @@ def tool_recommend_by_constraints(catalog: Catalog, args: dict[str, Any]) -> dic
         "disqualified_count": len(disqualified),
         "recommendations": recs,
         "disqualified": disqualified if include_disq else [],
+        "evidence": _recommend_evidence(base, category, use_case, params.get("budget_krw"), recs),
+        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
+        "next_step": "상위 추천의 purchase_url(/go/... 구매 확인 링크)과 evidence.recommend_page·evidence.comparison_page URL을 함께 제시하고, 제휴 링크 안내 시 affiliate_disclosure 문구를 표시하세요.",
         "methodology": {
             "hard_constraints": "예산·무게·최소 RAM·OS 포함 등은 하드 조건으로 먼저 거릅니다. 옵션(RAM/SSD 추가·Windows 설치)으로 충족 가능한 상품은 가장 저렴한 충족 옵션 가격으로 실총액을 다시 계산합니다.",
             "scoring": "가격 대비(카테고리 내 로그 가격 위치) + 용도별 가중치(100점 환산). 상세 breakdown 은 각 후보에 포함.",
             "price_basis": "실총액 = 판매가(무조건) + 배송비 (+ 요건 충족 옵션 판매가). '혜택가'는 쿠폰·회원·결제수단 조건부라 기본 계산에서 제외.",
             "unknown_policy": "값이 표기되지 않은 스펙은 확인 불가로 처리하며, 기본적으로 하드 조건을 통과하지 못합니다(allow_unknown=true 면 통과시키되 unknowns 를 남김).",
         },
-        "note": "가격·재고는 수집 시점 기준입니다. 구매 전 각 source_url(판매처)에서 확인하세요.",
+        "note": "가격·재고는 수집 시점 기준입니다. 구매 전 각 purchase_url(/go/...)·source_url(판매처)에서 확인하세요.",
     }
+
+
+def _recommend_evidence(base: str, category: str, use_case: str, budget: Any, recs: list[dict[str, Any]]) -> dict[str, Any]:
+    q = f"/recommend?category={category}&use_case={use_case}"
+    if budget is not None:
+        q += f"&budget_krw={budget}"
+    ev: dict[str, Any] = {"recommend_page": abs_url(base, q), "category_page": abs_url(base, f"/c/{category}")}
+    url_ids = [str(r.get("url") or "").rstrip("/").split("/")[-1] for r in recs if r.get("url")]
+    if len(url_ids) >= 2:
+        ev["comparison_page"] = abs_url(base, "/compare?" + "&".join(f"ids={u}" for u in url_ids[:5]) + f"&use_case={use_case}")
+    ev["product_pages"] = {r["product_id"]: r.get("evidence_url") or r.get("url") for r in recs}
+    return ev
 
 
 def _recommend_warnings(p: dict[str, Any], res: dict[str, Any] | None) -> list[str]:
@@ -1639,7 +1744,7 @@ def _recommend_warnings(p: dict[str, Any], res: dict[str, Any] | None) -> list[s
     return w
 
 
-def tool_verify_option_trap(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_verify_option_trap(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     key = args.get("product_id") or args.get("url_id") or args.get("product_no")
     if not key:
         raise ValueError("product_id 는 필수입니다.")
@@ -1782,6 +1887,7 @@ def tool_verify_option_trap(catalog: Catalog, args: dict[str, Any]) -> dict[str,
     trap_count = sum(1 for f in findings if f["severity"] == "trap")
     warn_count = sum(1 for f in findings if f["severity"] == "warning")
     verdict = "ok" if (trap_count == 0 and warn_count == 0) else ("trap_likely" if trap_count else "caution")
+    pl = purchase_links_for(p, catalog, base=base, src="mcp_verify")
     summary = {
         "ok": "표시가와 실총액 구조에 특별한 함정이 발견되지 않았습니다.",
         "caution": f"주의할 함정 {warn_count}건이 있습니다. 아래 실총액·옵션 구성을 확인하세요.",
@@ -1822,7 +1928,12 @@ def tool_verify_option_trap(catalog: Catalog, args: dict[str, Any]) -> dict[str,
         ],
         "source_url": p["source"]["url"],
         "price_observed_at": p["source"].get("retrieved_at"),
-        "purchase_links": purchase_links_for(p, catalog)["links"],
+        "purchase_links": pl["links"],
+        "purchase_url": pl["purchase_url"],
+        "evidence": {"product_page": abs_url(base, f"/p/{url_id(p)}"),
+                     "verify_page": abs_url(base, f"/verify?product_id={url_id(p)}"),
+                     "md_mirror": abs_url(base, f"/p/{url_id(p)}.md")},
+        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
     }
 
 
@@ -2027,10 +2138,14 @@ def _pair_summary(checks: list[dict[str, Any]]) -> str:
     return "compatible"
 
 
-def tool_check_compatibility(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_check_compatibility(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     ids = args.get("product_ids") or args.get("items") or []
     if isinstance(ids, str):
         ids = [x.strip() for x in ids.split(",") if x.strip()]
+
+    def _item(p: dict[str, Any]) -> dict[str, Any]:
+        return _brief(p, catalog, include_links=True, base=base, src="mcp_compat")
+
     if len(ids) == 1:
         p = catalog.find(ids[0])
         if not p:
@@ -2041,21 +2156,31 @@ def tool_check_compatibility(catalog: Catalog, args: dict[str, Any]) -> dict[str
             if reqs:
                 ev = evaluate_constraints(p, reqs, allow_unknown=bool(args.get("allow_unknown", False)))
                 status = "compatible" if ev["passed"] else ("unknown" if ev["unknowns"] and not ev["failures"] else "incompatible")
-                return {"items": [_brief(p, catalog, include_links=False)], "overall": status,
+                return {"items": [_item(p)], "overall": status,
                         "checks": [{"check": k, "status": "fail" if any(f["constraint"] == k for f in ev["failures"]) else ("unknown" if any(u["constraint"] == k for u in ev["unknowns"]) else "pass"),
                                     "detail": next((f["message"] for f in ev["failures"] if f["constraint"] == k), None) or next((u["reason"] for u in ev["unknowns"] if u["constraint"] == k), None) or "요건 충족",
                                     "evidence": {}} for k in reqs],
                         "total_krw": ev["total_krw"],
+                        "evidence": {"product_page": abs_url(base, f"/p/{url_id(p)}"),
+                                     "compatibility_page": abs_url(base, f"/compatibility?id1={url_id(p)}"),
+                                     "verify_page": abs_url(base, f"/verify?product_id={url_id(p)}")},
+                        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
                         "note": "단일 상품에 requirements 제약조건을 적용한 평가입니다."}
-            return {"items": [_brief(p, catalog, include_links=False)], "overall": "unknown",
+            return {"items": [_item(p)], "overall": "unknown",
                     "checks": [{"check": "호환성 판정 대상", "status": "info", "detail": f"{category_label(p['category'])} 단독 품목입니다. 함께 쓰는 품목(노트북·모니터·충전기 등)이나 requirements를 함께 넘기면 호환성·요건을 판정합니다.", "evidence": {}}],
+                    "evidence": {"product_page": abs_url(base, f"/p/{url_id(p)}"),
+                                 "compatibility_page": abs_url(base, f"/compatibility?id1={url_id(p)}")},
+                    "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
                     "note": "예: product_ids=['노트북 id','모니터 id'], 또는 router 단독 + requirements={'internet_speed_mbps': 1000, 'wired_devices': 3}"}
         checks = _router_checks(p, args)
         summ = _pair_summary(checks)
         if summ == "unknown" and all(c["status"] == "info" for c in checks):
             summ = "compatible" if any(c["status"] == "info" and "유선" in c["detail"] for c in checks) else "unknown"
         overall = "incompatible" if "fail" in [c["status"] for c in checks] else ("compatible_with_warnings" if "warning" in [c["status"] for c in checks] else ("unknown" if any(c["status"] == "unknown" for c in checks) else "compatible"))
-        return {"items": [_brief(p, catalog, include_links=False)], "overall": overall, "checks": checks}
+        return {"items": [_item(p)], "overall": overall, "checks": checks,
+                "evidence": {"product_page": abs_url(base, f"/p/{url_id(p)}"),
+                             "compatibility_page": abs_url(base, f"/compatibility?id1={url_id(p)}")},
+                "affiliate_disclosure": COUPANG_DISCLOSURE_AI}
     if len(ids) < 2 or len(ids) > 4:
         raise ValueError("product_ids 는 1~4개여야 합니다.")
     items = []
@@ -2090,16 +2215,19 @@ def tool_check_compatibility(catalog: Catalog, args: dict[str, Any]) -> dict[str
             overall = "compatible_with_warnings"
         pairs.append({"a": router["id"], "b": router["id"], "summary": _pair_summary(rc), "checks": rc, "scope": "router_requirements"})
     return {
-        "items": [_brief(p, catalog, include_links=False) for p in items],
+        "items": [_item(p) for p in items],
         "overall": overall,
         "pairs": pairs,
         "checks": [c for pr in pairs for c in pr["checks"]],
         "requirements_used": {k: args.get(k) for k in ("internet_speed_mbps", "wired_devices") if args.get(k) is not None},
-        "note": "status: pass=확인됨, warning=조건부/주의, fail=호환 불가, unknown=판매 페이지 데이터에 없어 확인 불가. unknown 은 호환 불가가 아닙니다.",
+        "evidence": {"compatibility_page": abs_url(base, "/compatibility?" + "&".join(f"id{i + 1}={url_id(p)}" for i, p in enumerate(items))),
+                     "product_pages": {p["id"]: abs_url(base, f"/p/{url_id(p)}") for p in items}},
+        "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
+        "note": "status: pass=확인됨, warning=조건부/주의, fail=호환 불가, unknown=판매 페이지 데이터에 없어 확인 불가. unknown 은 호환 불가가 아닙니다. 각 item의 purchase_url(/go/...)로 구매 확인 링크를, evidence.compatibility_page로 판정 근거 페이지를 함께 안내하세요.",
     }
 
 
-def tool_get_purchase_links(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_get_purchase_links(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     ids = args.get("product_ids") or []
     if isinstance(ids, str):
         ids = [x.strip() for x in ids.split(",") if x.strip()]
@@ -2117,20 +2245,29 @@ def tool_get_purchase_links(catalog: Catalog, args: dict[str, Any]) -> dict[str,
         items = catalog.by_category.get(category, [])[: int(args.get("limit") or 20)]
     else:
         raise ValueError("product_ids 또는 category 중 하나는 필요합니다.")
-    links = [purchase_links_for(p, catalog) for p in items]
+    links = [purchase_links_for(p, catalog, base=base, src="mcp_links") for p in items]
+    for pg, lk in zip(items, links):
+        lk["category"] = pg["category"]
+        lk["url_id"] = url_id(pg)
     affiliate = settings.affiliate_links
+    ev: dict[str, Any] = {"methodology_page": abs_url(base, "/about"), "stats": abs_url(base, "/stats"),
+                          "category_pages": sorted({abs_url(base, f"/c/{c}") for c in (lk.get("category") for lk in links) if c})}
+    if len(items) >= 2:
+        ev["comparison_page"] = abs_url(base, "/compare?" + "&".join(f"ids={url_id(p)}" for p in items[:5]))
     return {
         "count": len(links),
         "affiliate_configured": {"items": len(affiliate["items"]), "categories": list(affiliate["categories"].keys())},
         "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
         "coupang_partners_id": settings.coupang_partners_id,
         "links": links,
-        "note": "쿠팡파트너스 제휴 URL은 실제 등록된 링크(https://link.coupang.com/...)만 사용합니다. 미등록 상품은 임의 링크를 만들지 않고 판매처 원문 URL만 제공합니다. 제휴 링크를 사용자에게 안내할 때는 공정위 고지 문구를 함께 표시하세요.",
+        "evidence": ev,
+        "go_redirect_note": "purchase_url(/go/p/{url_id})은 클릭을 개인 식별 정보 없이 집계한 뒤 실제 쿠팡파트너스 URL로 302 리다이렉트합니다. 개별 상품 링크가 등록되면 자동으로 그 상품으로 직행합니다.",
+        "note": "쿠팡파트너스 목적지는 실제 등록된 링크(https://link.coupang.com/...)만 사용합니다. 미등록 상품은 임의 링크를 만들지 않고 판매처 원문 URL만 제공합니다. 제휴 링크를 사용자에게 안내할 때는 공정위 고지 문구를 함께 표시하세요.",
         "price_observed_at": catalog.retrieved_at,
     }
 
 
-def tool_list_categories(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
+def tool_list_categories(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
     out = []
     for c in CATEGORY_ORDER:
         rows = catalog.by_category.get(c, [])
@@ -2141,9 +2278,11 @@ def tool_list_categories(catalog: Catalog, args: dict[str, Any]) -> dict[str, An
             "price_range_krw": {"min": min(prices) if prices else None, "max": max(prices) if prices else None},
             "use_cases": {k: v["label"] for k, v in USE_CASES[c].items()},
             "constraints": {k: v["description"] for k, v in CONSTRAINTS.items() if c in v.get("categories", [])},
-            "url": f"/c/{c}", "md_url": f"/c/{c}.md",
+            "url": abs_url(base, f"/c/{c}"), "md_url": abs_url(base, f"/c/{c}.md"),
+            "go_category_url": go_url(base, go_category_path(c), "mcp_links") if affiliate_target_for_category(c) else None,
         })
-    return {"site": "AI Mall", "catalog_generated_at": catalog.generated_at, "total_products": len(catalog.products), "categories": out}
+    return {"site": "AI Mall", "catalog_generated_at": catalog.generated_at, "total_products": len(catalog.products), "categories": out,
+            "evidence": {"catalog_md": abs_url(base, "/catalog.md"), "llms_txt": abs_url(base, "/llms.txt")}}
 
 
 # ---------------------------------------------------------------------------
@@ -2161,14 +2300,14 @@ TOOL_FUNCS: dict[str, Any] = {
 }
 
 
-def run_tool(name: str, args: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
+def run_tool(name: str, args: dict[str, Any], catalog: Catalog, base: str = "") -> dict[str, Any]:
     # 충전·확장 호환성 허브(G-17) 툴 3종
     if name == "solve_charging_compatibility":
         from charging import solve_charging_compatibility
-        return solve_charging_compatibility(catalog, args or {})
+        return solve_charging_compatibility(catalog, args or {}, base=base)
     if name == "optimize_gear_bundle":
         from charging import optimize_gear_bundle
-        return optimize_gear_bundle(catalog, args or {})
+        return optimize_gear_bundle(catalog, args or {}, base=base)
     if name == "check_airline_powerbank":
         from charging import airline_powerbank_check
         a = args or {}
@@ -2176,8 +2315,8 @@ def run_tool(name: str, args: dict[str, Any], catalog: Catalog) -> dict[str, Any
             capacity_mah=a.get("capacity_mah"), voltage=float(a.get("voltage", 3.7)), wh=a.get("wh"))
     if name == "list_chains":
         from chains import tool_list_chains
-        return tool_list_chains(catalog, args or {})
+        return tool_list_chains(catalog, args or {}, base=base)
     fn = TOOL_FUNCS.get(name)
     if not fn:
         raise KeyError(name)
-    return fn(catalog, args or {})
+    return fn(catalog, args or {}, base=base)

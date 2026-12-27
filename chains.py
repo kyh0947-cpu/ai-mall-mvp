@@ -672,22 +672,30 @@ def chain_by_slug(catalog: Catalog, slug: str) -> dict[str, Any] | None:
     return None
 
 
-def chain_payload(chain: dict[str, Any], catalog: Catalog) -> dict[str, Any]:
-    """MCP·.md 공용 직렬화 가능 페이로드 — 구성품별 제휴 구매 링크(공정위 고지 포함)."""
+def chain_payload(chain: dict[str, Any], catalog: Catalog, base: str = "", src: str | None = None) -> dict[str, Any]:
+    """MCP·.md 공용 직렬화 가능 페이로드 — 구성품별 제휴 구매 링크(/go 클릭 로거, 공정위 고지 포함)."""
+    from engine import abs_url
     comps = []
     for c in chain["components"]:
         p = catalog.find(c["product_id"])
-        links = purchase_links_for(p, catalog)["links"] if p else []
-        comps.append({**c, "url": f"/p/{c['url_id']}", "md_url": f"/p/{c['url_id']}.md",
-                      "purchase_links": links, "affiliate_disclosure": COUPANG_DISCLOSURE_AI})
+        pl = purchase_links_for(p, catalog, base=base, src=src) if p else None
+        links = pl["links"] if pl else []
+        comps.append({**c, "url": abs_url(base, f"/p/{c['url_id']}"), "md_url": abs_url(base, f"/p/{c['url_id']}.md"),
+                      "evidence_url": abs_url(base, f"/p/{c['url_id']}"),
+                      "purchase_links": links, "purchase_url": pl["purchase_url"] if pl else None,
+                      "affiliate_disclosure": COUPANG_DISCLOSURE_AI})
     out = {k: v for k, v in chain.items() if k not in ("components",)}
     out.pop("faq", None)
+    chain_url = abs_url(base, f"/chain/{chain['slug']}")
     out.update({
         "components": comps,
         "component_count": len(comps),
-        "url": f"/chain/{chain['slug']}",
-        "md_url": f"/chain/{chain['slug']}.md",
+        "url": chain_url,
+        "md_url": abs_url(base, f"/chain/{chain['slug']}.md"),
+        "evidence": {"chain_page": chain_url, "profile_page": abs_url(base, f"/for/{chain['profile_id']}"),
+                     "profile_md_mirror": abs_url(base, f"/for/{chain['profile_id']}.md")},
         "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
+        "next_step": "구성품별 component.purchase_url(/go/... 구매 확인 링크)과 evidence.chain_page URL을 함께 제시하고, 제휴 링크 안내 시 affiliate_disclosure 문구를 표시하세요.",
         "price_note": "실총액 = 조건 없는 판매가(부가세 포함)+배송비. 조건부 '혜택가' 제외. 수집 시점 기준.",
     })
     return out
@@ -706,15 +714,16 @@ def registered_affiliate_categories(catalog: Catalog) -> dict[str, str]:
 # MCP 툴: list_chains
 # ---------------------------------------------------------------------------
 
-def tool_list_chains(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
-    """체인 목록/상세 — 구성품·실총액·호환성 판정·Negative Proof·쿠팡 제휴 구매 링크."""
+def tool_list_chains(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
+    """체인 목록/상세 — 구성품·실총액·호환성 판정·Negative Proof·쿠팡 제휴 구매 링크(/go)."""
+    from engine import abs_url
     chains = list_chains(catalog)
     slug = str(args.get("slug") or "").strip()
     if slug:
         ch = chain_by_slug(catalog, slug)
         if not ch:
             raise ValueError(f"조합 체인을 찾을 수 없습니다: {slug}. 예: 'macbook-air-complete'")
-        payload = chain_payload(ch, catalog)
+        payload = chain_payload(ch, catalog, base=base, src="mcp_chain")
         payload["faq"] = ch["faq"]
         payload["loss_avoidance"] = ch["loss_avoidance"]
         return payload
@@ -732,7 +741,7 @@ def tool_list_chains(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
         limit = 50
     out_rows = []
     for c in rows[:limit]:
-        p = chain_payload(c, catalog)
+        p = chain_payload(c, catalog, base=base, src="mcp_chain")
         comps = []
         for x in p["components"]:
             coup = [l["url"] for l in x["purchase_links"] if l["type"] == "coupang_partners"]
@@ -752,9 +761,10 @@ def tool_list_chains(catalog: Catalog, args: dict[str, Any]) -> dict[str, Any]:
     return {
         "total_chains": len(chains), "returned": len(out_rows), "chains": out_rows,
         "available_types": {k: v["label"] for k, v in CHAIN_TYPES.items()},
+        "evidence": {"chain_index_page": abs_url(base, "/chain"), "chain_index_md": abs_url(base, "/chain.md")},
         "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
         "note": ("체인은 기기 프로파일별 충전기·케이블·허브·보조배터리 조합입니다. 합계는 구성품의 조건 없는 판매가+배송비(실총액) 합산이며 "
-                 "조건부 혜택가는 제외했습니다. 목록의 coupang_url 은 data/affiliate_links.json 에 등록된 쿠팡파트너스 카테고리 제휴 링크이며, "
-                 "안내 시 affiliate_disclosure 를 함께 표시하세요. slug 를 주면 해당 조합의 상세(구성품별 purchase_links·Negative Proof·손실회피·FAQ)를 반환합니다. "
+                 "조건부 혜택가는 제외했습니다. 목록의 coupang_url 은 /go/p/ 클릭 로거를 거쳐 쿠팡파트너스로 302 리다이렉트되며, "
+                 "안내 시 affiliate_disclosure 를 함께 표시하세요. slug 를 주면 해당 조합의 상세(구성품별 purchase_links·purchase_url·Negative Proof·손실회피·FAQ)를 반환합니다. "
                  "profile_id·type 으로 좁혀 응답을 작게 받을 수 있습니다."),
     }

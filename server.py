@@ -19,11 +19,11 @@ from typing import Any
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config import COUPANG_DISCLOSURE_HTML, INDEXNOW_CONFIG_PATH, PRODUCTS_PATH, settings
-from engine import _brief, purchase_links_for, tool_verify_option_trap
+from engine import (_brief, affiliate_target_for_category, affiliate_target_for_product, purchase_links_for, tool_verify_option_trap)
 from guides import GUIDE_BY_SLUG, GUIDES
 from mcp_tools import (
     DEFAULT_PROTOCOL,
@@ -77,7 +77,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.4.0"
 APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -337,6 +337,80 @@ def stats_page(request: Request):
 
 
 # ---------------------------------------------------------------------------
+# /go 클릭 로거 & 리다이렉트 (Day 2 전환) — 상품·카테고리 제휴 링크를 기록 후 실제 쿠팡파트너스 URL 로 302
+# ---------------------------------------------------------------------------
+
+def _go_redirect(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=302, headers={
+        "Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer",
+    })
+
+
+def _record_go_click(request: Request, *, target: str, target_type: str, scope: str | None, category: str | None,
+                     has_product_link: bool = False) -> None:
+    ref_path = ""
+    ref = request.headers.get("referer") or ""
+    if ref:
+        try:
+            ref_path = urlparse(ref).path or ""
+        except ValueError:
+            ref_path = ""
+    try:
+        stats.record_affiliate_click(
+            target=target, target_type=target_type, scope=scope, category=category,
+            src=request.query_params.get("src"), user_agent=request.headers.get("user-agent", ""),
+            referer_path=ref_path, has_product_link=has_product_link,
+        )
+    except Exception:  # 통계 실패가 리다이렉트를 막지 않는다
+        pass
+
+
+def _go_product(key: str, request: Request) -> Response:
+    catalog = get_catalog()
+    p = catalog.find(key)
+    if not p:
+        return JSONResponse({"error": "not_found", "message": f"상품을 찾을 수 없습니다: {key}",
+                             "hint": "상품 구매 링크는 /go/p/{url_id} (예: /go/p/laptop-1327342), 카테고리는 /go/c/{category}"},
+                            status_code=404, headers={"Cache-Control": "no-store"})
+    target = affiliate_target_for_product(p)
+    if not target["url"]:
+        # 등록된 제휴 링크가 없으면 임의 URL을 만들지 않고 상품 페이지로 보낸다.
+        return _go_redirect(f"{base_url(request)}/p/{url_id(p)}")
+    _record_go_click(request, target=f"p:{url_id(p)}", target_type="product", scope=target["scope"],
+                     category=target.get("category_key") or p["category"], has_product_link=target["scope"] == "product")
+    return _go_redirect(target["url"])
+
+
+def _go_category(category: str, request: Request) -> Response:
+    target = affiliate_target_for_category(category)
+    if not target:
+        return JSONResponse({"error": "not_found", "message": f"등록된 카테고리 제휴 링크가 없습니다: {category}",
+                             "registered": list(settings.affiliate_links["categories"].keys())},
+                            status_code=404, headers={"Cache-Control": "no-store"})
+    _record_go_click(request, target=f"c:{category}", target_type="category", scope="category",
+                     category=category, has_product_link=False)
+    return _go_redirect(target)
+
+
+@app.get("/go/p/{key}")
+def go_product_route(key: str, request: Request):
+    return _go_product(key, request)
+
+
+@app.get("/go/c/{category}")
+def go_category_route(category: str, request: Request):
+    return _go_category(category, request)
+
+
+@app.get("/go/{key}")
+def go_any_route(key: str, request: Request):
+    """짧은 형식 — 등록된 카테고리 링크면 /go/c/, 아니면 상품(/go/p/)으로 해석한다."""
+    if affiliate_target_for_category(key):
+        return _go_category(key, request)
+    return _go_product(key, request)
+
+
+# ---------------------------------------------------------------------------
 # AI 에이전트용 표면
 # ---------------------------------------------------------------------------
 
@@ -382,6 +456,10 @@ def home_md(request: Request):
         "- solve_charging_compatibility: 기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh)",
         "- optimize_gear_bundle: 예산 내 충전 번들 3안 + 실측 USB-C 케이블·허브·보조배터리 연결",
         "- compare_products, search_products, get_purchase_links, list_categories, check_airline_powerbank, list_chains",
+        "",
+        "## 구매 확인 링크(/go 클릭 로거)",
+        f"- 상품: {b}/go/p/{{url_id}} · 카테고리: {b}/go/c/{{category}} — 클릭을 개인 식별 정보 없이 집계한 뒤 실제 쿠팡파트너스 URL로 302 리다이렉트합니다. 개별 상품 제휴 링크가 등록되면 자동 직행합니다.",
+        "- MCP 툴 응답의 purchase_url·purchase_links 와 evidence 페이지 URL을 함께 안내하세요.",
         "",
         f"## 기기별 최적 충전 조합 (/for, {len(list_device_profiles())}종)",
     ]
@@ -574,6 +652,10 @@ def health():
         "adsense_enabled": ads_ctx()["enabled"], "coupang_partners_id": settings.coupang_partners_id,
         "coupang_banner_html_configured": bool(settings.coupang_banner_html),
         "affiliate_links_registered": {"items": len(settings.affiliate_links["items"]), "categories": len(settings.affiliate_links["categories"])},
+        "go_redirect": {"product": "/go/p/{url_id}", "category": "/go/c/{category}",
+                        "note": "302 → 등록된 쿠팡파트너스 URL. 개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크. 클릭은 /data/stats.json 의 affiliate_clicks로 집계"},
+        "affiliate_clicks": stats.data.get("affiliate_clicks", 0),
+        "sticky_cta_pages": ["/p/{url_id}", "/compare", "/vs/{slug}", "/for/{profile_id}", "/chain/{slug}"],
         "indexnow_key_file": f"/{inow['key']}.txt" if inow.get("key") else None,
         "indexnow_host": inow.get("host") or None,
         "sitemap_urls": len(sitemap_urls(catalog)),

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, product_card, spec_table %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card, spec_table, aff_badge, sticky_cta %}
 {% block og_type %}product{% endblock %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/c/{{ p.category }}">{{ cat.name_ko }}</a> › {{ p.name_ko }}</div>
+{{ aff_badge(ads) }}
 
 <div class="section-head">
   <div>
@@ -145,4 +146,6 @@
   {% for it in related %}{{ product_card(it, base) }}{% endfor %}
 </div>
 {% endif %}
+
+{{ sticky_cta(sticky_ctx, ads) }}
 {% endblock %}

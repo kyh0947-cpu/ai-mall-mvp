@@ -390,17 +390,24 @@ class EngineTests(unittest.TestCase):
 
     def test_default_registered_coupang_links(self):
         # M-31 등록 링크(충전기·보조배터리·케이블·허브) + M-33 나머지 카테고리 9종 — 데이터 파일이 기본으로 사용된다
+        # 응답의 구매 링크는 /go/p/{url_id} 클릭 로거이고, 목적지 해석은 실제 쿠팡파트너스 URL이다.
         ch = engine.tool_get_purchase_links(self.cat, {"product_ids": ["charger-1345295"]})["links"][0]
         cp = [l for l in ch["links"] if l["type"] == "coupang_partners"][0]
-        self.assertEqual(cp["url"], "https://link.coupang.com/a/jLYyWfQqdg")
+        self.assertEqual(cp["url"], "/go/p/charger-1345295?src=mcp_links")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("charger-1345295"))["url"],
+                         "https://link.coupang.com/a/jLYyWfQqdg")
         pb = engine.tool_get_purchase_links(self.cat, {"product_ids": ["charger-1346438"]})["links"][0]
         cp2 = [l for l in pb["links"] if l["type"] == "coupang_partners"][0]
-        self.assertEqual(cp2["url"], "https://link.coupang.com/a/jLYzEEae4a")  # 보조배터리 전용 링크
+        self.assertEqual(cp2["scope"], "category")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("charger-1346438"))["url"],
+                         "https://link.coupang.com/a/jLYzEEae4a")  # 보조배터리 전용 링크
         # M-33: 노트북 등 나머지 카테고리도 카테고리 제휴 링크가 연결된다(scope=category)
         lap = engine.tool_get_purchase_links(self.cat, {"product_ids": ["laptop-1327342"]})["links"][0]
         lcp = [l for l in lap["links"] if l["type"] == "coupang_partners"][0]
-        self.assertEqual(lcp["url"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertEqual(lcp["url"], "/go/p/laptop-1327342?src=mcp_links")
         self.assertEqual(lcp["scope"], "category")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("laptop-1327342"))["url"],
+                         "https://link.coupang.com/a/jL2WycoQ8G")
         aff = settings.affiliate_links
         self.assertEqual(len(aff["categories"]), 13)
         for key in ("laptop", "monitor", "mini-pc", "router", "keyboard", "mouse", "vacuum", "headset", "tablet",
@@ -409,7 +416,24 @@ class EngineTests(unittest.TestCase):
         # 새 케이블·허브 카탈로그 상품도 카테고리 링크를 받는다
         cab = engine.tool_get_purchase_links(self.cat, {"product_ids": ["cable-1184476"]})["links"][0]
         self.assertEqual([l for l in cab["links"] if l["type"] == "coupang_partners"][0]["url"],
+                         "/go/p/cable-1184476?src=mcp_links")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("cable-1184476"))["url"],
                          "https://link.coupang.com/a/jLYAoVvrc4")
+
+    def test_go_product_prefers_item_link_when_registered(self):
+        # 개별 상품(items) 제휴 링크가 등록되면 /go/p/{url_id} 가 자동으로 개별 상품 링크로 직행한다
+        env = {"COUPANG_AFFILIATE_LINKS": json.dumps({
+            "items": {"aimall:laptop:1327342": "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123"},
+            "categories": {"laptop": "https://link.coupang.com/a/jL2WycoQ8G"},
+        }, ensure_ascii=False)}
+        with mock.patch.dict(os.environ, env, clear=False):
+            t = engine.affiliate_target_for_product(self.cat.find("laptop-1327342"))
+            self.assertEqual(t["scope"], "product")
+            self.assertEqual(t["url"], "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123")
+            # 다른 노트북은 카테고리 링크로 폴백
+            t2 = engine.affiliate_target_for_product(self.cat.find("laptop-1362198"))
+            self.assertEqual(t2["scope"], "category")
+            self.assertEqual(t2["url"], "https://link.coupang.com/a/jL2WycoQ8G")
 
     def test_get_purchase_links_no_fake_urls(self):
         with mock.patch.dict(os.environ, {"COUPANG_AFFILIATE_LINKS": json.dumps({"items": {}, "categories": {}})}, clear=False):
@@ -431,7 +455,8 @@ class EngineTests(unittest.TestCase):
             item_links = res["links"][0]["links"]
             cp = [l for l in item_links if l["type"] == "coupang_partners"][0]
             self.assertEqual(cp["scope"], "product")
-            self.assertTrue(cp["url"].startswith("https://link.coupang.com/"))
+            self.assertTrue(cp["url"].startswith("/go/p/laptop-1327342"))
+            self.assertEqual(engine.affiliate_target_for_product(self.cat.find("laptop-1327342"))["url"].startswith("https://link.coupang.com/"), True)
             self.assertIn("공정위" if False else "쿠팡 파트너스", cp["disclosure"])
             # 카테고리 링크만 있는 다른 노트북은 category scope
             cp2 = [l for l in res["links"][1]["links"] if l["type"] == "coupang_partners"][0]
@@ -493,10 +518,10 @@ class ChargingTests(unittest.TestCase):
         self.assertEqual(st["출력 충족"], "pass")
         self.assertEqual(st["케이블"], "pass")  # 일체형 케이블 포함
         self.assertEqual(st["최대 충전 속도"], "info")  # 67W < 맥북 에어 표기 최대 70W
-        # 관련 제휴 링크(케이블·허브) 첨부 + 공정위 고지
+        # 관련 제휴 링크(케이블·허브) 첨부 + 공정위 고지 — /go/c/ 카테고리 클릭 로거 경유
         urls = {l["category"]: l["url"] for l in r["related_links"]}
-        self.assertEqual(urls["cable"], "https://link.coupang.com/a/jLYAoVvrc4")
-        self.assertEqual(urls["hub"], "https://link.coupang.com/a/jLYA0IKL3A")
+        self.assertTrue(urls["cable"].startswith("/go/c/cable"))
+        self.assertTrue(urls["hub"].startswith("/go/c/hub"))
         self.assertIn("쿠팡 파트너스", r["related_links"][0]["disclosure"])
 
     def test_solve_charging_macbook_pro_100w_and_cable_bottleneck(self):
@@ -599,8 +624,8 @@ class ChargingTests(unittest.TestCase):
         # related_links 에도 실측 상품 항목이 함께 들어가고, 카테고리 제휴 링크는 유지된다
         self.assertTrue(any(l["type"] == "catalog_product" for l in r["related_links"]))
         cats = {l["category"]: l["url"] for l in r["related_links"] if l["type"] == "coupang_partners"}
-        self.assertEqual(cats["cable"], "https://link.coupang.com/a/jLYAoVvrc4")
-        self.assertEqual(cats["hub"], "https://link.coupang.com/a/jLYA0IKL3A")
+        self.assertTrue(cats["cable"].startswith("/go/c/cable"))
+        self.assertTrue(cats["hub"].startswith("/go/c/hub"))
         # 140W 충전기는 240W 케이블만 연결된다
         r2 = self.solve(self.cat, {"devices": ["gaming-laptop"], "charger_id": "charger-1224233"})
         c2 = [x for x in r2["related_products"] if x["category"] == "cable_product"]
@@ -972,12 +997,12 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(r3.status_code, 200)
         self.assertIn("판정 결과", r3.text)
         self.assertIn("충전에 충분", r3.text)
-        self.assertIn("jLYAoVvrc4", r3.text)  # 케이블 제휴 링크
+        self.assertIn("/go/c/cable", r3.text)  # 케이블 카테고리 제휴 링크(/go 클릭 로거)
         r4 = self._get("/tools/charging?mode=bundle&device=macbook-air&device=iphone-usbc&device=galaxy-s&budget_krw=60000&want_powerbank=0")
         self.assertEqual(r4.status_code, 200)
         self.assertIn("번들 제안", r4.text)
         self.assertIn("최저가 충족안", r4.text)
-        self.assertIn("jLYyWfQqdg", r4.text)  # 충전기 제휴 링크
+        self.assertIn("/go/p/charger-", r4.text)  # 충전기 제휴 링크(/go 클릭 로거)
         # 잘못된 입력은 오류 안내
         r5 = self._get("/tools/charging?mode=check&charger_id=charger-1345295")
         self.assertEqual(r5.status_code, 200)
@@ -1009,7 +1034,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.3.0")
+        self.assertEqual(h["version"], "0.4.0")
         self.assertEqual(h["chains"], len(chains.list_chains(CATALOG)))
 
     def test_data_endpoints(self):
@@ -1224,25 +1249,37 @@ class ChainTests(unittest.TestCase):
             self.assertEqual(md.status_code, 200, slug)
             self.assertIn("text/markdown", md.headers["content-type"])
             for needle in ("Negative Proof", "호환성 판정", "손실회피", "자주 묻는 질문", "쿠팡 파트너스 활동의 일환으로",
-                           "https://link.coupang.com/", f"{c['total_krw']:,}원"):
+                           "/go/p/", f"{c['total_krw']:,}원"):
                 self.assertIn(needle, md.text, f"{slug}: {needle}")
             for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
                 self.assertNotIn(bad, md.text, f"{slug}: {bad}")
 
     def test_chain_affiliate_links_all_registered_categories(self):
-        # 완전체 체인 .md 에 충전기·케이블·허브·보조배터리 대표 카테고리 제휴 링크가 실린다
+        # 완전체 체인 .md 에 구성품별 /go/p/ 클릭 로거 링크가 실린다
         md = self.client.get("/chain/macbook-air-complete.md").text
-        for url in ("jLYyWfQqdg", "jLYAoVvrc4", "jLYA0IKL3A", "jLYzEEae4a"):
-            self.assertIn(url, md)
-        # 노트북·태블릿 기기 후보 섹션에는 해당 카테고리 제휴 링크(M-33)가 붙는다
+        complete = next(c for c in self.chains if c["slug"] == "macbook-air-complete")
+        for comp in complete["components"]:
+            self.assertIn(f"/go/p/{comp['url_id']}", md)
+        self.assertIn("src=md_chain", md)
+        # 노트북·태블릿 기기 후보 섹션에는 해당 카테고리 /go/c/ 링크(M-33)가 붙는다
         html = self.client.get("/chain/macbook-air-complete").text
-        self.assertIn("jL2WycoQ8G", html)  # laptop
-        self.assertIn("jL201Qgf6q", self.client.get("/chain/galaxy-tab-complete").text)  # tablet
+        self.assertIn("/go/c/laptop", html)
+        self.assertIn("/go/c/tablet", self.client.get("/chain/galaxy-tab-complete").text)
+        # /go 리다이렉트는 실제 쿠팡파트너스 실링크(302 Location)로 간다
+        r = self.client.get("/go/c/laptop", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertEqual(self.client.get("/go/c/tablet", follow_redirects=False).headers["location"],
+                         "https://link.coupang.com/a/jL201Qgf6q")
         # 등록된 13개 카테고리 링크는 모두 link.coupang.com 실링크다
         reg = settings.affiliate_links["categories"]
         self.assertEqual(len(reg), 13)
         for slug, url in reg.items():
             self.assertTrue(url.startswith("https://link.coupang.com/"), slug)
+            gr = self.client.get(f"/go/c/{slug}", follow_redirects=False)
+            self.assertEqual(gr.status_code, 302, slug)
+            self.assertEqual(gr.headers["location"], url, slug)
+            self.assertIn("noindex", gr.headers.get("x-robots-tag", ""), slug)
 
     def test_chain_404(self):
         self.assertEqual(self.client.get("/chain/nope").status_code, 404)
@@ -1261,7 +1298,7 @@ class ChainTests(unittest.TestCase):
             self.assertTrue(row["components"])
             self.assertTrue(row["negative_proof_titles"])
             for comp in row["components"]:
-                self.assertTrue(comp["coupang_url"].startswith("https://link.coupang.com/"), comp["product_id"])
+                self.assertTrue(comp["coupang_url"].startswith("http://testserver/go/p/"), comp["product_id"])
         text = json.dumps(j, ensure_ascii=False)
         for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
             self.assertNotIn(bad, text)
@@ -1273,9 +1310,12 @@ class ChainTests(unittest.TestCase):
         self.assertTrue(detail["loss_avoidance"])
         self.assertIn("쿠팡 파트너스 활동의 일환으로", detail["affiliate_disclosure"])
         for comp in detail["components"]:
-            self.assertTrue(any(l["type"] == "coupang_partners" and l["url"].startswith("https://link.coupang.com/")
+            self.assertTrue(any(l["type"] == "coupang_partners" and l["url"].startswith("http://testserver/go/p/")
                                 for l in comp["purchase_links"]), comp["product_id"])
+            self.assertTrue(comp["purchase_url"].startswith("http://testserver/go/p/"))
             self.assertTrue(comp["purchase_links"][0]["disclosure"] or comp["purchase_links"])
+        self.assertIn("/chain/macbook-air-complete", detail["evidence"]["chain_page"])
+        self.assertIn("/for/macbook-air", detail["evidence"]["profile_page"])
         # 필터
         f1 = mcp_call(self.client, "list_chains", {"profile_id": "galaxy-tab", "type": "essential"})["result"]["structuredContent"]
         self.assertEqual(f1["returned"], 1)
@@ -1294,6 +1334,225 @@ class ChainTests(unittest.TestCase):
         self.assertIn("/chain/macbook-air-complete", self.client.get("/index.md").text)
         self.assertIn("/chain/macbook-air-complete", self.client.get("/chain.md").text)
         self.assertIn("/chain", self.client.get("/").text)
+
+
+class Day23ConversionTests(unittest.TestCase):
+    """Day 2·3 전환: /go 클릭 로거 리다이렉트, Sticky CTA·대가성 배지, MCP 응답 최적화·매니페스트 보강."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.log_path = Path(cls.tmp.name) / "requests.jsonl"
+        server.stats = Stats(cls.log_path)
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_go_product_and_category_redirect_and_click_logging(self):
+        before = self.client.get("/data/stats.json").json()
+        self.assertIn("affiliate_clicks", before)
+        r = self.client.get("/go/p/laptop-1327342?src=test_src", headers={"user-agent": "Mozilla/5.0 Chrome/120"}, follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertIn("no-store", r.headers.get("cache-control", ""))
+        self.assertIn("noindex", r.headers.get("x-robots-tag", ""))
+        # 보조배터리는 powerbank 전용 링크로
+        r2 = self.client.get("/go/p/charger-1346438", follow_redirects=False)
+        self.assertEqual(r2.status_code, 302)
+        self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jLYzEEae4a")
+        # 카테고리
+        r3 = self.client.get("/go/c/charger", follow_redirects=False)
+        self.assertEqual(r3.status_code, 302)
+        self.assertEqual(r3.headers["location"], "https://link.coupang.com/a/jLYyWfQqdg")
+        # 짧은 형식(/go/{category})도 카테고리로 해석
+        r4 = self.client.get("/go/cable", follow_redirects=False)
+        self.assertEqual(r4.status_code, 302)
+        self.assertEqual(r4.headers["location"], "https://link.coupang.com/a/jLYAoVvrc4")
+        after = self.client.get("/data/stats.json").json()
+        self.assertGreaterEqual(after["affiliate_clicks"], before["affiliate_clicks"] + 4)
+        self.assertGreaterEqual(after["affiliate_clicks_by_target"].get("p:laptop-1327342", 0), 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_category"].get("laptop", 0), 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_category"].get("powerbank", 0), 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_scope"].get("category", 0), 4)
+        self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("test_src", 0), 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("direct", 0), 1)
+        self.assertIn("Chrome", after["affiliate_clicks_by_agent"])
+        self.assertTrue(after["affiliate_clicks_by_day"])
+        # 기록 파일: affiliate_click 이벤트, IP·UA 원문 없음
+        raw = self.log_path.read_text(encoding="utf-8")
+        self.assertIn('"type": "affiliate_click"', raw)
+        self.assertNotIn("Mozilla/", raw)
+        # /stats 페이지에도 집계 표시
+        stats_html = self.client.get("/stats").text
+        self.assertIn("제휴 구매 링크 클릭", stats_html)
+        self.assertIn("누적 제휴 클릭", stats_html)
+        # 404 / 리다이렉트 안전장치
+        nf = self.client.get("/go/p/nope", follow_redirects=False)
+        self.assertEqual(nf.status_code, 404)
+        self.assertEqual(nf.json()["error"], "not_found")
+        nf2 = self.client.get("/go/c/nope", follow_redirects=False)
+        self.assertEqual(nf2.status_code, 404)
+        h = self.client.get("/health").json()
+        self.assertIn("go_redirect", h)
+        self.assertIn("affiliate_clicks", h)
+        self.assertGreaterEqual(h["affiliate_clicks"], 4)
+
+    def test_go_product_uses_item_link_when_registered(self):
+        env = {"COUPANG_AFFILIATE_LINKS": json.dumps({
+            "items": {"aimall:laptop:1327342": "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123"},
+            "categories": {"laptop": "https://link.coupang.com/a/jL2WycoQ8G"},
+        }, ensure_ascii=False)}
+        with mock.patch.dict(os.environ, env, clear=False):
+            before = self.client.get("/data/stats.json").json()["affiliate_clicks"]
+            r = self.client.get("/go/p/laptop-1327342?src=item_test", follow_redirects=False)
+            self.assertEqual(r.status_code, 302)
+            self.assertEqual(r.headers["location"], "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123")
+            # 링크가 없는 노트북은 카테고리 링크로 폴백
+            r2 = self.client.get("/go/p/laptop-1362198", follow_redirects=False)
+            self.assertEqual(r2.status_code, 302)
+            self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+            after = self.client.get("/data/stats.json").json()
+            self.assertEqual(after["affiliate_clicks"], before + 2)
+            self.assertEqual(after["affiliate_clicks_by_scope"].get("product"), 1)
+        # 등록 링크가 하나도 없으면 임의 URL을 만들지 않고 상품 페이지로 보낸다
+        with mock.patch.dict(os.environ, {"COUPANG_AFFILIATE_LINKS": json.dumps({"items": {}, "categories": {}})}, clear=False):
+            r3 = self.client.get("/go/p/laptop-1327342", follow_redirects=False)
+            self.assertEqual(r3.status_code, 302)
+            self.assertEqual(r3.headers["location"], "http://testserver/p/laptop-1327342")
+
+    def test_sticky_cta_and_disclosure_badge_on_conversion_pages(self):
+        disclosure = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+        # 상품 상세
+        r = self.client.get("/p/laptop-1327342")
+        self.assertEqual(r.status_code, 200)
+        for needle in ('class="aff-badge"', 'class="sticky-cta"', disclosure, "/go/p/laptop-1327342",
+                       'rel="nofollow sponsored noopener"', "최저가 확인"):
+            self.assertIn(needle, r.text, "product")
+        # 비교 (결과 있을 때만 Sticky)
+        ids = "ids=laptop-1327342&ids=laptop-1346483"
+        rc = self.client.get(f"/compare?{ids}")
+        self.assertEqual(rc.status_code, 200)
+        for needle in ('class="aff-badge"', 'class="sticky-cta"', disclosure, "/go/p/laptop-1327342", "/go/p/laptop-1346483"):
+            self.assertIn(needle, rc.text, "compare")
+        rc0 = self.client.get("/compare")
+        self.assertIn('class="aff-badge"', rc0.text)
+        self.assertNotIn('class="sticky-cta"', rc0.text)
+        # 1:1 비교
+        rv = self.client.get("/vs/laptop-1327342-laptop-1346483")
+        self.assertEqual(rv.status_code, 200)
+        for needle in ('class="aff-badge"', 'class="sticky-cta"', disclosure, "/go/p/laptop-1327342", "/go/p/laptop-1346483"):
+            self.assertIn(needle, rv.text, "vs")
+        # 기기별 조합
+        rf = self.client.get("/for/macbook-air")
+        self.assertEqual(rf.status_code, 200)
+        for needle in ('class="aff-badge"', 'class="sticky-cta"', disclosure, "/go/p/charger-", "/go/c/charger"):
+            self.assertIn(needle, rf.text, "for")
+        # 조합 체인 — 기존 decision-bar + 대가성 배지
+        rch = self.client.get("/chain/macbook-air-complete")
+        self.assertEqual(rch.status_code, 200)
+        for needle in ('class="aff-badge"', "decision-bar", disclosure, "/go/p/charger-"):
+            self.assertIn(needle, rch.text, "chain")
+        # 링크가 실제 /go 리다이렉트로 연결된다
+        g = self.client.get("/go/p/laptop-1327342?src=product", follow_redirects=False)
+        self.assertEqual(g.status_code, 302)
+
+    def test_mcp_responses_have_go_links_and_evidence_urls(self):
+        base = "http://testserver"
+        # get_purchase_links
+        sc = mcp_call(self.client, "get_purchase_links", {"product_ids": ["laptop-1327342"]})["result"]["structuredContent"]
+        cp = [l for l in sc["links"][0]["links"] if l["type"] == "coupang_partners"][0]
+        self.assertEqual(cp["url"], f"{base}/go/p/laptop-1327342?src=mcp_links")
+        self.assertEqual(sc["links"][0]["purchase_url"], cp["url"])
+        self.assertEqual(sc["links"][0]["evidence_url"], f"{base}/p/laptop-1327342")
+        self.assertIn("go_redirect_note", sc)
+        self.assertEqual(sc["evidence"]["methodology_page"], f"{base}/about")
+        # 돌려준 /go 링크를 그대로 호출하면 302 + 클릭 집계
+        before = self.client.get("/data/stats.json").json()["affiliate_clicks"]
+        g = self.client.get(cp["url"].replace(base, ""), follow_redirects=False)
+        self.assertEqual(g.status_code, 302)
+        self.assertEqual(g.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        after = self.client.get("/data/stats.json").json()
+        self.assertEqual(after["affiliate_clicks"], before + 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("mcp_links", 0), 1)
+        # compare_products
+        sc = mcp_call(self.client, "compare_products", {"product_ids": ["laptop-1327342", "laptop-1388256"], "use_case": "office_study"})["result"]["structuredContent"]
+        self.assertTrue(sc["comparison_page_url"].startswith(f"{base}/compare?ids=laptop-1327342&ids=laptop-1388256") )
+        self.assertEqual(sc["evidence"]["comparison_page"], sc["comparison_page_url"])
+        for p in sc["products"]:
+            self.assertTrue(p["purchase_url"].startswith(f"{base}/go/p/"))
+            self.assertTrue(p["evidence_url"].startswith(f"{base}/p/"))
+        self.assertIn("쿠팡 파트너스", sc["affiliate_disclosure"])
+        self.assertIn("next_step", sc)
+        # recommend_by_constraints
+        sc = mcp_call(self.client, "recommend_by_constraints", {"category": "laptop", "budget_krw": 1200000})["result"]["structuredContent"]
+        self.assertTrue(sc["recommendations"])
+        self.assertTrue(sc["recommendations"][0]["purchase_url"].startswith(f"{base}/go/p/"))
+        self.assertTrue(sc["evidence"]["recommend_page"].startswith(f"{base}/recommend?category=laptop"))
+        self.assertIn("comparison_page", sc["evidence"])
+        # solve_charging_compatibility
+        sc = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})["result"]["structuredContent"]
+        self.assertEqual(sc["charger"]["purchase_url"], f"{base}/go/p/charger-1345295?src=mcp_charging")
+        self.assertEqual(sc["evidence"]["for_profile_page"], f"{base}/for/macbook-air")
+        self.assertIn("/tools/charging?mode=check", sc["evidence"]["charging_calculator"])
+        rel = {l["category"]: l["url"] for l in sc["related_links"] if l["type"] == "coupang_partners"}
+        self.assertTrue(rel["cable"].startswith(f"{base}/go/c/cable"))
+        self.assertTrue(rel["hub"].startswith(f"{base}/go/c/hub"))
+        # optimize_gear_bundle
+        sc = mcp_call(self.client, "optimize_gear_bundle", {"devices": ["macbook-air", "iphone-usbc"], "budget_krw": 60000, "want_powerbank": False})["result"]["structuredContent"]
+        self.assertTrue(sc["plans"])
+        self.assertTrue(sc["plans"][0]["purchase_url"].startswith(f"{base}/go/p/"))
+        self.assertIn("/tools/charging?mode=bundle", sc["evidence"]["charging_calculator"])
+        self.assertEqual(sc["evidence"]["for_profile_pages"][0], f"{base}/for/macbook-air")
+        self.assertEqual(sc["evidence"]["for_profile_pages"][1], f"{base}/for/iphone-usbc")
+        # verify_option_trap / check_compatibility
+        sc = mcp_call(self.client, "verify_option_trap", {"product_id": "laptop-1327342"})["result"]["structuredContent"]
+        self.assertTrue(sc["purchase_url"].startswith(f"{base}/go/p/laptop-1327342"))
+        self.assertIn("/verify?product_id=laptop-1327342", sc["evidence"]["verify_page"])
+        sc = mcp_call(self.client, "check_compatibility", {"product_ids": ["laptop-1288125", "monitor-1387529"]})["result"]["structuredContent"]
+        self.assertTrue(sc["items"][0]["purchase_url"].startswith(f"{base}/go/p/"))
+        self.assertIn("/compatibility?id1=laptop-1288125&id2=monitor-1387529", sc["evidence"]["compatibility_page"])
+
+    def test_manifest_keywords_capabilities_and_llms_go_links(self):
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertEqual(mf["server"]["version"], "0.4.0")
+        self.assertIsInstance(mf["keywords"], list)
+        self.assertGreaterEqual(len(mf["keywords"]), 20)
+        self.assertIn("가격 비교", mf["keywords"])
+        self.assertIn("호환성", mf["keywords"])
+        caps = mf["capabilities"]
+        for k in ("recommendation", "option_trap_verification", "compatibility", "charging_compatibility",
+                  "bundle_optimization", "comparison", "chains", "purchase_links", "evidence_urls"):
+            self.assertIn(k, caps)
+        self.assertEqual(caps["purchase_links"]["redirect_endpoint"], "http://testserver/go/p/{url_id}")
+        self.assertIn("쿠팡 파트너스", mf["affiliate"]["disclosure"])
+        self.assertEqual(mf["affiliate"]["purchase_link_scheme"], "http://testserver/go/p/{url_id}")
+        self.assertEqual(mf["stats"], "http://testserver/stats")
+        # llms.txt / index.md 도 /go 와 근거 URL을 안내한다
+        llms = self.client.get("/llms.txt").text
+        self.assertIn("/go/p/{url_id}", llms)
+        self.assertIn("evidence", llms)
+        self.assertIn("/go/p/{url_id}", self.client.get("/index.md").text)
+        # 툴 설명에 /go·evidence 안내가 들어간다
+        desc = {t["name"]: t["description"] for t in TOOLS}
+        self.assertIn("/go/p/{url_id}", desc["get_purchase_links"])
+        self.assertIn("evidence", desc["get_purchase_links"])
+
+    def test_registry_server_json_manifest(self):
+        # 공식 MCP Registry 발행용 server.json — description 은 100자 이하, 버전은 앱 버전과 동기화
+        path = ROOT / "registry_manifest" / "server.json"
+        sj = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
+        self.assertEqual(sj["version"], "0.4.0")
+        self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
+        self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
+        self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
+        self.assertLessEqual(len(sj["description"]), 100, len(sj["description"]))
+        self.assertIn("Korea electronics", sj["description"])
+        self.assertIn("호환성", sj["description"])
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertEqual(mf["server"]["version"], sj["version"])
 
 
 class IndexNowTests(unittest.TestCase):

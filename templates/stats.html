@@ -39,4 +39,43 @@
   </div>
 </div>
 <p class="tiny muted mt-2">{{ stats.note }} · 기계용: <a href="{{ base }}/data/stats.json">/data/stats.json</a></p>
+
+<div class="card mt-2">
+  <div class="section-head">
+    <h3 style="margin:0">🖱️ 제휴 구매 링크 클릭 (<code>/go</code> 클릭 로거)</h3>
+    <span class="tiny muted">대상·카테고리·유입원·에이전트 분류만 집계 · IP·UA 원문 미저장</span>
+  </div>
+  <div class="grid grid-4 mt-1">
+    <div><div class="tiny muted">누적 제휴 클릭</div><div class="score">{{ '{:,}'.format(stats.affiliate_clicks) }}</div></div>
+    {% for k, v in stats.affiliate_clicks_by_scope.items() %}<div><div class="tiny muted">범위 · {{ k }}</div><div class="score">{{ '{:,}'.format(v) }}</div></div>{% endfor %}
+  </div>
+  <div class="grid grid-2 mt-2">
+    <div>
+      <h3>카테고리별 클릭</h3>
+      <div class="table-wrap"><table><thead><tr><th>카테고리</th><th class="num">클릭</th></tr></thead><tbody>
+        {% for k, v in stats.affiliate_clicks_by_category.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 제휴 클릭 기록이 없습니다.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>유입원(src)별 클릭</h3>
+      <div class="table-wrap"><table><thead><tr><th>유입원</th><th class="num">클릭</th></tr></thead><tbody>
+        {% for k, v in stats.affiliate_clicks_by_source.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 제휴 클릭 기록이 없습니다.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>상품·카테고리 대상별 클릭 (상위 30)</h3>
+      <div class="table-wrap"><table><thead><tr><th>대상</th><th class="num">클릭</th></tr></thead><tbody>
+        {% for k, v in stats.affiliate_clicks_by_target.items() %}<tr><td><code>{{ k }}</code></td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 제휴 클릭 기록이 없습니다.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>날짜(KST)·에이전트별 클릭</h3>
+      <div class="table-wrap"><table><thead><tr><th>날짜</th><th class="num">클릭</th></tr></thead><tbody>
+        {% for k, v in stats.affiliate_clicks_by_day.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% else %}<tr><td colspan="2">아직 제휴 클릭 기록이 없습니다.</td></tr>{% endfor %}
+        {% for k, v in stats.affiliate_clicks_by_agent.items() %}<tr><td>{{ k }}</td><td class="num">{{ '{:,}'.format(v) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+  <p class="tiny muted mt-1">구매 링크는 <code>/go/p/{{ '{url_id}' }}</code> · <code>/go/c/{{ '{category}' }}</code> 형식이며, 클릭을 기록한 뒤 등록된 실제 쿠팡파트너스 URL로 302 리다이렉트합니다. 개별 상품 제휴 링크가 등록되면 자동으로 그 상품으로 직행합니다.</p>
+</div>
 {% endblock %}

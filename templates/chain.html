@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card, aff_badge %}
 {% block content %}
 <style>
 .chain-calc td{vertical-align:middle}
@@ -27,6 +27,7 @@
 </style>
 <div class="chain-wrap">
 <div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/chain">호환 조합 체인</a> › {{ d.profile.name_ko }} {{ d.type_label }}</div>
+{{ aff_badge(ads) }}
 <h1>{{ d.type_emoji }} {{ d.name }} <span class="muted" style="font-size:.6em;font-weight:600">합계 {{ '{:,}'.format(d.total_krw) }}원</span></h1>
 <p class="lead">{{ d.profile.name_ko }} 기준 <b>최소 {{ d.profile.required_w }}W</b> · 표기 최대 <b>{{ d.profile.max_w }}W</b>{% if d.profile.pps %} · PPS 기기{% endif %}{% if not d.profile.pd %} · PD 충전 불필요{% endif %}. <span class="type-pill">{{ d.type_label }}</span> {{ d.type_description }}</p>
 
