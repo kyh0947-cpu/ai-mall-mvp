@@ -1256,12 +1256,15 @@ def _parse_video_output(text: str) -> str | None:
             if hm2:
                 hz = int(hm2.group(1))
             else:
-                cm = re.match(r"\s*[/(]?\s*(\d{2,3})(?!\d)", window)
+                # "8K 240W" 처럼 해상도 뒤에 오는 전력(W) 표기를 주사율(Hz)로 오인하지 않는다
+                cm = re.match(r"\s*[/(]?\s*(\d{2,3})(?!\d)(?!\s*(?:W|V|A|G|Gbps|Mbps|Wh|mAh)\b)", window)
                 if cm:
                     hz = int(cm.group(1))
         if hz is not None and not (20 <= hz <= 240):
             hz = None
-        dual = bool(re.search(r"듀얼|dual", t[max(0, m.start() - 12): m.end() + 20], re.I))
+        # '듀얼'/'dual'은 해상도 표기 바로 앞에 있을 때만 듀얼 출력 표기로 본다
+        # (뒤 문장의 "듀얼모니터 지원" 같은 별도 문구를 듀얼 해상도로 오인하지 않는다)
+        dual = bool(re.search(r"듀얼|dual", t[max(0, m.start() - 44): m.start()], re.I))
         if best is None or rank[res] > rank[best[0]] or (res == best[0] and (hz or 0) > (best[1] or 0)):
             best = (res, hz, dual)
     if best is None:
@@ -1367,6 +1370,8 @@ def _hub_title_ports_total(title: str, text: str) -> int | None:
 def _hub_usb_a_ports(text: str, ports_total: int | None) -> int | None:
     patterns = [
         r"USB[\s-]?A[^/]{0,25}?(?:×|X)\s*(\d+)",
+        r"(?<![A-Za-z])A타입\s*(?:확장\s*)?(\d+)\s*개",
+        r"USB\s*\d(?:\.\d)?\s*A타입\s*(\d+)\s*개",
         r"USB-?A\s+\d(?:\.\d)?\s+(\d+)\s*포트",
         r"(?<![A-Za-z])A\s*\(\s*(\d+)\s*포트",
         r"A포트\s*(\d+)\s*개",
@@ -1376,6 +1381,9 @@ def _hub_usb_a_ports(text: str, ports_total: int | None) -> int | None:
     for pat in patterns:
         vals = [int(x) for x in re.findall(pat, text, re.I)]
         if vals:
+            # 스펙 키워드와 고시 표에 같은 블록이 두 번 적힌 상품 — 반복 구간을 한 번만 센다
+            if len(vals) >= 2 and len(vals) % 2 == 0 and vals[: len(vals) // 2] == vals[len(vals) // 2:]:
+                vals = vals[: len(vals) // 2]
             # "USB 7포트"처럼 전체 포트 수를 반복 표기한 값이 섞이면 제외한다
             if len(vals) >= 2 and ports_total in vals:
                 filtered = [v for v in vals if v != ports_total]
@@ -1421,9 +1429,13 @@ def parse_hub(title: str, kw: str) -> dict[str, Any]:
     if not m:
         m = re.search(r"HDMI[^/]{0,12}?(?:×|X)\s*(\d+)P?", text, re.I)
     if not m:
-        m = re.search(r"HDMI\s+(\d+)\s*포트", text, re.I)
+        m = re.search(r"HDMI\s*\(?\s*(\d+)\s*포트\s*\)?", text, re.I)
+    if not m:
+        m = re.search(r"HDMI\s*V?[\d.]*\s*\*\s*(\d+)\s*포트", text, re.I)
     if m:
         hdmi = int(m.group(1))
+    elif re.search(r"듀얼\s*HDMI|HDMI\s*(?:2\.0\s*)?듀얼", text, re.I):
+        hdmi = 2
     elif re.search(r"HDMI", text, re.I):
         hdmi = 1
     sp["hdmi_ports"] = hdmi

@@ -523,7 +523,7 @@ def render_home(catalog: Catalog, base: str, path: str = "/",
     ctx = base_ctx(
         catalog, base, path=path, alternates=alternates,
         title="AI 몰 — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
-        description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿·USB-C 케이블·허브 등 실측 180개 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하고 쿠팡 제휴 최저가 링크로 연결하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
+        description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿·USB-C 케이블·허브 등 실측 252개 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하고 쿠팡 제휴 최저가 링크로 연결하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
         jsonld=[website_jsonld(base), {
             "@context": "https://schema.org", "@type": "ItemList", "name": "AI 몰 카테고리",
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name_ko"], "url": f"{base}/c/{c['slug']}"} for i, c in enumerate(cats)],
@@ -2227,7 +2227,7 @@ def render_home_en(catalog: Catalog, base: str) -> str:
         title="AI Mall — Compatibility, Option-Trap & Wh Verification Engine (USB-C PD, 4K60, 100 Wh)",
         description=("Compatibility, Option-Trap & Wh Verification Engine: verify USB-C PD/PPS charging compatibility, "
                      "true total cost, 4K60 single-cable setups and the airline 100 Wh power bank rule — for people and "
-                     "AI agents (remote MCP, llms.txt). 180 measured products, observed timestamps, no estimates."),
+                     "AI agents (remote MCP, llms.txt). 252 measured products, observed timestamps, no estimates."),
         jsonld=ld,
     )
     ctx.update({"categories": cats, "scenarios": scenarios, "profiles": profiles, "ai_tools": ai_tools,

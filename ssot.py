@@ -758,6 +758,7 @@ HUB_POWER = {
 
 HUB_POWER_MODE_EN = {
     "무전원": "Bus-powered (no power adapter of its own)",
+    "유전원": "Self-powered (includes its own power adapter)",
     "유·무전원": "Bus or self-powered (optional power adapter)",
 }
 

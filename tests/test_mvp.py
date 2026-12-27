@@ -47,17 +47,73 @@ def mcp_call(client: TestClient, name: str, arguments: dict, id_: int = 1) -> di
 class CatalogTests(unittest.TestCase):
     def test_catalog_size_and_categories(self):
         self.assertGreaterEqual(len(CATALOG.products), 100)
-        self.assertEqual(len(CATALOG.products), 180)
+        self.assertEqual(len(CATALOG.products), 252)
         self.assertEqual(len(CATALOG.by_category), 12)
         self.assertEqual(set(CATALOG.by_category.keys()), set(CATEGORY_ORDER))
         for c in CATEGORY_ORDER:
             self.assertGreaterEqual(len(CATALOG.by_category[c]), 8, c)
-        # 1차 147개(10카테고리) 데이터는 그대로 유지된다
-        legacy = {"laptop": 20, "monitor": 18, "router": 12, "mini-pc": 15, "keyboard": 12,
-                  "mouse": 13, "vacuum": 15, "charger": 20, "headset": 12, "tablet": 10}
-        self.assertEqual(sum(legacy.values()), 147)
-        for c, n in legacy.items():
+        # v0.11.0 니치 확장: 180 → 252 (+72종). 1차 147종·2차 33종은 그대로 유지된다
+        expected = {"laptop": 24, "monitor": 26, "router": 12, "mini-pc": 23, "keyboard": 12,
+                    "mouse": 13, "vacuum": 15, "charger": 44, "headset": 12, "tablet": 10,
+                    "cable": 30, "hub": 31}
+        self.assertEqual(sum(expected.values()), 252)
+        for c, n in expected.items():
             self.assertEqual(len(CATALOG.by_category[c]), n, c)
+
+    def test_niche_expansion_v0110(self):
+        """v0.11.0 — 고출력 GaN 충전기·기내 반입 보조배터리·240W/USB4 케이블·듀얼 4K60 허브 실측 확장."""
+        ch = CATALOG.by_category["charger"]
+        wall = [p for p in ch if p["specs"].get("device_type") == "충전기"]
+        pb = [p for p in ch if p["specs"].get("device_type") == "보조배터리"]
+        self.assertGreaterEqual(sum(1 for p in wall if (p["specs"].get("max_output_w") or 0) >= 140), 14)
+        self.assertGreaterEqual(sum(1 for p in wall if (p["specs"].get("max_output_w") or 0) >= 240), 3)
+        self.assertGreaterEqual(sum(1 for p in wall if p["specs"].get("pd_version") == "PD 3.1"), 8)
+        self.assertGreaterEqual(max(p["specs"].get("max_output_w") or 0 for p in wall), 500)
+        # 보조배터리: 전부 27,000 mAh 이하(3.7 V 기준 ≤100 Wh)이고, 45W 이상 고출력이 다수
+        self.assertTrue(pb)
+        for p in pb:
+            self.assertLessEqual(p["specs"]["capacity_mah"], 27000, p["id"])
+            self.assertLessEqual(round(p["specs"]["capacity_mah"] / 1000 * 3.7, 1), 100.0, p["id"])
+        self.assertGreaterEqual(sum(1 for p in pb if (p["specs"].get("max_output_w") or 0) >= 45), 12)
+        self.assertGreaterEqual(sum(1 for p in pb if (p["specs"].get("max_output_w") or 0) >= 100), 9)
+        # 케이블: 240W E-Marker·USB4/TB4 40Gbps·USB4 2.0/TB5 80~120Gbps
+        ca = CATALOG.by_category["cable"]
+        self.assertGreaterEqual(sum(1 for p in ca if p["specs"].get("max_power_w") == 240), 19)
+        self.assertGreaterEqual(sum(1 for p in ca if p["specs"].get("e_marker") is True), 10)
+        self.assertGreaterEqual(sum(1 for p in ca if (p["specs"].get("data_rate_gbps") or 0) >= 40), 14)
+        self.assertGreaterEqual(sum(1 for p in ca if (p["specs"].get("data_rate_gbps") or 0) >= 80), 4)
+        # 허브: PD 패스스루 100W 표기·듀얼 4K@60Hz 독
+        hb = CATALOG.by_category["hub"]
+        self.assertGreaterEqual(sum(1 for p in hb if p["specs"].get("pd_input_w") == 100), 14)
+        self.assertGreaterEqual(sum(1 for p in hb if str(p["specs"].get("max_video") or "").startswith("듀얼 4K@60")), 3)
+        self.assertGreaterEqual(sum(1 for p in hb if (p["specs"].get("hdmi_ports") or 0) >= 2), 4)
+        # 모니터 4K·USB-C PD, 미니PC·노트북 보강
+        mo = CATALOG.by_category["monitor"]
+        self.assertGreaterEqual(sum(1 for p in mo if p["specs"].get("resolution") == "3840x2160"), 10)
+        self.assertGreaterEqual(sum(1 for p in mo if p["specs"].get("usb_c_pd_w")), 5)
+        # 신규 72종 모두 영문 표시명(PRODUCT_EN) 보유 · 케이블의 '8K 240W' 를 240Hz 로 오인하지 않는다
+        import i18n_en
+        new_ids = ["charger-1236496", "charger-1312149", "charger-1313053", "charger-1336697",
+                   "cable-1240533", "cable-1380928", "cable-1268037", "hub-1406966", "hub-1213958",
+                   "hub-1216663", "monitor-1251494", "mini-pc-1237717", "laptop-1328496"]
+        for uid in new_ids:
+            self.assertIn(uid, i18n_en.PRODUCT_EN, uid)
+        self.assertGreaterEqual(len(i18n_en.PRODUCT_EN), 100)
+        for p in ca:
+            self.assertNotIn("240Hz", str(p["specs"].get("video_output") or ""), p["id"])
+
+    def test_parser_fixes_v0110(self):
+        """v0.11.0 파서 보정 — '8K 240W' 주사율 오인·HDMI/A타입 포트 수·듀얼 표기."""
+        import normalizer
+        c = normalizer.parse_cable("케이블메이트 USB4 8K 240W C to C 케이블 1m", "USB4 / 8K / 240W / 40Gbps")
+        self.assertEqual(c["specs"]["video_output"], "8K")
+        self.assertEqual(c["specs"]["max_power_w"], 240)
+        h = normalizer.parse_hub("넥시 NX-11DOCK-LED (USB허브/도킹/11포트/멀티포트)",
+                                 "USB3.1 A(1포트) + USB3.0 A(2포트) + HDMI(2포트) + PD 100W / USB3.1 A(1포트) + USB3.0 A(2포트) + HDMI(2포트) + PD 100W")
+        self.assertEqual(h["specs"]["hdmi_ports"], 2)
+        self.assertEqual(h["specs"]["usb_a_ports"], 3)
+        h2 = normalizer.parse_hub("NEXTU 2371TCH-DUAL USB허브/7포트", "듀얼 HDMI + HDMI2.0 4K60해상도지원 + PD 100W")
+        self.assertEqual(h2["specs"]["max_video"], "듀얼 4K@60Hz")
 
     def test_cable_and_hub_products(self):
         cables = CATALOG.by_category["cable"]
@@ -233,7 +289,7 @@ class EngineTests(unittest.TestCase):
             "category": "laptop", "use_case": "office_study", "budget_krw": 1200000,
             "constraints": {"max_weight_kg": 1.5, "min_ram_gb": 16, "min_storage_gb": 512, "require_os": "windows"},
         })
-        self.assertEqual(res["catalog_count"], 20)
+        self.assertEqual(res["catalog_count"], 24)
         self.assertGreaterEqual(res["eligible_count"], 1)
         self.assertGreater(res["disqualified_count"], 0)
         for r in res["recommendations"]:
@@ -500,7 +556,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(res2["total_matched"], 0)
         cats = engine.tool_list_categories(self.cat, {})
         self.assertEqual(len(cats["categories"]), 12)
-        self.assertEqual(cats["total_products"], 180)
+        self.assertEqual(cats["total_products"], 252)
 
     def test_compare_and_recommend_values_do_not_depend_on_affiliate(self):
         # 제휴 링크 유무와 무관하게 점수/순위가 동일해야 한다
@@ -917,7 +973,7 @@ class ServerTests(unittest.TestCase):
         data = [json.loads(b) for b in blocks]
         coll = next(d for d in data if d.get("@type") == "CollectionPage")
         self.assertEqual(coll["mainEntity"]["@type"], "ItemList")
-        self.assertEqual(coll["mainEntity"]["numberOfItems"], 20)
+        self.assertEqual(coll["mainEntity"]["numberOfItems"], 24)
         self.assertIn("/p/laptop-1327342", r.text)
         self.assertIn("프리도스", r.text)
 
@@ -1003,7 +1059,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(len(mf["tools"]), 11)
         self.assertEqual({t["name"] for t in mf["tools"]}, set(TOOL_NAMES))
         self.assertEqual(mf["transport"]["endpoint"], "http://testserver/mcp")
-        self.assertEqual(mf["productCount"], 180)
+        self.assertEqual(mf["productCount"], 252)
         self.assertEqual(len(mf["categories"]), 12)
         self.assertEqual(self._get("/mcp.json").status_code, 200)
         # llms-full 에 /for·/vs 미러가 반영된다
@@ -1068,9 +1124,9 @@ class ServerTests(unittest.TestCase):
         self.assertIn("방문·MCP 통계", st)
         h = self._get("/health").json()
         self.assertEqual(h["status"], "ok")
-        self.assertEqual(h["products"], 180)
+        self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.10.0")
+        self.assertEqual(h["version"], "0.11.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1080,8 +1136,8 @@ class ServerTests(unittest.TestCase):
 
     def test_data_endpoints(self):
         d = self._get("/data/products.json").json()
-        self.assertEqual(len(d["products"]), 180)
-        self.assertEqual(d["stats"]["total_products"], 180)
+        self.assertEqual(len(d["products"]), 252)
+        self.assertEqual(d["stats"]["total_products"], 252)
         one = self._get("/data/products/laptop-1327342.json").json()
         self.assertEqual(one["product_id"], "aimall:laptop:1327342")
         self.assertIn("verify_summary", one)
@@ -1108,7 +1164,7 @@ class ServerTests(unittest.TestCase):
 
     def test_mcp_all_tools_via_http(self):
         cases = [
-            ("list_categories", {}, lambda sc: sc["total_products"] == 180),
+            ("list_categories", {}, lambda sc: sc["total_products"] == 252),
             ("search_products", {"query": "노트북", "limit": 3}, lambda sc: sc["returned"] <= 3),
             ("compare_products", {"product_ids": ["laptop-1327342", "laptop-1388256"]}, lambda sc: len(sc["products"]) == 2),
             ("recommend_by_constraints", {"category": "laptop", "budget_krw": 1200000, "constraints": {"require_os": "windows"}}, lambda sc: sc["eligible_count"] >= 1),
@@ -1566,7 +1622,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.10.0")
+        self.assertEqual(mf["server"]["version"], "0.11.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1606,7 +1662,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.10.0")
+        self.assertEqual(sj["version"], "0.11.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1716,7 +1772,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.10.0", llms)
+        self.assertIn("## Latest updates (v0.11.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2310,7 +2366,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.10.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.11.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -2972,11 +3028,11 @@ class Week1SsotAndLongTailTests(unittest.TestCase):
         self.assertIn("Requested 96 W", t)
         self.assertIn("SPR 20 V × 5 A (up to 100 W)", t)
         self.assertIn("MacBook Pro 14", t)
-        # catalog reality: no charger prints PD 3.1 EPR above 100 W
+        # catalog reality: v0.11.0 expansion added PD 3.1 chargers above 100 W
         t = self.client.get(base).text
         self.assertIn("EPR reality check (seller-printed)", t)
-        self.assertIn("PD 3.1 above 100 W: 0", t)
-        self.assertIn("16 cables", t)
+        self.assertIn("PD 3.1 above 100 W: 7", t)
+        self.assertIn("30 cables", t)
         # error path
         t = self.client.get(f"{base}?watts=abc").text
         self.assertIn("Enter the charge wattage as a number", t)
@@ -3047,10 +3103,10 @@ class Week1SsotAndLongTailTests(unittest.TestCase):
         # 0.48 Gbps USB 2.0-class cable flagged
         t = self.client.get(f"{base}?platform=macos&connection=thunderbolt&d1=4k60&d2=none&cable_id=cable-1184474").text
         self.assertIn("USB 2.0-class", t)
-        # hub table: only 1 hub lists a dual-display rating in the measured catalog
+        # hub table: v0.11.0 expansion has 3 hubs listing a dual-display rating
         t = self.client.get(base).text
-        self.assertIn("17 hubs", self._strip(t))
-        self.assertEqual(t.count('<span class="badge ok">Dual listed</span>'), 1)
+        self.assertIn("31 hubs", self._strip(t))
+        self.assertEqual(t.count('<span class="badge ok">Dual listed</span>'), 3)
         md = self.client.get(f"{base}.md?platform=macos&connection=usb-c-dp-alt&d1=4k60&d2=4k60&hub_id=hub-1385864").text
         self.assertIn("## Bandwidth reference", md)
         self.assertIn("| Display | Video data rate (8-bit 4:4:4) |", md)
@@ -3192,7 +3248,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 455)
+        self.assertEqual(health["sitemap_urls"], 527)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3223,10 +3279,10 @@ class Week2LongTailTests(unittest.TestCase):
         ts = self._strip(t)
         self.assertIn("delivered 80 W", ts)
         self.assertIn("20 W not reaching the laptop", t)
-        # reality check: 7 of 17 hubs print PD input (100 W), 0 print pass-through
+        # reality check: 16 of 31 hubs print PD input (100 W), 0 print pass-through
         t = self._strip(self.client.get(base).text)
-        self.assertIn("only 7 of 17 hubs print a PD input rating (100 W), 10 do not, and 0 print how much wattage passes through", t)
-        self.assertIn("17 hubs · PD input listed: 7 (100 W) · not listed: 10 · pass-through wattage listed by any seller: 0", t)
+        self.assertIn("only 16 of 31 hubs print a PD input rating (100 W), 15 do not, and 0 print how much wattage passes through", t)
+        self.assertIn("31 hubs · PD input listed: 16 (100 W) · not listed: 15 · pass-through wattage listed by any seller: 0", t)
         # error path
         t = self.client.get(f"{base}?charger_w=abc").text
         self.assertIn("Enter the charger wattage as a number", t)
@@ -3257,10 +3313,10 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertIn("Hub lists 4K@30 Hz — rating 4K@30 Hz carries 6.3 Gbps &lt; the monitor&#39;s 4K @ 100 Hz mode 20.9 Gbps", t)
         # catalog facts
         t = self._strip(self.client.get(base).text)
-        self.assertIn("18 monitors · USB-C input listed: 4 · USB-C PD output listed: 1", t)
-        self.assertIn("only 4 of 18 monitors list a USB-C input, and only 1 prints a USB-C PD output wattage", t)
-        self.assertIn("Of 16 cables, 4 list a video rating and 3 are USB 2.0-class", t)
-        self.assertIn("Of 20 laptops, 16 print their port list", t)
+        self.assertIn("26 monitors · USB-C input listed: 8 · USB-C PD output listed: 5", t)
+        self.assertIn("only 8 of 26 monitors list a USB-C input, and only 5 prints a USB-C PD output wattage", t)
+        self.assertIn("Of 30 cables, 12 list a video rating and 4 are USB 2.0-class", t)
+        self.assertIn("Of 24 laptops, 20 print their port list", t)
         self.assertIn("Troubleshooting order", t)
         md = self.client.get(f"{base}.md?os=macos&monitor=monitor-1364783&cable_id=cable-1184474").text
         self.assertIn("## Troubleshooting order", md)
@@ -3343,9 +3399,9 @@ class Week2LongTailTests(unittest.TestCase):
         t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-1221060").text
         self.assertIn("No cable selected — pick a measured cable", t)
         self.assertIn("Unverified — seller did not print every value", t)
-        # catalog facts: 14 chargers · PPS 13 · no PPS 1 · PPS and ≥ 45 W 10
+        # catalog facts: 28 chargers · PPS 26 · no PPS 2 · PPS and ≥ 45 W 23
         t = self._strip(self.client.get(base).text)
-        self.assertIn("14 chargers · PPS listed: 13 · no PPS: 1 · not listed: 0 · PPS and ≥ 45 W: 10 · ≥ 45 W: 11", t)
+        self.assertIn("28 chargers · PPS listed: 26 · no PPS: 2 · not listed: 0 · PPS and ≥ 45 W: 23 · ≥ 45 W: 25", t)
         self.assertIn("No seller page in this catalog prints the PPS voltage/current range", t)
         md = self.client.get(f"{base}.md?device=galaxy-45w-s25&charger_id=charger-1221060&cable_id=cable-1184476&ports=1").text
         self.assertIn("## Scenario table — measured chargers × Galaxy tiers", md)

@@ -297,8 +297,8 @@ EXTRA_EXACT: dict[str, str] = {
     "무게 320g · 오버이어": "Weight 320 g · over-ear",
     "전력 표시(LED/LCD) · 0.4m": "Power display (LED/LCD) · 0.4 m",
     "아머드 · 0.5m": "Armored · 0.5 m",
-    "카탈로그(컴퓨존 수집 180종)에 랜케이블이 없어 링크하지 않습니다. 구매 기준: Cat6a(500MHz·10Gbps·최대 100m) 또는 2.5G만 필요하면 Cat5e 이상.":
-        "The catalog (180 Compuzone items) has no LAN cable, so it is not linked. Buying guide: Cat6a (500 MHz · 10 Gbps · up to 100 m), or Cat5e+ if only 2.5G is needed.",
+    "카탈로그(컴퓨존 수집 252종)에 랜케이블이 없어 링크하지 않습니다. 구매 기준: Cat6a(500MHz·10Gbps·최대 100m) 또는 2.5G만 필요하면 Cat5e 이상.":
+        "The catalog (252 Compuzone items) has no LAN cable, so it is not linked. Buying guide: Cat6a (500 MHz · 10 Gbps · up to 100 m), or Cat5e+ if only 2.5G is needed.",
     "카탈로그에 2.5G 스위치가 없습니다. 유선 기기가 3대 이상이면 2.5G 스위치(포트 수·전원 어댑터·팬 유무 확인)를 별도로 고르세요.":
         "The catalog has no 2.5G switch. With 3+ wired devices, pick a 2.5G switch separately (check port count, power adapter, fan).",
     "2.5G LAN 미니PC": "2.5G LAN mini PC",

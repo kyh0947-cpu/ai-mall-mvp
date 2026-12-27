@@ -395,7 +395,7 @@ def _s3(catalog: Catalog) -> dict[str, Any]:
         _chk("6GHz 밴드(Wi-Fi 7 트라이밴드)", "info",
              "이 모델은 2밴드(2.4·5GHz)입니다. 6GHz 밴드가 필요하면 BE9400QCA(239,000원, 트라이밴드·2.5G)를 고르세요."),
         _chk("Cat6a 랜케이블", "unknown",
-             "컴퓨존 수집 카탈로그 180종에 랜케이블·스위치가 없어 상품 링크를 만들지 않았습니다. 2.5GBASE-T는 Cat5e 이상에서 100m까지 동작하고, 10G까지 볼 때 Cat6a(500MHz)를 권장합니다."),
+             "컴퓨존 수집 카탈로그 252종에 랜케이블·스위치가 없어 상품 링크를 만들지 않았습니다. 2.5GBASE-T는 Cat5e 이상에서 100m까지 동작하고, 10G까지 볼 때 Cat6a(500MHz)를 권장합니다."),
         _chk("2.5G 스위치(허브)", "unknown",
              "2.5G 스위치도 카탈로그에 없습니다. 유선 기기가 3대 이상이면 2.5G 스위치를 별도로 확인하세요."),
         _chk("USB-C 허브 유선 LAN 속도", "unknown",
@@ -411,7 +411,7 @@ def _s3(catalog: Catalog) -> dict[str, Any]:
         "answer": [
             "2.5G 인터넷을 제대로 쓰려면 ① 공유기의 유선 포트(WAN/LAN)가 2.5G 이상, ② 랜케이블은 Cat5e 이상(10G 대비는 Cat6a), ③ 유선으로 붙이는 기기의 LAN도 2.5G여야 합니다. "
             "이 세팅은 유선 2.5Gbps·Wi-Fi 7·LAN 4포트인 ipTIME BE5100 PLUS(103,600원)와 유선 LAN이 있는 USB-C 허브 NX-UC71MH(32,800원)로 총 136,400원입니다.",
-            "컴퓨존 수집 카탈로그(180종)에는 랜케이블·2.5G 스위치가 없어 상품 링크를 만들지 않고 규격 기준만 안내합니다. Wi-Fi 7 6GHz 밴드와 2.5G 유선은 별개이므로 아래 대안 목록에서 트라이밴드 모델과 비교하세요.",
+            "컴퓨존 수집 카탈로그(252종)에는 랜케이블·2.5G 스위치가 없어 상품 링크를 만들지 않고 규격 기준만 안내합니다. Wi-Fi 7 6GHz 밴드와 2.5G 유선은 별개이므로 아래 대안 목록에서 트라이밴드 모델과 비교하세요.",
         ],
         "who": [
             "2.5G 인터넷(또는 2.5G 모뎀) 회선을 신청했는데 공유기·랜선이 1G로 묶여 있는 경우",
@@ -428,7 +428,7 @@ def _s3(catalog: Catalog) -> dict[str, Any]:
             {"severity": "warn", "title": "Wi-Fi 7이라도 6GHz 밴드가 없는 2밴드 모델이 있음",
              "detail": "BE5100 PLUS는 2.4·5GHz 2밴드입니다. 6GHz(Wi-Fi 7 트라이밴드)가 필요하면 BE9400QCA(239,000원)나 TUF BE9400(299,000원)을 고르세요."},
             {"severity": "warn", "title": "Cat6a 랜케이블·2.5G 스위치는 카탈로그에 없음 — 링크 없음",
-             "detail": "이 카탈로그(컴퓨존 180종)에는 랜케이블·스위치가 없습니다. 2.5GBASE-T는 Cat5e 이상에서 100m까지 동작하고, 10G까지 고려하면 Cat6a(500MHz·10Gbps)를 고르세요."},
+             "detail": "이 카탈로그(컴퓨존 252종)에는 랜케이블·스위치가 없습니다. 2.5GBASE-T는 Cat5e 이상에서 100m까지 동작하고, 10G까지 고려하면 Cat6a(500MHz·10Gbps)를 고르세요."},
             {"severity": "warn", "title": "2.5G 랜을 쓰려면 상대 기기의 유선 포트도 2.5G여야",
              "detail": "노트북의 유선 LAN이 1G면 2.5G 공유기에 꽂아도 1G로 연결됩니다. USB-C 허브의 유선 LAN도 1G인 경우가 많아 속도 표기를 확인해야 합니다(아래 기기 후보는 2.5G LAN 미니PC)."},
             {"severity": "info", "title": "Cat5(100Mbps) 케이블만 피하세요",
@@ -460,7 +460,7 @@ def _s3(catalog: Catalog) -> dict[str, Any]:
             _alt(catalog, "router-1023285", "티피링크 Omada ER707-M2 — 2.5G·6 WAN VPN 라우터(무선 없음), 272,000원"),
         ],
         "not_in_catalog": [
-            {"item": "Cat6a 랜케이블", "note": "카탈로그(컴퓨존 수집 180종)에 랜케이블이 없어 링크하지 않습니다. 구매 기준: Cat6a(500MHz·10Gbps·최대 100m) 또는 2.5G만 필요하면 Cat5e 이상."},
+            {"item": "Cat6a 랜케이블", "note": "카탈로그(컴퓨존 수집 252종)에 랜케이블이 없어 링크하지 않습니다. 구매 기준: Cat6a(500MHz·10Gbps·최대 100m) 또는 2.5G만 필요하면 Cat5e 이상."},
             {"item": "2.5G 스위치(허브)", "note": "카탈로그에 2.5G 스위치가 없습니다. 유선 기기가 3대 이상이면 2.5G 스위치(포트 수·전원 어댑터·팬 유무 확인)를 별도로 고르세요."},
         ],
         "device_candidates": candidates, "device_category": "mini-pc", "device_category_name": "2.5G LAN 미니PC",

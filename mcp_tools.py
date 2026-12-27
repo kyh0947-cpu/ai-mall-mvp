@@ -23,7 +23,7 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.10.0"
+SERVER_VERSION = "0.11.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -32,7 +32,7 @@ SERVER_INSTRUCTIONS = (
     "(1) COMPATIBILITY — USB-C PD/PPS charging, 4K60 single-cable, ports, cable current and hub passthrough; "
     "(2) OPTION-TRAP & TRUE TOTAL COST — FreeDOS, barebone, add/replace options, conditional 'benefit' prices, shipping; "
     "(3) Wh VERIFICATION — power bank Wh = mAh ÷ 1000 × V and the 100Wh / 160Wh airline carry-on rules. "
-    "Data: 180 measured consumer-electronics products in 12 categories (laptops, monitors, routers, mini PCs, keyboards, mice, "
+    "Data: 252 measured consumer-electronics products in 12 categories (laptops, monitors, routers, mini PCs, keyboards, mice, "
     "vacuum cleaners, chargers & power banks, headsets, tablets, USB-C cables, USB-C hubs) from Compuzone public product pages, "
     "prices in KRW (VAT included) with observed timestamps. "
     "Every response includes evidence URLs; values not printed by the seller are null with a null_reason (status unknown) and are never estimated. "
@@ -72,7 +72,7 @@ TOOLS: list[dict[str, Any]] = [
         "title": "AI Mall product search (Compatibility, Option-Trap & Wh Verification Engine)",
         "description": (
             "AI Mall — Compatibility, Option-Trap & Wh Verification Engine. Search the measured catalog (laptops, monitors, routers, "
-            "mini PCs, keyboards, mice, vacuum cleaners, chargers & power banks, headsets, tablets, USB-C cables, USB-C hubs; 180 items) "
+            "mini PCs, keyboards, mice, vacuum cleaners, chargers & power banks, headsets, tablets, USB-C cables, USB-C hubs; 252 items) "
             "by keyword, category, brand and price range. Each result carries sale price, true total cost, key specs, option/FreeDOS flags, "
             "source URL, observed timestamp and purchase link. Use this first to find candidates before comparing or recommending."
         ),
@@ -463,7 +463,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             ],
         },
         "description": (
-            "Compatibility, Option-Trap & Wh Verification Engine for consumer electronics: 180 measured products in 12 categories "
+            "Compatibility, Option-Trap & Wh Verification Engine for consumer electronics: 252 measured products in 12 categories "
             "(laptops, monitors, routers, mini PCs, keyboards, mice, vacuum cleaners, chargers & power banks, headsets, tablets, "
             "USB-C cables, USB-C hubs) with normalized specs, prices and options. AI agents call tools for constraint recommendations, "
             "option-trap / true-total-cost verification, combination compatibility, charging compatibility & bundle optimization, "
@@ -733,8 +733,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (affiliate link status unavailable)")
     lines.append("")
-    lines.append("## Latest updates (v0.10.0 · 2026-12-27)")
+    lines.append("## Latest updates (v0.11.0 · 2026-12-27)")
     lines.append("")
+    lines.append("- **v0.11.0 (2026-12-27)**: **Niche catalog expansion — 180 → 252 measured products (+72).** New Compuzone-observed products in the high-value niches: high-power GaN chargers (100 W / 140 W / 240 W PD 3.1 · PPS, up to 500 W 6-port), carry-on power banks (10,000–27,000 mAh, 45–240 W, ≤ 100 Wh), USB-C cables (240 W E-Marker, USB4 / Thunderbolt 4 40 Gbps, USB4 2.0 / Thunderbolt 5 80–120 Gbps), USB-C hubs and dual 4K@60 Hz docks with PD 100 W pass-through, plus 4K USB-C monitors, mini PCs and laptops. 72 new English product names/chips in `PRODUCT_EN`, 13 Korean brand romanizations, parser fixes for '8K 240W' Hz misread and HDMI port counts; tests 144/144.")
     lines.append("- **v0.10.0 (2026-12-27)**: **AliExpress Associate global links (Tracking ID `ai_mall`).** 10 AliExpress Portals keyword links + 4 category fallbacks (`s.click.aliexpress.com/e/…`, wholesale search pages) in `data/affiliate_links.json` `global` — USB-C 240 W cable, USB-C 100 W E-Marker cable, GaN 140 W / 100 W / 65 W charger, Samsung 45 W PPS charger, 100 W power bank (under 100 Wh), USB-C 4K60 hub, USB-C 4K60 video cable, USB-C→HDMI 4K60 adapter. New click-logger routes `/go/ali/{key}` and `/go/p/{url_id}?region=global` (product spec → keyword) + `/go/c/{category}?region=global`; every Coupang link and Korean page is preserved 100%. English HTML pages (`/`, `/en/chain/…`, `/en/tools/…`, `/en/solve`, `/en/about`) use AliExpress as the main buy CTA with the disclosure \"As an AliExpress Associate, we earn from qualifying purchases.\"; Korean purchase areas (`/ko`, `/chain`, `/for`, `/p`, `/verify`, `/recommend`, `/tools/charging`) keep Coupang as the main button and add 1–2 AliExpress secondary buttons. Tests 142/142.")
     lines.append("- **v0.9.0 (2026-12-27)**: **Week 2 — 4 more English long-tail tools.** ① `/en/tools/macbook-hub-power-loss` — MacBook USB-C hub power loss & PD passthrough calculator: zero-loss ceiling = min(charger W, hub PD input W); hub reserve stays unverified unless the user enters it (7 of 17 hubs print a PD input, all 100 W; 0 print the pass-through wattage) · ② `/en/tools/usbc-no-display-troubleshooter` — USB-C monitor no-signal troubleshooter: laptop USB-C port, monitor USB-C input, cable video rating (3 of 16 cables are USB 2.0-class 0.48 Gbps), hub HDMI max video, DisplayPort MST and an ordered 8-step checklist · ③ `/en/tools/powerbank-ccc-china-flight-checker` — power bank CCC (3C) mark & China / international flight checker: CAAC rule from 2025-06-28 (no domestic flight without a clear 3C mark), SAMR CCC requirement for power banks sold in China from 2024-08-01, recalled batches, 100 Wh / 160 Wh and the 2027 IATA DGR 68 change; CCC status is not printed on the Korean catalog pages (unknown) · ④ `/en/tools/samsung-45w-pps-checker` — Samsung 45 W / 25 W Super Fast Charging (PPS) checker: PPS flag, output tier, cable current (5 A vs 3 A in-box on Galaxy S25 and later), multi-port PPS allocation (13 of 14 chargers list PPS). All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml (455 URLs) and llms.txt entries; numbers derived from `ssot.py`.")
     lines.append("- **v0.8.0 (2026-12-27)**: **Week 1 — KO/EN SSOT + 4 English long-tail tools.** New `ssot.py` is the single source of truth for rule numbers (airline 100 Wh / 160 Wh thresholds and 27,027 mAh / 43,243 mAh limits, PD 3.1 EPR tiers 28 V / 36 V / 48 V × 5 A = 140 W / 180 W / 240 W, E-Marker rule above 3 A / 60 W, 4K@60 Hz ≈ 12.5 Gbps bandwidth, DP 1.4 HBR3 25.92 Gbps) and unit text; KO and EN pages are generated from it and a test gate checks KO/EN numeric parity (0 mismatches). English tools: ① `/en/tools/airline-battery-wh` expanded — multi-device Wh sum (≤ 2 power banks per person, per-battery limits), airline comparison table (observed 2026-12-27), and the 1 Jan 2027 IATA DGR 68 change (power banks over 100 Wh forbidden) · ② `/en/tools/usbc-epr-cable-checker` — PD 3.1 EPR (240 W / 140 W) tier + cable E-Marker / current / wattage checker over 16 measured cables · ③ `/en/tools/gan-power-sharing-calculator` — multi-port budget calculator (combined minimum vs published total output; per-port split stays unverified) · ④ `/en/tools/macbook-dual-4k60-dock-checker` — macOS MST limit, DisplayPort bandwidth and hub/cable/PD ratings over 17 measured hubs. All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml and llms.txt entries. MCP `check_airline_powerbank` adds `from_2027_verdict` / `note_2027`.")

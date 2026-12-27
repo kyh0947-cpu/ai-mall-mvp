@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kyh0947-cpu/ai-mall-mvp",
   "title": "AI Mall — Compatibility, Option-Trap & Wh Verification Engine (Korea electronics)",
-  "description": "Compatibility, Option-Trap & Wh verification MCP for Korea electronics (180 products)",
+  "description": "Compatibility, Option-Trap & Wh verification MCP for Korea electronics (252 products)",
   "repository": {
     "url": "https://github.com/kyh0947-cpu/ai-mall-mvp",
     "source": "github"
   },
-  "version": "0.10.0",
+  "version": "0.11.0",
   "websiteUrl": "https://ai-mall-mvp.onrender.com",
   "remotes": [
     {

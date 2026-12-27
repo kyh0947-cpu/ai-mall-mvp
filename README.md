@@ -1,9 +1,11 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.10.0)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.11.0)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
-한국 소비자 전자제품 **12개 카테고리 180개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿 + 2차 고도화로 **USB-C 케이블 16종·USB-C 허브 17종** 추가)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
+한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.10.0
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.11.0
+>
+> **핵심 니치 상품 대폭 확장 (2026-12-27, v0.11.0)**: 실측 카탈로그 180종 → **252종 (+72종)**. 컴퓨존 공개 판매 페이지에서 관측한 값만 추가 — 고출력 GaN 충전기(100W·140W·240W PD 3.1/PPS, 최대 500W 6포트), 기내 반입 가능 보조배터리(10,000~27,000mAh · ≤100Wh · 45~240W), USB-C 케이블(240W E-Marker · USB4/TB4 40Gbps · USB4 2.0/TB5 80~120Gbps), USB-C 허브·듀얼 4K@60Hz 독(PD 100W 패스스루 표기 모델), 4K USB-C 모니터·미니PC·노트북 보강. 신규 72종 영문명/칩 `PRODUCT_EN` 반영, 한국 브랜드 13종 영문 표기 추가, 파서 보정('8K 240W'를 주사율로 오인하던 문제·HDMI 포트 수·A타입 포트 수). 0원 모드 유지, `.github/workflows/*` 무수정.
 >
 > **AliExpress Associate 글로벌 제휴 연동 (2026-12-27, v0.10.0)**: AliExpress Portals 승인(Tracking ID `ai_mall`)으로 글로벌 제휴 링크 10종(USB-C 240W/100W E-Marker 케이블, GaN 140W/100W/65W 충전기, 삼성 45W PPS 충전기, 100W 보조배터리(100Wh 미만), USB-C 4K60 허브·영상 케이블·HDMI 어댑터) + 카테고리 4종을 `data/affiliate_links.json` `global` 섹션에 등록. 새 클릭 로거 **`/go/ali/{key}`**·**`/go/p/{url_id}?region=global`**·`/go/c/{category}?region=global` → `s.click.aliexpress.com` 302. 영문 HTML(`/`, `/en/chain/…`, `/en/tools/…`, `/en/solve`, `/en/about`)은 **AliExpress가 메인 구매 CTA**와 영문 대가성 고지(`As an AliExpress Associate, we earn from qualifying purchases.`), 한국어 구매 영역(`/ko`, `/chain`, `/for`, `/p`, `/verify`, `/recommend`, `/tools/charging`)은 **쿠팡 메인 유지 + AliExpress 보조 버튼 1~2개**. 기존 쿠팡 링크 39개 상품·13개 카테고리 100% 보존. Tests 142/142.
 >
@@ -110,7 +112,7 @@ python3 scripts/indexnow_ping.py --live --check-key   # 키 파일 서빙 확인
 python3 scripts/indexnow_ping.py --from-live-sitemap --live   # 배포된 https://ai-mall-mvp.onrender.com/sitemap.xml 의 <loc> 사용
 ```
 
-- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **433개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 180 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40).
+- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **527개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 252 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40 + 영문 페이지·도구 등 22).
 - `--include-md` 를 주면 `/p`·`/c`·`/guides`·`/for`·`/vs`·`/chain` 의 `.md` 미러 URL 도 추가됩니다.
 - `INDEXNOW_KEY` 환경변수가 있으면 `indexnow.json` 의 key 를 덮어쓰며(서버 `/{key}.txt` 도 같은 값), keyLocation 도 `https://{host}/{key}.txt` 로 맞춥니다.
 
@@ -149,7 +151,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -d
 python3 -m unittest discover -s tests -v
 ```
 
-62개에서 **93개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, **Day 2·3 전환(`/go` 클릭 로거·302·Sticky CTA·대가성 배지·MCP `/go` 링크·매니페스트)**, **Day 4(`llms.txt`·`llms-full.txt`·`index.md` 39개 개별 링크 수록, head 메타 태그, `/for`·`/vs`·`/chain` 상호 링크)**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
+현재 **144개 통합 테스트**(v0.11.0 니치 확장 검증 2건 포함): 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블 30종·허브 31종(듀얼 4K@60Hz·PD 100W)·고출력 GaN 충전기 28종·보조배터리 16종 실측 확장·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, **Day 2·3 전환(`/go` 클릭 로거·302·Sticky CTA·대가성 배지·MCP `/go` 링크·매니페스트)**, **Day 4(`llms.txt`·`llms-full.txt`·`index.md` 39개 개별 링크 수록, head 메타 태그, `/for`·`/vs`·`/chain` 상호 링크)**, 서버 라우트 전부(252 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
 
 ## 환경변수
 
@@ -172,7 +174,7 @@ python3 -m unittest discover -s tests -v
 ## 데이터 수집·갱신
 
 ```bash
-python3 collector.py                      # 선택 180개 상세 재수집 (data/raw_records.json, data/products.json, data/collection_log.json)
+python3 collector.py                      # 선택 252개 상세 재수집 (data/raw_records.json, data/products.json, data/collection_log.json)
 python3 collector.py --only charger       # 카테고리 일부만 (나머지 카테고리 데이터는 유지)
 python3 collector.py --only cable hub      # 케이블·허브는 컴퓨존 검색(search_list.php AJAX)으로 목록을 잡아 수집
 python3 collector.py --from-cache         # 수집된 raw_records.json 으로 정규화만 다시 (네트워크 불필요)
@@ -217,7 +219,7 @@ ai-mall-mvp/
 ├─ stats.py           경로·에이전트·MCP 툴 통계(IP/UA 원문 미저장)
 ├─ config.py          환경변수·광고/제휴 설정
 ├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, for_index, for_profile, vs_index, vs, chain_index, chain, about, privacy, stats, search, 404
-├─ data/              products.json(180), raw_records.json, selection.json, collection_log.json, affiliate_links.json
+├─ data/              products.json(252), raw_records.json, selection.json, collection_log.json, affiliate_links.json
 ├─ registry_manifest/  server.json(Official MCP Registry) · install_snippets.md(Claude Desktop·Cursor) · mcp_config.json · cursor_deeplink.txt
 ├─ tests/test_mvp.py  통합 테스트 93개
 ├─ DESIGN.md · README.md · Dockerfile · render.yaml · requirements.txt

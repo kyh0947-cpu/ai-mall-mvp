@@ -67,6 +67,10 @@ BRAND_EN: dict[str, str] = {
     "베이직기어": "BasicGear", "아이피타임": "ipTIME", "알로코리아": "ALLOKOREA",
     "앤커(Anker)": "Anker", "터틀비치": "Turtle Beach", "케이블타임": "CableTime",
     "감성공장": "Gamsung Factory", "(주)노바트론": "Novatron",
+    "모비큐": "MobiQ", "베이스어스": "Baseus", "베지그": "Vegiz", "벤션": "Vention",
+    "볼트맥스": "Voltmax", "볼트미": "Voltme", "브리츠": "Britz", "비트엠": "BITM",
+    "아이엑스": "IX", "아임커머스": "UM2", "알파스캔": "Alphascan", "코시": "KOSY",
+    "하기비스": "Hagibis",
 }
 
 _CABLE_INCLUDED_EN = {
@@ -122,7 +126,7 @@ HOME_FAQ_EN = [
           "The manifest is /.well-known/mcp.json and the guide for LLMs is /llms.txt. There are 11 tools, including "
           "solve_charging_compatibility, check_airline_powerbank, recommend_by_constraints and verify_option_trap."},
     {"q": "Which country do the prices and products come from?",
-     "a": "The catalog contains 180 real products listed on Compuzone (a Korean electronics retailer). Prices are in KRW, "
+     "a": "The catalog contains 252 real products listed on Compuzone (a Korean electronics retailer). Prices are in KRW, "
           "VAT included, observed at a recorded time. Spec-driven tools (USB-C PD/PPS charging compatibility, the 100 Wh "
           "airline power bank calculator, 4K60 single-cable checks) work for any country because they use standard specs."},
     {"q": "How is the true total cost calculated?",
@@ -380,7 +384,7 @@ TOOL_SHORT_EN: dict[str, str] = {
     "verify_option_trap": "FreeDOS, barebone, add/replace options, conditional benefit price, shipping → true total",
     "check_compatibility": "Laptop × monitor USB-C PD & ports, charger output, router line speed & LAN ports",
     "compare_products": "Normalized spec comparison for 2–5 products + use-case scores",
-    "search_products": "Keyword, category and price-range search over 180 measured products",
+    "search_products": "Keyword, category and price-range search over 252 measured products",
     "get_purchase_links": "Registered Coupang affiliate links + source URLs + required disclosure",
     "solve_charging_compatibility": "15 device profiles × measured charger specs (PD, PPS, ports, 5 A cable, Wh)",
     "optimize_gear_bundle": "Three charging bundles within budget (cheapest, balanced, highest output)",
@@ -542,6 +546,295 @@ PRODUCT_EN: dict[str, dict[str, Any]] = {
     "mini-pc-1404419": {
         "name": "Beelink EQi13 (i5-13420H / 16GB / 500GB / dual LAN / Wi-Fi 6 / Win 11 Pro)",
         "chips": ["Intel Core i5-13420H"],
+    },
+    # --- v0.11.0 니치 확장 72종 (충전기·보조배터리·USB-C 케이블·허브·모니터·미니PC·노트북) ---
+    "charger-1236496": {
+        "name": "BasicGear 140 W PD 3.1 GaN PPS 4-port charger [ZX-4U21T]",
+        "chips": ["PD up to 140 W", "4 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1145800": {
+        "name": "ALLOKOREA 140 W PD 3.0 GaN PPS 5-port charger [UC5140GPD]",
+        "chips": ["Max 140 W", "PD up to 100 W", "5 ports", "GaN", "PPS", "PD 3.0", "Cable not included"],
+    },
+    "charger-1088698": {
+        "name": "Hyper 140 W PD 3.1 GaN PPS 3-port charger [HJG140]",
+        "chips": ["PD up to 140 W", "3 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1406425": {
+        "name": "McDoDo 140 W PD 3.1 GaN PPS 3-port charger [CH321]",
+        "chips": ["PD up to 140 W", "3 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1395471": {
+        "name": "BasicGear 140 W PD 3.1 GaN PPS 5-port charger",
+        "chips": ["PD up to 140 W", "5 ports", "GaN", "PPS", "PD 3.1"],
+    },
+    "charger-1138920": {
+        "name": "Belkin 200 W PD 3.1 GaN PPS 4-port charger [WCH015kr]",
+        "chips": ["Max 200 W", "PD up to 140 W", "4 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1252101": {
+        "name": "Ugreen 300 W PD 3.1 GaN PPS 5-port charger [CD333]",
+        "chips": ["Max 300 W", "PD up to 140 W", "5 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1312149": {
+        "name": "Ugreen 500 W PD 3.1 GaN PPS 6-port charger [U-6529]",
+        "chips": ["Max 500 W", "PD up to 240 W", "6 ports", "GaN", "PPS", "PD 3.1", "Cable not included"],
+    },
+    "charger-1321128": {
+        "name": "HAVIT 240 W GaN PPS 6-port charger",
+        "chips": ["PD up to 240 W", "6 ports", "GaN", "PPS", "Cable not included"],
+    },
+    "charger-1242216": {
+        "name": "Britz 100 W PD 3.0 GaN PPS 4-port charger [BZ-PD100W]",
+        "chips": ["PD up to 100 W", "4 ports", "GaN", "PPS", "PD 3.0", "Cable not included"],
+    },
+    "charger-1105075": {
+        "name": "NETMATE 100 W PD 3.0 GaN PPS 4-port charger [NM-GN100W]",
+        "chips": ["PD up to 100 W", "4 ports", "GaN", "PPS", "PD 3.0", "Cable not included"],
+    },
+    "charger-1060279": {
+        "name": "UM2 200 W PD 3.0 GaN PPS 5-port charger [GAN2-LCD220W]",
+        "chips": ["Max 200 W", "PD up to 100 W", "5 ports", "GaN", "PPS", "PD 3.0", "Cable not included"],
+    },
+    "charger-1312145": {
+        "name": "Ugreen 200 W PD 3.0 GaN PPS 8-port charger [X766]",
+        "chips": ["Max 200 W", "PD up to 100 W", "8 ports", "GaN", "PPS", "PD 3.0", "Cable not included"],
+    },
+    "charger-1274293": {
+        "name": "Hagibis 200 W PD 3.0 GaN 5-port charger [PD-085PT]",
+        "chips": ["Max 200 W", "PD up to 100 W", "5 ports", "GaN", "PD 3.0", "Cable not included"],
+    },
+    "charger-1265539": {
+        "name": "Ugreen 100 W PD PPS 20,000 mAh power bank",
+        "chips": ["20,000 mAh", "≈74.0 Wh", "PD up to 100 W", "PPS", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1234123": {
+        "name": "Ugreen 130 W PD PPS 20,000 mAh power bank",
+        "chips": ["20,000 mAh", "≈74.0 Wh", "PD up to 130 W", "PPS", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1233878": {
+        "name": "Ugreen 145 W PD PPS 25,000 mAh power bank [U-90597]",
+        "chips": ["25,000 mAh", "≈92.5 Wh", "PD up to 145 W", "PPS", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1207423": {
+        "name": "Voltmax 140 W PD 24,000 mAh power bank [PB-0201]",
+        "chips": ["24,000 mAh", "≈88.8 Wh", "PD up to 140 W", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1313053": {
+        "name": "Vention 200 W PD PPS 27,000 mAh power bank",
+        "chips": ["27,000 mAh", "≈99.9 Wh", "PD up to 200 W", "PPS", "2 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1202557": {
+        "name": "Sharge 170 W PD 24,000 mAh power bank [Shargeek170]",
+        "chips": ["24,000 mAh", "≈88.8 Wh", "PD up to 170 W", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1382157": {
+        "name": "Belkin 240 W PD 27,000 mAh power bank (built-in cable)",
+        "chips": ["27,000 mAh", "≈99.9 Wh", "PD up to 240 W", "2 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1313055": {
+        "name": "Vention 140 W PD PPS 20,000 mAh power bank",
+        "chips": ["20,000 mAh", "≈74.0 Wh", "PD up to 140 W", "PPS", "2 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1336697": {
+        "name": "Voltme 205 W PD PPS 25,000 mAh power bank",
+        "chips": ["25,000 mAh", "≈92.5 Wh", "PD up to 205 W", "PPS", "3 ports", "Carry-on allowed (no airline approval)"],
+    },
+    "charger-1321919": {
+        "name": "ALLOKOREA 35 W PD 10,000 mAh power bank (built-in cable)",
+        "chips": ["10,000 mAh", "≈37.0 Wh", "PD up to 35 W", "1 port", "Carry-on allowed (no airline approval)"],
+    },
+    "cable-1240533": {
+        "name": "NEXI 40 Gbps 240 W USB-C cable [NX1527] (0.5 m), 8K@60 Hz",
+        "chips": ["Up to 240 W", "5 A", "40 Gbps", "E-Marker", "0.5 m", "8K@60 Hz"],
+    },
+    "cable-1390832": {
+        "name": "COMQ 40 Gbps 240 W USB-C cable [CQ-USB405] (0.5 m), 8K@60 Hz",
+        "chips": ["Up to 240 W", "5 A", "40 Gbps", "E-Marker", "0.5 m", "8K@60 Hz"],
+    },
+    "cable-1134592": {
+        "name": "MBF 40 Gbps 240 W USB-C cable [MBF-U40-05] (0.5 m), 8K@60 Hz",
+        "chips": ["Up to 240 W", "5 A", "40 Gbps", "E-Marker", "0.5 m", "8K@60 Hz"],
+    },
+    "cable-1144689": {
+        "name": "CodeWay 40 Gbps 240 W USB-C cable [DG7474-1.2M] (1.2 m), 8K",
+        "chips": ["Up to 240 W", "40 Gbps", "E-Marker", "1.2 m", "8K"],
+    },
+    "cable-968986": {
+        "name": "EZNET 40 Gbps 240 W USB-C cable [NEXT-TBT4018-40G] (1.8 m), 8K",
+        "chips": ["Up to 240 W", "5 A", "40 Gbps", "E-Marker not listed", "1.8 m", "8K"],
+    },
+    "cable-1383405": {
+        "name": "Ugreen 40 Gbps 240 W USB-C cable [U-65175] (1 m)",
+        "chips": ["Up to 240 W", "40 Gbps", "E-Marker not listed", "1 m"],
+    },
+    "cable-1174820": {
+        "name": "Baseus 40 Gbps 240 W USB-C cable [USB4] (1 m), 8K@60 Hz",
+        "chips": ["Up to 240 W", "40 Gbps", "E-Marker not listed", "1 m", "8K@60 Hz"],
+    },
+    "cable-1380928": {
+        "name": "KOSY 120 Gbps 240 W USB-C cable (1 m)",
+        "chips": ["Up to 240 W", "120 Gbps", "E-Marker not listed", "1 m"],
+    },
+    "cable-1347563": {
+        "name": "MobiQ 120 Gbps 240 W USB-C cable [EM-TB5TW0.5M] (0.5 m)",
+        "chips": ["Up to 240 W", "120 Gbps", "E-Marker not listed", "0.5 m"],
+    },
+    "cable-1224579": {
+        "name": "Belkin 120 Gbps 240 W USB-C cable [INZ005qc] (1 m), 4K",
+        "chips": ["Up to 240 W", "120 Gbps", "E-Marker not listed", "1 m", "4K"],
+    },
+    "cable-1268037": {
+        "name": "Ytek 80 Gbps 240 W USB-C cable [YT-U4V2-050] (0.5 m)",
+        "chips": ["Up to 240 W", "80 Gbps", "E-Marker", "0.5 m"],
+    },
+    "cable-1359141": {
+        "name": "Ytek 80 Gbps 240 W USB-C cable [YT-U4V2-018M] (0.18 m), 8K",
+        "chips": ["Up to 240 W", "80 Gbps", "E-Marker", "0.18 m", "8K"],
+    },
+    "cable-1207505": {
+        "name": "CableTime 0.48 Gbps 240 W USB-C cable (2 m)",
+        "chips": ["Up to 240 W", "5 A", "0.48 Gbps", "E-Marker", "2 m"],
+    },
+    "cable-1243383": {
+        "name": "Vegiz 40 Gbps 240 W USB-C cable (2 m)",
+        "chips": ["Up to 240 W", "40 Gbps", "E-Marker", "2 m"],
+    },
+    "hub-1406966": {
+        "name": "NEXI 11-port USB-C dock [NX-11DOCK-LED]",
+        "chips": ["11 ports", "HDMI ×2", "Ethernet", "PD 100 W", "Dual 4K@60 Hz", "10 Gbps", "Card reader"],
+    },
+    "hub-1213958": {
+        "name": "EZNET 7-port USB-C hub [2371TCH-DUAL]",
+        "chips": ["7 ports", "HDMI ×2", "Ethernet", "PD 100 W", "Dual 4K@60 Hz", "5 Gbps"],
+    },
+    "hub-1308449": {
+        "name": "Anyzone 7-port USB-C hub [ANY-HUB6]",
+        "chips": ["7 ports", "HDMI ×1", "No Ethernet", "PD 100 W", "4K@60 Hz", "5 Gbps", "Card reader"],
+    },
+    "hub-1216663": {
+        "name": "Ugreen 10-port USB-C dock [U-45366]",
+        "chips": ["10 ports", "HDMI ×2", "Ethernet", "PD 100 W", "4K@60 Hz", "10 Gbps", "Card reader"],
+    },
+    "hub-1119333": {
+        "name": "NETMATE 11-port USB-C dock [NM-TCD04]",
+        "chips": ["11 ports", "HDMI ×1", "Ethernet", "PD 100 W", "4K@60 Hz", "10 Gbps", "Card reader"],
+    },
+    "hub-1195433": {
+        "name": "NETMATE 9-port USB-C dock [NM-TCD13B]",
+        "chips": ["9 ports", "HDMI ×1", "Ethernet", "PD 100 W", "8K@30 Hz", "10 Gbps", "Card reader"],
+    },
+    "hub-986542": {
+        "name": "Ugreen 7-port USB-C hub [U-60515]",
+        "chips": ["7 ports", "HDMI ×1", "Ethernet", "PD 100 W", "4K@60 Hz", "5 Gbps", "Card reader"],
+    },
+    "hub-1406923": {
+        "name": "j5create 12-port USB-C hub [JCD367]",
+        "chips": ["12 ports", "HDMI ×1", "Ethernet", "PD output not listed", "4K", "5 Gbps", "Card reader"],
+    },
+    "hub-1089545": {
+        "name": "IX 9-port USB-C hub [IX-U31M9-M2]",
+        "chips": ["9 ports", "HDMI ×1", "Ethernet", "PD 100 W", "4K@60 Hz", "10 Gbps", "Card reader"],
+    },
+    "hub-1186459": {
+        "name": "Vention 11-port USB-C dock",
+        "chips": ["11 ports", "HDMI ×1", "Ethernet", "PD 100 W", "8K", "10 Gbps", "Card reader"],
+    },
+    "hub-1365516": {
+        "name": "Ugreen 12-port USB-C hub [U-55767]",
+        "chips": ["12 ports", "HDMI ×1", "Ethernet", "PD output not listed", "10 Gbps", "Card reader"],
+    },
+    "hub-1291208": {
+        "name": "Belkin 5-port USB-C hub [AVC021]",
+        "chips": ["5 ports", "HDMI ×1", "No Ethernet", "PD output not listed", "4K@60 Hz", "10 Gbps"],
+    },
+    "hub-1347756": {
+        "name": "Belkin 6-port USB-C hub [INC027]",
+        "chips": ["6 ports", "HDMI ×1", "Ethernet", "PD output not listed", "10 Gbps", "Card reader"],
+    },
+    "hub-1195340": {
+        "name": "Belkin 11-port USB-C dock [INC020qc]",
+        "chips": ["11 ports", "HDMI ×1", "Ethernet", "PD output not listed", "10 Gbps", "Card reader"],
+    },
+    "monitor-1251494": {
+        "name": "LG UltraFine 27UP850K 27\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["27-inch", "4K UHD", "60 Hz", "IPS panel", "USB-C", "USB-C PD 90 W", "HDMI ×1", "HDR10"],
+    },
+    "monitor-1294394": {
+        "name": "Crossover 32UCA950 ProArt 32\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["32-inch", "4K UHD", "60 Hz", "IPS panel", "USB-C", "USB-C PD 65 W", "HDMI ×2"],
+    },
+    "monitor-1292746": {
+        "name": "Crossover 32UCA9 ProArt 32\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["32-inch", "4K UHD", "60 Hz", "IPS panel", "USB-C", "USB-C PD 15 W", "HDMI ×2"],
+    },
+    "monitor-1288112": {
+        "name": "AOC U27B3C 27\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["27-inch", "4K UHD", "60 Hz", "IPS panel", "USB-C", "USB-C PD 65 W", "HDR10"],
+    },
+    "monitor-1202543": {
+        "name": "LG UltraHD 27US500 27\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["27-inch", "4K UHD", "60 Hz", "IPS panel", "No USB-C", "HDMI ×1", "HDR10"],
+    },
+    "monitor-1368349": {
+        "name": "Samsung ViewFinity S7 LS32H701 32\" 4K UHD 60 Hz VA monitor",
+        "chips": ["32-inch", "4K UHD", "60 Hz", "VA panel", "No USB-C", "HDMI ×1", "HDR10"],
+    },
+    "monitor-1302447": {
+        "name": "BITM Newsync 3277UHD 32\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["32-inch", "4K UHD", "60 Hz", "IPS panel", "No USB-C", "HDMI ×1"],
+    },
+    "monitor-1306145": {
+        "name": "Hansung TFG27U06P2 27\" 4K UHD 60 Hz IPS monitor",
+        "chips": ["27-inch", "4K UHD", "60 Hz", "IPS panel", "No USB-C"],
+    },
+    "mini-pc-1187282": {
+        "name": "IPCNUC NUC-5 (i5-1235U, Wi-Fi 6) [barebone]",
+        "chips": ["Intel i5-1235U", "Barebone (no RAM/SSD/OS)", "Wi-Fi 6", "2500 Mbps LAN"],
+    },
+    "mini-pc-1231865": {
+        "name": "IPCNUC NUC-1 Zero (N100, fanless Wi-Fi 6) [barebone]",
+        "chips": ["Intel N100", "Barebone (no RAM/SSD/OS)", "Wi-Fi 6", "1000 Mbps LAN"],
+    },
+    "mini-pc-1187283": {
+        "name": "IPCNUC NUC-1 (N100, Wi-Fi 6) [barebone]",
+        "chips": ["Intel N100", "Barebone (no RAM/SSD/OS)", "Wi-Fi 6", "1000 Mbps LAN"],
+    },
+    "mini-pc-1237717": {
+        "name": "ASUS NUC 15 Pro Tall NUC15CRHU7 (Core Ultra 7 255H) [barebone]",
+        "chips": ["Intel Ultra 7 255H", "Barebone (no RAM/SSD/OS)", "Wi-Fi 7", "2500 Mbps LAN", "Thunderbolt / USB4"],
+    },
+    "mini-pc-1237719": {
+        "name": "ASUS NUC 15 Pro Slim NUC15CRKU7 (Core Ultra 7 255H) [barebone]",
+        "chips": ["Intel Ultra 7 255H", "Barebone (no RAM/SSD/OS)", "Wi-Fi 7", "2500 Mbps LAN", "Thunderbolt / USB4"],
+    },
+    "mini-pc-1213765": {
+        "name": "ASUS NUC14MNK97 (Essential Mill Canyon) N97 [barebone]",
+        "chips": ["Intel N97", "Barebone (no RAM/SSD/OS)", "Wi-Fi 6E", "2500 Mbps LAN"],
+    },
+    "mini-pc-1401538": {
+        "name": "ASUS ExpertCenter PN54-S1 (Ryzen 5 220) [barebone]",
+        "chips": ["AMD Ryzen 5-220", "Barebone (no RAM/SSD/OS)", "Wi-Fi 7", "Thunderbolt / USB4"],
+    },
+    "mini-pc-1401559": {
+        "name": "Geekom A9 MAX (Ryzen AI 9 HX470) [barebone]",
+        "chips": ["AMD Ryzen AI 9 HX470", "Barebone (no RAM/SSD/OS)", "2500 Mbps LAN"],
+    },
+    "laptop-1328496": {
+        "name": "ASUS Zenbook 14 OLED UX3405CA (Intel Ultra 5-225H / 16 GB / 512 GB / Windows 11 Home)",
+        "chips": ["Intel Ultra 5-225H", "16 GB RAM", "512 GB SSD", "14-inch", "60 Hz", "OLED", "1.3 kg"],
+    },
+    "laptop-1317267": {
+        "name": "ASUS Zenbook S14 OLED UX5406AA (Intel Ultra 9-386H / 32 GB / 1024 GB / Windows 11 Home)",
+        "chips": ["Intel Ultra 9-386H", "32 GB RAM", "1024 GB SSD", "14-inch", "120 Hz", "OLED", "1.3 kg"],
+    },
+    "laptop-1295212": {
+        "name": "HP OmniBook 5 16-AF1084TU (Intel Ultra 7-255U / 32 GB / 512 GB / Windows 11 Home)",
+        "chips": ["Intel Ultra 7-255U", "32 GB RAM", "512 GB SSD", "16-inch", "60 Hz", "1.8 kg"],
+    },
+    "laptop-1288124": {
+        "name": "Dell Pro 14 Essential PV14250 (Intel Core 5 120U / 8 GB / 512 GB / Windows 11 Pro)",
+        "chips": ["Intel Core 5 120U", "8 GB RAM", "512 GB SSD", "14-inch", "1.8 kg"],
     },
 }
 
@@ -894,7 +1187,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             "Cat5e or better (Cat6a for 10G), and ③ wired devices whose LAN port is also 2.5G. This setup pairs the "
             "ipTIME BE5100 PLUS (Wi-Fi 7, 2.5 Gbps wired, 4 LAN ports, ₩103,600) with a USB-C hub that has Ethernet, NEXI "
             "NX-UC71MH (₩32,800) — ₩136,400 total.",
-            "The Compuzone catalog (180 items) has no LAN cables or 2.5 Gbps switches, so no product links are made for them — "
+            "The Compuzone catalog (252 items) has no LAN cables or 2.5 Gbps switches, so no product links are made for them — "
             "only spec criteria. Wi-Fi 7's 6 GHz band and 2.5 Gbps wired are separate; compare tri-band models in the "
             "alternatives below.",
         ],
@@ -927,7 +1220,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
              "detail": "This model is dual-band (2.4 · 5 GHz). If you need 6 GHz, choose the BE9400QCA (₩239,000, tri-band · "
                        "2.5 Gbps)."},
             {"check": "Cat6a LAN cable",
-             "detail": "The 180-item Compuzone catalog has no LAN cables or switches, so no product link was made. "
+             "detail": "The 252-item Compuzone catalog has no LAN cables or switches, so no product link was made. "
                        "2.5GBASE-T runs up to 100 m over Cat5e or better; Cat6a (500 MHz) is recommended for 10G."},
             {"check": "2.5 Gbps switch (hub)",
              "detail": "There is no 2.5 Gbps switch in the catalog either. If you have three or more wired devices, check a 2.5 Gbps "
@@ -944,7 +1237,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
              "detail": "BE5100 PLUS is 2.4 · 5 GHz dual-band. If you need 6 GHz (Wi-Fi 7 tri-band), choose BE9400QCA (₩239,000) "
                        "or TUF BE9400 (₩299,000)."},
             {"title": "Cat6a LAN cable and 2.5 Gbps switches aren't in the catalog — no links",
-             "detail": "The 180-item Compuzone catalog has no LAN cables or switches. 2.5GBASE-T runs up to 100 m over Cat5e "
+             "detail": "The 252-item Compuzone catalog has no LAN cables or switches. 2.5GBASE-T runs up to 100 m over Cat5e "
                        "or better; for 10G choose Cat6a (500 MHz · 10 Gbps)."},
             {"title": "The device at the other end needs a 2.5 Gbps port too",
              "detail": "If a laptop's Ethernet is 1G, plugging into a 2.5 Gbps router still negotiates 1G. USB-C hubs' Ethernet "
@@ -985,7 +1278,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
         },
         "not_in_catalog": [
             {"item": "Cat6a LAN cable",
-             "note": "The catalog (180 Compuzone items) has no LAN cables, so no link is given. Buying criteria: Cat6a "
+             "note": "The catalog (252 Compuzone items) has no LAN cables, so no link is given. Buying criteria: Cat6a "
                      "(500 MHz · 10 Gbps · up to 100 m) or Cat5e or better if you only need 2.5G."},
             {"item": "2.5 Gbps switch (hub)",
              "note": "There is no 2.5 Gbps switch in the catalog. With three or more wired devices, choose a 2.5 Gbps switch "
