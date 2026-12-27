@@ -1,0 +1,83 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Airline 100 Wh power bank calculator</div>
+<h1>Airline power bank Wh calculator <span class="muted" style="font-size:.55em;font-weight:600">· 100 Wh / 160 Wh carry-on rules</span></h1>
+<p class="lead">The carry-on limit is in Wh, not mAh. Enter the capacity (mAh) or a printed Wh rating: the calculator converts with <b>Wh = mAh ÷ 1000 × V</b> (3.7 V default) and checks the 100 Wh and 160 Wh limits (ICAO/IATA general rule).</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/airline-battery-wh">
+  <div class="field"><label for="capacity_mah">Capacity (mAh)</label><input id="capacity_mah" name="capacity_mah" inputmode="decimal" placeholder="e.g. 20000" value="{{ form.capacity_mah }}"></div>
+  <div class="field"><label for="voltage">Battery voltage (V)</label><input id="voltage" name="voltage" inputmode="decimal" placeholder="3.7" value="{{ form.voltage }}"></div>
+  <div class="field"><label for="wh">or printed rating (Wh)</label><input id="wh" name="wh" inputmode="decimal" placeholder="e.g. 74" value="{{ form.wh }}"></div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Calculate</button></div>
+</form>
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'allowed' else ('caution' if result.verdict == 'airline_approval_required' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ '{:.1f}'.format(result.wh) }} Wh</span>
+    <span>{{ en_result.label }}</span>
+  </div>
+  <div class="small muted mt-1">{{ en_result.detail }}</div>
+  <div class="tiny muted mt-1">Formula: {{ en_result.formula }} · verification basis: user input; voltage defaults to 3.7 V when not printed · checked at {{ checked_at }} KST.</div>
+  {% if result.wh <= 100 %}
+  <div class="notice green mt-2">Carry-on (hand) baggage only — power banks are generally forbidden in checked baggage.</div>
+  {% endif %}
+</div>
+{% elif tool_error %}
+<div class="notice red mt-2">{{ tool_error }}</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>How the rule works</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Rated energy</th><th>Rule (ICAO/IATA general principle)</th><th>Examples at 3.7 V</th></tr></thead>
+      <tbody>
+        <tr><td class="best"><b>≤ 100 Wh</b></td><td>Carry-on baggage only, no airline approval</td><td>20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh</td></tr>
+        <tr><td><b>100 Wh &lt; Wh ≤ 160 Wh</b></td><td>Airline approval required (usually up to 2 per passenger)</td><td>30,000 mAh ≈ 111.0 Wh</td></tr>
+        <tr><td><b>&gt; 160 Wh</b></td><td>Not allowed on passenger flights</td><td>above ≈ 43,243 mAh</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Power banks and spare lithium batteries are forbidden in checked baggage — carry-on only. Rules differ by airline and country; confirm with your airline. Units: Wh, V, mAh with a space between number and unit.</div>
+  <div class="disclosure">{{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
+</div>
+
+<h2>Power banks in the measured catalog <span class="muted small" style="font-weight:500">· sorted by Wh · observed {{ data_updated }}</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Power bank</th><th class="num">Capacity</th><th class="num">Energy</th><th>Verdict</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for p in powerbanks %}
+      <tr>
+        <td><a href="{{ base }}/p/{{ p.url_id }}">{{ p.name_en }}</a></td>
+        <td class="num">{{ '{:,}'.format(p.capacity_mah) }} mAh</td>
+        <td class="num">{{ '{:.1f}'.format(p.wh) }} Wh</td>
+        <td><span class="badge {{ 'ok' if p.verdict == 'allowed' else ('warn' if p.verdict == 'airline_approval_required' else 'bad') }}">{{ p.label_en }}</span></td>
+        <td class="num">₩{{ '{:,}'.format(p.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ p.url_id }}?src=en_airline_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; shipping and option prices are shown on the product page. Missing values are <code>null</code> with a <code>null_reason</code> — never estimated.</div>
+
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads, en=True) }}
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/airline-battery-wh.md">{{ base }}/en/tools/airline-battery-wh.md</a> · MCP tool <code>check_airline_powerbank</code> with <code>{"capacity_mah": 20000}</code> returns the same verdict as JSON. Related: <a href="{{ base }}/en/chain/flight-100wh-laptop-powerbank">100 Wh laptop power bank + cable set</a> · <a href="{{ base }}/tools/airline-battery-wh" hreflang="ko">한국어 버전</a>.</p>
+</div>
+{% endblock %}

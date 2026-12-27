@@ -1,11 +1,11 @@
-{% macro ad_slot(ads, label='광고') %}
+{% macro ad_slot(ads, label='광고', en=False) %}
   {% if ads.enabled %}
-  <div class="ad-slot" aria-label="광고">
+  <div class="ad-slot" aria-label="{{ 'Advertisement' if en else '광고' }}">
     {% if ads.slot_id %}
     <ins class="adsbygoogle" style="display:block" data-ad-client="{{ ads.client_id }}" data-ad-slot="{{ ads.slot_id }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     {% else %}
-    <div class="ad-box">광고 영역 · AdSense({{ ads.client_id }})<br><span class="tiny">ADSENSE_SLOT_ID 설정 시 광고 단위가 자동 표시됩니다.</span></div>
+    <div class="ad-box">{% if en %}Ad slot · Google AdSense ({{ ads.client_id }})<br><span class="tiny">An ad unit appears automatically when ADSENSE_SLOT_ID is set.</span>{% else %}광고 영역 · AdSense({{ ads.client_id }})<br><span class="tiny">ADSENSE_SLOT_ID 설정 시 광고 단위가 자동 표시됩니다.</span>{% endif %}</div>
     {% endif %}
   </div>
   {% endif %}

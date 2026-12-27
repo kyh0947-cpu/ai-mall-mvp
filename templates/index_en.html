@@ -1,0 +1,112 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<section class="hero">
+  <div class="tiny" style="letter-spacing:.08em;font-weight:800;color:#bfcaff;margin-bottom:6px">COMPATIBILITY · OPTION-TRAP · WH VERIFICATION ENGINE</div>
+  <h1>Compatibility, Option-Trap &amp; Wh Verification Engine</h1>
+  <p>Not another lowest-price mall. Big marketplaces tell you what is in stock; AI Mall verifies <b>what actually fits</b> (USB-C PD/PPS, 4K60, ports), <b>what you actually pay</b> (FreeDOS/barebone/option traps, shipping) and <b>whether it can board a plane</b> (Wh) — with evidence and observed timestamps. People use these pages; AI agents (ChatGPT, Claude, Perplexity, Gemini, Cursor) call the same engine through <a href="{{ base }}/llms.txt" style="color:#fff;text-decoration:underline">llms.txt</a> and the <b>remote MCP server (POST /mcp)</b>.</p>
+  <form class="hero-search" action="{{ base }}/en/solve" method="get" role="search">
+    <input type="search" name="device" list="deviceList" placeholder="Try a device id: macbook-air, galaxy-s, steam-deck…" aria-label="Device profile id">
+    <datalist id="deviceList">{% for d in profiles %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</datalist>
+    <button type="submit">Solve charging</button>
+  </form>
+  <div class="hero-chips">
+    <a href="{{ base }}/en/chain/flight-100wh-laptop-powerbank">100 Wh power bank for flights</a>
+    <a href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable">4K 60 Hz with one USB-C cable</a>
+    <a href="{{ base }}/en/chain/macbook-galaxy-s25-100w-travel">One 100 W travel charger</a>
+    <a href="{{ base }}/en/tools/airline-battery-wh">Wh calculator</a>
+    <a href="{{ base }}/en/solve">USB-C PD solver</a>
+  </div>
+</section>
+
+<div class="card" style="padding:14px 18px">
+  <b>{{ total_products }} measured products</b> <span class="muted">· {{ category_count }} categories · {{ chain_count }} compatible gear chains · {{ scenario_count }} scenario guides · {{ tool_count }} MCP tools · prices in KRW (Compuzone, VAT included) · last observed {{ data_updated }}. <a href="{{ base }}/ko">한국어 홈은 여기 →</a></span>
+</div>
+
+<h2>Global-standard guides and tools <span class="muted small" style="font-weight:500">· country-independent specs</span></h2>
+<div class="grid grid-3">
+  {% for sc in scenarios %}
+  <a class="cat-card" href="{{ base }}/en/chain/{{ sc.slug }}">
+    <span class="emoji">{{ sc.emoji }}</span>
+    <b>{{ sc.name }}</b>
+    <span>{{ sc.hook }}</span>
+    <div class="meta">₩{{ '{:,}'.format(sc.total_krw) }} total · {{ sc.component_count }} parts · .md mirror</div>
+  </a>
+  {% endfor %}
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh">
+    <span class="emoji">✈️</span>
+    <b>Airline 100 Wh power bank calculator</b>
+    <span>Convert mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) and check the 100 Wh carry-on and 160 Wh approval limits.</span>
+    <div class="meta">Works for any country · airline rules (ICAO/IATA)</div>
+  </a>
+  <a class="cat-card" href="{{ base }}/en/solve">
+    <span class="emoji">⚡</span>
+    <b>USB-C PD charging compatibility solver</b>
+    <span>15 device profiles × measured charger specs: PD watts, PPS, port count, 5 A cable bottleneck, power bank Wh.</span>
+    <div class="meta">MacBook Air · Galaxy · iPad · Steam Deck · Switch · more</div>
+  </a>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>AI agents compute directly</h2>
+<div class="ai-box">
+  <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+    <div>
+      <b style="font-size:17px">Remote MCP server — no auth · read-only · free</b>
+      <div class="small" style="color:#94a3b8;margin-top:4px">Endpoint <code>POST {{ base }}/mcp</code> (JSON-RPC 2.0) · manifest <code>{{ base }}/.well-known/mcp.json</code> · guide <code>{{ base }}/llms.txt</code></div>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-sm btn-primary" href="{{ base }}/llms.txt">Open llms.txt</a>
+      <a class="btn btn-sm btn-outline" href="{{ base }}/.well-known/mcp.json">mcp.json</a>
+      <a class="btn btn-sm btn-outline" href="{{ base }}/en/about">How it works</a>
+    </div>
+  </div>
+  <div class="tool-grid mt-2">
+    {% for t in ai_tools %}
+    <div class="tool-item" style="background:#1e293b;border-color:#334155;color:#e2e8f0">
+      <code>{{ t.name }}</code>
+      <div class="tiny" style="color:#94a3b8;margin-top:4px">{{ t.short }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="tiny" style="color:#94a3b8;margin-top:10px">Ads appear only on human-facing HTML pages. .md mirrors, MCP responses and JSON carry no ad scripts. Prices always include where and when they were observed.</div>
+</div>
+
+<h2>What the engine calculates</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/solve"><span class="emoji">🔌</span><b>Charging compatibility</b><span>Required watts vs charger PD/PPS output, port sharing (flagged unverified), 5 A / E-Marker cable bottleneck, power bank Wh.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline carry-on rules</b><span>Wh from mAh at 3.7 V, 100 Wh carry-on limit, 100–160 Wh airline approval, 160 Wh forbidden, checked-bag ban.</span></a>
+  <a class="cat-card" href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable"><span class="emoji">🖥️</span><b>4K 60 Hz over one USB-C cable</b><span>DP Alt Mode cable rating, USB-C monitor input, monitor PD output unknown ≠ assumed, desk cable length.</span></a>
+  <a class="cat-card" href="{{ base }}/p/laptop-1327342"><span class="emoji">💰</span><b>True total cost &amp; option traps</b><span>FreeDOS / barebone, add vs replace options, conditional benefit prices and shipping — calculated for all {{ total_products }} products (Korean pages).</span></a>
+  <a class="cat-card" href="{{ base }}/recommend"><span class="emoji">🎯</span><b>Constraint recommendation</b><span>Budget, weight, RAM, OS included, ports, Wi-Fi standard → ranked candidates with rejection reasons (Korean).</span></a>
+  <a class="cat-card" href="{{ base }}/chain"><span class="emoji">🔗</span><b>Compatible gear chains</b><span>{{ chain_count }} essential / complete / premium gear chains with totals, verdicts and Negative Proof warnings (Korean).</span></a>
+</div>
+
+<h2>Product catalog <span class="muted small" style="font-weight:500">· {{ total_products }} measured items · category pages are in Korean</span></h2>
+<div class="grid grid-4">
+  {% for c in categories %}
+  <a class="cat-card" href="{{ base }}/c/{{ c.slug }}">
+    <span class="emoji">{{ c.emoji }}</span>
+    <b>{{ c.name_en }}</b>
+    <span>{{ c.tagline_en }}</span>
+    <div class="meta">{{ c.count }} items · from ₩{{ c.min_price }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads, en=True) }}
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents &amp; developers</h3>
+  <p class="small muted" style="margin-top:0">Markdown index: <a href="{{ base }}/index.md">{{ base }}/index.md</a> · <a href="{{ base }}/llms.txt">llms.txt</a> · <a href="{{ base }}/llms-full.txt">llms-full.txt</a> · manifest <a href="{{ base }}/.well-known/mcp.json">{{ base }}/.well-known/mcp.json</a> · <a href="https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp" rel="noopener" target="_blank">Glama MCP connector</a> · <a href="https://github.com/kyh0947-cpu/ai-mall-mvp" rel="noopener" target="_blank">GitHub</a>. Every English page has a <code>.md</code> mirror and <code>hreflang</code> links to its Korean counterpart.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C PD charging compatibility solver</div>
+<h1>USB-C PD charging compatibility solver <span class="muted" style="font-size:.55em;font-weight:600">· PD · PPS · ports · 5 A cable · Wh</span></h1>
+<p class="lead">Pick a device profile (15 profiles: MacBook Air, Galaxy S25, iPad, Steam Deck, Switch…) and a charger or power bank from the measured catalog. The solver compares <b>required watts, rated max watts, PD output, PPS, port count, cable rating and power bank Wh</b> and returns pass / warning / unverified checks. A value the seller doesn't print is never estimated — it stays <code>null</code> with a <code>null_reason</code>.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/solve">
+  <div class="field">
+    <label for="device">Device profile</label>
+    <select id="device" name="device">
+      <option value="">— choose a device —</option>
+      {% for d in profiles %}
+      <option value="{{ d.id }}" {% if d.id == selected_device %}selected{% endif %}>{{ d.name }} — min {{ d.required_w }} W / max {{ d.max_w }} W{% if d.pps %} · PPS{% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="device2">Second device (optional)</label>
+    <select id="device2" name="device2">
+      <option value="">— none —</option>
+      {% for d in profiles %}
+      <option value="{{ d.id }}" {% if d.id == selected_device2 %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 320px">
+    <label for="charger_id">Charger or power bank (measured catalog)</label>
+    <select id="charger_id" name="charger_id">
+      <option value="">— choose a charger —</option>
+      {% for g in charger_groups %}
+      <optgroup label="{{ g.label }}">
+        {% for c in g["items"] %}<option value="{{ c.url_id }}" {% if c.url_id == selected_charger %}selected{% endif %}>{{ c.label }} — ₩{{ '{:,}'.format(c.sale_price_krw) }}</option>{% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 190px">
+    <label for="cable">Cable you plan to use</label>
+    <select id="cable" name="cable">
+      <option value="" {% if not cable %}selected{% endif %}>Not specified</option>
+      <option value="3" {% if cable == '3' %}selected{% endif %}>3 A (60 W) cable</option>
+      <option value="5" {% if cable == '5' %}selected{% endif %}>5 A (100 W) cable</option>
+      <option value="5_240w" {% if cable == '5_240w' %}selected{% endif %}>5 A · 240 W EPR cable</option>
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Solve</button></div>
+</form>
+
+{% if tool_error %}
+<div class="notice red mt-2">{{ tool_error }}</div>
+{% elif prompt %}
+<div class="notice blue mt-2">{{ prompt }}</div>
+{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ result.overall.cls }}">
+    <span style="font-size:19px;font-weight:800">{{ result.overall.label }}</span>
+    <span class="small">{{ result.charger_label }} ↔ {{ result.device_label }}</span>
+  </div>
+  <div class="small muted mt-1">{{ result.summary_en }}</div>
+  <div class="tiny muted mt-1">Observed {{ result.observed_at }} KST · source Compuzone public product page · verification basis: seller-printed specs only · checked at {{ checked_at }} KST</div>
+  <div class="btn-row mt-2">
+    <a class="btn btn-sm btn-accent" href="{{ result.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">View charger on Coupang (affiliate)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ result.charger_url_id }}">Product page (Korean)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/en/solve.md?device={{ selected_device }}&charger_id={{ selected_charger }}&cable={{ cable }}">.md mirror</a>
+  </div>
+</div>
+
+<h2>Checks</h2>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Units: W, V, A, Wh, mAh, Gbps, Hz, kg, m — with a space between number and unit. <code>unknown</code> means the seller did not print the value (null_reason) and it was not estimated.</div>
+</div>
+
+<div class="two-col mt-2">
+  <div class="card">
+    <h3>Charger / power bank measured specs</h3>
+    <dl class="kv">
+      <dt>Product</dt><dd><a href="{{ base }}/p/{{ result.charger_url_id }}">{{ result.charger_label }}</a></dd>
+      <dt>Type</dt><dd>{{ result.charger_type_en }}</dd>
+      <dt>PD output</dt><dd>{{ result.pd_output_text }}</dd>
+      <dt>Max output</dt><dd>{{ result.max_output_text }}</dd>
+      <dt>Ports</dt><dd>{{ result.ports_text }}</dd>
+      <dt>PPS</dt><dd>{{ result.pps_text }}</dd>
+      {% if result.capacity_text %}<dt>Capacity</dt><dd>{{ result.capacity_text }}</dd>{% endif %}
+      <dt>Price</dt><dd>₩{{ '{:,}'.format(result.price_krw) }} (sale, VAT incl.)</dd>
+      <dt>Observed</dt><dd>{{ result.observed_at }} KST</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h3>Device profiles <span class="tiny muted">(reference values)</span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th class="num">Min</th><th class="num">Max</th><th>PPS</th></tr></thead>
+        <tbody>
+          {% for d in result.devices %}
+          <tr><td><b>{{ d.name }}</b><div class="tiny muted">{{ d.note }}</div></td><td class="num">{{ d.required_w }} W</td><td class="num">{{ d.max_w }} W</td><td>{{ 'Yes' if d.pps else 'No' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="tiny muted mt-1">Profiles are reference values compiled from manufacturer-published specs and common practice; check the device manual for exact charging requirements.</div>
+  </div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+{% if result.related %}
+<h2>Matching cables, hubs and power banks <span class="muted small" style="font-weight:500">· measured catalog items at or above this output</span></h2>
+<div class="grid grid-2">
+  {% for r in result.related %}
+  <div class="card" style="padding:14px 16px">
+    <b>{{ r.name_en }}</b>
+    <div class="chips mt-1"><span class="chip b">{{ r.category_en }}</span>{% for chip in r.chips %}<span class="chip">{{ chip }}</span>{% endfor %}</div>
+    <div class="small muted mt-1">₩{{ '{:,}'.format(r.sale_price_krw) }} · observed {{ r.observed_at }} KST</div>
+    <div class="btn-row mt-1">
+      <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ r.url_id }}">Specs (Korean)</a>
+      <a class="btn btn-sm btn-accent" href="{{ r.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ coupang_banner(ads) }}
+{% else %}
+{{ ad_slot(ads, en=True) }}
+{% endif %}
+
+<h2>Quick picks from the catalog <span class="muted small" style="font-weight:500">· observed {{ data_updated }}</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Charger</th><th class="num">PD</th><th class="num">Max</th><th class="num">Ports</th><th>PPS</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in quick_picks %}
+      <tr>
+        <td><a href="{{ base }}/en/solve?device=macbook-air&charger_id={{ c.url_id }}">{{ c.label }}</a></td>
+        <td class="num">{{ c.pd_w_text }}</td>
+        <td class="num">{{ c.max_w_text }}</td>
+        <td class="num">{{ c.ports_text }}</td>
+        <td>{{ 'Yes' if c.pps else '—' }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_solve" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Prices are unconditional sale prices (VAT included) observed {{ data_updated }} KST; shipping is added in true total cost on product pages. Ads appear only on human-facing pages — .md mirrors and MCP responses carry no ad scripts.</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/solve.md">{{ base }}/en/solve.md</a> · MCP tool <code>solve_charging_compatibility</code> with <code>{"devices": ["macbook-air"], "charger_id": "charger-1345295"}</code> returns the same verdict as JSON. Related: <a href="{{ base }}/en/chain/macbook-galaxy-s25-100w-travel">one-charger travel setup</a> · <a href="{{ base }}/en/tools/airline-battery-wh">100 Wh power bank calculator</a> · <a href="{{ base }}/tools/charging" hreflang="ko">한국어 계산기</a>.</p>
+</div>
+{% endblock %}

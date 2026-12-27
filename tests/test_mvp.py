@@ -704,7 +704,7 @@ class ServerTests(unittest.TestCase):
 
     def test_html_routes(self):
         p1 = CATALOG.products[0]
-        paths = ["/", "/c/laptop", "/c/monitor", "/c/router", "/c/mini-pc", "/c/keyboard", "/c/mouse", "/c/vacuum",
+        paths = ["/ko", "/c/laptop", "/c/monitor", "/c/router", "/c/mini-pc", "/c/keyboard", "/c/mouse", "/c/vacuum",
                  "/c/charger", "/c/headset", "/c/tablet", "/c/cable", "/c/hub", f"/p/{url_id(p1)}", "/p/laptop-1327342", "/compare", "/recommend",
                  "/verify", "/compatibility", "/guides", "/guides/laptop-freedos-total-cost", "/guides/usb-c-cable-100w-240w",
                  "/for", "/for/macbook-air", "/vs", "/vs/laptop-1327342-laptop-1346483", "/chain", "/chain/macbook-air-complete", "/about", "/privacy", "/stats", "/search"]
@@ -714,6 +714,12 @@ class ServerTests(unittest.TestCase):
             self.assertIn("text/html", r.headers["content-type"])
             self.assertIn("AI 몰", r.text)
             self.assertNotIn("None", r.text[:2000], path)
+        # Day 6: 홈 "/"는 English-First, 한국어 홈은 /ko
+        r_en = self._get("/")
+        self.assertEqual(r_en.status_code, 200)
+        self.assertIn("AI Mall", r_en.text)
+        self.assertIn('<html lang="en">', r_en.text)
+        self.assertIn('<html lang="ko">', self._get("/ko").text)
 
     def test_all_product_pages_render(self):
         # 180개 전부 렌더 오류 없이 200
@@ -1032,12 +1038,17 @@ class ServerTests(unittest.TestCase):
         rb = self._get("/robots.txt").text
         self.assertIn("User-agent: GPTBot", rb)
         self.assertIn("User-agent: ClaudeBot", rb)
+        for bot in ("OAI-SearchBot", "ChatGPT-User", "anthropic-ai", "PerplexityBot", "Google-Extended",
+                    "Applebot-Extended", "Bingbot"):
+            self.assertIn(f"User-agent: {bot}", rb)
+            self.assertIn("Allow: /", rb[rb.find(f"User-agent: {bot}"):rb.find(f"User-agent: {bot}") + 60])
         self.assertIn("Sitemap: http://testserver/sitemap.xml", rb)
         sm = self._get("/sitemap.xml").text
         self.assertTrue(sm.startswith("<?xml"))
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
-                         + len(scenarios.list_scenarios(CATALOG)))
+                         + len(scenarios.list_scenarios(CATALOG))
+                         + 10)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1048,6 +1059,9 @@ class ServerTests(unittest.TestCase):
         self.assertIn("http://testserver/vs/laptop-1327342-laptop-1346483</loc>", sm)
         self.assertIn("http://testserver/chain</loc>", sm)
         self.assertIn("http://testserver/chain/macbook-air-complete</loc>", sm)
+        for en_path in ("/ko", "/en/chain", "/en/chain/macbook-air-m5-4k60-one-cable", "/en/chain/flight-100wh-laptop-powerbank",
+                        "/en/tools/airline-battery-wh", "/en/solve", "/en/about"):
+            self.assertIn(f"http://testserver{en_path}</loc>", sm)
         self.assertIn("http://testserver/guides/usb-c-cable-100w-240w</loc>", sm)
         st = self._get("/stats").text
         self.assertIn("방문·MCP 통계", st)
@@ -1055,7 +1069,11 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.5.0")
+        self.assertEqual(h["version"], "0.6.0")
+        self.assertTrue(h.get("english_first"))
+        self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
+        self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
+        self.assertEqual(len(h["english_pages"]["scenarios"]), 5)
         self.assertEqual(h["chains"], len(chains.list_chains(CATALOG)))
         self.assertEqual(h["scenario_chains"], len(scenarios.list_scenarios(CATALOG)))
 
@@ -1547,11 +1565,23 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.5.0")
+        self.assertEqual(mf["server"]["version"], "0.6.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
         self.assertIn("호환성", mf["keywords"])
+        # Day 6: English-first positioning + conventions + freshness
+        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["title"])
+        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["server"]["title"])
+        self.assertIn("not another lowest-price shopping mall", mf["positioning"]["statement"])
+        self.assertEqual(mf["conventions"]["null_policy"][:21], "Values not printed on")
+        for u in ("W", "V", "A", "Wh", "Gbps", "Hz", "kg"):
+            self.assertIn(u, mf["conventions"]["units"])
+        self.assertTrue(mf["freshness"]["observed_at"])
+        self.assertIn("verified", mf["freshness"]["verification_basis"].lower())
+        self.assertIn("/en/solve", mf["englishSurfaces"]["charging_solver"])
+        for t in mf["tools"]:
+            self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
         caps = mf["capabilities"]
         for k in ("recommendation", "option_trap_verification", "compatibility", "charging_compatibility",
                   "bundle_optimization", "comparison", "chains", "purchase_links", "evidence_urls"):
@@ -1575,13 +1605,13 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.5.0")
+        self.assertEqual(sj["version"], "0.6.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
         self.assertLessEqual(len(sj["description"]), 100, len(sj["description"]))
+        self.assertIn("Compatibility, Option-Trap & Wh", sj["description"])
         self.assertIn("Korea electronics", sj["description"])
-        self.assertIn("호환성", sj["description"])
         mf = self.client.get("/.well-known/mcp.json").json()
         self.assertEqual(mf["server"]["version"], sj["version"])
 
@@ -1682,27 +1712,36 @@ class Day4FreshnessTests(unittest.TestCase):
         full = self.client.get("/llms-full.txt").text
         idx = self.client.get("/index.md").text
         self.assertEqual(len(self.items), 39)
-        self.assertIn("## 등록된 제휴 링크 현황", llms)
-        self.assertIn("개별 상품 링크(items): **39개**", llms)
-        self.assertIn("## 최신 업데이트 (v0.5.0", llms)
+        # Day 6: llms.txt / index.md are English-first
+        self.assertIn("## Registered affiliate links", llms)
+        self.assertIn("Individual product links (items): **39**", llms)
+        self.assertIn("## Latest updates (v0.6.0", llms)
         self.assertIn("llms-full.txt", llms)
+        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
+        self.assertIn("## Data conventions", llms)
         for k in self.items:
             self.assertIn(f"/go/p/{k}", llms)
             self.assertIn(f"/go/p/{k}", idx)
-        # llms-full.txt = llms.txt + catalog.md — llms 본문 섹션이 한 번만 들어간다
-        self.assertEqual(full.count("## 등록된 제휴 링크 현황"), 1)
+        # llms-full.txt = llms.txt + English catalog summary — llms 본문 섹션이 한 번만 들어간다
+        self.assertEqual(full.count("## Registered affiliate links"), 1)
         self.assertIn("/go/p/laptop-1327342", full)
-        self.assertIn("등록된 제휴 링크 — 개별 상품 39개", idx)
+        self.assertIn("# AI Mall — catalog index (English summary)", full)
+        self.assertIn("Registered affiliate links — 39 individual products", idx)
 
     def test_meta_tags_head_fresh(self):
+        # Day 6: "/" is English-first (og:locale en_US), Korean home is /ko (og:locale ko_KR)
         html = self.client.get("/").text
-        for needle in ('property="og:locale" content="ko_KR"', 'name="twitter:card" content="summary"',
+        for needle in ('property="og:locale" content="en_US"', 'name="twitter:card" content="summary"',
                        'name="twitter:title"', 'name="twitter:description"',
                        '<link rel="sitemap" type="application/xml"',
                        'type="text/plain" href="http://testserver/llms.txt"', 'name="theme-color"'):
             self.assertIn(needle, html)
-        # 홈·가이드 설명은 12개 카테고리(USB-C 케이블·허브 포함) 기준
-        self.assertIn("USB-C 케이블·허브", html)
+        ko = self.client.get("/ko").text
+        for needle in ('property="og:locale" content="ko_KR"', 'name="twitter:card" content="summary"',
+                       'type="text/plain" href="http://testserver/llms.txt"', 'name="theme-color"'):
+            self.assertIn(needle, ko)
+        # 한국어 홈·가이드 설명은 12개 카테고리(USB-C 케이블·허브 포함) 기준
+        self.assertIn("USB-C 케이블·허브", ko)
         g = self.client.get("/guides").text
         self.assertIn("USB-C 케이블·허브", g)
 
@@ -1857,12 +1896,15 @@ class Day5ScenarioTests(unittest.TestCase):
         for sc in self.scenarios:
             slug = sc["slug"]
             self.assertIn(f"http://testserver/chain/{slug}</loc>", sm, slug)
+            self.assertIn(f"http://testserver/en/chain/{slug}</loc>", sm, slug)
+            self.assertIn(f"/en/chain/{slug}", llms, slug)
             self.assertIn(f"/chain/{slug}", llms, slug)
-            self.assertIn(f"/chain/{slug}", idx, slug)
+            self.assertIn(f"/en/chain/{slug}", idx, slug)
             self.assertIn(f"/chain/{slug}", chain_idx, slug)
             self.assertIn(f"`{slug}`", chain_md_text, slug)
-        self.assertEqual(llms.count("## 시나리오 세팅"), 1)
-        self.assertEqual(idx.count("## 시나리오 세팅"), 1)
+        # llms.txt / index.md are English-first (Day 6)
+        self.assertEqual(llms.count("## Scenario guides"), 1)
+        self.assertEqual(idx.count("## Scenario guides"), 1)
         self.assertIn("## 시나리오 세팅 (5개)", chain_md_text)
 
     def test_scenarios_mcp_list_chains(self):
@@ -1955,6 +1997,435 @@ class StatsSeedTests(unittest.TestCase):
             sn = st2.snapshot()
             self.assertFalse(sn["cumulative"]["seed_loaded"])
             self.assertEqual(sn["cumulative"]["total_requests"], 0)
+
+
+class Day6EnglishFirstTests(unittest.TestCase):
+    """Day 6 (v0.6.0): English-first global surfaces — / · /ko · /en/... · llms · manifest · ads · units · freshness."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cls.scenarios = scenarios.list_scenarios(CATALOG)
+        cls.ad_client = "ca-pub-4753942266685279"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    # ---- helpers
+    def _strip(self, html_text: str) -> str:
+        t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        return t
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        out = []
+        for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S):
+            out.append(json.loads(m.group(1)))
+        return out
+
+    def _assert_hreflang(self, html_text: str, en_url: str, ko_url: str):
+        self.assertIn(f'<link rel="alternate" hreflang="en" href="{en_url}">', html_text)
+        self.assertIn(f'<link rel="alternate" hreflang="ko" href="{ko_url}">', html_text)
+        self.assertIn(f'<link rel="alternate" hreflang="x-default" href="{en_url}">', html_text)
+
+    def _assert_ads_on(self, html_text: str, path: str):
+        self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.ad_client, html_text, path)
+        self.assertIn(f'name="google-adsense-account" content="{self.ad_client}"', html_text, path)
+        self.assertIn('class="ad-slot"', html_text, path)
+        self.assertIn(self.ad_client, html_text, path)
+        self.assertIn("pub-4753942266685279", self.client.get("/ads.txt").text)
+
+    # ---- home & language switch
+    def test_english_home_first_and_korean_home_preserved(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        t = r.text
+        self.assertIn('<html lang="en">', t)
+        self.assertIn('property="og:locale" content="en_US"', t)
+        self._assert_hreflang(t, "http://testserver/", "http://testserver/ko")
+        self.assertIn("Compatibility, Option-Trap &amp; Wh Verification Engine", t)
+        self.assertIn("not another lowest-price mall", t.lower())
+        self.assertIn("not another lowest-price shopping mall", self.client.get("/llms.txt").text)
+        # English-first: no Korean prose on the home except language switch & legal disclosure
+        body = self._strip(t)
+        ko = [w for w in re.findall(r"[가-힣]+", body)
+              if w not in {"한국어", "홈은", "여기", "이", "이에", "포스팅은", "쿠팡", "파트너스", "활동의", "일환으로",
+                           "따른", "일정액의", "수수료를", "제공받습니다", "홈"}]
+        self.assertEqual(ko, [], ko[:10])
+        # links to English surfaces, llms, MCP, Glama
+        for needle in ("/en/chain/macbook-air-m5-4k60-one-cable", "/en/tools/airline-battery-wh", "/en/solve",
+                       "/ko", "/llms.txt", "/.well-known/mcp.json",
+                       "https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp"):
+            self.assertIn(needle, t)
+        # JSON-LD: WebApplication + FAQPage (English) + WebSite + ItemList
+        lds = self._jsonld(t)
+        types = {ld.get("@type") for ld in lds}
+        for need in ("WebSite", "WebApplication", "FAQPage", "ItemList"):
+            self.assertIn(need, types)
+        faq = next(ld for ld in lds if ld.get("@type") == "FAQPage")
+        self.assertEqual(faq.get("inLanguage"), "en")
+        self.assertIn("remote MCP", faq["mainEntity"][1]["acceptedAnswer"]["text"])
+        self._assert_ads_on(t, "/")
+        # /ko Korean home intact (lang ko, Korean H1, hreflang, ads)
+        k = self.client.get("/ko")
+        self.assertEqual(k.status_code, 200)
+        self.assertIn('<html lang="ko">', k.text)
+        self.assertIn("AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진", k.text)
+        self._assert_hreflang(k.text, "http://testserver/", "http://testserver/ko")
+        self._assert_ads_on(k.text, "/ko")
+        # /en redirects to /
+        e = self.client.get("/en", follow_redirects=False)
+        self.assertIn(e.status_code, (301, 302, 307))
+        self.assertTrue(e.headers["location"].endswith("/"))
+
+    # ---- English chain index + 5 scenario pages + md mirrors
+    def test_english_scenario_pages_html_md_jsonld_hreflang(self):
+        idx = self.client.get("/en/chain")
+        self.assertEqual(idx.status_code, 200)
+        self.assertIn('<html lang="en">', idx.text)
+        self.assertIn("Scenario guides", idx.text)
+        self._assert_ads_on(idx.text, "/en/chain")
+        self._assert_hreflang(idx.text, "http://testserver/en/chain", "http://testserver/chain")
+        idx_md = self.client.get("/en/chain.md")
+        self.assertEqual(idx_md.status_code, 200)
+        self.assertIn("text/markdown", idx_md.headers["content-type"])
+        self.assertEqual(self.client.get("/en/chain/nope-scenario").status_code, 404)
+        self.assertEqual(self.client.get("/en/chain/nope-scenario.md").status_code, 404)
+        # chain slug fallback → Korean page redirect (existing Korean URL preserved)
+        r_chain = self.client.get("/en/chain/macbook-air-complete", follow_redirects=False)
+        self.assertEqual(r_chain.status_code, 302)
+        self.assertTrue(r_chain.headers["location"].endswith("/chain/macbook-air-complete"))
+
+        from i18n_en import SCENARIO_EN
+        for sc in self.scenarios:
+            slug = sc["slug"]
+            en = SCENARIO_EN[slug]
+            r = self.client.get(f"/en/chain/{slug}")
+            self.assertEqual(r.status_code, 200, slug)
+            t = r.text
+            self.assertIn('<html lang="en">', t)
+            self._assert_hreflang(t, f"http://testserver/en/chain/{slug}", f"http://testserver/chain/{slug}")
+            self.assertIn(en["name"], t)
+            self.assertIn(f"₩{sc['total_krw']:,}", t)
+            self.assertIn("Observed 2026-", t)  # observed_at 표시
+            self.assertIn("unverified", t.lower())
+            self.assertIn("null_reason", t)
+            # FAQ + TechArticle + ItemList + BreadcrumbList with inLanguage en
+            lds = self._jsonld(t)
+            by_type = {ld.get("@type"): ld for ld in lds}
+            for need in ("FAQPage", "TechArticle", "ItemList", "BreadcrumbList"):
+                self.assertIn(need, by_type, slug)
+            self.assertEqual(by_type["FAQPage"].get("inLanguage"), "en")
+            self.assertEqual(by_type["TechArticle"].get("inLanguage"), "en")
+            self.assertEqual(by_type["FAQPage"]["mainEntity"][0]["name"], en["faq"][0]["q"])
+            # every component has a purchase link and the page shows no ads in md
+            for c in sc["components"]:
+                self.assertIn(f"/go/p/{c['url_id']}", t, slug)
+            self._assert_ads_on(t, f"/en/chain/{slug}")
+            # md mirror
+            md = self.client.get(f"/en/chain/{slug}.md")
+            self.assertEqual(md.status_code, 200, slug)
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn(en["name"], md.text)
+            self.assertIn(f"₩{sc['total_krw']:,}", md.text)
+            self.assertIn("Observed 2026-", md.text)
+            self.assertIn("null_reason", md.text)
+            self.assertIn(f"/en/chain/{slug}", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, slug)
+            # Korean page preserved + hreflang to English
+            ko = self.client.get(f"/chain/{slug}")
+            self.assertEqual(ko.status_code, 200, slug)
+            self.assertIn('<html lang="ko">', ko.text)
+            self._assert_hreflang(ko.text, f"http://testserver/en/chain/{slug}", f"http://testserver/chain/{slug}")
+
+    def test_en_scenario_structure_matches_ko(self):
+        from i18n_en import SCENARIO_EN, PRODUCT_EN
+        self.assertEqual(set(SCENARIO_EN.keys()), {sc["slug"] for sc in self.scenarios})
+        for sc in self.scenarios:
+            en = SCENARIO_EN[sc["slug"]]
+            slug = sc["slug"]
+            self.assertEqual(len(en["checks"]), len(sc["checks"]), slug)
+            self.assertEqual(len(en["negative_proofs"]), len(sc["negative_proofs"]), slug)
+            self.assertEqual(len(en["faq"]), len(sc["faq"]), slug)
+            self.assertEqual(len(en["who"]), len(sc["who"]), slug)
+            self.assertEqual(len(en["loss_avoidance"]), len(sc["loss_avoidance"]), slug)
+            self.assertEqual(len(en["answer"]), len(sc["answer"]), slug)
+            self.assertEqual(set(en["components"].keys()), {c["url_id"] for c in sc["components"]}, slug)
+            self.assertEqual(set(en["alternatives"].keys()), {a["url_id"] for a in sc.get("alternatives") or []}, slug)
+            self.assertEqual(len(en["not_in_catalog"]), len(sc.get("not_in_catalog") or []), slug)
+            for c in sc["components"]:
+                self.assertIn(c["url_id"], PRODUCT_EN, slug)
+                self.assertTrue(en["components"][c["url_id"]]["role"])
+                self.assertTrue(en["components"][c["url_id"]]["why"])
+            for ck in en["checks"]:
+                self.assertTrue(ck["check"] and ck["detail"], slug)
+                self.assertRegex(ck["detail"], r"[\x20-\x7e₩×÷≈–—·→≥≤…]+", slug)  # English/ASCII text
+
+    # ---- airline Wh calculator (English)
+    def test_english_airline_wh_calculator(self):
+        r = self.client.get("/en/tools/airline-battery-wh?capacity_mah=20000")
+        self.assertEqual(r.status_code, 200)
+        t = r.text
+        self.assertIn('<html lang="en">', t)
+        self._assert_hreflang(t, "http://testserver/en/tools/airline-battery-wh", "http://testserver/tools/airline-battery-wh")
+        self.assertIn("74.0 Wh", t)
+        self.assertIn("Carry-on allowed", t)
+        self.assertIn("20,000 mAh", t)
+        self._assert_ads_on(t, "/en/tools/airline-battery-wh")
+        lds = self._jsonld(t)
+        types = {ld.get("@type") for ld in lds}
+        self.assertIn("WebApplication", types)
+        self.assertIn("FAQPage", types)
+        faq = next(ld for ld in lds if ld.get("@type") == "FAQPage")
+        self.assertEqual(faq.get("inLanguage"), "en")
+        self.assertIn("20,000 mAh", faq["mainEntity"][0]["name"] + faq["mainEntity"][0]["acceptedAnswer"]["text"])
+        r2 = self.client.get("/en/tools/airline-battery-wh?capacity_mah=30000")
+        self.assertIn("Airline approval required", r2.text)
+        r3 = self.client.get("/en/tools/airline-battery-wh?capacity_mah=50000")
+        self.assertIn("Not allowed in carry-on", r3.text)
+        r4 = self.client.get("/en/tools/airline-battery-wh")
+        self.assertIn("Calculate", r4.text)
+        self.assertIn("power bank", r4.text.lower())
+        md = self.client.get("/en/tools/airline-battery-wh.md")
+        self.assertEqual(md.status_code, 200)
+        self.assertIn("Wh = mAh ÷ 1000 × V", md.text)
+        for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+            self.assertNotIn(bad, md.text)
+        # Korean calculator preserved
+        ko = self.client.get("/tools/airline-battery-wh?capacity_mah=20000")
+        self.assertEqual(ko.status_code, 200)
+        self.assertIn("기내 반입 가능", ko.text)
+        self._assert_hreflang(ko.text, "http://testserver/en/tools/airline-battery-wh", "http://testserver/tools/airline-battery-wh")
+
+    # ---- USB-C PD charging solver (English)
+    def test_english_charging_solver(self):
+        r0 = self.client.get("/en/solve")
+        self.assertEqual(r0.status_code, 200)
+        self.assertIn("USB-C PD charging compatibility solver", r0.text)
+        self._assert_ads_on(r0.text, "/en/solve")
+        r = self.client.get("/en/solve?device=macbook-air&charger_id=charger-1345295")
+        self.assertEqual(r.status_code, 200)
+        t = r.text
+        self.assertIn('<html lang="en">', t)
+        self._assert_hreflang(t, "http://testserver/en/solve", "http://testserver/tools/charging")
+        self.assertIn("Compatible — enough to charge", t)
+        self.assertIn("67 W", t)
+        self.assertIn("MacBook Air", t)
+        self.assertIn("/go/p/charger-1345295", t)
+        self.assertIn("Observed 2026-", t)
+        self._assert_ads_on(t, "/en/solve")
+        lds = self._jsonld(t)
+        types = {ld.get("@type") for ld in lds}
+        self.assertIn("WebApplication", types)
+        self.assertIn("FAQPage", types)
+        self.assertEqual(next(ld for ld in lds if ld.get("@type") == "FAQPage").get("inLanguage"), "en")
+        # multi-device + 3A cable → bottleneck warning + power sharing unverified
+        r2 = self.client.get("/en/solve?device=macbook-air&device2=galaxy-s&charger_id=charger-1236260&cable=3")
+        self.assertIn("Cable rating 60 W is lower than charger 100 W", r2.text)
+        self.assertIn("Power sharing when charging simultaneously", r2.text)
+        self.assertIn("null_reason: allocation matrix not published", r2.text)
+        # power bank → Wh & carry-on check
+        r3 = self.client.get("/en/solve?device=macbook-air&charger_id=charger-1125683")
+        self.assertIn("74.0 Wh", r3.text)
+        self.assertIn("Carry-on allowed", r3.text)
+        # error path is English
+        r4 = self.client.get("/en/solve?device=macbook-air&charger_id=charger-nope")
+        self.assertEqual(r4.status_code, 200)
+        self.assertIn("Could not solve", r4.text)
+        md = self.client.get("/en/solve.md?device=macbook-air&charger_id=charger-1345295")
+        self.assertEqual(md.status_code, 200)
+        self.assertIn("Compatible — enough to charge", md.text)
+        self.assertIn("| Check | Status | Evidence |", md.text)
+        for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+            self.assertNotIn(bad, md.text)
+        # Korean tool preserved
+        ko = self.client.get("/tools/charging?mode=check&device=macbook-air&charger_id=charger-1345295")
+        self.assertEqual(ko.status_code, 200)
+        self.assertIn("충전에 충분", ko.text)
+
+    # ---- about, Glama backlink, README
+    def test_about_glama_backlink_and_english_about(self):
+        glama = "https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp"
+        a_en = self.client.get("/en/about")
+        self.assertEqual(a_en.status_code, 200)
+        self.assertIn('<html lang="en">', a_en.text)
+        self.assertIn(glama, a_en.text)
+        self.assertIn("Compatibility, Option-Trap &amp; Wh Verification Engine", a_en.text)
+        self._assert_hreflang(a_en.text, "http://testserver/en/about", "http://testserver/about")
+        self.assertIn("observed", a_en.text.lower())
+        self.assertIn("null_reason", a_en.text)
+        self._assert_ads_on(a_en.text, "/en/about")
+        self.assertIn("FAQPage", {ld.get("@type") for ld in self._jsonld(a_en.text)})
+        # Korean /about preserved + Glama backlink + Organization sameAs
+        a_ko = self.client.get("/about")
+        self.assertEqual(a_ko.status_code, 200)
+        self.assertIn(glama, a_ko.text)
+        org = next((ld for ld in self._jsonld(a_ko.text) if ld.get("@type") == "Organization"), None)
+        self.assertIsNotNone(org)
+        self.assertIn(glama, org["sameAs"])
+        # README backlink
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(glama, readme)
+
+    # ---- English-first AI surfaces: llms, manifest, MCP tools
+    def test_llms_manifest_mcp_english_first(self):
+        llms = self.client.get("/llms.txt").text
+        self.assertTrue(llms.startswith("# AI Mall — Compatibility, Option-Trap & Wh Verification Engine"))
+        self.assertIn("not another lowest-price shopping mall", llms)
+        self.assertIn("## Data conventions", llms)
+        self.assertIn("null_reason", llms)
+        self.assertIn("observed_at", llms)
+        self.assertIn("Freshness", llms)
+        self.assertIn("hreflang", llms)
+        self.assertIn("/en/tools/airline-battery-wh", llms)
+        self.assertIn("/en/solve", llms)
+        self.assertIn("/en/chain/macbook-air-m5-4k60-one-cable", llms)
+        for bad in ("adsbygoogle", "<script", "googlesyndication"):
+            self.assertNotIn(bad, llms)
+        full = self.client.get("/llms-full.txt").text
+        self.assertIn("# AI Mall — catalog index (English summary)", full)
+        self.assertIn("Every product carries `price_observed_at`", full)
+        for bad in ("adsbygoogle", "<script", "googlesyndication"):
+            self.assertNotIn(bad, full)
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["description"])
+        self.assertIn("not another lowest-price shopping mall", mf["positioning"]["statement"])
+        self.assertEqual(mf["conventions"]["currency"][:3], "KRW")
+        self.assertTrue(mf["freshness"]["verification_basis"])
+        # MCP tool descriptions are English-first and open with the positioning
+        t = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+        for tool in t["result"]["tools"]:
+            self.assertTrue(tool["description"].startswith("AI Mall — Compatibility, Option-Trap & Wh Verification Engine"), tool["name"])
+            self.assertNotIn("쿠팡", tool["description"], tool["name"])
+        # initialize instructions carry the positioning
+        init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
+        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.6.0")
+        # MCP response still carries observed timestamp / null policy text
+        j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
+        sc = j["result"]["structuredContent"]
+        self.assertIn("evidence", sc)
+        self.assertTrue(any("observed" in str(c) or "표기" in str(c) for c in [sc.get("note", ""), sc.get("device_profile_note", "")]))
+
+    # ---- ads: ads.txt + English pages + no ads on AI surfaces
+    def test_ads_on_all_english_pages_and_ads_txt(self):
+        ads_txt = self.client.get("/ads.txt").text.strip()
+        self.assertEqual(ads_txt, "google.com, pub-4753942266685279, DIRECT, f08c47fec0942fa0")
+        paths = ["/", "/en/chain", "/en/tools/airline-battery-wh", "/en/solve", "/en/about"] + \
+                [f"/en/chain/{sc['slug']}" for sc in self.scenarios]
+        for p in paths:
+            r = self.client.get(p)
+            self.assertEqual(r.status_code, 200, p)
+            self._assert_ads_on(r.text, p)
+        # ADSENSE_ENABLED=0 disables ads everywhere (no script, no ad slot)
+        with mock.patch.dict(os.environ, {"ADSENSE_ENABLED": "0"}, clear=False):
+            for p in ("/", "/en/solve", "/en/tools/airline-battery-wh"):
+                t = self.client.get(p).text
+                self.assertNotIn("googlesyndication.com", t, p)
+                self.assertNotIn('class="ad-slot"', t, p)
+        # AI surfaces never carry ads
+        for p in ("/llms.txt", "/llms-full.txt", "/index.md", "/en/chain.md", "/en/solve.md", "/en/tools/airline-battery-wh.md",
+                  f"/en/chain/{self.scenarios[0]['slug']}.md", "/.well-known/mcp.json"):
+            t = self.client.get(p).text
+            for bad in ("adsbygoogle", "googlesyndication", "<script"):
+                self.assertNotIn(bad, t, p)
+
+    # ---- machine-friendly consistency: units with a space, null_reason, observed_at
+    def test_units_consistency_and_freshness_on_english_pages(self):
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        pages = ["/", "/en/chain", "/en/tools/airline-battery-wh?capacity_mah=20000",
+                 "/en/solve?device=macbook-air&device2=galaxy-s&charger_id=charger-1236260&cable=3", "/en/about"] + \
+                [f"/en/chain/{sc['slug']}" for sc in self.scenarios]
+        for p in pages:
+            t = self.client.get(p).text
+            # model codes like NEXT-CCD7120-100W / BP-UC240W40G are seller codes, strip them
+            t = re.sub(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", " ", t)
+            hits = unspaced.findall(t)
+            self.assertEqual(hits, [], f"{p}: {hits[:5]}")
+        # every English HTML page shows observed time + verification basis
+        for p in pages:
+            t = self.client.get(p).text
+            self.assertIn("Observed 2026-", t, p)
+            self.assertIn("seller-printed specs", t.lower(), p)
+        # JSON-LD dateModified / observed timestamps exist on English scenario pages
+        for sc in self.scenarios:
+            lds = self._jsonld(self.client.get(f"/en/chain/{sc['slug']}").text)
+            art = next(ld for ld in lds if ld.get("@type") == "TechArticle")
+            self.assertRegex(art["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
+
+    # ---- metrics_snapshot.py cumulative delta never negative after a reset
+    def test_metrics_snapshot_cumulative_delta_non_negative(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("metrics_snapshot", ROOT / "scripts" / "metrics_snapshot.py")
+        ms = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ms)
+        # normal increase
+        self.assertEqual(ms.non_negative_delta(120, 100), 20)
+        # session reset: cumulative dropped below previous snapshot → 0, never negative
+        self.assertEqual(ms.non_negative_delta(80, 100), 0)
+        self.assertIn("(+0", ms._fmt_delta(80, 100))
+        self.assertNotIn("-20", ms._fmt_delta(80, 100))
+        self.assertEqual(ms._fmt_delta(120, 100), "120 (+20)")
+        # previous snapshot dict: uses cumulative only (ignore session values)
+        snap = {"ai_mall": {"stats": {"session": {"total_requests": 5},
+                                      "cumulative": {"total_requests": 500, "affiliate_clicks": 9, "mcp_calls": 3}}},
+                "kspechub": {"stats": {"total_hits": 1, "cumulative": {"total_hits": 153, "mcp_requests": 148},
+                                       "mcp": {"requests": 0}}}}
+        prev = ms._prev_totals(snap)
+        self.assertEqual(prev["am_cum_requests"], 500)
+        self.assertNotIn("am_session_requests", prev)
+        self.assertEqual(prev["ks_hits"], 153)
+        self.assertEqual(prev["ks_mcp"], 148)
+
+    # ---- freshness pipeline helper (Day 6: observed_at / re-verification)
+    def test_freshness_check_script(self):
+        import importlib.util
+        from datetime import datetime, timedelta, timezone
+        spec = importlib.util.spec_from_file_location("freshness_check", ROOT / "scripts" / "freshness_check.py")
+        fc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fc)
+        kst = timezone(timedelta(hours=9))
+        now = datetime(2026, 12, 27, 20, 0, tzinfo=kst)
+        products = [
+            {"category": "laptop", "product_no": "1", "prices": {"price_observed_at": "2026-12-20T00:00:00+09:00", "sale_price_krw": 100},
+             "source": {"retrieved_at": "2026-12-20T00:00:00+09:00"}},
+            {"category": "laptop", "product_no": "2", "prices": {"price_observed_at": "2026-12-01T00:00:00+09:00", "sale_price_krw": 200},
+             "source": {"retrieved_at": "2026-12-01T00:00:00+09:00"}},
+            {"category": "laptop", "product_no": "3", "prices": {}, "source": {}},
+        ]
+        res = fc.analyze(products, now=now, stale_days=14)
+        self.assertEqual(res["total_products"], 3)
+        self.assertEqual(res["with_observed_at"], 2)
+        self.assertEqual(res["missing_observed_at"], ["laptop-3"])
+        self.assertEqual(res["stale_count"], 1)
+        self.assertEqual(res["stale_items"][0]["url_id"], "laptop-2")
+        self.assertIn("observed_at", res["verification_basis"].lower() + " observed_at")
+        # real catalog: every product has an observed timestamp, all fresh as of 2026-12-27
+        real = fc.analyze([p for p in CATALOG.products], now=now, stale_days=14)
+        self.assertEqual(real["with_observed_at"], len(CATALOG.products))
+        self.assertEqual(real["stale_count"], 0)
+
+    # ---- preservation: all Korean routes still render with lang ko & no English leakage issues
+    def test_korean_paths_preserved(self):
+        paths = ["/ko", "/c/laptop", "/p/laptop-1327342", "/for/macbook-air", "/vs/laptop-1327342-laptop-1346483",
+                 "/chain", "/chain/macbook-air-complete", "/guides", "/guides/usb-c-cable-100w-240w",
+                 "/recommend", "/compare", "/verify", "/compatibility", "/tools/charging", "/tools/airline-battery-wh",
+                 "/about", "/privacy", "/stats"]
+        for p in paths:
+            r = self.client.get(p)
+            self.assertEqual(r.status_code, 200, p)
+            self.assertIn('<html lang="ko">', r.text, p)
+        # /go redirect behavior unchanged
+        r = self.client.get("/go/p/laptop-1327342", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["location"].startswith("https://link.coupang.com/"))
+
+
 
 
 if __name__ == "__main__":

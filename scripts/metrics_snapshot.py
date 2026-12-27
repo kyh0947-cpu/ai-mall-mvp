@@ -10,6 +10,10 @@ Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포·재�
   python3 scripts/metrics_snapshot.py                      # 스냅샷 저장 + 전 스냅샷 대비 변화 출력
   python3 scripts/metrics_snapshot.py --update-seed        # 스냅샷 + data/stats_seed.json 갱신
   python3 scripts/metrics_snapshot.py --out-dir work/metrics --timeout 60
+
+Day 6 보정: 델타는 전부 누적(cumulative = 시드 + 세션) 기준으로 계산하며, 세션 리셋으로
+누적치가 직전 스냅샷보다 작아지면 음수 대신 +0(리셋 보정)으로 표시한다.
+세션 값은 델타 없이 원값만 보여 준다.
 """
 from __future__ import annotations
 
@@ -108,24 +112,39 @@ def build_snapshot(timeout: float) -> dict[str, Any]:
 
 
 def _prev_totals(snap: dict[str, Any] | None) -> dict[str, Any] | None:
+    """스냅샷에서 델타 비교용 누적(cumulative) 지표만 뽑는다.
+
+    Day 6 보정: 세션 값(session.total_requests · ks total_hits)은 재배포/재시작마다
+    리셋되어 음수 델타의 원인이 되므로 비교 기준으로 쓰지 않는다.
+    누적(cumulative = 시드 + 세션)만 사용하고, 세션 값은 델타 없이 원값만 표시한다.
+    """
     if not snap:
         return None
     am = (snap.get("ai_mall") or {}).get("stats") or {}
     cum = am.get("cumulative") or {}
-    sess = am.get("session") or {}
     ks = (snap.get("kspechub") or {}).get("stats") or {}
+    ks_cum = ks.get("cumulative") or {}
     return {
         "am_cum_requests": cum.get("total_requests"),
-        "am_session_requests": sess.get("total_requests"),
         "am_cum_clicks": cum.get("affiliate_clicks"),
         "am_cum_mcp": cum.get("mcp_calls"),
-        "ks_hits": ks.get("total_hits"),
-        "ks_mcp": ((ks.get("mcp") or {}).get("requests")),
+        "ks_hits": ks_cum.get("total_hits") if ks_cum.get("total_hits") is not None else ks.get("total_hits"),
+        "ks_mcp": ks_cum.get("mcp_requests") if ks_cum.get("mcp_requests") is not None else ((ks.get("mcp") or {}).get("requests")),
     }
 
 
 def _cur_totals(snap: dict[str, Any]) -> dict[str, Any]:
     return _prev_totals(snap) or {}
+
+
+def non_negative_delta(cur: Any, prev: Any) -> int | None:
+    """누적 지표의 전 스냅샷 대비 증감. 리셋 등으로 cur < prev 이면 음수 대신 0."""
+    if cur is None or prev is None:
+        return None
+    try:
+        return max(0, int(cur) - int(prev))
+    except (TypeError, ValueError):
+        return None
 
 
 def _fmt_delta(cur: Any, prev: Any) -> str:
@@ -134,9 +153,24 @@ def _fmt_delta(cur: Any, prev: Any) -> str:
     if prev is None:
         return f"{cur:,}"
     try:
-        return f"{cur:,} ({cur - prev:+,})"
-    except TypeError:
+        cur_i, prev_i = int(cur), int(prev)
+    except (TypeError, ValueError):
         return f"{cur}"
+    delta = non_negative_delta(cur_i, prev_i)
+    if cur_i < prev_i:
+        # 세션 리셋으로 누적 시드가 반영되지 않은 경우 — 음수 표시 대신 0으로 보정
+        return f"{cur_i:,} (+0, 리셋 보정: 직전 {prev_i:,} 대비 시드 누락)"
+    return f"{cur_i:,} ({delta:+,})"
+
+
+def _fmt_session(v: Any) -> str:
+    """세션 값은 스냅샷마다 리셋될 수 있어 델타 없이 원값만 표시한다."""
+    if v is None:
+        return "—"
+    try:
+        return f"{int(v):,}"
+    except (TypeError, ValueError):
+        return str(v)
 
 
 def _last_snapshot(out_dir: Path) -> dict[str, Any] | None:
@@ -228,13 +262,16 @@ def main(argv: list[str] | None = None) -> int:
         "  AI Mall v{} · 체인 {} + 시나리오 {} · sitemap {:,} · 누적 요청 {} · 세션 요청 {} · 누적 클릭 {} (세션 {}) · 누적 MCP {} (세션 {})".format(
             hs.get("version", "?"), hs.get("chains", "?"), hs.get("scenario_chains", "?"), hs.get("sitemap_urls") or 0,
             _fmt_delta(cur.get("am_cum_requests"), old.get("am_cum_requests")),
-            _fmt_delta(cur.get("am_session_requests"), old.get("am_session_requests")),
-            _fmt_delta(cur.get("am_cum_clicks"), old.get("am_cum_clicks")), sess.get("affiliate_clicks", "?"),
-            _fmt_delta(cur.get("am_cum_mcp"), old.get("am_cum_mcp")), sess.get("mcp_calls", "?"),
+            _fmt_session(sess.get("total_requests")),
+            _fmt_delta(cur.get("am_cum_clicks"), old.get("am_cum_clicks")), _fmt_session(sess.get("affiliate_clicks")),
+            _fmt_delta(cur.get("am_cum_mcp"), old.get("am_cum_mcp")), _fmt_session(sess.get("mcp_calls")),
         )
     )
     ks = snap["kspechub"]
     kst = ks.get("stats") or {}
+    ks_cum = kst.get("cumulative") or {}
+    if ks_cum:
+        lines.append(f"  K-SpecHub 누적 시드 기준: {ks_cum.get('seed_as_of') or '—'} · 누적 히트 {_fmt_session(ks_cum.get('total_hits'))} · 누적 MCP {_fmt_session(ks_cum.get('mcp_requests'))}")
     if ks.get("health_error"):
         lines.append(f"  K-SpecHub /health 오류: {ks['health_error']}")
     if ks.get("stats_error"):

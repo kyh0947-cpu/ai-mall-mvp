@@ -1,0 +1,39 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › Scenario guides</div>
+<h1>Scenario guides — verification setups for global standards</h1>
+<p class="lead">Five setups built from measured products where the constraints are country-independent: USB-C PD/PPS charging, 4K 60 Hz over one cable, 2.5 Gbps wired + Wi-Fi 7, the airline 100 Wh power bank rule and Galaxy DeX 4K output. Each page shows the true total cost (KRW, Compuzone), the verdict with evidence, Negative Proof warnings and a <code>.md</code> mirror for AI agents.</p>
+
+<div class="card" style="padding:14px 16px">
+  <div class="btn-row">
+    <a class="btn btn-sm btn-outline" href="{{ base }}/en/solve">USB-C PD charging solver</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/en/tools/airline-battery-wh">Airline 100 Wh calculator</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/en/chain.md">.md index (for AI)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/chain" hreflang="ko">All 40 gear chains (Korean)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/ko">한국어 홈</a>
+  </div>
+  <div class="tiny muted mt-1">Observed {{ data_updated }} · source: Compuzone public product pages · verification basis: seller-printed specs only; unlisted values are marked unverified (null with a reason).</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<div class="grid grid-2">
+  {% for sc in scenarios %}
+  <a class="cat-card" href="{{ base }}/en/chain/{{ sc.slug }}">
+    <span class="emoji">{{ sc.emoji }}</span>
+    <b>{{ sc.name_en }}</b>
+    <span>{{ sc.hook_en }}</span>
+    <div class="meta">₩{{ '{:,}'.format(sc.total_krw) }} total · {{ sc.components|length }} parts · {{ sc.verdict_label }} · .md mirror</div>
+  </a>
+  {% endfor %}
+</div>
+
+{{ coupang_banner(ads) }}
+{{ ad_slot(ads, en=True) }}
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Every guide has a Markdown mirror at <code>/en/chain/{slug}.md</code> and the same data via MCP <code>list_chains</code> (<code>{"slug": "…"}</code>). See <a href="{{ base }}/llms.txt">llms.txt</a> for the tool guide and <a href="{{ base }}/.well-known/mcp.json">/.well-known/mcp.json</a> for the manifest.</p>
+</div>
+{% endblock %}

@@ -37,6 +37,27 @@ from schema import (
     won,
 )
 from taxonomy import CATEGORIES, CATEGORY_ORDER, SPEC_SCHEMA, USE_CASES, category_label
+from i18n_en import (
+    ABOUT_FAQ_EN,
+    AIRLINE_FAQ_EN,
+    CATEGORY_EN,
+    EN_OVERALL,
+    EN_SEVERITY_LABEL,
+    EN_STATUS_LABEL,
+    HOME_FAQ_EN,
+    PROFILE_EN,
+    SCENARIO_EN,
+    SITE_EN,
+    SOLVE_FAQ_EN,
+    TOOL_SHORT_EN,
+    brand_en,
+    en_alternatives,
+    en_components,
+    en_device_candidates,
+    en_not_in_catalog,
+    en_product_label,
+    scenario_en,
+)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 _env = Environment(
@@ -88,6 +109,7 @@ def ads_ctx() -> dict[str, Any]:
         "partners_id": settings.coupang_partners_id,
         "disclosure_html": COUPANG_DISCLOSURE_HTML,
         "disclosure_ai": COUPANG_DISCLOSURE_AI,
+        "disclosure_en": SITE_EN["disclosure_html"],
     }
 
 
@@ -117,13 +139,31 @@ def _category_meta(catalog: Catalog, c: str) -> dict[str, Any]:
 
 
 def base_ctx(catalog: Catalog, base: str, *, title: str, description: str, path: str,
-             md_path: str | None = None, jsonld: list[dict] | None = None) -> dict[str, Any]:
+             md_path: str | None = None, jsonld: list[dict] | None = None,
+             lang: str = "ko", alternates: list[dict[str, str]] | None = None) -> dict[str, Any]:
     return {
         "site": SITE, "base": base, "title": title, "description": description,
         "canonical": f"{base}{path}", "md_url": (f"{base}{md_path}" if md_path else None),
         "jsonld": jsonld or [], "categories_nav": nav_categories(catalog), "ads": ads_ctx(),
         "current_path": path, "data_updated": data_updated(catalog), "query": None,
+        "lang": lang, "alternates": alternates or [],
+        "og_locale": "en_US" if lang == "en" else "ko_KR",
     }
+
+
+def alternates_for(base: str, en_path: str, ko_path: str) -> list[dict[str, str]]:
+    """hreflang en / ko / x-default — x-default 는 영문 페이지를 가리킨다."""
+    b = base.rstrip("/")
+    return [
+        {"hreflang": "en", "url": f"{b}{en_path}"},
+        {"hreflang": "ko", "url": f"{b}{ko_path}"},
+        {"hreflang": "x-default", "url": f"{b}{en_path}"},
+    ]
+
+
+def data_updated_en(catalog: Catalog) -> str:
+    s = catalog.retrieved_at or catalog.generated_at or ""
+    return s[:16].replace("T", " ") + " KST" if s else "unknown"
 
 
 def render(template_name: str, **ctx: Any) -> str:
@@ -361,7 +401,8 @@ def recommend_field_groups() -> list[dict[str, Any]]:
 # 페이지 렌더러
 # ---------------------------------------------------------------------------
 
-def render_home(catalog: Catalog, base: str) -> str:
+def render_home(catalog: Catalog, base: str, path: str = "/",
+                alternates: list[dict[str, str]] | None = None) -> str:
     cats = [_category_meta(catalog, c) for c in CATEGORY_ORDER]
     picks_cats = ["laptop", "monitor", "router", "mini-pc", "keyboard", "mouse", "vacuum", "charger"]
     picks = []
@@ -398,7 +439,7 @@ def render_home(catalog: Catalog, base: str) -> str:
         {"name": "list_chains", "short": "기기별 호환 조합(충전기·케이블·허브·보조배터리) + 제휴 구매 링크 + 함정 경고"},
     ]
     ctx = base_ctx(
-        catalog, base, path="/",
+        catalog, base, path=path, alternates=alternates,
         title="AI 몰 — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
         description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿·USB-C 케이블·허브 등 실측 180개 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하고 쿠팡 제휴 최저가 링크로 연결하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
         jsonld=[website_jsonld(base), {
@@ -800,7 +841,8 @@ def render_tool_airline(catalog: Catalog, base: str, params: dict[str, Any]) -> 
     ]
     ctx = base_ctx(catalog, base, path="/tools/airline-battery-wh",
                    title="보조배터리 Wh 계산기 · 기내 반입 기준(100Wh·160Wh) | AI 몰",
-                   description="보조배터리 mAh를 Wh로 환산해 기내 반입 가능 여부를 계산합니다. 100Wh 이하 기내 반입, 100~160Wh 항공사 승인, 160Wh 초과 불가. 20,000mAh=약 74Wh.", jsonld=ld)
+                   description="보조배터리 mAh를 Wh로 환산해 기내 반입 가능 여부를 계산합니다. 100Wh 이하 기내 반입, 100~160Wh 항공사 승인, 160Wh 초과 불가. 20,000mAh=약 74Wh.", jsonld=ld,
+                   alternates=alternates_for(base, "/en/tools/airline-battery-wh", "/tools/airline-battery-wh"))
     ctx.update({"form": form, "result": result, "powerbanks": powerbanks})
     return render("tool_airline.html", **ctx), 200
 
@@ -1590,8 +1632,14 @@ def render_scenario(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
         {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
         {"@type": "ListItem", "position": 2, "name": "호환 조합 체인", "item": f"{base}/chain"},
         {"@type": "ListItem", "position": 3, "name": sc["name"], "item": f"{base}/chain/{sc['slug']}"}]}
+    tech_ld = {"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "ko-KR",
+               "headline": sc["name"], "description": sc["meta_description"], "url": f"{base}/chain/{sc['slug']}",
+               "mainEntityOfPage": f"{base}/chain/{sc['slug']}",
+               "dateModified": (sc.get("retrieved_at") or catalog.retrieved_at or "")[:10],
+               "author": {"@type": "Organization", "name": "AI Mall", "url": f"{base}/"}}
     ctx = base_ctx(catalog, base, path=f"/chain/{sc['slug']}", md_path=f"/chain/{sc['slug']}.md",
-                   title=sc["title"], description=sc["meta_description"], jsonld=[faq_ld, item_ld, crumb])
+                   title=sc["title"], description=sc["meta_description"], jsonld=[faq_ld, item_ld, tech_ld, crumb],
+                   alternates=alternates_for(base, f"/en/chain/{sc['slug']}", f"/chain/{sc['slug']}"))
     guide_slugs = [r["path"].split("/guides/")[1] for r in sc.get("related") or [] if "/guides/" in r["path"]]
     guides = [guide_public(GUIDE_BY_SLUG[s]) for s in guide_slugs if s in GUIDE_BY_SLUG][:4]
     if not guides:
@@ -1707,9 +1755,16 @@ def scenario_md(catalog: Catalog, base: str, slug: str) -> str | None:
 
 
 def render_about(catalog: Catalog, base: str) -> str:
+    org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": "AI Mall", "alternateName": "AI 몰",
+              "url": f"{base}/", "sameAs": [
+                  "https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp",
+                  "https://github.com/kyh0947-cpu/ai-mall-mvp"],
+              "description": "Compatibility, Option-Trap & Wh Verification Engine — 실측 스펙·실총액·호환성 검증 엔진"}
     ctx = base_ctx(catalog, base, path="/about", title="서비스 소개 — AI 몰 쇼핑 판단 엔진",
-                   description="AI 몰은 실측 스펙·가격·옵션으로 옵션 함정·실총액·호환성을 계산하는 무료 쇼핑 판단 엔진입니다. 데이터 출처·수익 구조·AI 표면을 안내합니다.")
-    ctx.update({"total_products": len(catalog.products), "contact_email": settings.contact_email})
+                   description="AI 몰은 실측 스펙·가격·옵션으로 옵션 함정·실총액·호환성을 계산하는 무료 쇼핑 판단 엔진입니다. 데이터 출처·수익 구조·AI 표면을 안내합니다.",
+                   jsonld=[org_ld], alternates=alternates_for(base, "/en/about", "/about"))
+    ctx.update({"total_products": len(catalog.products), "contact_email": settings.contact_email,
+                "glama_url": "https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp"})
     return render("about.html", **ctx)
 
 
@@ -1963,3 +2018,779 @@ def json_dumps_tool(name: str, arguments: dict[str, Any]) -> str:
 
 def metric_count(rows: list[Any]) -> int:
     return len(rows)
+
+
+# ---------------------------------------------------------------------------
+# Day 6 (v0.6.0) — English-first global surfaces: / · /en/chain · /en/tools · /en/solve · /en/about
+# ---------------------------------------------------------------------------
+
+_SCENARIO_EMOJI = {
+    "macbook-air-m5-4k60-one-cable": "🖥️",
+    "macbook-galaxy-s25-100w-travel": "🔌",
+    "2-5g-internet-wifi7-cat6a-chain": "📶",
+    "flight-100wh-laptop-powerbank": "✈️",
+    "galaxy-tab-s11-dex-4k-hub": "📱",
+}
+
+_AIRLINE_VERDICT_EN = {
+    "allowed": ("Carry-on allowed (no airline approval)",
+                "Power banks at or below 100 Wh are generally allowed in carry-on (hand) baggage only. They cannot go in checked baggage."),
+    "airline_approval_required": ("Airline approval required (over 100 Wh up to 160 Wh)",
+                                  "Between 100 Wh and 160 Wh requires airline approval; usually up to 2 per passenger. Confirm with your airline before booking."),
+    "forbidden": ("Not allowed in carry-on (over 160 Wh)",
+                  "Power banks over 160 Wh are not allowed on passenger flights."),
+}
+
+_CHARGER_CHECK_NAMES_EN = {
+    "USB-C 포트": "USB-C port", "출력": "Output", "출력 충족": "Output meets requirement",
+    "최대 충전 속도": "Max charging speed", "PPS": "PPS",
+    "동시 충전 포트": "Ports for simultaneous charging",
+    "동시 충전 시 출력 분배": "Power sharing when charging simultaneously",
+    "케이블": "Cable", "보조배터리 Wh·기내 반입": "Power bank Wh & carry-on",
+}
+
+GLAMA_CONNECTOR_URL = "https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp"
+GITHUB_URL = "https://github.com/kyh0947-cpu/ai-mall-mvp"
+
+
+def _en_scenario_cards(catalog: Catalog) -> list[dict[str, Any]]:
+    from scenarios import list_scenarios
+    out = []
+    for sc in list_scenarios(catalog):
+        en = scenario_en(sc) or {}
+        out.append({
+            "slug": sc["slug"], "name": en.get("name") or sc["name"], "hook": en.get("hook") or sc["hook"],
+            "total_krw": sc["total_krw"], "component_count": len(sc["components"]),
+            "emoji": _SCENARIO_EMOJI.get(sc["slug"], "🔗"),
+            "verdict_label": en.get("checks_overall_label", ""),
+        })
+    return out
+
+
+def render_home_en(catalog: Catalog, base: str) -> str:
+    from mcp_tools import TOOLS
+    cats = []
+    for c in CATEGORY_ORDER:
+        meta = _category_meta(catalog, c)
+        en = CATEGORY_EN.get(c, {"name": c, "tagline": ""})
+        cats.append({"slug": c, "emoji": meta["emoji"], "name_en": en["name"], "tagline_en": en["tagline"],
+                     "count": meta["count"], "min_price": meta["min_price"]})
+    scenarios = _en_scenario_cards(catalog)
+    profiles = [{"id": pid, **PROFILE_EN.get(pid, {"name": pid, "note": ""})} for pid in _profile_ids()]
+    ai_tools = [{"name": t["name"], "short": TOOL_SHORT_EN.get(t["name"], t.get("title", ""))} for t in TOOLS]
+    updated = data_updated_en(catalog)
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "AI Mall", "url": f"{base}/",
+         "inLanguage": "en", "description": SITE_EN["description"],
+         "publisher": {"@type": "Organization", "name": "AI Mall", "url": f"{base}/", "sameAs": [GLAMA_CONNECTOR_URL, GITHUB_URL]}},
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "AI Mall — Compatibility, Option-Trap & Wh Verification Engine", "url": f"{base}/",
+         "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": "en",
+         "description": SITE_EN["positioning"],
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "isAccessibleForFree": True,
+         "dateModified": (catalog.retrieved_at or catalog.generated_at or "")[:10]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en",
+         "mainEntity": [{"@type": "Question", "name": f["q"],
+                         "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in HOME_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "ItemList", "name": "AI Mall English tools and guides",
+         "itemListElement": [
+             {"@type": "ListItem", "position": i + 1, "name": s["name"], "url": f"{base}/en/chain/{s['slug']}"}
+             for i, s in enumerate(scenarios)] +
+         [{"@type": "ListItem", "position": len(scenarios) + 1, "name": "Airline 100 Wh power bank calculator",
+           "url": f"{base}/en/tools/airline-battery-wh"},
+          {"@type": "ListItem", "position": len(scenarios) + 2, "name": "USB-C PD charging compatibility solver",
+           "url": f"{base}/en/solve"}]},
+    ]
+    ctx = base_ctx(
+        catalog, base, path="/", lang="en",
+        alternates=alternates_for(base, "/", "/ko"),
+        title="AI Mall — Compatibility, Option-Trap & Wh Verification Engine (USB-C PD, 4K60, 100 Wh)",
+        description=("Compatibility, Option-Trap & Wh Verification Engine: verify USB-C PD/PPS charging compatibility, "
+                     "true total cost, 4K60 single-cable setups and the airline 100 Wh power bank rule — for people and "
+                     "AI agents (remote MCP, llms.txt). 180 measured products, observed timestamps, no estimates."),
+        jsonld=ld,
+    )
+    ctx.update({"categories": cats, "scenarios": scenarios, "profiles": profiles, "ai_tools": ai_tools,
+                "faq": HOME_FAQ_EN, "total_products": len(catalog.products), "category_count": len(cats),
+                "chain_count": _chain_count(catalog), "scenario_count": len(scenarios), "tool_count": len(ai_tools),
+                "data_updated": updated})
+    return render("index_en.html", **ctx)
+
+
+def _profile_ids() -> list[str]:
+    try:
+        from charging import DEVICE_PROFILES
+        return [d["id"] for d in DEVICE_PROFILES]
+    except Exception:
+        return []
+
+
+def _chain_count(catalog: Catalog) -> int:
+    from chains import list_chains
+    return len(list_chains(catalog))
+
+
+def render_chain_index_en(catalog: Catalog, base: str) -> str:
+    scenarios = _en_scenario_cards(catalog)
+    ld = [
+        {"@context": "https://schema.org", "@type": "CollectionPage", "name": "AI Mall scenario guides",
+         "url": f"{base}/en/chain", "inLanguage": "en",
+         "description": "Five verification setups for global standards: USB-C PD/PPS, 4K60 single cable, 2.5G + Wi-Fi 7, airline 100 Wh power bank, Galaxy DeX 4K."},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Scenario guides", "item": f"{base}/en/chain"}]},
+    ]
+    ctx = base_ctx(catalog, base, path="/en/chain", md_path="/en/chain.md", lang="en",
+                   alternates=alternates_for(base, "/en/chain", "/chain"),
+                   title="Scenario guides — USB-C PD, 4K60, 100 Wh, DeX verification setups | AI Mall",
+                   description="Five verification setups for global standards built from measured products: USB-C 4K60 single cable, 100 W travel charger, 2.5G + Wi-Fi 7, airline 100 Wh power bank and Galaxy DeX 4K hub.",
+                   jsonld=ld)
+    ctx.update({"scenarios": scenarios})
+    return render("chain_index_en.html", **ctx)
+
+
+def _en_checks(sc: dict[str, Any], en: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for ko, e in zip(sc["checks"], en["checks"]):
+        out.append({"check": e["check"], "status": ko["status"],
+                    "status_label": EN_STATUS_LABEL.get(ko["status"], ko["status"]), "detail": e["detail"]})
+    return out
+
+
+def _en_negatives(sc: dict[str, Any], en: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for ko, e in zip(sc["negative_proofs"], en["negative_proofs"]):
+        out.append({"severity": ko["severity"], "title": e["title"], "detail": e["detail"],
+                    "severity_label": EN_SEVERITY_LABEL.get(ko["severity"], ko["severity"])})
+    return out
+
+
+def _observed_at(sc: dict[str, Any], catalog: Catalog) -> str:
+    s = sc.get("retrieved_at") or catalog.retrieved_at or catalog.generated_at or ""
+    return s[:16].replace("T", " ")
+
+
+def render_chain_en(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
+    from scenarios import scenario_by_slug
+    sc = scenario_by_slug(catalog, slug)
+    if not sc:
+        return render_not_found_en(catalog, base, "Unknown scenario slug."), 404
+    en = scenario_en(sc)
+    if not en:
+        return render_not_found_en(catalog, base, "Unknown scenario slug."), 404
+    comps = _scenario_comps_with_links(catalog, {"components": en_components(sc)}, base=base, src="en_scenario")
+    for c in comps:
+        c["brand_en"] = brand_en(c.get("brand"))
+    alts = _scenario_alts_with_links(catalog, {"alternatives": en_alternatives(sc)}, base=base, src="en_scenario_alt")
+    candidates = _scenario_candidates_with_links(catalog, {"device_candidates": en_device_candidates(sc)}, base=base, src="en_scenario_device")
+    checks = _en_checks(sc, en)
+    negatives = _en_negatives(sc, en)
+    primary_link = None
+    for c in comps:
+        if c["coupang_links"]:
+            primary_link = c["coupang_links"][0]["url"]
+            break
+    obs = _observed_at(sc, catalog)
+    overall = {"label": en.get("checks_overall_label") or EN_OVERALL[sc["checks_overall"]]["label"],
+               "cls": EN_OVERALL.get(sc["checks_overall"], {"cls": "gray"})["cls"]}
+    d = {"slug": sc["slug"], "name_en": en["name"], "hook_en": en["hook"], "total_krw": sc["total_krw"]}
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+        {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in en["faq"]]}
+    item_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": en["name"], "inLanguage": "en",
+               "numberOfItems": len(comps),
+               "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{base}/p/{c['url_id']}",
+                    "item": {"@type": "Product", "name": c["name"],
+                             "offers": {"@type": "Offer", "priceCurrency": "KRW", "price": c["sale_price_krw"],
+                                        "url": f"{base}/p/{c['url_id']}"}}}
+                   for i, c in enumerate(comps)]}
+    article_ld = {"@context": "https://schema.org", "@type": "TechArticle", "inLanguage": "en",
+                  "headline": en["name"], "description": en["meta_description"], "url": f"{base}/en/chain/{sc['slug']}",
+                  "mainEntityOfPage": f"{base}/en/chain/{sc['slug']}", "dateModified": obs[:10],
+                  "datePublished": obs[:10],
+                  "author": {"@type": "Organization", "name": "AI Mall", "url": f"{base}/",
+                             "sameAs": [GLAMA_CONNECTOR_URL, GITHUB_URL]}}
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": "Scenario guides", "item": f"{base}/en/chain"},
+        {"@type": "ListItem", "position": 3, "name": en["name"], "item": f"{base}/en/chain/{sc['slug']}"}]}
+    ctx = base_ctx(catalog, base, path=f"/en/chain/{sc['slug']}", md_path=f"/en/chain/{sc['slug']}.md", lang="en",
+                   alternates=alternates_for(base, f"/en/chain/{sc['slug']}", f"/chain/{sc['slug']}"),
+                   title=en["title"], description=en["meta_description"],
+                   jsonld=[faq_ld, item_ld, article_ld, crumb])
+    related_en = [{"path": p, "label": v["label"], "note": v["note"]} for p, v in (en.get("related") or {}).items()]
+    ctx.update({"d": d, "en": en, "comps": comps, "alts": alts, "candidates": candidates, "checks": checks,
+                "negatives": negatives, "overall": overall, "primary_link": primary_link, "observed_at": obs,
+                "not_in_catalog": en_not_in_catalog(sc), "related_en": related_en,
+                "device_category_name": en.get("device_category_name_en") or sc.get("device_category_name") or "device"})
+    return render("chain_en.html", **ctx), 200
+
+
+def chain_en_md(catalog: Catalog, base: str, slug: str) -> str | None:
+    from scenarios import scenario_by_slug
+    sc = scenario_by_slug(catalog, slug)
+    if not sc:
+        return None
+    en = scenario_en(sc)
+    if not en:
+        return None
+    b = base.rstrip("/")
+    comps = _scenario_comps_with_links(catalog, {"components": en_components(sc)}, base=base, src="md_en_scenario")
+    alts = _scenario_alts_with_links(catalog, {"alternatives": en_alternatives(sc)}, base=base, src="md_en_scenario_alt")
+    checks = _en_checks(sc, en)
+    negatives = _en_negatives(sc, en)
+    obs = _observed_at(sc, catalog)
+    L: list[str] = []
+    L.append(f"# {en['name']} — AI Mall scenario guide (markdown mirror)")
+    L.append("")
+    L.append(f"> HTML: {b}/en/chain/{sc['slug']} · Korean HTML: {b}/chain/{sc['slug']} · true total ₩{sc['total_krw']:,} · {len(comps)} parts")
+    L.append(f"> Observed {obs} KST · source Compuzone public product pages · verification basis: seller-printed specs only; unlisted values are null with a null_reason (never estimated).")
+    L.append(f"> {en['hook']}")
+    L.append(f"> {en['profile_note']}")
+    L.append("")
+    L.append("## Bottom line")
+    L.append("")
+    for para in en["answer"]:
+        L.append(para)
+        L.append("")
+    L.append("## Who this setup is for")
+    L.append("")
+    for w in en["who"]:
+        L.append(f"- {w}")
+    L.append("")
+    L.append(f"## Components — {len(comps)} parts · total ₩{sc['total_krw']:,}")
+    L.append("")
+    L.append("| Role | Product | True total (sale + shipping) | Key specs | Coupang affiliate link (/go/p) | Detail |")
+    L.append("|---|---|---:|---|---|---|")
+    for c in comps:
+        link = c["coupang_links"][0]["url"] if c["coupang_links"] else "(no registered affiliate link)"
+        L.append(f"| {c['role']} | {_md_escape(c['name'])} | ₩{c['price_krw']:,} | {_md_escape(' · '.join(c['chips'][:5]))} | {link} | {b}/p/{c['url_id']}.md |")
+    L.append(f"| **Total** |  | **₩{sc['total_krw']:,}** | Conditional benefit prices excluded · sum of component true total cost |  |  |")
+    L.append("")
+    L.append("- Affiliate disclosure: " + COUPANG_DISCLOSURE_AI)
+    L.append("- Purchase links go through the /go/p/{url_id} click logger; per-product affiliate links redirect straight to that product, otherwise a category link is used (302).")
+    L.append("")
+    for c in comps:
+        if c.get("why"):
+            L.append(f"- **{c['role']}** — {c['why']}")
+    L.append("")
+    L.append(f"## Verdict — {en.get('checks_overall_label')} (`{sc['checks_overall']}`)")
+    L.append("")
+    if en.get("checks_summary"):
+        L.append(f"- {en['checks_summary']}")
+    L.append("")
+    L.append("| Check | Status | Evidence |")
+    L.append("|---|---|---|")
+    for ck in checks:
+        L.append(f"| {_md_escape(ck['check'])} | {ck['status_label']} | {_md_escape(ck['detail'])} |")
+    L.append("")
+    L.append("- Units: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m — with a space between number and unit. `unknown` = not printed by the seller (null_reason), never estimated.")
+    L.append("")
+    L.append("## Negative Proof — what won't work or is a trap")
+    L.append("")
+    for p in negatives:
+        L.append(f"- [{p['severity']}] **{_md_escape(p['title'])}** — {_md_escape(p['detail'])}")
+    L.append("")
+    L.append("## Loss avoidance")
+    L.append("")
+    for s in en["loss_avoidance"]:
+        L.append(f"- {_md_escape(s)}")
+    L.append("")
+    if alts:
+        L.append("## Alternatives by situation (not included in the total)")
+        L.append("")
+        L.append("| Product | True total | When to choose it | Link | Detail |")
+        L.append("|---|---:|---|---|---|")
+        for a in alts:
+            link = a["coupang_links"][0]["url"] if a["coupang_links"] else f"{b}/p/{a['url_id']}"
+            L.append(f"| {_md_escape(a['name'])} | ₩{a['price_krw']:,} | {_md_escape(a['note'])} | {link} | {b}/p/{a['url_id']}.md |")
+        L.append("")
+    nic = en_not_in_catalog(sc)
+    if nic:
+        L.append("## Not in the catalog — spec criteria only (no link)")
+        L.append("")
+        for n in nic:
+            L.append(f"- **{_md_escape(n['item'])}** — {_md_escape(n['note'])}")
+        L.append("")
+    L.append("## FAQ")
+    L.append("")
+    for f in en["faq"]:
+        L.append(f"### {f['q']}")
+        L.append(f["a"])
+        L.append("")
+    L.append("## Related pages · MCP")
+    for p, v in (en.get("related") or {}).items():
+        L.append(f"- {v['label']}: {b}{p} — {v['note']}")
+    L.append(f"- Korean page: {b}/chain/{sc['slug']} · md {b}/chain/{sc['slug']}.md")
+    L.append(f"- Scenario guide index: {b}/en/chain · md {b}/en/chain.md")
+    L.append(f"- MCP: `POST {b}/mcp` → `list_chains` {{\"slug\": \"{sc['slug']}\"}} returns the same parts, verdicts and affiliate links as JSON.")
+    L.append(f"- Observed {obs} KST; prices are KRW (VAT incl.) and may differ at checkout. Confirm on the seller page before buying.")
+    L.append("")
+    return "\n".join(L)
+
+
+def chain_index_en_md(catalog: Catalog, base: str) -> str:
+    b = base.rstrip("/")
+    L = ["# AI Mall — scenario guides (English, markdown mirror)", "",
+         f"> HTML: {b}/en/chain · Observed {data_updated_en(catalog)} · source Compuzone public product pages", "",
+         "| slug | setup | true total | parts | HTML | md |", "|---|---|---:|---|---|---|"]
+    for sc in _en_scenario_cards(catalog):
+        L.append(f"| `{sc['slug']}` | {_md_escape(sc['name'])} | ₩{sc['total_krw']:,} | {sc['component_count']} | {b}/en/chain/{sc['slug']} | {b}/en/chain/{sc['slug']}.md |")
+    L += ["", f"- Korean chain index (40 gear chains): {b}/chain · md {b}/chain.md",
+          f"- USB-C PD charging solver: {b}/en/solve · Airline 100 Wh calculator: {b}/en/tools/airline-battery-wh",
+          f"- llms.txt: {b}/llms.txt · MCP: POST {b}/mcp", ""]
+    return "\n".join(L)
+
+
+def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    from charging import airline_powerbank_check
+    form = {"capacity_mah": str(params.get("capacity_mah") or ""), "voltage": str(params.get("voltage") or "3.7"),
+            "wh": str(params.get("wh") or "")}
+    result = None
+    tool_error = None
+    if form["capacity_mah"] or form["wh"]:
+        try:
+            cap = float(form["capacity_mah"].replace(",", "")) if form["capacity_mah"] else None
+            volt = float(form["voltage"] or 3.7)
+            whv = float(form["wh"].replace(",", "")) if form["wh"] else None
+            if cap is None and whv is None:
+                raise ValueError("empty")
+            result = airline_powerbank_check(capacity_mah=cap, voltage=volt, wh=whv)
+        except (ValueError, TypeError):
+            tool_error = "Enter a capacity in mAh or a printed Wh rating as a number (e.g. 20000 or 74)."
+    en_result = None
+    if result:
+        label, detail = _AIRLINE_VERDICT_EN.get(result["verdict"], (result["label"], result["detail"]))
+        if result.get("capacity_mah") is not None:
+            formula_en = f"Wh = mAh ÷ 1000 × V = {result['capacity_mah']:,} ÷ 1000 × {result['voltage_v']:g} = {result['wh']:.1f} Wh"
+        else:
+            formula_en = f"Printed rating = {result['wh']:.1f} Wh"
+        en_result = {"label": label, "detail": detail, "wh": result["wh"], "formula": formula_en}
+    powerbanks = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") == "보조배터리" and sp.get("capacity_mah"):
+            a = airline_powerbank_check(capacity_mah=sp["capacity_mah"])
+            label_en = _AIRLINE_VERDICT_EN.get(a["verdict"], (a["label"], ""))[0]
+            powerbanks.append({"url_id": url_id(p), "name_en": en_product_label(p), "capacity_mah": sp["capacity_mah"],
+                               "wh": a["wh"], "verdict": a["verdict"], "label_en": label_en,
+                               "sale_price_krw": p["prices"]["sale_price_krw"]})
+    powerbanks.sort(key=lambda x: x["wh"])
+    updated = data_updated_en(catalog)
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "Airline power bank Wh calculator (100 Wh / 160 Wh carry-on rules) — AI Mall",
+         "url": f"{base}/en/tools/airline-battery-wh", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × V) and check the 100 Wh and 160 Wh airline carry-on limits."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in AIRLINE_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Airline 100 Wh power bank calculator", "item": f"{base}/en/tools/airline-battery-wh"}]},
+    ]
+    ctx = base_ctx(catalog, base, path="/en/tools/airline-battery-wh", md_path="/en/tools/airline-battery-wh.md", lang="en",
+                   alternates=alternates_for(base, "/en/tools/airline-battery-wh", "/tools/airline-battery-wh"),
+                   title="Airline power bank Wh calculator — 100 Wh / 160 Wh carry-on rules | AI Mall",
+                   description="Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) and check carry-on rules: 100 Wh allowed, 100–160 Wh airline approval, over 160 Wh forbidden. 20,000 mAh = 74.0 Wh.",
+                   jsonld=ld)
+    ctx.update({"form": form, "result": result, "en_result": en_result, "tool_error": tool_error,
+                "powerbanks": powerbanks, "faq": AIRLINE_FAQ_EN, "checked_at": data_updated(catalog),
+                "data_updated": updated})
+    return render("tool_airline_en.html", **ctx), 200
+
+
+def tool_airline_en_md(catalog: Catalog, base: str) -> str:
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    L = ["# Airline power bank Wh calculator — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/airline-battery-wh · Korean HTML: {b}/tools/airline-battery-wh · Observed {updated} · source Compuzone", "",
+         "## Formula", "",
+         "Wh = mAh ÷ 1000 × V (V = 3.7 V when not printed).", "",
+         "## Carry-on rule (ICAO/IATA general principle)", "",
+         "| Rated energy | Rule | Examples at 3.7 V |", "|---|---|---|",
+         "| ≤ 100 Wh | Carry-on only, no airline approval | 20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh |",
+         "| 100 Wh < Wh ≤ 160 Wh | Airline approval required (usually up to 2 per passenger) | 30,000 mAh ≈ 111.0 Wh |",
+         "| > 160 Wh | Not allowed on passenger flights | above ≈ 43,243 mAh |", "",
+         "- Power banks and spare lithium batteries are forbidden in checked baggage — carry-on only. Rules differ by airline and country.",
+         "- Units: Wh, V, mAh with a space between number and unit. Unknown values are null with a null_reason.", "",
+         "## Power banks in the measured catalog", "",
+         "| url_id | product | capacity | energy | verdict | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|"]
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") == "보조배터리" and sp.get("capacity_mah"):
+            from charging import airline_powerbank_check
+            a = airline_powerbank_check(capacity_mah=sp["capacity_mah"])
+            label_en = _AIRLINE_VERDICT_EN.get(a["verdict"], (a["label"], ""))[0]
+            L.append(f"| {url_id(p)} | {_md_escape(en_product_label(p))} | {int(sp['capacity_mah']):,} mAh | {a['wh']:.1f} Wh | {label_en} | ₩{p['prices']['sale_price_krw']:,} |")
+    L += ["", "## FAQ", ""]
+    for f in AIRLINE_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## MCP", "",
+          f"- `POST {b}/mcp` → `check_airline_powerbank` with {{\"capacity_mah\": 20000}} returns wh, verdict and label as JSON.",
+          f"- Related: {b}/en/chain/flight-100wh-laptop-powerbank · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+def _charger_chips_en(p: dict[str, Any]) -> list[str]:
+    from i18n_en import PRODUCT_EN
+    hit = PRODUCT_EN.get(f"{p['category']}-{p['product_no']}")
+    if hit:
+        return list(hit.get("chips") or [])
+    sp = p["specs"]
+    chips = []
+    if sp.get("device_type") == "보조배터리":
+        if sp.get("capacity_mah"):
+            chips.append(f"{int(sp['capacity_mah']):,} mAh")
+        if sp.get("capacity_mah"):
+            chips.append(f"≈{round(sp['capacity_mah'] / 1000 * 3.7, 1)} Wh")
+    if sp.get("pd_output_w"):
+        chips.append(f"PD {int(sp['pd_output_w'])} W")
+    if sp.get("max_output_w"):
+        chips.append(f"max {int(sp['max_output_w'])} W")
+    if sp.get("ports_total"):
+        chips.append(f"{int(sp['ports_total'])} port{'s' if int(sp['ports_total']) != 1 else ''}")
+    if sp.get("pps") is True:
+        chips.append("PPS")
+    if sp.get("gan") is True:
+        chips.append("GaN")
+    if sp.get("cable_included"):
+        from i18n_en import cable_included_en
+        chips.append(f"Cable: {cable_included_en(sp['cable_included'])}")
+    return chips
+
+
+def _related_chips_en(rp: dict[str, Any]) -> list[str]:
+    out = []
+    if rp.get("max_power_w"):
+        out.append(f"{int(rp['max_power_w'])} W")
+    if rp.get("max_current_a"):
+        out.append(f"{rp['max_current_a']:g} A")
+    if rp.get("data_rate_gbps"):
+        out.append(f"{rp['data_rate_gbps']:g} Gbps")
+    if rp.get("ports_total"):
+        out.append(f"{int(rp['ports_total'])} ports")
+    if rp.get("capacity_mah"):
+        out.append(f"{int(rp['capacity_mah']):,} mAh")
+    return out
+
+
+def _en_charging_result(res: dict[str, Any], ch: dict[str, Any], catalog: Catalog, cable: str) -> dict[str, Any]:
+    sp = ch["specs"]
+    pd_w = res["charger"].get("pd_output_w")
+    max_w = res["charger"].get("max_output_w")
+    eff = pd_w if pd_w is not None else max_w
+    ports_total = res["charger"].get("ports_total")
+    usb_c = res["charger"].get("usb_c_ports")
+    devices = res["devices"]
+    names = ", ".join(f"{PROFILE_EN.get(d['id'], {}).get('name', d.get('name_ko') or d['id'])} (needs {d['required_w']} W)" for d in devices)
+    req_max = max(int(d["required_w"]) for d in devices)
+    max_need = max(int(d.get("max_w") or d["required_w"]) for d in devices)
+    cable_included = res["charger"].get("cable_included")
+    airline = res.get("airline")
+    checks: list[dict[str, Any]] = []
+    for ck in res["checks"]:
+        ko_name = ck["check"]
+        name = _CHARGER_CHECK_NAMES_EN.get(ko_name, ko_name)
+        st = ck["status"]
+        ev = ck.get("evidence") or {}
+        if ko_name == "USB-C 포트":
+            if st == "pass":
+                detail = (f"{usb_c}× USB-C ports" + (f" ({ports_total} ports total)" if ports_total else "") + "." if usb_c
+                          else "PD output is listed, so a USB-C port is assumed (port count not listed).")
+            elif st == "fail":
+                detail = "No USB-C port — cannot charge USB-C PD devices."
+            else:
+                detail = "USB-C port count is not listed by the seller (null_reason: port configuration not printed)."
+        elif ko_name in ("출력", "출력 충족"):
+            if st == "pass":
+                cw = ev.get("charger_w", eff); rw = ev.get("required_w", req_max)
+                detail = f"Charger PD/max output {cw} W ≥ required max {rw} W — {names}."
+            elif st == "warning":
+                if ev.get("charger_pd_w") is not None:
+                    detail = (f"Total max output is {ev.get('charger_max_w')} W but PD output is {ev.get('charger_pd_w')} W; "
+                              f"required max {ev.get('required_w', req_max)} W for PD devices — may be insufficient or not available on one port.")
+                else:
+                    detail = f"Charger output {eff} W < required max {ev.get('required_w', req_max)} W — it charges, but slower or unable to keep up under load."
+            else:
+                detail = "No PD or max output is listed by the seller (null_reason: output not printed) — charging cannot be confirmed."
+        elif ko_name == "최대 충전 속도":
+            if st == "pass":
+                detail = f"Charger {eff} W ≥ device rated max {max_need} W — full-speed charging is possible (when the cable carries enough current)."
+            elif st == "info":
+                detail = f"Charger {eff} W charges normally but is below the device's rated max {max_need} W, so peak speed is not reached."
+            else:
+                detail = f"Charger {eff} W < device rated max {max_need} W."
+        elif ko_name == "PPS":
+            detail = ("The charger supports PPS — beneficial for PPS-based super fast charging (Galaxy etc.)." if st == "pass"
+                      else "The device profile uses PPS-based fast charging (Galaxy etc.) but the charger does not list PPS. Standard PD charging works; top speed may not be reached.")
+        elif ko_name == "동시 충전 포트":
+            n = len(devices)
+            if st == "pass":
+                detail = f"{n} devices, {ports_total} ports total — enough ports."
+            elif st == "warning":
+                detail = f"{n} devices but only {ports_total} ports — not enough ports."
+            else:
+                detail = f"Charging {n} devices at once but the total port count is not listed (null_reason: port count not printed)."
+        elif ko_name == "동시 충전 시 출력 분배":
+            detail = ("Per-port power allocation for multi-port use is not listed on the product page and is not estimated. "
+                      "Max output may apply to one port only — check the seller or maker allocation table "
+                      "(null_reason: allocation matrix not published).")
+        elif ko_name == "케이블":
+            rated = {"3": 60.0, "5": 100.0, "5_240w": 240.0}.get(cable)
+            if rated is not None and eff is not None:
+                if rated < eff:
+                    detail = (f"Cable rating {rated:.0f} W is lower than charger {eff} W — the cable is the bottleneck. "
+                              "100 W charging needs a 5 A · 20 V (or 240 W EPR) cable.")
+                else:
+                    detail = f"Cable rating ({rated:.0f} W) supports the charger output ({eff} W)."
+            elif st == "pass":
+                from i18n_en import cable_included_en
+                detail = (f"Cable is included with the charger ({cable_included_en(cable_included)})." if cable_included and "미포함" not in str(cable_included)
+                          else "Cable rating supports the charger output.")
+            elif st == "warning":
+                from i18n_en import cable_included_en
+                detail = (f"Charger max output is {eff} W but the product page lists cable: '{cable_included_en(cable_included) or 'not listed'}'. "
+                          "Prepare a separate 5 A cable for 100 W+.")
+            elif st == "info":
+                from i18n_en import cable_included_en
+                detail = f"Cable: {cable_included_en(cable_included)}. A separate cable may be needed."
+            else:
+                detail = "Cable inclusion and rating are not listed by the seller (null_reason: cable not printed)."
+        elif ko_name == "보조배터리 Wh·기내 반입" and airline:
+            label_en, det_en = _AIRLINE_VERDICT_EN.get(airline["verdict"], (airline["label"], ""))
+            detail = f"About {airline['wh']:.1f} Wh (at 3.7 V) — {label_en}. {det_en}"
+        else:
+            detail = ck["detail"]
+        checks.append({"check": name, "status": st, "status_label": EN_STATUS_LABEL.get(st, st), "detail": detail})
+
+    overall_info = EN_OVERALL.get(res["overall"], {"label": res["overall"], "cls": "gray"})
+    charger_label = en_product_label(ch)
+    device_label = ", ".join(PROFILE_EN.get(d["id"], {}).get("name", d.get("name_ko") or d["id"]) for d in devices)
+    obs = (ch.get("source") or {}).get("retrieved_at") or catalog.retrieved_at or ""
+    obs_text = obs[:16].replace("T", " ") + " KST" if obs else "unknown"
+    dt = res["charger"].get("device_type")
+    related = []
+    for rp in res.get("related_products") or []:
+        p = catalog.find(rp.get("url_id") or "")
+        related.append({"url_id": rp.get("url_id"), "name_en": en_product_label(p) if p else rp.get("name"),
+                        "category_en": CATEGORY_EN.get(rp.get("product_category") or "", {}).get("name", rp.get("category")),
+                        "chips": _related_chips_en(rp), "sale_price_krw": rp.get("sale_price_krw") or 0,
+                        "purchase_url": rp.get("purchase_url") or f"/go/p/{rp.get('url_id')}",
+                        "observed_at": ((p or {}).get("source") or {}).get("retrieved_at", "")[:16].replace("T", " ")})
+    return {
+        "charger_label": charger_label, "charger_url_id": url_id(ch),
+        "charger_type_en": "Power bank" if dt == "보조배터리" else "PD charger",
+        "pd_output_text": f"{pd_w} W" if pd_w is not None else "not listed (null_reason)",
+        "max_output_text": f"{max_w} W" if max_w is not None else "not listed (null_reason)",
+        "ports_text": (f"{ports_total} total" + (f" ({usb_c}× USB-C)" if usb_c is not None else "")) if ports_total else "not listed (null_reason)",
+        "pps_text": "Yes" if res["charger"].get("pps") is True else ("No" if res["charger"].get("pps") is False else "Not listed (null_reason)"),
+        "cable_text": (__import__("i18n_en").cable_included_en(res["charger"].get("cable_included")) or "Not listed (null_reason)"),
+        "capacity_text": f"{int(res['charger']['capacity_mah']):,} mAh" if res["charger"].get("capacity_mah") else None,
+        "price_krw": ch["prices"]["sale_price_krw"], "observed_at": obs_text,
+        "purchase_url": res["charger"].get("purchase_url") or f"/go/p/{url_id(ch)}?src=en_solve",
+        "devices": [{"name": PROFILE_EN.get(d["id"], {}).get("name", d.get("name_ko") or d["id"]),
+                     "note": PROFILE_EN.get(d["id"], {}).get("note", ""),
+                     "required_w": d["required_w"], "max_w": d["max_w"], "pps": bool(d.get("pps"))} for d in devices],
+        "device_label": device_label, "checks": checks,
+        "overall": overall_info,
+        "summary_en": f"{overall_info['label']} — {charger_label} ({eff if eff is not None else '?'} W) ↔ {names}.",
+        "eff_w": eff, "related": related,
+    }
+
+
+def render_solve_en(catalog: Catalog, base: str, params: Any) -> tuple[str, int]:
+    from charging import optimize_gear_bundle  # noqa: F401  (kept importable for parity)
+    from charging import list_device_profiles, solve_charging_compatibility
+    profiles_raw = list_device_profiles()
+    profiles = [{"id": d["id"], "name": PROFILE_EN.get(d["id"], {}).get("name", d["name_ko"]),
+                 "required_w": d["required_w"], "max_w": d["max_w"], "pps": bool(d.get("pps")),
+                 "note": PROFILE_EN.get(d["id"], {}).get("note", "")} for d in profiles_raw]
+    device = str(params.get("device") or "").strip()
+    device2 = str((params.get("device2") or "") if hasattr(params, "get") else "").strip()
+    if isinstance(params, dict) and not device2:
+        d2 = params.get("device")
+        if isinstance(d2, (list, tuple)) and len(d2) > 1:
+            device, device2 = str(d2[0]), str(d2[1])
+    charger_id = str(params.get("charger_id") or "").strip()
+    cable = str(params.get("cable") or "").strip()
+    if charger_id:
+        q = catalog.find(charger_id)
+        charger_id = url_id(q) if q else charger_id
+    charger_rows = [p for p in catalog.by_category.get("charger", []) if p["specs"].get("device_type") == "충전기"]
+    powerbank_rows = [p for p in catalog.by_category.get("charger", []) if p["specs"].get("device_type") == "보조배터리"]
+    charger_groups = [
+        {"label": "Chargers (adapters)", "items": [{"url_id": url_id(p), "label": en_product_label(p),
+                                                    "sale_price_krw": p["prices"]["sale_price_krw"]} for p in charger_rows]},
+        {"label": "Power banks", "items": [{"url_id": url_id(p), "label": en_product_label(p),
+                                            "sale_price_krw": p["prices"]["sale_price_krw"]} for p in powerbank_rows]},
+    ]
+    quick_picks = []
+    for p in sorted(charger_rows, key=lambda x: -(x["specs"].get("pd_output_w") or x["specs"].get("max_output_w") or 0))[:10]:
+        sp = p["specs"]
+        quick_picks.append({
+            "url_id": url_id(p), "label": en_product_label(p),
+            "pd_w_text": f"{int(sp['pd_output_w'])} W" if sp.get("pd_output_w") else "—",
+            "max_w_text": f"{int(sp['max_output_w'])} W" if sp.get("max_output_w") else "—",
+            "ports_text": f"{int(sp['ports_total'])}" if sp.get("ports_total") else "—",
+            "pps": sp.get("pps") is True, "sale_price_krw": p["prices"]["sale_price_krw"],
+        })
+    result = None
+    tool_error = None
+    prompt = None
+    if device or charger_id:
+        if not device or not charger_id:
+            if device and not charger_id:
+                dn = next((pr["name"] for pr in profiles if pr["id"] == device), device)
+                prompt = f"Device selected: {dn}. Now choose a charger or power bank (below, or in Quick picks) to run the compatibility checks."
+            elif charger_id and not device:
+                prompt = "Charger selected. Now choose a device profile to run the compatibility checks."
+        else:
+            devices = [device] + ([device2] if device2 and device2 != device else [])
+            args: dict[str, Any] = {"devices": devices, "charger_id": charger_id}
+            if cable == "3":
+                args["cable_max_a"] = 3
+            elif cable == "5":
+                args["cable_max_a"] = 5
+            elif cable == "5_240w":
+                args["cable_max_a"] = 5
+                args["cable_max_w"] = 240
+            try:
+                res = solve_charging_compatibility(catalog, args, base=base)
+                ch = catalog.find(charger_id)
+                result = _en_charging_result(res, ch, catalog, cable)
+            except ValueError as e:
+                tool_error = f"Could not solve: {e}. Device ids: {', '.join(p['id'] for p in profiles)}. Charger example: charger-1345295."
+    updated = data_updated_en(catalog)
+    ld = [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "USB-C PD charging compatibility solver — AI Mall",
+         "url": f"{base}/en/solve", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+         "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Solve USB-C PD/PPS charging compatibility for 15 device profiles against measured charger specs: required watts, rated max, PD output, PPS, port count, 5 A cable bottleneck and power bank Wh."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in SOLVE_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "USB-C PD charging compatibility solver", "item": f"{base}/en/solve"}]},
+    ]
+    ctx = base_ctx(catalog, base, path="/en/solve", md_path="/en/solve.md", lang="en",
+                   alternates=alternates_for(base, "/en/solve", "/tools/charging"),
+                   title="USB-C PD charging compatibility solver — PD · PPS · ports · 5 A cable · Wh | AI Mall",
+                   description="Pick a device profile (MacBook Air, Galaxy S25, iPad, Steam Deck…) and a measured charger to check required watts, PD output, PPS, port count, 5 A cable bottleneck and power bank Wh — unlisted values stay unverified.",
+                   jsonld=ld)
+    ctx.update({"profiles": profiles, "selected_device": device, "selected_device2": device2,
+                "selected_charger": charger_id, "cable": cable, "charger_groups": charger_groups,
+                "result": result, "tool_error": tool_error, "prompt": prompt, "quick_picks": quick_picks,
+                "faq": SOLVE_FAQ_EN, "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("solve_en.html", **ctx), 200
+
+
+def solve_en_md(catalog: Catalog, base: str, params: Any) -> str:
+    from charging import solve_charging_compatibility
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    L = ["# USB-C PD charging compatibility solver — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/solve · Korean tool: {b}/tools/charging · Observed {updated} · source Compuzone", "",
+         "Solve: `GET /en/solve?device=macbook-air&charger_id=charger-1345295&cable=5`", "",
+         "Units: W, V, A, Wh, mAh, Gbps, Hz, kg, m — with a space between number and unit. Unlisted specs are `unknown` (null_reason), never estimated.", ""]
+    device = str(params.get("device") or "").strip()
+    charger_id = str(params.get("charger_id") or "").strip()
+    device2 = str(params.get("device2") or "").strip()
+    cable = str(params.get("cable") or "").strip()
+    if device and charger_id:
+        devices = [device] + ([device2] if device2 and device2 != device else [])
+        args: dict[str, Any] = {"devices": devices, "charger_id": charger_id}
+        if cable == "3":
+            args["cable_max_a"] = 3
+        elif cable == "5":
+            args["cable_max_a"] = 5
+        elif cable == "5_240w":
+            args["cable_max_a"] = 5
+            args["cable_max_w"] = 240
+        try:
+            res = solve_charging_compatibility(catalog, args, base=base)
+            ch = catalog.find(charger_id)
+            r = _en_charging_result(res, ch, catalog, cable)
+            L += [f"## Result — {r['overall']['label']}", "", r["summary_en"], "",
+                  f"- Charger: {r['charger_label']} — PD {r['pd_output_text']} · max {r['max_output_text']} · ports {r['ports_text']} · PPS {r['pps_text']} · ₩{r['price_krw']:,}",
+                  f"- Observed {r['observed_at']} · verification basis: seller-printed specs only · affiliate link: {r['purchase_url']}", "",
+                  "| Check | Status | Evidence |", "|---|---|---|"]
+            for ck in r["checks"]:
+                L.append(f"| {_md_escape(ck['check'])} | {ck['status_label']} | {_md_escape(ck['detail'])} |")
+            L.append("")
+        except ValueError as e:
+            L += ["## Result — error", "", str(e), ""]
+    L += ["## Device profiles (reference values)", "", "| id | device | min | max | PPS | note |", "|---|---|---:|---:|---|---|"]
+    for d in PROFILE_EN.items():
+        pid, v = d
+        try:
+            from charging import PROFILE_BY_ID
+            p = PROFILE_BY_ID[pid]
+            L.append(f"| `{pid}` | {v['name']} | {p['required_w']} W | {p['max_w']} W | {'Yes' if p.get('pps') else 'No'} | {v['note']} |")
+        except Exception:
+            pass
+    L += ["", "## FAQ", ""]
+    for f in SOLVE_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## MCP", "", f"- `POST {b}/mcp` → `solve_charging_compatibility` {{\"devices\": [\"macbook-air\"], \"charger_id\": \"charger-1345295\"}}",
+          f"- Related: {b}/en/chain · {b}/en/tools/airline-battery-wh · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+def render_about_en(catalog: Catalog, base: str) -> str:
+    org_ld = {"@context": "https://schema.org", "@type": "AboutPage", "url": f"{base}/en/about", "inLanguage": "en",
+              "name": "About AI Mall — Compatibility, Option-Trap & Wh Verification Engine",
+              "mainEntity": {"@type": "Organization", "name": "AI Mall", "url": f"{base}/",
+                             "sameAs": [GLAMA_CONNECTOR_URL, GITHUB_URL]}}
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+        {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in ABOUT_FAQ_EN]}
+    ld = [org_ld, faq_ld]
+    ctx = base_ctx(catalog, base, path="/en/about", lang="en",
+                   alternates=alternates_for(base, "/en/about", "/about"),
+                   title="About AI Mall — Compatibility, Option-Trap & Wh Verification Engine",
+                   description="AI Mall is a Compatibility, Option-Trap & Wh Verification Engine: USB-C PD/PPS compatibility, true total cost with option traps, and airline 100 Wh power bank checks. Data freshness, verification basis and funding.",
+                   jsonld=ld)
+    ctx.update({"total_products": len(catalog.products), "contact_email": settings.contact_email,
+                "faq": ABOUT_FAQ_EN, "data_updated": data_updated_en(catalog)})
+    return render("about_en.html", **ctx)
+
+
+def render_not_found_en(catalog: Catalog, base: str, message: str | None = None) -> str:
+    ctx = base_ctx(catalog, base, path="/en/404", lang="en",
+                   title="Page not found — AI Mall", description="Page not found.")
+    ctx.update({"code": 404, "heading": "Page not found", "message": message})
+    return render("404_en.html", **ctx)
+
+
+def catalog_md_en(catalog: Catalog, base: str) -> str:
+    """English catalog summary for llms-full.txt (llms.txt is English-first)."""
+    b = base.rstrip("/")
+    L: list[str] = []
+    L.append("# AI Mall — catalog index (English summary)")
+    L.append("")
+    L.append(f"> {len(catalog.products)} measured products · {len(CATEGORY_ORDER)} categories · normalized specs, prices, options · observed {catalog.retrieved_at or catalog.generated_at} (KST) · source Compuzone")
+    L.append("")
+    L.append("## Categories")
+    for c in CATEGORY_ORDER:
+        rows = catalog.by_category.get(c, [])
+        prices = [p["prices"]["sale_price_krw"] for p in rows if p["prices"].get("sale_price_krw")]
+        en = CATEGORY_EN.get(c, {"name": c})
+        L.append(f"- **{en['name']}** (`{c}`): {len(rows)} items · ₩{min(prices):,}–₩{max(prices):,} · HTML {b}/c/{c} · MD {b}/c/{c}.md (Korean)" if prices
+                 else f"- **{en['name']}** (`{c}`): {len(rows)} items · HTML {b}/c/{c} · MD {b}/c/{c}.md (Korean)")
+    L.append("")
+    L.append("## Data conventions")
+    L.append("- Only values printed on the seller's product page are used. Missing values are `null` with a reason in `null_reasons` — never estimated, never 0.")
+    L.append("- Sale price (unconditional), benefit price (conditional), shipping and option prices are stored separately. True total cost = sale price + shipping (+ cheapest satisfying option).")
+    L.append("- Units: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m — a space between number and unit in text; the unit is part of the JSON field name (pd_output_w, capacity_mah, wh, wireless_speed_mbps).")
+    L.append("- Every product carries `price_observed_at` / `retrieved_at` (KST) and the source URL.")
+    L.append("")
+    L.append("## AI agent endpoints")
+    L.append(f"- llms.txt: {b}/llms.txt · llms-full.txt: {b}/llms-full.txt · index.md: {b}/index.md")
+    L.append(f"- MCP manifest: {b}/.well-known/mcp.json · MCP endpoint: POST {b}/mcp (JSON-RPC 2.0, no auth, read-only)")
+    L.append(f"- Full JSON: {b}/data/products.json · English surfaces: {b}/ · {b}/en/chain · {b}/en/solve · {b}/en/tools/airline-battery-wh")
+    L.append("")
+    return "\n".join(L)

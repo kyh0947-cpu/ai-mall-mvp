@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+{% for h in alternates|default([]) %}<link rel="alternate" hreflang="{{ h.hreflang }}" href="{{ h.url }}">
+{% endfor %}
+{% if md_url %}<link rel="alternate" type="text/markdown" href="{{ md_url }}" title="Markdown mirror for AI agents">{% endif %}
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="google-site-verification" content="NxLexoJlmF12vnTMy8Kn2vk2HNR3s90YPlAMnMA6sS0" />
+<meta name="msvalidate.01" content="8D2180163C8D604B8740A501BA4C561F" />
+<meta name="naver-site-verification" content="889e59731735745f01c3bbae961196b664c813dd" />
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:site_name" content="AI Mall">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="theme-color" content="#2f4bff">
+<link rel="sitemap" type="application/xml" href="{{ base }}/sitemap.xml">
+<link rel="alternate" type="text/plain" href="{{ base }}/llms.txt" title="llms.txt for AI agents">
+{% if ads.enabled %}
+<meta name="google-adsense-account" content="{{ ads.client_id }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client_id }}" crossorigin="anonymous"></script>
+{% endif %}
+{% for ld in jsonld %}
+<script type="application/ld+json">{{ ld | tojson }}</script>
+{% endfor %}
+{% include "_styles.html" %}
+</head>
+<body>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="{{ base }}/"><span class="dot">🛍️</span>AI Mall</a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="{{ base }}/" class="{% if current_path == '/' %}active{% endif %}">Home</a>
+      <a href="{{ base }}/en/chain" class="{% if current_path.startswith('/en/chain') %}active{% endif %}">Scenario guides</a>
+      <a href="{{ base }}/en/tools/airline-battery-wh" class="{% if current_path.startswith('/en/tools/airline') %}active{% endif %}">100 Wh power bank</a>
+      <a href="{{ base }}/en/solve" class="{% if current_path.startswith('/en/solve') %}active{% endif %}">USB-C PD solver</a>
+      <a href="{{ base }}/en/about" class="{% if current_path.startswith('/en/about') %}active{% endif %}">About</a>
+      <a href="{{ base }}/llms.txt" class="nav-ai" title="Guide for AI agents">AI / MCP</a>
+      <a href="{{ base }}/ko" title="한국어 홈으로 전환">한국어</a>
+    </nav>
+    <form class="header-search" action="{{ base }}/search" method="get" role="search">
+      <input type="search" name="q" placeholder="Search 180 products" aria-label="Search products" value="{{ query or '' }}">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <b style="color:#111827">AI Mall</b> — A shopping decision engine that computes specs, true total cost and compatibility<br>
+        <span class="small">People read the pages; AI agents call the remote MCP server. Prices are observed from public Compuzone product pages (Korea, KRW, VAT included) and may differ from the checkout price.</span>
+        <div class="disclosure">{{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
+      </div>
+      <div>
+        <h4>English tools</h4>
+        <ul>
+          <li><a href="{{ base }}/en/chain">Scenario guides (5)</a></li>
+          <li><a href="{{ base }}/en/tools/airline-battery-wh">Airline 100 Wh power bank calculator</a></li>
+          <li><a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a></li>
+          <li><a href="{{ base }}/en/about">About &amp; method</a></li>
+          <li><a href="{{ base }}/ko">한국어 홈 (Korean home)</a></li>
+          <li><a href="{{ base }}/llms.txt">llms.txt (for AI agents)</a></li>
+          <li><a href="{{ base }}/.well-known/mcp.json">MCP server manifest</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Korean catalog &amp; AI surfaces</h4>
+        <ul>
+          <li><a href="{{ base }}/c/laptop">Catalog categories (Korean)</a></li>
+          <li><a href="{{ base }}/chain">Compatible gear chains (Korean)</a></li>
+          <li><a href="{{ base }}/for">Per-device charging sets (Korean)</a></li>
+          <li><a href="{{ base }}/vs">1:1 product comparisons (Korean)</a></li>
+          <li><a href="{{ base }}/guides">Buying guides (Korean)</a></li>
+          <li><a href="{{ base }}/stats">Traffic &amp; MCP statistics</a></li>
+          <li><a href="https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp" rel="noopener" target="_blank">MCP connector on Glama</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-2 tiny">© 2026 AI Mall · Data source: public Compuzone product pages · Observed {{ data_updated }} · Verification basis: seller-printed specs only; unlisted values are <code>null</code> with a <code>null_reason</code> (never estimated) · Units: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m with a space between number and unit · Scores, rankings and verdicts are independent of ads and affiliate commissions.</div>
+  </div>
+</footer>
+</body>
+</html>

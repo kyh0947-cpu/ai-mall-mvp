@@ -46,6 +46,15 @@
 </div>
 
 <div class="card">
+  <h2 style="margin-top:0">오픈 데이터 · MCP 커넥터</h2>
+  <ul>
+    <li><a href="{{ glama_url or 'https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp' }}" rel="noopener" target="_blank">Glama MCP 커넥터 — AI Mall</a> · <a href="https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub" rel="noopener" target="_blank">K-SpecHub</a> — Glama 인덱스에 등재된 커넥터 목록(원격 엔드포인트 포함).</li>
+    <li><a href="https://github.com/kyh0947-cpu/ai-mall-mvp" rel="noopener" target="_blank">GitHub 소스 (kyh0947-cpu/ai-mall-mvp)</a> — Official MCP Registry 이름 <code>io.github.kyh0947-cpu/ai-mall-mvp</code>.</li>
+    <li>영문 페이지: <a href="{{ base }}/">English home</a> · <a href="{{ base }}/en/chain">Scenario guides</a> · <a href="{{ base }}/en/solve">USB-C PD solver</a> · <a href="{{ base }}/en/tools/airline-battery-wh">100Wh calculator</a> · <a href="{{ base }}/en/about">About (English)</a>.</li>
+  </ul>
+</div>
+
+<div class="card">
   <h2 style="margin-top:0">문의·정정 제보</h2>
   <p class="small">가격·스펙 오류, 광고 정책 문의, 데이터 정정 제보는 {% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}운영자 문의처(이메일은 <code>CONTACT_EMAIL</code> 환경변수로 게시 예정){% endif %}로 보내 주세요. 판매 페이지 원문 URL과 상품 번호를 함께 적어 주시면 빠릅니다.</p>
   <p class="small muted">이 서비스는 판매자가 아니며 상품을 직접 판매·배송하지 않습니다. 구매 계약은 각 판매처와 체결됩니다.</p>

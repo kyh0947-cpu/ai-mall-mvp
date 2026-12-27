@@ -1,0 +1,17 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot %}
+{% block content %}
+<div class="card" style="text-align:center;padding:36px 20px">
+  <div style="font-size:56px;font-weight:800;letter-spacing:-.03em;color:var(--brand)">{{ code }}</div>
+  <h1>{{ heading }}</h1>
+  <p class="lead" style="margin:0 auto 16px">{{ message or "This page does not exist. Try the English scenario guides, the 100Wh calculator or the USB-C PD solver." }}</p>
+  <div class="btn-row" style="justify-content:center">
+    <a class="btn btn-primary" href="{{ base }}/">Home</a>
+    <a class="btn btn-outline" href="{{ base }}/en/chain">Scenario guides</a>
+    <a class="btn btn-outline" href="{{ base }}/en/tools/airline-battery-wh">100Wh calculator</a>
+    <a class="btn btn-outline" href="{{ base }}/en/solve">USB-C PD solver</a>
+    <a class="btn btn-outline" href="{{ base }}/ko">한국어 홈</a>
+  </div>
+</div>
+{{ ad_slot(ads, en=True) }}
+{% endblock %}

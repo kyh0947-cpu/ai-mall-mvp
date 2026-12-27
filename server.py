@@ -37,7 +37,12 @@ from mcp_tools import (
 from render import (
     SITE,
     ads_ctx,
+    alternates_for,
     catalog_md,
+    catalog_md_en,
+    chain_en_md,
+    chain_index_en_md,
+    data_updated_en,
     category_md,
     chain_index_md,
     chain_md,
@@ -56,8 +61,14 @@ from render import (
     render_for_profile,
     render_guide,
     render_guides,
+    render_about_en,
+    render_chain_en,
+    render_chain_index_en,
     render_home,
+    render_home_en,
     render_not_found,
+    render_not_found_en,
+    render_solve_en,
     render_privacy,
     render_product,
     render_recommend,
@@ -65,11 +76,14 @@ from render import (
     render_search,
     render_stats,
     render_tool_airline,
+    render_tool_airline_en,
     render_tool_charging,
     render_verify,
     render_vs,
     render_vs_index,
     scenario_md,
+    solve_en_md,
+    tool_airline_en_md,
     vs_md,
 )
 from comparisons import curated_pairs
@@ -79,8 +93,8 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.5.0"
-APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
+APP_VERSION = "0.6.0"
+APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
 stats = Stats()
@@ -154,7 +168,20 @@ def _md(content: str) -> Response:
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return _html(render_home(get_catalog(), base_url(request)))
+    """English-first home (Day 6, v0.6.0). Korean home moved to /ko."""
+    return _html(render_home_en(get_catalog(), base_url(request)))
+
+
+@app.get("/ko", response_class=HTMLResponse)
+def home_ko(request: Request):
+    """Korean home (preserved from / — all Korean URLs remain intact)."""
+    b = base_url(request)
+    return _html(render_home(get_catalog(), b, path="/ko", alternates=alternates_for(b, "/", "/ko")))
+
+
+@app.get("/en")
+def en_root(request: Request):
+    return RedirectResponse(f"{base_url(request)}/", status_code=302)
 
 
 @app.get("/c/{category}.md")
@@ -329,6 +356,65 @@ def tool_charging_page(request: Request):
     return _html(html, status)
 
 
+# ---------------------------------------------------------------------------
+# Day 6 (v0.6.0) — English-first pages (/en/...) + .md mirrors
+# ---------------------------------------------------------------------------
+
+@app.get("/en/chain", response_class=HTMLResponse)
+def en_chain_index_page(request: Request):
+    return _html(render_chain_index_en(get_catalog(), base_url(request)))
+
+
+@app.get("/en/chain.md")
+def en_chain_index_markdown(request: Request):
+    return _md(chain_index_en_md(get_catalog(), base_url(request)))
+
+
+@app.get("/en/chain/{slug}.md")
+def en_chain_markdown(slug: str, request: Request):
+    body = chain_en_md(get_catalog(), base_url(request), slug)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/en/chain/{slug}", response_class=HTMLResponse)
+def en_chain_page(slug: str, request: Request):
+    html, status = render_chain_en(get_catalog(), base_url(request), slug)
+    if status == 404:
+        from chains import chain_by_slug
+        if chain_by_slug(get_catalog(), slug):
+            return RedirectResponse(f"{base_url(request)}/chain/{slug}", status_code=302)
+    return _html(html, status)
+
+
+@app.get("/en/tools/airline-battery-wh", response_class=HTMLResponse)
+def en_tool_airline_page(request: Request):
+    html, status = render_tool_airline_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/airline-battery-wh.md")
+def en_tool_airline_markdown(request: Request):
+    return _md(tool_airline_en_md(get_catalog(), base_url(request)))
+
+
+@app.get("/en/solve", response_class=HTMLResponse)
+def en_solve_page(request: Request):
+    html, status = render_solve_en(get_catalog(), base_url(request), request.query_params)
+    return _html(html, status)
+
+
+@app.get("/en/solve.md")
+def en_solve_markdown(request: Request):
+    return _md(solve_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/about", response_class=HTMLResponse)
+def en_about_page(request: Request):
+    return _html(render_about_en(get_catalog(), base_url(request)))
+
+
 @app.get("/about", response_class=HTMLResponse)
 def about_page(request: Request):
     return _html(render_about(get_catalog(), base_url(request)))
@@ -432,7 +518,7 @@ def llms(request: Request):
 def llms_full(request: Request):
     catalog = get_catalog()
     b = base_url(request)
-    body = llms_txt(b, catalog) + "\n\n---\n\n" + catalog_md(catalog, b)
+    body = llms_txt(b, catalog) + "\n\n---\n\n" + catalog_md_en(catalog, b)
     return PlainTextResponse(body, headers={"Cache-Control": "public, max-age=600"})
 
 
@@ -443,67 +529,59 @@ def catalog_index_md(request: Request):
 
 @app.get("/index.md")
 def home_md(request: Request):
+    """English-first short markdown index for AI agents (/index.md)."""
     catalog = get_catalog()
     b = base_url(request)
+    from scenarios import list_scenarios
+    from chains import list_chains
+    from comparisons import curated_pairs
+    scs = list_scenarios(catalog)
+    en_by_slug = {sc["slug"]: sc for sc in scs}
+    from i18n_en import SCENARIO_EN
     lines = [
-        "# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
+        "# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (index.md)",
         "",
-        f"> 실측 상품 {len(catalog.products)}개 · {len(CATEGORY_ORDER)}개 카테고리 · 기준 {catalog.retrieved_at} · 출처 컴퓨존",
-        f"> HTML: {b}/ · llms.txt: {b}/llms.txt · MCP: POST {b}/mcp · 매니페스트: {b}/.well-known/mcp.json",
+        f"> {len(catalog.products)} measured products · {len(CATEGORY_ORDER)} categories · observed {catalog.retrieved_at or catalog.generated_at} KST · source Compuzone (KRW, VAT incl.)",
+        f"> HTML: {b}/ (English-first) · Korean home: {b}/ko · llms.txt: {b}/llms.txt · llms-full.txt: {b}/llms-full.txt · MCP: POST {b}/mcp · manifest: {b}/.well-known/mcp.json",
         "",
-        "## 카테고리",
+        "## English-first surfaces",
+        f"- Home: {b}/ · Scenario guides: {b}/en/chain · 100Wh calculator: {b}/en/tools/airline-battery-wh · USB-C PD solver: {b}/en/solve · About: {b}/en/about",
+        "- Every English page has a .md mirror and hreflang en/ko/x-default links.",
+        "",
+        f"## Scenario guides (5) — /en/chain/{{slug}}",
     ]
+    for sc in scs:
+        en = SCENARIO_EN.get(sc["slug"], {})
+        lines.append(f"- {en.get('name') or sc['name']}: {b}/en/chain/{sc['slug']} (md: {b}/en/chain/{sc['slug']}.md) — ₩{sc['total_krw']:,} · Korean: {b}/chain/{sc['slug']} (md: {b}/chain/{sc['slug']}.md)")
+    lines += ["", "## Core MCP tools (11)", 
+              "- recommend_by_constraints · verify_option_trap · check_compatibility · compare_products · search_products",
+              "- get_purchase_links · list_categories · solve_charging_compatibility · optimize_gear_bundle · check_airline_powerbank · list_chains",
+              "", f"## Categories ({len(CATEGORY_ORDER)}) — Korean HTML + md mirror"]
     for c in CATEGORY_ORDER:
-        lines.append(f"- {CATEGORIES[c]['name_ko']}: {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))}개)")
-    lines += [
-        "",
-        "## 핵심 툴",
-        "- recommend_by_constraints: 예산·용도·제약조건 → 추천·탈락 사유·실총액",
-        "- verify_option_trap: 프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비 실총액 검증",
-        "- check_compatibility: 노트북×모니터(USB-C PD·단자)·충전기·공유기 호환성",
-        "- solve_charging_compatibility: 기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh)",
-        "- optimize_gear_bundle: 예산 내 충전 번들 3안 + 실측 USB-C 케이블·허브·보조배터리 연결",
-        "- compare_products, search_products, get_purchase_links, list_categories, check_airline_powerbank, list_chains",
-        "",
-        "## 구매 확인 링크(/go 클릭 로거)",
-        f"- 상품: {b}/go/p/{{url_id}} · 카테고리: {b}/go/c/{{category}} — 클릭을 개인 식별 정보 없이 집계한 뒤 실제 쿠팡파트너스 URL로 302 리다이렉트합니다. 개별 상품 제휴 링크가 등록되면 자동 직행합니다.",
-        "- MCP 툴 응답의 purchase_url·purchase_links 와 evidence 페이지 URL을 함께 안내하세요.",
-        "",
-    ]
-    _aff = settings.affiliate_links
-    _item_keys = sorted(_aff.get("items", {}).keys())
-    _cat_keys = [c for c in CATEGORY_ORDER if _aff.get("categories", {}).get(c)]
-    lines += [
-        f"## 등록된 제휴 링크 — 개별 상품 {len(_item_keys)}개 · 카테고리 {len(_cat_keys)}개",
-        "- 카테고리: " + ", ".join(f"{c} → {b}/go/c/{c}" for c in _cat_keys),
-        "- 개별 상품(개별 링크가 등록된 상품은 /go/p/ 가 그 상품 링크로 직행):",
-    ]
-    for k in _item_keys:
-        _p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
-        lines.append(f"  - {k} — {_p['name_ko'] if _p else '(카탈로그에 없음)'} → {b}/go/p/{k}")
-    lines += [
-        "",
-        f"## 기기별 최적 충전 조합 (/for, {len(list_device_profiles())}종)",
-    ]
+        lines.append(f"- {CATEGORIES[c]['name_ko']} ({c}): {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))} items)")
+    lines += ["", "## Purchase confirmation links (/go click logger)",
+              f"- Product: {b}/go/p/{{url_id}} · Category: {b}/go/c/{{category}} — 302 to the registered Coupang Partners URL (no personal data collected in click counts). MCP responses include purchase_url and evidence URLs.", ""]
+    aff = settings.affiliate_links
+    item_keys = sorted(aff.get("items", {}).keys())
+    cat_keys = [c for c in CATEGORY_ORDER if aff.get("categories", {}).get(c)]
+    lines += [f"## Registered affiliate links — {len(item_keys)} individual products · {len(cat_keys)} categories",
+              "- Categories: " + ", ".join(f"{c} -> {b}/go/c/{c}" for c in cat_keys),
+              "- Individual products (registered items redirect straight to the product link):"]
+    for k in item_keys:
+        p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
+        lines.append(f"  - {k} — {p['name_ko'] if p else '(not in catalog)'} -> {b}/go/p/{k}")
+    lines += ["", f"## Device charging profiles (/for, {len(list_device_profiles())})"]
     for d in list_device_profiles():
-        lines.append(f"- {d['name_ko']}: {b}/for/{d['id']} (md: {b}/for/{d['id']}.md) — 최소 {d['required_w']}W / 최대 {d['max_w']}W")
+        lines.append(f"- {d['name_ko']}: {b}/for/{d['id']} (md: {b}/for/{d['id']}.md) — min {d['required_w']} W / max {d['max_w']} W")
     pairs = curated_pairs(catalog)
-    lines += ["", f"## 1:1 비교 (/vs, {len(pairs)}쌍)"]
+    lines += ["", f"## 1:1 comparisons (/vs, {len(pairs)} pairs)"]
     for x in pairs:
         lines.append(f"- {x['a']['name_ko']} vs {x['b']['name_ko']}: {b}/vs/{x['slug']} (md: {b}/vs/{x['slug']}.md)")
-    lines += ["", f"## 호환 조합 체인 (/chain, {len(list_chains(catalog))}개)"]
-    lines.append(f"- 전체: {b}/chain (md: {b}/chain.md) — 기기별 '최소 필수(essential)·완전체(complete)·최고 사양(premium)' 충전기+케이블+허브+보조배터리 조합. 구성품 실총액 합계·호환성 판정·Negative Proof·부품별 쿠팡 제휴 링크 포함")
+    lines += ["", f"## Compatible gear chains (/chain, {len(list_chains(catalog))} items)"]
+    lines.append(f"- Index: {b}/chain (md: {b}/chain.md) — essential / complete / premium gear combos + Negative Proof + affiliate links")
     for x in list_chains(catalog):
-        lines.append(f"- {x['name']}: {b}/chain/{x['slug']} (md: {b}/chain/{x['slug']}.md) — {x['total_krw']:,}원 · " + " + ".join(c["role"] for c in x["components"]))
-    from scenarios import list_scenarios
-    lines += ["", f"## 시나리오 세팅 (/chain/{{slug}}, {len(list_scenarios(catalog))}개) — 검색 의도별 Top 5"]
-    for sc in list_scenarios(catalog):
-        lines.append(f"- {sc['name']}: {b}/chain/{sc['slug']} (md: {b}/chain/{sc['slug']}.md) — {sc['total_krw']:,}원 · " + " + ".join(c["role"] for c in sc["components"]))
-        lines.append(f"  - {sc['hook']}")
-    lines += [
-        "",
-        f"## 가이드 ({len(GUIDES)}편)",
-    ]
+        lines.append(f"- {x['name']}: {b}/chain/{x['slug']} (md: {b}/chain/{x['slug']}.md) — ₩{x['total_krw']:,} · " + " + ".join(c["role"] for c in x["components"]))
+    lines += ["", f"## Guides ({len(GUIDES)})"]
     for g in GUIDES:
         lines.append(f"- {g['title']}: {b}/guides/{g['slug']}.md")
     return _md("\n".join(lines) + "\n")
@@ -598,7 +676,7 @@ def data_stats():
 def robots(request: Request):
     b = base_url(request)
     ai_bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot",
-               "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Amazonbot",
+               "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "Amazonbot",
                "meta-externalagent", "CCBot", "anthropic-ai", "cohere-ai", "Bytespider"]
     lines = [
         "# AI Mall — AI 에이전트와 검색엔진 모두 허용 (읽기 전용 공개 데이터)",
@@ -638,7 +716,7 @@ def sitemap(request: Request):
 def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
     """sitemap.xml 에 들어가는 (경로, priority, changefreq) 목록 — 라우트와 IndexNow 핑 스크립트가 공유한다."""
     urls: list[tuple[str, str, str]] = [
-        ("/", "1.0", "daily"), ("/recommend", "0.9", "weekly"), ("/compare", "0.8", "weekly"),
+        ("/", "1.0", "daily"), ("/ko", "1.0", "daily"), ("/recommend", "0.9", "weekly"), ("/compare", "0.8", "weekly"),
         ("/verify", "0.9", "weekly"), ("/compatibility", "0.8", "weekly"), ("/guides", "0.8", "weekly"),
         ("/tools/charging", "0.9", "weekly"), ("/tools/airline-battery-wh", "0.8", "weekly"),
         ("/for", "0.9", "weekly"), ("/vs", "0.8", "weekly"), ("/chain", "0.9", "weekly"),
@@ -660,6 +738,13 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
     from scenarios import list_scenarios
     for sc in list_scenarios(catalog):
         urls.append((f"/chain/{sc['slug']}", "0.9", "weekly"))
+    # Day 6: English-first pages (/en/...)
+    urls.append(("/en/chain", "0.9", "weekly"))
+    for sc in list_scenarios(catalog):
+        urls.append((f"/en/chain/{sc['slug']}", "0.9", "weekly"))
+    urls.append(("/en/tools/airline-battery-wh", "0.9", "weekly"))
+    urls.append(("/en/solve", "0.9", "weekly"))
+    urls.append(("/en/about", "0.4", "monthly"))
     return urls
 
 
@@ -696,6 +781,14 @@ def health():
         "indexnow_key_file": f"/{inow['key']}.txt" if inow.get("key") else None,
         "indexnow_host": inow.get("host") or None,
         "sitemap_urls": len(sitemap_urls(catalog)),
+        "english_first": True,
+        "english_pages": {
+            "home": "/", "ko_home": "/ko", "scenario_index": "/en/chain",
+            "scenarios": [f"/en/chain/{sc['slug']}" for sc in scenarios],
+            "airline_wh_calculator": "/en/tools/airline-battery-wh", "charging_solver": "/en/solve", "about": "/en/about",
+        },
+        "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],
+        "unknown_policy": "null + null_reasons (status unknown / Unverified) — never estimated",
     })
 
 
@@ -721,6 +814,9 @@ def indexnow_key_file(filename: str, request: Request):
 async def not_found_handler(request: Request, exc):  # noqa: ANN001
     if request.url.path.startswith(("/mcp", "/data/", "/.well-known/", "/llms")):
         return JSONResponse({"error": "not_found", "path": request.url.path}, status_code=404)
+    if request.url.path.startswith("/en/") or request.url.path == "/en":
+        return HTMLResponse(render_not_found_en(get_catalog(), base_url(request)),
+                            status_code=404, headers={"Cache-Control": "public, max-age=300"})
     return HTMLResponse(render_not_found(get_catalog(), base_url(request)), status_code=404)
 
 
