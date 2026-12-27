@@ -16,7 +16,13 @@
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
 <meta property="og:site_name" content="{{ site.name_ko }}">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="theme-color" content="#2f4bff">
+<link rel="sitemap" type="application/xml" href="{{ base }}/sitemap.xml">
+<link rel="alternate" type="text/plain" href="{{ base }}/llms.txt" title="llms.txt for AI agents">
 {% if ads.enabled %}
 <meta name="google-adsense-account" content="{{ ads.client_id }}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client_id }}" crossorigin="anonymous"></script>

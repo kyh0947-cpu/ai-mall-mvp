@@ -1,0 +1,1 @@
+cursor://anysphere.cursor-deeplink/mcp/install?name=ai-mall-mvp&config=eyJtY3BTZXJ2ZXJzIjp7ImFpLW1hbGwtbXZwIjp7InR5cGUiOiJodHRwIiwidXJsIjoiaHR0cHM6Ly9haS1tYWxsLW12cC5vbnJlbmRlci5jb20vbWNwIn19fQ==

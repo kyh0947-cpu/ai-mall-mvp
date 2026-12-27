@@ -400,7 +400,7 @@ def render_home(catalog: Catalog, base: str) -> str:
     ctx = base_ctx(
         catalog, base, path="/",
         title="AI 몰 — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진",
-        description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿 등 실측 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
+        description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿·USB-C 케이블·허브 등 실측 180개 상품을 프리도스·베어본·옵션·배송비까지 계산해 추천·검증하고 쿠팡 제휴 최저가 링크로 연결하는 무료 AI 쇼핑 엔진. AI 에이전트용 원격 MCP 제공.",
         jsonld=[website_jsonld(base), {
             "@context": "https://schema.org", "@type": "ItemList", "name": "AI 몰 카테고리",
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name_ko"], "url": f"{base}/c/{c['slug']}"} for i, c in enumerate(cats)],
@@ -725,7 +725,7 @@ def render_compatibility(catalog: Catalog, base: str, params: dict[str, Any]) ->
 
 def render_guides(catalog: Catalog, base: str) -> str:
     ctx = base_ctx(catalog, base, path="/guides", title="구매 전 계산 가이드 — 프리도스·베어본·옵션·혜택가 | AI 몰",
-                   description="노트북·모니터·공유기·미니PC·청소기·충전기·태블릿 구매 전에 실총액과 호환성을 계산하는 방법을 정리한 가이드.")
+                   description="노트북·모니터·공유기·미니PC·청소기·충전기·헤드셋·태블릿·USB-C 케이블·허브 구매 전에 실총액과 호환성을 계산하는 방법을 정리한 가이드 26편.")
     ctx.update({"guides": [guide_public(g) for g in GUIDES]})
     return render("guides.html", **ctx)
 
@@ -1013,6 +1013,34 @@ def render_for_index(catalog: Catalog, base: str) -> str:
     return render("for_index.html", **ctx)
 
 
+def _vs_pairs_for_products(catalog: Catalog, product_ids: set[str], limit: int = 4) -> list[dict[str, Any]]:
+    """주어진 상품 id 들이 포함된 /vs 대표 비교 쌍(내부 링크용, Day 4)."""
+    from comparisons import curated_pairs
+    out: list[dict[str, Any]] = []
+    if not product_ids:
+        return out
+    for x in curated_pairs(catalog):
+        if x["a"]["id"] in product_ids or x["b"]["id"] in product_ids:
+            out.append(x)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def _chains_for_products(catalog: Catalog, product_ids: set[str], limit: int = 4) -> list[dict[str, Any]]:
+    """주어진 상품 id 들이 구성품으로 들어간 /chain 조합(내부 링크용, Day 4)."""
+    from chains import list_chains
+    out: list[dict[str, Any]] = []
+    if not product_ids:
+        return out
+    for ch in list_chains(catalog):
+        if any(c["product_id"] in product_ids for c in ch["components"]):
+            out.append(ch)
+            if len(out) >= limit:
+                break
+    return out
+
+
 def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[str, int]:
     data = _for_profile_data(catalog, profile_id, base=base)
     if not data:
@@ -1038,7 +1066,10 @@ def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[st
     guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:4]
     from chains import chains_for_profile
     combo = data.get("combo") or {}
+    rec_ids = {x["product_id"] for x in (data.get("chargers") or []) + (data.get("cables") or [])
+               + (data.get("hubs") or []) + (data.get("powerbanks") or [])}
     ctx.update({"d": data, "guides": guides, "chains": chains_for_profile(catalog, profile_id),
+                "related_vs": _vs_pairs_for_products(catalog, rec_ids, 4),
                 "sticky_ctx": sticky_ctx_for_profile(prof, combo, data, base)})
     return render("for_profile.html", **ctx), 200
 
@@ -1128,6 +1159,10 @@ def for_profile_md(catalog: Catalog, base: str, profile_id: str) -> str | None:
     L.append(f"- 충전 호환 계산기: {base}/tools/charging?mode=check&device={profile_id}")
     L.append(f"- 충전기 카테고리: {base}/c/charger.md · 케이블: {base}/c/cable.md · 허브: {base}/c/hub.md")
     L.append(f"- 기기별 조합 목록: {base}/for")
+    rec_ids = {x["product_id"] for x in (data.get("chargers") or []) + (data.get("cables") or [])
+               + (data.get("hubs") or []) + (data.get("powerbanks") or [])}
+    for x in _vs_pairs_for_products(catalog, rec_ids, 4):
+        L.append(f"- 이 조합 부품의 1:1 비교: {x['a']['name_ko']} vs {x['b']['name_ko']} — {base}/vs/{x['slug']} · {base}/vs/{x['slug']}.md")
     L.append("")
     L.append("## 데이터 안내")
     L.append("- 가격은 컴퓨존 공개 판매 페이지의 판매가(부가세 포함)+배송비 기준이며 수집 시점 값입니다. '혜택가'는 조건부라 제외했습니다.")
@@ -1229,7 +1264,8 @@ def render_vs(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
     else:
         title = f"{a['name_ko'][:20]} vs {b['name_ko'][:20]}"
     sticky_ctx = {"title": title, "subtitle": "실총액 = 판매가+배송비(혜택가 제외) · '혜택가'는 조건부", "buttons": btns} if btns else None
-    ctx.update({"d": d, "slug": canon, "cat": CATEGORIES[a["category"]], "sticky": sticky, "sticky_ctx": sticky_ctx})
+    ctx.update({"d": d, "slug": canon, "cat": CATEGORIES[a["category"]], "sticky": sticky, "sticky_ctx": sticky_ctx,
+                "related_chains": _chains_for_products(catalog, {a["id"], b["id"]}, 4)})
     return render("vs.html", **ctx), 200
 
 
@@ -1302,6 +1338,8 @@ def vs_md(catalog: Catalog, base: str, slug: str) -> str | None:
     L.append("## 관련 링크")
     L.append(f"- 비교표 도구: {base}/compare?ids={url_id(a)}&ids={url_id(b)}")
     L.append(f"- 카테고리: {base}/c/{a['category']}.md · 1:1 비교 목록: {base}/vs")
+    for ch in _chains_for_products(catalog, {a["id"], b["id"]}, 4):
+        L.append(f"- 이 상품이 포함된 호환 조합 체인: {base}/chain/{ch['slug']} — {ch['name']}")
     L.append("- 제휴 고지: " + COUPANG_DISCLOSURE_AI)
     L.append("")
     return "\n".join(L)
@@ -1368,7 +1406,8 @@ def render_chain(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
                    title=ch["title"], description=ch["description"], jsonld=[faq_ld, item_ld, crumb])
     guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:3]
     ctx.update({"d": ch, "comps": comps, "related": related, "primary_link": primary_link,
-                "device_cat_link": cat_link, "guides": guides})
+                "device_cat_link": cat_link, "guides": guides,
+                "related_vs": _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4)})
     return render("chain.html", **ctx), 200
 
 
@@ -1470,6 +1509,8 @@ def chain_md(catalog: Catalog, base: str, slug: str) -> str | None:
     L.append(f"- 기기별 충전 조합: {b}/for/{ch['profile_id']} · 마크다운 {b}/for/{ch['profile_id']}.md")
     L.append(f"- 충전 호환 계산기: {b}/tools/charging?mode=check&device={ch['profile_id']}")
     L.append(f"- 전체 체인 목록: {b}/chain · 마크다운 {b}/chain.md")
+    for x in _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4):
+        L.append(f"- 이 조합 부품의 1:1 비교: {x['a']['name_ko']} vs {x['b']['name_ko']} — {b}/vs/{x['slug']} · {b}/vs/{x['slug']}.md")
     L.append(f"- MCP: `POST {b}/mcp` → `list_chains` {{\"slug\": \"{ch['slug']}\"}} 로 같은 조합·제휴 링크 JSON을 받습니다.")
     L.append("- 가격은 수집 시점 기준이며 실제 결제 가격과 다를 수 있습니다. 구매 전 판매처 원문을 확인하세요.")
     L.append("")

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ai-mall-mvp": {
+      "type": "http",
+      "url": "https://ai-mall-mvp.onrender.com/mcp"
+    }
+  }
+}

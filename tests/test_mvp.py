@@ -1660,5 +1660,72 @@ class IndexNowTests(unittest.TestCase):
             self.assertEqual(doc["host"], "ai-mall-mvp.onrender.com")
 
 
+class Day4FreshnessTests(unittest.TestCase):
+    """Day 4 검색·유입 최적화: llms.txt·llms-full.txt·index.md 의 39개 개별 링크 반영, 메타 태그, /for·/vs·/chain 상호 링크."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cls.items = settings.affiliate_links["items"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_llms_lists_registered_item_links(self):
+        llms = self.client.get("/llms.txt").text
+        full = self.client.get("/llms-full.txt").text
+        idx = self.client.get("/index.md").text
+        self.assertEqual(len(self.items), 39)
+        self.assertIn("## 등록된 제휴 링크 현황", llms)
+        self.assertIn("개별 상품 링크(items): **39개**", llms)
+        self.assertIn("## 최신 업데이트 (v0.4.0", llms)
+        self.assertIn("llms-full.txt", llms)
+        for k in self.items:
+            self.assertIn(f"/go/p/{k}", llms)
+            self.assertIn(f"/go/p/{k}", idx)
+        # llms-full.txt = llms.txt + catalog.md — llms 본문 섹션이 한 번만 들어간다
+        self.assertEqual(full.count("## 등록된 제휴 링크 현황"), 1)
+        self.assertIn("/go/p/laptop-1327342", full)
+        self.assertIn("등록된 제휴 링크 — 개별 상품 39개", idx)
+
+    def test_meta_tags_head_fresh(self):
+        html = self.client.get("/").text
+        for needle in ('property="og:locale" content="ko_KR"', 'name="twitter:card" content="summary"',
+                       'name="twitter:title"', 'name="twitter:description"',
+                       '<link rel="sitemap" type="application/xml"',
+                       'type="text/plain" href="http://testserver/llms.txt"', 'name="theme-color"'):
+            self.assertIn(needle, html)
+        # 홈·가이드 설명은 12개 카테고리(USB-C 케이블·허브 포함) 기준
+        self.assertIn("USB-C 케이블·허브", html)
+        g = self.client.get("/guides").text
+        self.assertIn("USB-C 케이블·허브", g)
+
+    def test_cross_links_between_for_vs_chain(self):
+        # /for/{id} → 이 조합 부품의 1:1 비교(/vs) + 체인(/chain)
+        for_html = self.client.get("/for/macbook-air").text
+        self.assertIn("이 조합 부품의 1:1 비교", for_html)
+        i = for_html.find("이 조합 부품의 1:1 비교")
+        self.assertIn("/vs/charger-1215877-charger-1403920", for_html[i:i + 4000])
+        self.assertIn("/chain/macbook-air-complete", for_html)
+        self.assertIn("이 조합 부품의 1:1 비교", self.client.get("/for/macbook-air.md").text)
+        # /vs/{slug} → 이 상품이 포함된 호환 조합 체인
+        vs_html = self.client.get("/vs/charger-1215877-charger-1403920").text
+        self.assertIn("이 상품이 포함된 호환 조합 체인", vs_html)
+        self.assertIn("/chain/", vs_html[vs_html.find("이 상품이 포함된 호환 조합 체인"):])
+        self.assertIn("이 상품이 포함된 호환 조합 체인", self.client.get("/vs/charger-1215877-charger-1403920.md").text)
+        # /chain/{slug} → 이 조합 부품의 1:1 비교
+        ch_html = self.client.get("/chain/macbook-air-complete").text
+        self.assertIn("이 조합 부품의 1:1 비교", ch_html)
+        self.assertIn("/vs/", ch_html[ch_html.find("이 조합 부품의 1:1 비교"):])
+        self.assertIn("이 조합 부품의 1:1 비교", self.client.get("/chain/macbook-air-complete.md").text)
+        # 인덱스 상호 링크
+        self.assertIn("http://testserver/chain", self.client.get("/for").text)
+        self.assertIn("http://testserver/for", self.client.get("/vs").text)
+        self.assertIn("http://testserver/vs", self.client.get("/chain").text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

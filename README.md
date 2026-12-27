@@ -6,6 +6,7 @@
 > 3자 논의(`소통.md` P-23, G-17, M-24~37, G-18, G-19) 반영. 설계 배경·알고리즘·리스크는 [`DESIGN.md`](DESIGN.md) 참고.
 > 3차 고도화(2026-12-26, v0.3.0): **IndexNow 키 파일 서빙(`/{key}.txt`)·`scripts/indexnow_ping.py`**, **호환 조합 체인 `/chain`·`/chain/{slug}` 40개**(번들 계산기·Negative Proof·Sticky Decision Bar·손실회피 카피), MCP 툴 **`list_chains`**(11번째), `/chain.md`·`/chain/{slug}.md` 미러.
 > Day 2·3 전환 코드(2026-12-27, v0.4.0): **`/go/p/{url_id}`·`/go/c/{category}` 클릭 로거 & 302 리다이렉트**(개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크; `logs/requests.jsonl`·`/data/stats.json` `affiliate_clicks` 집계), **Sticky CTA + 공정위 대가성 고지 배지**(`/p/...`·`/compare`·`/vs/...`·`/for/...`·`/chain/...`), **MCP 응답에 `/go/...` 구매 확인 링크 + `evidence` 비교·근거 페이지 URL**, `.well-known/mcp.json` keywords·capabilities 보강, `registry_manifest/server.json`.
+> Day 4 검색·유입 최적화(2026-12-27, v0.4.0): **`/llms.txt`·`/llms-full.txt`·`/index.md`에 등록 제휴 링크 현황(개별 상품 39개 + 카테고리 13개)과 v0.4.0 변경 내역 반영**, head 메타 태그 보강(`og:locale`·`twitter:title/description`·`theme-color`·`sitemap`·`llms.txt` alternate), **`/for`·`/vs`·`/chain` 상호 내부 링크**(`/for` → 부품 1:1 비교 `/vs`, `/vs` → 이 상품이 포함된 체인 `/chain`, `/chain` → 부품 1:1 비교 `/vs`, 3개 인덱스 상호 링크, HTML·`.md` 미러 모두), `registry_manifest/` 설치 스니펫(Claude Desktop · Cursor).
 
 ### `/go` 클릭 로거 & 리다이렉트
 - `GET /go/p/{url_id}` — 상품의 실제 제휴 목적지(등록된 개별 `items` 링크 우선, 없으면 해당 카테고리 링크, 충전기 안 보조배터리는 `powerbank` 링크)로 **302**. 등록 링크가 없으면 임의 URL 없이 상품 페이지로 보낸다.
@@ -39,8 +40,10 @@
 - 광고·제휴: 사람용 HTML에만 AdSense(기본 `ca-pub-4753942266685279`) + 공정위 고지. 쿠팡 배너는 `COUPANG_BANNER_HTML` env가 있을 때만. **`.md`·`llms.txt`·MCP JSON·JSON-LD에는 광고 스크립트/배너 없음.**
 
 ### AI 에이전트용 표면
-- `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md`
-- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`, `/chain.md`, `/chain/{slug}.md`**
+- `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md` — `llms.txt` 에 **등록된 제휴 링크 현황(개별 상품 39개 `url_id` → `/go/p/{url_id}` + 카테고리 13개)** 및 v0.4.0 업데이트 내역 수록
+- `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`, `/chain.md`, `/chain/{slug}.md`** — `/for` ↔ `/vs` ↔ `/chain` 상호 링크 포함
+- 내부 링크: `/for/{profile}` → 이 조합 부품의 1:1 비교(`/vs/...`)·조합 체인(`/chain/...`), `/vs/{slug}` → 이 상품이 포함된 호환 조합 체인(`/chain/...`), `/chain/{slug}` → 이 조합 부품의 1:1 비교(`/vs/...`), `/for`·`/vs`·`/chain` 인덱스 상호 링크
+- head 메타: `description`·`canonical`·`og:type/title/description/url/site_name/locale`·`twitter:card/title/description`·`theme-color`·`sitemap` 링크·`llms.txt` alternate·Markdown 미러 alternate·웹마스터 소유확인 3종
 - `GET /.well-known/mcp.json` (서버 카드·툴 11개 스키마)
 - `GET /{indexnow_key}.txt` — IndexNow 소유확인 키 파일(기본 `dc2a1df61f8d15b6aad21091c6f205f8.txt`, `INDEXNOW_KEY` 환경변수로 덮어쓰기 가능)
 - **`POST /mcp`** JSON-RPC 2.0 (Streamable HTTP, 무인증·읽기 전용, CORS 허용)
@@ -48,6 +51,27 @@
 - Schema.org: 상품 `Product`+`Offer`(+`additionalProperty`), 카테고리 `CollectionPage`+`ItemList`, 가이드 `Article`+`FAQPage`, `/for`·`/vs` `FAQPage`+`ItemList`+`BreadcrumbList`, 도구 `WebApplication`
 - `GET /data/products.json`, `/data/products/{url_id}.json`, `/data/stats.json`, `/sitemap.xml`, `/robots.txt`(AI 크롤러 허용), `/ads.txt`, `/health`
 - 라이브 배포(M-32): `https://ai-mall-mvp.onrender.com` (`SITE_BASE_URL` env로 canonical·sitemap 반영)
+
+### MCP 연결 — Claude Desktop · Cursor (원격 URL, 설치 없음)
+
+- 엔드포인트: `https://ai-mall-mvp.onrender.com/mcp` (Streamable HTTP · 무인증 · 읽기 전용)
+- **Claude Desktop**: Customize > Connectors > + Add > Add custom connector → 이름 `AI Mall`, URL `https://ai-mall-mvp.onrender.com/mcp`. (설정 파일 방식은 `mcp-remote` 브리지 사용 — `registry_manifest/install_snippets.md` 참고)
+- **Cursor**: `~/.cursor/mcp.json`(또는 프로젝트 `.cursor/mcp.json`)에 아래 JSON, 또는 1클릭 딥링크(`registry_manifest/cursor_deeplink.txt`):
+
+```json
+{
+  "mcpServers": {
+    "ai-mall-mvp": {
+      "type": "http",
+      "url": "https://ai-mall-mvp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+- **Claude Code**: `claude mcp add --transport http ai-mall-mvp https://ai-mall-mvp.onrender.com/mcp`
+- **VS Code**: `.vscode/mcp.json` 의 `"servers"` 에 `{"type":"http","url":"https://ai-mall-mvp.onrender.com/mcp"}`
+- 자세한 스니펫·첫 데모 호출 3개: [`registry_manifest/install_snippets.md`](registry_manifest/install_snippets.md) · Official MCP Registry 제출용 [`registry_manifest/server.json`](registry_manifest/server.json) (`io.github.kyh0947-cpu/ai-mall-mvp`, v0.4.0)
 
 ## 빠른 시작
 
@@ -112,7 +136,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -d
 python3 -m unittest discover -s tests -v
 ```
 
-62개에서 **82개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
+62개에서 **93개 통합 테스트**로 확장: 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블·허브 실상품(16·17종)·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, **Day 2·3 전환(`/go` 클릭 로거·302·Sticky CTA·대가성 배지·MCP `/go` 링크·매니페스트)**, **Day 4(`llms.txt`·`llms-full.txt`·`index.md` 39개 개별 링크 수록, head 메타 태그, `/for`·`/vs`·`/chain` 상호 링크)**, 서버 라우트 전부(180 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
 
 ## 환경변수
 
@@ -181,7 +205,8 @@ ai-mall-mvp/
 ├─ config.py          환경변수·광고/제휴 설정
 ├─ templates/         base, home, category, product, compare, recommend, verify, compatibility, tool_*, guides, guide, for_index, for_profile, vs_index, vs, chain_index, chain, about, privacy, stats, search, 404
 ├─ data/              products.json(180), raw_records.json, selection.json, collection_log.json, affiliate_links.json
-├─ tests/test_mvp.py  통합 테스트 82개
+├─ registry_manifest/  server.json(Official MCP Registry) · install_snippets.md(Claude Desktop·Cursor) · mcp_config.json · cursor_deeplink.txt
+├─ tests/test_mvp.py  통합 테스트 93개
 ├─ DESIGN.md · README.md · Dockerfile · render.yaml · requirements.txt
 ```
 

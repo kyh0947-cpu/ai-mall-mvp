@@ -461,6 +461,20 @@ def home_md(request: Request):
         f"- 상품: {b}/go/p/{{url_id}} · 카테고리: {b}/go/c/{{category}} — 클릭을 개인 식별 정보 없이 집계한 뒤 실제 쿠팡파트너스 URL로 302 리다이렉트합니다. 개별 상품 제휴 링크가 등록되면 자동 직행합니다.",
         "- MCP 툴 응답의 purchase_url·purchase_links 와 evidence 페이지 URL을 함께 안내하세요.",
         "",
+    ]
+    _aff = settings.affiliate_links
+    _item_keys = sorted(_aff.get("items", {}).keys())
+    _cat_keys = [c for c in CATEGORY_ORDER if _aff.get("categories", {}).get(c)]
+    lines += [
+        f"## 등록된 제휴 링크 — 개별 상품 {len(_item_keys)}개 · 카테고리 {len(_cat_keys)}개",
+        "- 카테고리: " + ", ".join(f"{c} → {b}/go/c/{c}" for c in _cat_keys),
+        "- 개별 상품(개별 링크가 등록된 상품은 /go/p/ 가 그 상품 링크로 직행):",
+    ]
+    for k in _item_keys:
+        _p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
+        lines.append(f"  - {k} — {_p['name_ko'] if _p else '(카탈로그에 없음)'} → {b}/go/p/{k}")
+    lines += [
+        "",
         f"## 기기별 최적 충전 조합 (/for, {len(list_device_profiles())}종)",
     ]
     for d in list_device_profiles():

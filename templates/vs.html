@@ -133,5 +133,13 @@
 </div>
 {% endif %}
 
+{% if related_chains %}
+<h2>이 상품이 포함된 호환 조합 체인</h2>
+<div class="chips">
+  {% for ch in related_chains %}<a class="chip-link" href="{{ base }}/chain/{{ ch.slug }}">{{ ch.type_emoji }} {{ ch.name }} <span class="tiny muted">{{ '{:,}'.format(ch.total_krw) }}원</span></a>{% endfor %}
+  <a class="chip-link" href="{{ base }}/chain">전체 조합 체인 →</a>
+</div>
+{% endif %}
+
 {{ sticky_cta(sticky_ctx, ads) }}
 {% endblock %}

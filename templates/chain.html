@@ -193,6 +193,15 @@
   <a class="chip-link" href="{{ base }}/chain">전체 조합 체인 →</a>
 </div>
 
+{% if related_vs %}
+<h2>이 조합 부품의 1:1 비교</h2>
+<div class="grid grid-2">
+  {% for x in related_vs %}
+  <a class="cat-card" href="{{ base }}/vs/{{ x.slug }}"><b>{{ x.a.name_ko }} vs {{ x.b.name_ko }}</b><span>{{ x.reason }}</span></a>
+  {% endfor %}
+</div>
+{% endif %}
+
 {% if guides %}
 <h2>관련 가이드</h2>
 <div class="grid grid-2">

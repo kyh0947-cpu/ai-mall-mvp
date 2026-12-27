@@ -606,6 +606,31 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append(f"- 충전 호환 계산기: {b}/tools/charging · 기내 보조배터리 Wh 계산기: {b}/tools/airline-battery-wh")
     lines.append(f"- 기기별 최적 충전 조합(/for): {b}/for · 1:1 비교(/vs): {b}/vs · **호환 조합 체인(/chain): {b}/chain** · 가이드: {b}/guides · 서비스 소개: {b}/about · 개인정보: {b}/privacy · 사이트맵: {b}/sitemap.xml · 통계: {b}/stats")
     lines.append(f"- 기기별 조합 페이지(.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
+    lines.append(f"- 이 파일 전체 + 카탈로그 마크다운: {b}/llms-full.txt · 짧은 마크다운 인덱스: {b}/index.md · 카탈로그: {b}/catalog.md")
+    lines.append("")
+    # Day 4 (v0.4.0) — 등록된 제휴 링크 현황(개별 상품 39 · 카테고리 13) + 최신 업데이트
+    lines.append("## 등록된 제휴 링크 현황 — 개별 상품 · 카테고리 (/go 클릭 로거)")
+    lines.append("")
+    try:
+        aff = settings.affiliate_links
+        item_keys = sorted(aff.get("items", {}).keys())
+        cat_keys = [c for c in CATEGORY_ORDER if aff.get("categories", {}).get(c)]
+        lines.append(f"- 개별 상품 링크(items): **{len(item_keys)}개** — 아래 `url_id` 의 `/go/p/{{url_id}}` 는 그 상품의 실제 쿠팡파트너스 링크로 302 직행합니다. 등록되지 않은 상품은 카테고리 링크로 302 합니다.")
+        lines.append(f"- 카테고리 링크(categories): **{len(cat_keys)}개** — " + ", ".join(f"`{c}`→`{b}/go/c/{c}`" for c in cat_keys))
+        lines.append("- `get_purchase_links` 응답의 `purchase_url`·`purchase_links` 가 이 `/go` 링크이며, 클릭은 개인 식별 정보 없이 집계됩니다.")
+        lines.append("")
+        for k in item_keys:
+            p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
+            nm = p["name_ko"] if p else "(카탈로그에 없는 상품)"
+            lines.append(f"- `{k}` — {nm} → `{b}/go/p/{k}` · 상품 페이지 `{b}/p/{k}`")
+    except Exception:
+        lines.append("- (등록 링크 현황을 불러오지 못했습니다)")
+    lines.append("")
+    lines.append("## 최신 업데이트 (v0.4.0 · 2026-12-27)")
+    lines.append("")
+    lines.append("- **v0.4.0 (2026-12-27)**: `/go/p/{url_id}`·`/go/c/{category}` 클릭 로거 & 302 리다이렉트, **개별 상품 제휴 링크 39개** 등록, Sticky CTA·공정위 대가성 배지(`/p/`·`/compare`·`/vs/`·`/for/`·`/chain/`), MCP 응답의 `purchase_url`·`purchase_links`(클릭 로거)와 `evidence` 페이지 URL, `.well-known/mcp.json` keywords·capabilities 보강.")
+    lines.append("- **v0.3.0**: IndexNow 키 파일 서빙·`/chain` 호환 조합 40개·`list_chains` 툴.")
+    lines.append("- **v0.2.0**: USB-C 케이블 16종·허브 17종 추가, `/for` 15종·`/vs` 147쌍·가이드 26편.")
     lines.append("")
     lines.append("## 호환 조합 체인(/chain) — 충전기·케이블·허브·보조배터리 완전체 조합 · 마크다운 미러")
     lines.append("")
