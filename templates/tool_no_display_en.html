@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C monitor no-signal troubleshooter</div>
 <h1>USB-C monitor / external display no signal — troubleshooter <span class="muted" style="font-size:.55em;font-weight:600">· laptop port · monitor USB-C · cable video rating · hub HDMI · DisplayPort MST</span></h1>
 <p class="lead">The monitor says <b>“no signal”</b> or the external display is not detected. This troubleshooter checks the seller-printed facts first — whether the laptop lists a USB-C port, whether the monitor has a USB-C input, whether the cable is a USB 2.0-class charge cable (0.48 Gbps — it cannot carry DisplayPort Alt Mode video), the hub's HDMI max video, and the bandwidth a 4K@60 Hz or 4K@120 Hz mode needs — then gives you an ordered checklist. Values the seller does not print stay <b>unverified</b>.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop USB-C video cables, HDMI adapters and hubs on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/usbc-no-display-troubleshooter">
   <div class="field" style="flex:0 1 150px">
@@ -111,7 +113,7 @@
         <td class="num">{{ m.hdmi_ports if m.hdmi_ports is not none else 'not listed' }}</td>
         <td class="num">{{ m.dp_ports if m.dp_ports is not none else 'not listed' }}</td>
         <td class="num">₩{{ '{:,}'.format(m.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ m.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ m.url_id }}?src=en_no_display_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ m.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -132,7 +134,7 @@
         <td class="num">{{ c.max_power_text }}</td>
         <td>{{ c.e_marker_text }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_no_display_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

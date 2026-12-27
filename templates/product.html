@@ -53,6 +53,7 @@
       {% for l in links.links if l.type == 'coupang_partners' %}
       <a class="btn btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }}</a>
       {% endfor %}
+      {% for l in ali_links %}<a class="btn btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress 직구(제휴)</a>{% endfor %}
       <a class="btn btn-dark" href="{{ p.source.url }}" rel="nofollow noopener" target="_blank">{{ p.source.retailer }}에서 보기</a>
       <a class="btn btn-outline" href="{{ base }}/verify?product_id={{ url_id }}">옵션 함정·실총액 검사</a>
     </div>
@@ -61,6 +62,7 @@
     {% else %}
     <div class="tiny muted" style="margin-top:8px">{{ links.note }}</div>
     {% endfor %}
+    {% if ali_links %}<div class="tiny muted" style="margin-top:4px">{{ ads.disclosure_ali_ko }} <span lang="en">{{ ads.disclosure_ali }}</span></div>{% endif %}
   </div>
 
   <div class="card">

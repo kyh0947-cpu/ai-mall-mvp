@@ -1,5 +1,5 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, aff_badge %}
+{% from "_macros.html" import ad_slot, coupang_banner, aff_badge, ali_shop_box %}
 {% block content %}
 <style>
 .chain-calc td{vertical-align:middle}
@@ -45,6 +45,8 @@
   </div>
 </div>
 
+{{ ali_shop_box(ads, ali_links, 'Shop these parts on AliExpress — global shipping (affiliate)', 'en') }}
+
 <div class="card" style="padding:14px 16px">
   <div class="btn-row">
     <a class="btn btn-sm btn-outline" href="{{ base }}/en/chain/{{ d.slug }}.md">.md mirror (for AI)</a>
@@ -83,7 +85,8 @@
           <td class="num price-cell"><b>₩{{ '{:,}'.format(c.price_krw) }}</b><div class="tiny muted">Shipping ₩{{ '{:,}'.format(c.shipping_fee_krw) }}</div></td>
           <td>
             <div class="btn-row">
-              {% for l in c.coupang_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a>{% endfor %}
+              {% for l in c.ali_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Buy on AliExpress</a>{% endfor %}
+              {% for l in c.coupang_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (Korea)</a>{% endfor %}
               {% for l in c.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">Price source</a>{% endfor %}
             </div>
           </td>
@@ -143,9 +146,9 @@
   </ul>
 </div>
 
-<h2 id="purchase">Buy links per part <span class="muted small" style="font-weight:500">· Coupang Partners affiliate</span></h2>
+<h2 id="purchase">Buy links per part <span class="muted small" style="font-weight:500">· AliExpress Associate (global) · Coupang Partners (local)</span></h2>
 <div class="card">
-  <p class="small muted" style="margin-top:0">These links go through the <b>/go/p/{{ '{url_id}' }} click logger</b>. If a per-product affiliate link is registered it redirects straight to that product on Coupang; otherwise it 302-redirects to the category link. We may earn a commission on purchases through these links; verdicts and rankings are independent of commissions.</p>
+  <p class="small muted" style="margin-top:0">Global buttons go through the <b>/go/ali/{{ '{key}' }} click logger</b> to the AliExpress Associate search link for that part. Local buttons go through <b>/go/p/{{ '{url_id}' }} click logger</b> to Coupang Partners. We may earn a commission on purchases through these links; verdicts and rankings are independent of commissions.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Role</th><th>Product</th><th class="num">True total</th><th>Link</th></tr></thead>
@@ -157,7 +160,8 @@
           <td class="num">₩{{ '{:,}'.format(c.price_krw) }}</td>
           <td>
             <div class="btn-row">
-              {% for l in c.coupang_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">View on Coupang (affiliate)</a>{% endfor %}
+              {% for l in c.ali_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress</a>{% endfor %}
+              {% for l in c.coupang_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (Korea)</a>{% endfor %}
               {% for l in c.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">Seller page</a>{% endfor %}
             </div>
           </td>
@@ -166,7 +170,7 @@
       </tbody>
     </table>
   </div>
-  <div class="disclosure">{{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
+  <div class="disclosure">{{ ads.disclosure_ali }} · {{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
 </div>
 
 {% if alts %}
@@ -184,7 +188,8 @@
           <td class="small">{{ a.note }}</td>
           <td>
             <div class="btn-row">
-              {% for l in a.coupang_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a>{% endfor %}
+              {% for l in a.ali_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress</a>{% endfor %}
+              {% for l in a.coupang_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (Korea)</a>{% endfor %}
               {% for l in a.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">Source</a>{% endfor %}
             </div>
           </td>
@@ -260,11 +265,12 @@
       <b id="stickyTotal">₩{{ '{:,}'.format(d.total_krw) }}</b>
     </div>
     <div class="btn-row">
-      <a class="btn btn-accent" href="{{ primary_link }}" rel="nofollow sponsored noopener" target="_blank">View on Coupang (affiliate)</a>
+      {% if primary_ali_link %}<a class="btn btn-accent" href="{{ primary_ali_link }}" rel="nofollow sponsored noopener" target="_blank">Buy on AliExpress (global)</a>{% endif %}
+      <a class="btn btn-outline" href="{{ primary_link }}" rel="nofollow sponsored noopener" target="_blank">Coupang (Korea)</a>
       <a class="btn btn-outline" href="#purchase">Buy links</a>
     </div>
   </div>
-  <div class="disc">{{ ads.disclosure_en }}</div>
+  <div class="disc">{{ ads.disclosure_ali }} · {{ ads.disclosure_en }}</div>
 </div>
 {% endif %}
 

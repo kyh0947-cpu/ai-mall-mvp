@@ -23,7 +23,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config import COUPANG_DISCLOSURE_HTML, INDEXNOW_CONFIG_PATH, PRODUCTS_PATH, settings
-from engine import (_brief, affiliate_target_for_category, affiliate_target_for_product, purchase_links_for, tool_verify_option_trap)
+from engine import (_brief, affiliate_target_for_category, affiliate_target_for_product, purchase_links_for, tool_verify_option_trap,
+                    aliexpress_global_links, aliexpress_keyword_for_product, aliexpress_link_for)
 from guides import GUIDE_BY_SLUG, GUIDES
 from mcp_tools import (
     DEFAULT_PROTOCOL,
@@ -108,7 +109,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.10.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -580,14 +581,62 @@ def _go_category(category: str, request: Request) -> Response:
     return _go_redirect(target)
 
 
+def _go_product_global(key: str, request: Request) -> Response:
+    """영문/글로벌 유입용 — 같은 상품의 AliExpress 글로벌 키워드 링크로 302. 미등록 상품은 상품 페이지로."""
+    catalog = get_catalog()
+    p = catalog.find(key)
+    if not p:
+        return JSONResponse({"error": "not_found", "message": f"상품을 찾을 수 없습니다: {key}"},
+                            status_code=404, headers={"Cache-Control": "no-store"})
+    ali_key = aliexpress_keyword_for_product(p)
+    target = aliexpress_link_for(ali_key) if ali_key else None
+    if not target:
+        return _go_redirect(f"{base_url(request)}/p/{url_id(p)}")
+    _record_go_click(request, target=f"ali_p:{url_id(p)}", target_type="aliexpress_product",
+                     scope="aliexpress", category=p["category"], has_product_link=False)
+    return _go_redirect(target)
+
+
+def _go_category_global(category: str, request: Request) -> Response:
+    target = aliexpress_link_for(category)
+    g = aliexpress_global_links()
+    if not target or category not in g["categories"]:
+        return JSONResponse({"error": "not_found", "message": f"등록된 AliExpress 카테고리 링크가 없습니다: {category}",
+                             "registered": sorted(g["categories"].keys())},
+                            status_code=404, headers={"Cache-Control": "no-store"})
+    _record_go_click(request, target=f"ali:{category}", target_type="aliexpress_category",
+                     scope="aliexpress", category=category, has_product_link=False)
+    return _go_redirect(target)
+
+
 @app.get("/go/p/{key}")
 def go_product_route(key: str, request: Request):
+    if (request.query_params.get("region") or "").strip().lower() == "global":
+        return _go_product_global(key, request)
     return _go_product(key, request)
 
 
 @app.get("/go/c/{category}")
 def go_category_route(category: str, request: Request):
+    if (request.query_params.get("region") or "").strip().lower() == "global":
+        return _go_category_global(category, request)
     return _go_category(category, request)
+
+
+@app.get("/go/ali/{key}")
+def go_aliexpress_route(key: str, request: Request):
+    """AliExpress 글로벌 제휴 클릭 로거 — 등록된 키워드/카테고리 링크로 302."""
+    target = aliexpress_link_for(key)
+    if not target:
+        g = aliexpress_global_links()
+        return JSONResponse({"error": "not_found", "message": f"등록된 AliExpress 제휴 링크가 없습니다: {key}",
+                             "registered": sorted(list(g["keywords"].keys()) + list(g["categories"].keys()))},
+                            status_code=404, headers={"Cache-Control": "no-store"})
+    g = aliexpress_global_links()
+    target_type = "aliexpress_keyword" if key in g["keywords"] else "aliexpress_category"
+    _record_go_click(request, target=f"ali:{key}", target_type=target_type, scope="aliexpress",
+                     category=key, has_product_link=False)
+    return _go_redirect(target)
 
 
 @app.get("/go/{key}")
@@ -666,6 +715,14 @@ def home_md(request: Request):
     for k in item_keys:
         p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
         lines.append(f"  - {k} — {p['name_ko'] if p else '(not in catalog)'} -> {b}/go/p/{k}")
+    g = aff.get("global") or {}
+    gk = sorted((g.get("keywords") or {}).keys())
+    gc = sorted((g.get("categories") or {}).keys())
+    if gk or gc:
+        lines += ["", f"## Global affiliate links — AliExpress Associate (Tracking ID {settings.aliexpress_tracking_id})",
+                  "- `/go/ali/{key}` (and `/go/p/{url_id}?region=global`) 302-redirect to s.click.aliexpress.com. Main buy CTA on English HTML pages; Korean pages keep Coupang as the main link plus 1-2 AliExpress secondary buttons. Disclosure: \"As an AliExpress Associate, we earn from qualifying purchases.\"",
+                  "- Keywords: " + ", ".join(f"{k} -> {b}/go/ali/{k}" for k in gk),
+                  "- Categories: " + ", ".join(f"{k} -> {b}/go/ali/{k}" for k in gc)]
     lines += ["", f"## Device charging profiles (/for, {len(list_device_profiles())})"]
     for d in list_device_profiles():
         lines.append(f"- {d['name_ko']}: {b}/for/{d['id']} (md: {b}/for/{d['id']}.md) — min {d['required_w']} W / max {d['max_w']} W")

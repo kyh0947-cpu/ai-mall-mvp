@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_secondary_links %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">홈</a> › 충전 도구</div>
 <h1>🔌 충전기 호환성 계산기 · 예산 번들 추천</h1>
@@ -79,9 +79,11 @@
   <div class="btn-row">
     <a class="btn btn-primary btn-sm" href="{{ base }}{{ check.charger.url }}">충전기 상세 보기</a>
     {% for l in check.charger.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-accent btn-sm" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}
+    {% for l in ali_links %}<a class="btn btn-outline btn-sm" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress 직구(제휴)</a>{% endfor %}
     <a class="btn btn-outline btn-sm" href="{{ base }}{{ check.charger.url }}.md">.md 미러</a>
   </div>
   {% for l in check.charger.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:6px">{{ l.disclosure }}</div>{% endfor %}
+  {% if ali_links %}<div class="tiny muted" style="margin-top:4px">{{ ads.disclosure_ali_ko }} <span lang="en">{{ ads.disclosure_ali }}</span></div>{% endif %}
   {% if check.related_links %}
   <div class="small" style="margin-top:10px"><b>함께 필요한 케이블·허브·보조배터리 (실측 상품 + 등록 제휴 링크)</b>
     {% for l in check.related_links %}
@@ -115,7 +117,7 @@
       <div class="small muted">{{ pl.device_type }} · PD {{ pl.pd_output_w if pl.pd_output_w is not none else '?' }}W / 최대 {{ pl.max_output_w if pl.max_output_w is not none else '?' }}W · {{ pl.ports_total if pl.ports_total is not none else '?' }}포트{% if pl.weight_g %} · {{ pl.weight_g }}g{% endif %}</div>
       <ul class="small" style="margin:8px 0 0;padding-left:18px">{% for w in pl.why %}<li>{{ w }}</li>{% endfor %}</ul>
       {% for w in pl.warnings %}<div class="tiny" style="color:#9a3412;margin-top:4px">※ {{ w }}</div>{% endfor %}
-      <div class="btn-row" style="margin-top:10px"><a class="btn btn-sm btn-primary" href="{{ base }}{{ pl.url }}">상세</a>{% for l in pl.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}</div>
+      <div class="btn-row" style="margin-top:10px"><a class="btn btn-sm btn-primary" href="{{ base }}{{ pl.url }}">상세</a>{% for l in pl.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}{% if pl.ali_url %}<a class="btn btn-sm btn-outline" href="{{ pl.ali_url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress 직구(제휴)</a>{% endif %}</div>
       {% for l in pl.purchase_links if l.type == 'coupang_partners' %}<div class="tiny muted" style="margin-top:4px">{{ l.disclosure }}</div>{% endfor %}
     </div>
     {% endfor %}

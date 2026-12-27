@@ -36,6 +36,29 @@
   {% endif %}
 {% endmacro %}
 
+{# 글로벌(AliExpress) 제휴 — 영문 페이지 메인 CTA 박스 / 한국어 페이지 보조 링크 #}
+{% macro ali_shop_box(ads, links, title, lang='en') %}
+{% if links %}
+<div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:12px" aria-label="AliExpress global affiliate links">
+  <b>{{ title }}</b>
+  <div class="btn-row mt-1">
+    {% for l in links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
+  </div>
+  <div class="tiny muted mt-1">{{ ads.disclosure_ali_ko if lang == 'ko' else ads.disclosure_ali }}{% if lang == 'ko' %} <span lang="en">{{ ads.disclosure_ali }}</span>{% endif %}</div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro ali_secondary_links(ads, links, label='AliExpress 직구(제휴)') %}
+{% if links %}
+<div class="btn-row" style="margin-top:8px;align-items:center">
+  <span class="tiny muted">{{ label }}:</span>
+  {% for l in links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label }} · AliExpress</a>{% endfor %}
+</div>
+<div class="tiny muted" style="margin-top:4px">{{ ads.disclosure_ali_ko }} <span lang="en">{{ ads.disclosure_ali }}</span></div>
+{% endif %}
+{% endmacro %}
+
 {% macro flag_badges(it) %}
   {% if it.flags.barebone %}<span class="badge bad">베어본(RAM·SSD·OS 별도)</span>
   {% elif it.flags.os_missing %}<span class="badge warn">프리도스(OS 미포함)</span>{% endif %}

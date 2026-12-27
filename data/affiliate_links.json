@@ -1,6 +1,6 @@
 {
   "_comment": "등록된 쿠팡파트너스 제휴 링크만 사용합니다. https://link.coupang.com/... 형식의 실제 발급 링크만 유효하며, 다른 URL은 무시됩니다. items: {\"aimall:laptop:1327342\": \"https://link.coupang.com/...\"}, categories: {\"laptop\": \"https://link.coupang.com/...\"}",
-  "_source": "M-31 (Muse, 2026-12-25 23:31 KST) 충전·보조배터리·케이블·허브 4종 + M-33 (Muse, 2026-12-26 00:32 KST) 나머지 카테고리 9종 + M-53 (Muse, 2026-12-27 19:01 KST) 39개 상품 검색 URL 간편 링크(카테고리별 리뷰수 상위)",
+  "_source": "M-31 (Muse, 2026-12-25 23:31 KST) 충전·보조배터리·케이블·허브 4종 + M-33 (Muse, 2026-12-26 00:32 KST) 나머지 카테고리 9종 + M-53 (Muse, 2026-12-27 19:01 KST) 39개 상품 검색 URL 간편 링크(카테고리별 리뷰수 상위) + AliExpress Portals (Tracking ID ai_mall, 2026-12-27 22:24 KST) 글로벌 10종(s.click.aliexpress.com/e/…)",
   "items": {
     "laptop-1130654": "https://link.coupang.com/a/jOYCJLxz7A",
     "laptop-1129184": "https://link.coupang.com/a/jOYDwN11l7",
@@ -56,5 +56,26 @@
     "vacuum": "https://link.coupang.com/a/jL2ZPFQwVg",
     "headset": "https://link.coupang.com/a/jL20nPXjwG",
     "tablet": "https://link.coupang.com/a/jL201Qgf6q"
+  },
+  "global": {
+    "_comment": "AliExpress Portals 글로벌 제휴 링크 (Tracking ID ai_mall). https://s.click.aliexpress.com/... 형식만 유효합니다. keywords: 주제별 검색 링크, categories: 충전·케이블·허브 카테고리 폴백.",
+    "keywords": {
+      "usb-c-240w-cable": "https://s.click.aliexpress.com/e/_c3XpSHX6",
+      "usb-c-100w-cable": "https://s.click.aliexpress.com/e/_c4M4lHRa",
+      "gan-100w-charger": "https://s.click.aliexpress.com/e/_c3WPajkM",
+      "gan-140w-charger": "https://s.click.aliexpress.com/e/_c3Dqe5PE",
+      "gan-65w-charger": "https://s.click.aliexpress.com/e/_c3x3Dm4s",
+      "samsung-45w-pps-charger": "https://s.click.aliexpress.com/e/_c33MEVkU",
+      "powerbank-100w": "https://s.click.aliexpress.com/e/_c4bUDn7i",
+      "usb-c-4k60-hub": "https://s.click.aliexpress.com/e/_c3FKcgzE",
+      "usb-c-4k60-cable": "https://s.click.aliexpress.com/e/_c42tHP0k",
+      "usb-c-hdmi-4k60": "https://s.click.aliexpress.com/e/_c3uVGykY"
+    },
+    "categories": {
+      "cable": "https://s.click.aliexpress.com/e/_c3XpSHX6",
+      "charger": "https://s.click.aliexpress.com/e/_c3WPajkM",
+      "powerbank": "https://s.click.aliexpress.com/e/_c4bUDn7i",
+      "hub": "https://s.click.aliexpress.com/e/_c3FKcgzE"
+    }
   }
 }

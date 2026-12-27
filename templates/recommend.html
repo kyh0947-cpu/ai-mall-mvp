@@ -114,6 +114,7 @@
           <a class="btn btn-sm btn-outline" href="{{ base }}/verify?product_id={{ r.url.split('/')[-1] }}">옵션 검증</a>
           {% for l in r.purchase_links if l.type == 'retailer_source' %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">판매처 원문</a>{% endfor %}
           {% for l in r.purchase_links if l.type == 'coupang_partners' %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endfor %}
+          {% if r.ali_url %}<a class="btn btn-sm btn-outline" href="{{ r.ali_url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress 직구(제휴)</a>{% endif %}
         </div>
       </div>
       <div>

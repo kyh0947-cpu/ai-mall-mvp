@@ -8,12 +8,20 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from config import COUPANG_DISCLOSURE_AI, COUPANG_DISCLOSURE_HTML, settings
+from config import (ALIEXPRESS_DISCLOSURE_HTML, ALIEXPRESS_DISCLOSURE_KO, COUPANG_DISCLOSURE_AI, COUPANG_DISCLOSURE_HTML,
+                    settings)
 from engine import (
     _brief,
     _price_summary,
+    ALIEXPRESS_KEYWORD_LABELS,
+    ALIEXPRESS_KEYWORD_LABELS_KO,
     abs_url,
     affiliate_target_for_category,
+    aliexpress_go_url,
+    aliexpress_keyword_for_product,
+    aliexpress_links_for_keys,
+    aliexpress_links_for_products,
+    aliexpress_link_for,
     go_category_path,
     go_url,
     purchase_links_for,
@@ -126,7 +134,37 @@ def ads_ctx() -> dict[str, Any]:
         "disclosure_html": COUPANG_DISCLOSURE_HTML,
         "disclosure_ai": COUPANG_DISCLOSURE_AI,
         "disclosure_en": SITE_EN["disclosure_html"],
+        "disclosure_ali": ALIEXPRESS_DISCLOSURE_HTML,
+        "disclosure_ali_ko": ALIEXPRESS_DISCLOSURE_KO,
+        "ali_tracking_id": settings.aliexpress_tracking_id,
     }
+
+
+def _ali_links_for_product(p: dict[str, Any] | None, base: str, src: str, *, lang: str = "en") -> list[dict[str, str]]:
+    """상품 1개의 AliExpress 글로벌 링크(키워드 매핑이 없으면 빈 목록)."""
+    if not p:
+        return []
+    key = aliexpress_keyword_for_product(p)
+    if not key:
+        return []
+    labels = ALIEXPRESS_KEYWORD_LABELS_KO if lang == "ko" else ALIEXPRESS_KEYWORD_LABELS
+    return [{"key": key, "label": labels.get(key, key), "url": aliexpress_go_url(base, key, src)}]
+
+
+def _ali_links_from_components(comps: list[dict[str, Any]], limit: int | None = None) -> list[dict[str, str]]:
+    """구성품들의 ali_links 를 순서대로 중복 제거해 합친다."""
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for c in comps:
+        for l in c.get("ali_links") or []:
+            k = l.get("key") or l.get("url")
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(l)
+            if limit and len(out) >= limit:
+                return out
+    return out
 
 
 def nav_categories(catalog: Catalog) -> list[dict[str, Any]]:
@@ -492,7 +530,8 @@ def render_home(catalog: Catalog, base: str, path: str = "/",
         }],
     )
     ctx.update({"categories": cats, "picks": picks, "guides": [guide_public(g) for g in GUIDES[:4]], "ai_tools": ai_tools,
-                "total_products": len(catalog.products), "category_count": len(cats), "example_note": example_note})
+                "total_products": len(catalog.products), "category_count": len(cats), "example_note": example_note,
+                "ali_links": aliexpress_links_for_keys(base, ["usb-c-240w-cable", "gan-100w-charger"], "ko_home", lang="ko")})
     return render("index.html", **ctx)
 
 
@@ -572,6 +611,7 @@ def render_product(catalog: Catalog, base: str, key: str) -> tuple[str, int]:
         "buttons": sticky_buttons,
     }
     ctx.update({"p": p, "cat": cat, "url_id": url_id(p), "v": v, "links": links, "sticky_ctx": sticky_ctx,
+                "ali_links": _ali_links_for_product(p, base, "product_ali", lang="ko"),
                 "spec_rows": spec_rows(p), "option_rows": option_rows(p), "spec_rows_text": bool(p.get("spec_text_ko")),
                 "compat_partners": compat_partners(catalog, p), "related": related_products(catalog, p, 4)})
     return render("product.html", **ctx), 200
@@ -727,6 +767,11 @@ def render_recommend(catalog: Catalog, base: str, params: dict[str, Any]) -> str
             rec_result = tool_recommend_by_constraints(catalog, args, base=base)
         except ValueError as e:
             rec_error = str(e)
+    if rec_result:
+        for r in list(rec_result.get("recommendations") or []) + list(rec_result.get("disqualified") or []):
+            rp = catalog.find(r.get("product_id") or "")
+            k = aliexpress_keyword_for_product(rp) if rp else None
+            r["ali_url"] = aliexpress_go_url(base, k, "recommend") if k else None
     ctx = base_ctx(catalog, base, path="/recommend", title="제약조건 추천 계산기 — 예산·무게·RAM·OS 포함 실총액 | AI 몰",
                    description="예산·무게·RAM·OS·단자 등 하드 조건으로 상품을 거르고, 옵션 포함 실총액과 용도별 점수·탈락 사유를 계산합니다.")
     ctx.update({"categories": [_category_meta(catalog, c) for c in CATEGORY_ORDER], "field_groups": groups,
@@ -773,7 +818,9 @@ def render_verify(catalog: Catalog, base: str, params: dict[str, Any]) -> str:
     ctx = base_ctx(catalog, base, path="/verify", title="옵션 함정·실총액 검사 — 프리도스·베어본·혜택가 조건 | AI 몰",
                    description="상품 표시가에 OS·RAM·SSD가 포함됐는지, 옵션 추가/교체·조건부 혜택가·배송비를 포함한 실제 총액은 얼마인지 계산합니다.")
     ctx.update({"product_groups": product_groups(catalog), "selected_id": selected_id, "form": form,
-                "v": v, "verify_error": verify_error})
+                "v": v, "verify_error": verify_error,
+                "ali_links": _ali_links_for_product(catalog.find(v["product_id"]) if v and v.get("product_id") else None,
+                                                     base, "verify", lang="ko")})
     return render("verify.html", **ctx)
 
 
@@ -967,6 +1014,15 @@ def render_tool_charging(catalog: Catalog, base: str, params: Any) -> tuple[str,
                 "cable_max_a": cable_a, "budget_krw": budget, "want_powerbank": "" if want_pb is None else ("1" if want_pb else "0"),
                 "travel": "1" if travel else "0", "charger_groups": charger_groups, "charger_count": len(charger_rows),
                 "check": check, "bundle": bundle, "tool_error": err, "profile_note": PROFILE_REFERENCE_NOTE})
+    # 한국어 계산기 — 쿠팡 메인 유지 + AliExpress 보조 버튼(선택된 충전기 또는 기본 100W 충전기)
+    if check and check.get("charger"):
+        ctx["ali_links"] = _ali_links_for_product(catalog.find(check["charger"].get("product_id") or ""), base, "charging", lang="ko")
+    else:
+        ctx["ali_links"] = aliexpress_links_for_keys(base, ["gan-100w-charger"], "charging", lang="ko")
+    if bundle:
+        for pl in bundle.get("plans") or []:
+            k = aliexpress_keyword_for_product(catalog.find(pl.get("product_id") or "") or {})
+            pl["ali_url"] = aliexpress_go_url(base, k, "charging_bundle") if k else None
     return render("tool_charging.html", **ctx), 200
 
 
@@ -1154,7 +1210,15 @@ def render_for_profile(catalog: Catalog, base: str, profile_id: str) -> tuple[st
     combo = data.get("combo") or {}
     rec_ids = {x["product_id"] for x in (data.get("chargers") or []) + (data.get("cables") or [])
                + (data.get("hubs") or []) + (data.get("powerbanks") or [])}
+    ali_links: list[dict[str, str]] = []
+    for bucket in ("chargers", "cables", "hubs", "powerbanks"):
+        for x in (data.get(bucket) or [])[:1]:
+            rp = catalog.find(x.get("product_id") or x.get("url_id") or "")
+            for l in _ali_links_for_product(rp, base, "for_" + bucket, lang="ko"):
+                if all(a["key"] != l["key"] for a in ali_links):
+                    ali_links.append(l)
     ctx.update({"d": data, "guides": guides, "chains": chains_for_profile(catalog, profile_id),
+                "ali_links": ali_links[:2],
                 "related_vs": _vs_pairs_for_products(catalog, rec_ids, 4),
                 "sticky_ctx": sticky_ctx_for_profile(prof, combo, data, base)})
     return render("for_profile.html", **ctx), 200
@@ -1431,14 +1495,16 @@ def vs_md(catalog: Catalog, base: str, slug: str) -> str | None:
     return "\n".join(L)
 
 
-def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any], base: str = "", src: str | None = None,
+                            lang: str = "ko") -> list[dict[str, Any]]:
     out = []
     for c in chain["components"]:
         p = catalog.find(c["product_id"])
         links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
         out.append({**c,
                     "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
-                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"],
+                    "ali_links": _ali_links_for_product(p, base, (src or "chain") + "_ali", lang=lang)})
     return out
 
 
@@ -1493,6 +1559,8 @@ def render_chain(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
                    title=ch["title"], description=ch["description"], jsonld=[faq_ld, item_ld, crumb])
     guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:3]
     ctx.update({"d": ch, "comps": comps, "related": related, "primary_link": primary_link,
+                "ali_links": _ali_links_from_components(comps, limit=2),
+                "primary_ali_link": (next((c["ali_links"][0]["url"] for c in comps if c.get("ali_links")), None)),
                 "device_cat_link": cat_link, "guides": guides,
                 "related_vs": _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4)})
     return render("chain.html", **ctx), 200
@@ -1617,25 +1685,29 @@ def chain_md(catalog: Catalog, base: str, slug: str) -> str | None:
     return "\n".join(L)
 
 
-def _scenario_comps_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+def _scenario_comps_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None,
+                               lang: str = "ko") -> list[dict[str, Any]]:
     out = []
     for c in sc["components"]:
         p = catalog.find(c["product_id"])
         links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
         out.append({**c,
                     "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
-                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"],
+                    "ali_links": _ali_links_for_product(p, base, (src or "scenario") + "_ali", lang=lang)})
     return out
 
 
-def _scenario_alts_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+def _scenario_alts_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None,
+                              lang: str = "ko") -> list[dict[str, Any]]:
     out = []
     for a in sc.get("alternatives") or []:
         p = catalog.find(a["product_id"])
         links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
         out.append({**a,
                     "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
-                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"],
+                    "ali_links": _ali_links_for_product(p, base, (src or "scenario") + "_ali", lang=lang)})
     return out
 
 
@@ -1644,7 +1716,8 @@ def _scenario_candidates_with_links(catalog: Catalog, sc: dict[str, Any], base: 
     for c in sc.get("device_candidates") or []:
         p = catalog.find(c["product_id"])
         pl = purchase_links_for(p, catalog, base=base, src=src) if p else None
-        out.append({**c, "purchase_url": pl["purchase_url"] if pl else None})
+        out.append({**c, "purchase_url": pl["purchase_url"] if pl else None,
+                    "ali_links": _ali_links_for_product(p, base, "scenario_device_ali", lang="ko")})
     return out
 
 
@@ -1690,6 +1763,8 @@ def render_scenario(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
         guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:3]
     ctx.update({"d": sc, "comps": comps, "alts": alts, "candidates": candidates,
                 "primary_link": primary_link, "guides": guides,
+                "ali_links": _ali_links_from_components(comps, limit=2),
+                "primary_ali_link": (next((c["ali_links"][0]["url"] for c in comps if c.get("ali_links")), None)),
                 "related_vs": _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4)})
     return render("scenario.html", **ctx), 200
 
@@ -2158,7 +2233,11 @@ def render_home_en(catalog: Catalog, base: str) -> str:
     ctx.update({"categories": cats, "scenarios": scenarios, "profiles": profiles, "ai_tools": ai_tools,
                 "faq": HOME_FAQ_EN, "total_products": len(catalog.products), "category_count": len(cats),
                 "chain_count": _chain_count(catalog), "scenario_count": len(scenarios), "tool_count": len(ai_tools),
-                "data_updated": updated})
+                "data_updated": updated,
+                "ali_links": aliexpress_links_for_keys(base, [
+                    "usb-c-240w-cable", "usb-c-100w-cable", "gan-140w-charger", "gan-100w-charger",
+                    "gan-65w-charger", "samsung-45w-pps-charger", "powerbank-100w",
+                    "usb-c-4k60-hub", "usb-c-4k60-cable", "usb-c-hdmi-4k60"], "en_home")})
     return render("index_en.html", **ctx)
 
 
@@ -2223,10 +2302,10 @@ def render_chain_en(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
     en = scenario_en(sc)
     if not en:
         return render_not_found_en(catalog, base, "Unknown scenario slug."), 404
-    comps = _scenario_comps_with_links(catalog, {"components": en_components(sc)}, base=base, src="en_scenario")
+    comps = _scenario_comps_with_links(catalog, {"components": en_components(sc)}, base=base, src="en_scenario", lang="en")
     for c in comps:
         c["brand_en"] = brand_en(c.get("brand"))
-    alts = _scenario_alts_with_links(catalog, {"alternatives": en_alternatives(sc)}, base=base, src="en_scenario_alt")
+    alts = _scenario_alts_with_links(catalog, {"alternatives": en_alternatives(sc)}, base=base, src="en_scenario_alt", lang="en")
     candidates = _scenario_candidates_with_links(catalog, {"device_candidates": en_device_candidates(sc)}, base=base, src="en_scenario_device")
     checks = _en_checks(sc, en)
     negatives = _en_negatives(sc, en)
@@ -2235,6 +2314,7 @@ def render_chain_en(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
         if c["coupang_links"]:
             primary_link = c["coupang_links"][0]["url"]
             break
+    primary_ali_link = next((c["ali_links"][0]["url"] for c in comps if c.get("ali_links")), None)
     obs = _observed_at(sc, catalog)
     overall = {"label": en.get("checks_overall_label") or EN_OVERALL[sc["checks_overall"]]["label"],
                "cls": EN_OVERALL.get(sc["checks_overall"], {"cls": "gray"})["cls"]}
@@ -2265,7 +2345,9 @@ def render_chain_en(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
                    jsonld=[faq_ld, item_ld, article_ld, crumb])
     related_en = [{"path": p, "label": v["label"], "note": v["note"]} for p, v in (en.get("related") or {}).items()]
     ctx.update({"d": d, "en": en, "comps": comps, "alts": alts, "candidates": candidates, "checks": checks,
-                "negatives": negatives, "overall": overall, "primary_link": primary_link, "observed_at": obs,
+                "negatives": negatives, "overall": overall, "primary_link": primary_link,
+                "primary_ali_link": primary_ali_link, "ali_links": _ali_links_from_components(comps, limit=3),
+                "observed_at": obs,
                 "not_in_catalog": en_not_in_catalog(sc), "related_en": related_en,
                 "device_category_name": en.get("device_category_name_en") or sc.get("device_category_name") or "device"})
     return render("chain_en.html", **ctx), 200
@@ -2497,6 +2579,7 @@ def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) 
                 "powerbanks": powerbanks, "faq": AIRLINE_FAQ_EN, "checked_at": data_updated(catalog),
                 "data_updated": updated, "post2027_note": "From 1 Jan 2027 (IATA DGR 68th edition) power banks over 100 Wh are forbidden for passengers and crew."})
     ctx.update(common)
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["powerbank-100w"], "en_airline_tool")
     return render("tool_airline_en.html", **ctx), 200
 
 
@@ -2746,6 +2829,8 @@ def render_solve_en(catalog: Catalog, base: str, params: Any) -> tuple[str, int]
             "max_w_text": f"{int(sp['max_output_w'])} W" if sp.get("max_output_w") else "—",
             "ports_text": f"{int(sp['ports_total'])}" if sp.get("ports_total") else "—",
             "pps": sp.get("pps") is True, "sale_price_krw": p["prices"]["sale_price_krw"],
+            "ali_url": (aliexpress_go_url(base, aliexpress_keyword_for_product(p), "en_solve")
+                        if aliexpress_keyword_for_product(p) else None),
         })
     result = None
     tool_error = None
@@ -2773,6 +2858,26 @@ def render_solve_en(catalog: Catalog, base: str, params: Any) -> tuple[str, int]
                 result = _en_charging_result(res, ch, catalog, cable)
             except ValueError as e:
                 tool_error = f"Could not solve: {e}. Device ids: {', '.join(p['id'] for p in profiles)}. Charger example: charger-1345295."
+    ali_links: list[dict[str, str]] = []
+    if result and charger_id:
+        chp = catalog.find(charger_id)
+        result["ali_links"] = _ali_links_for_product(chp, base, "en_solve", lang="en")
+        result["ali_url"] = result["ali_links"][0]["url"] if result["ali_links"] else None
+        for r in result.get("related") or []:
+            rp = catalog.find(r.get("url_id") or "")
+            k = aliexpress_keyword_for_product(rp) if rp else None
+            r["ali_url"] = aliexpress_go_url(base, k, "en_solve_related") if k else None
+        ali_links = list(result["ali_links"])
+        for r in result.get("related") or []:
+            k = None
+            rp = catalog.find(r.get("url_id") or "")
+            if rp:
+                k = aliexpress_keyword_for_product(rp)
+            if k and all(x["key"] != k for x in ali_links):
+                ali_links.append({"key": k, "label": ALIEXPRESS_KEYWORD_LABELS.get(k, k),
+                                  "url": aliexpress_go_url(base, k, "en_solve_related")})
+    if not ali_links:
+        ali_links = aliexpress_links_for_keys(base, ["gan-100w-charger", "gan-140w-charger"], "en_solve")
     updated = data_updated_en(catalog)
     ld = [
         {"@context": "https://schema.org", "@type": "WebApplication",
@@ -2795,6 +2900,7 @@ def render_solve_en(catalog: Catalog, base: str, params: Any) -> tuple[str, int]
     ctx.update({"profiles": profiles, "selected_device": device, "selected_device2": device2,
                 "selected_charger": charger_id, "cable": cable, "charger_groups": charger_groups,
                 "result": result, "tool_error": tool_error, "prompt": prompt, "quick_picks": quick_picks,
+                "ali_links": ali_links[:3],
                 "faq": SOLVE_FAQ_EN, "checked_at": data_updated(catalog), "data_updated": updated})
     return render("solve_en.html", **ctx), 200
 
@@ -3092,6 +3198,7 @@ def render_tool_epr_en(catalog: Catalog, base: str, params: dict[str, Any]) -> t
                 "selected_device": form["device"], "selected_cable": form["cable_id"],
                 "cables": cables, "chargers": chargers, "tiers": pd_tier_table(), "charger_stats": charger_stats, "cable_stats": cable_stats,
                 "faq": EPR_FAQ_EN, "usb_pd": USB_PD, "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["usb-c-240w-cable", "usb-c-100w-cable"], "en_epr_tool")
     return render("tool_epr_en.html", **ctx), 200
 
 
@@ -3281,6 +3388,7 @@ def render_tool_power_sharing_en(catalog: Catalog, base: str, params: dict[str, 
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "profiles": profiles, "chargers": chargers,
                 "scenarios": _power_sharing_scenarios(catalog), "faq": POWER_SHARING_FAQ_EN,
                 "ps_note": POWER_SHARING_NOTE, "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["gan-100w-charger", "gan-140w-charger", "gan-65w-charger"], "en_ps_tool")
     return render("tool_power_sharing_en.html", **ctx), 200
 
 
@@ -3404,6 +3512,7 @@ def render_tool_dock_en(catalog: Catalog, base: str, params: dict[str, Any]) -> 
                 "displays": DISPLAY_PRESETS, "platforms": VIDEO["platforms"], "connections": VIDEO["connections"],
                 "links": DP_LINKS, "video": VIDEO, "faq": DOCK_FAQ_EN, "bw_rows": bw_rows, "link_rows": link_rows,
                 "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["usb-c-4k60-hub", "usb-c-4k60-cable"], "en_dock_tool")
     return render("tool_dock_en.html", **ctx), 200
 
 
@@ -3676,6 +3785,7 @@ def render_tool_hub_power_en(catalog: Catalog, base: str, params: dict[str, Any]
                 "hubs": hubs, "chargers": chargers, "selected_charger": form["charger_id"], "selected_hub": form["hub_id"],
                 "hub_stats": _hub_power_stats(catalog), "scenarios": _hub_power_scenarios(catalog),
                 "faq": HUB_POWER_FAQ_EN, "hub_power": HUB_POWER, "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["usb-c-4k60-hub"], "en_hub_power_tool")
     return render("tool_hub_power_en.html", **ctx), 200
 
 
@@ -3859,6 +3969,7 @@ def render_tool_no_display_en(catalog: Catalog, base: str, params: dict[str, Any
                 "laptops": laptops, "monitors": monitors, "hubs": hubs, "cables": cables,
                 "stats": _no_display_stats(catalog), "faq": NO_DISPLAY_FAQ_EN, "steps": DISPLAY_STEPS,
                 "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["usb-c-4k60-cable", "usb-c-hdmi-4k60", "usb-c-4k60-hub"], "en_no_display_tool")
     return render("tool_no_display_en.html", **ctx), 200
 
 
@@ -4038,6 +4149,7 @@ def render_tool_ccc_en(catalog: Catalog, base: str, params: dict[str, Any]) -> t
                 "recall_options": CCC_RECALL_OPTIONS, "routes": CCC_ROUTES, "rules": CCC_RULES, "airline": ref,
                 "powerbanks": _ccc_catalog_powerbanks(catalog), "faq": CCC_FAQ_EN,
                 "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["powerbank-100w"], "en_ccc_tool")
     return render("tool_ccc_en.html", **ctx), 200
 
 
@@ -4189,6 +4301,7 @@ def render_tool_samsung_pps_en(catalog: Catalog, base: str, params: dict[str, An
                 "chargers": chargers, "cables": cables, "stats": _samsung_stats(catalog), "faq": SAMSUNG_PPS_FAQ_EN,
                 "source_note": SAMSUNG_PPS["source_note"], "observed_rule": SAMSUNG_PPS["observed_at"],
                 "scenarios": _samsung_scenarios(catalog), "checked_at": data_updated(catalog), "data_updated": updated})
+    ctx["ali_links"] = aliexpress_links_for_keys(base, ["samsung-45w-pps-charger", "usb-c-100w-cable"], "en_samsung_pps_tool")
     return render("tool_samsung_pps_en.html", **ctx), 200
 
 

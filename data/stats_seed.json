@@ -1,6 +1,6 @@
 {
   "schema": "ai-mall-stats-seed/1",
-  "as_of": "2026-12-27T22:04:30+09:00",
+  "as_of": "2026-12-27T22:38:52+09:00",
   "basis": "Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포·재시작 시 logs/requests.jsonl 이 초기화됩니다. 이 파일은 초기화 전에 마지막으로 확인된 누적 스냅샷을 보관해 /stats·/data/stats.json 의 '누적 기준(시드 + 이번 세션)'을 이어가기 위한 시드입니다. 재배포 사이 유실된 구간은 포함하지 않습니다. 갱신: python3 scripts/metrics_snapshot.py --update-seed",
   "sources": [
     {
@@ -19,56 +19,65 @@
     {
       "at": "2026-12-27T22:04:30+09:00",
       "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
+    },
+    {
+      "at": "2026-12-27T22:38:52+09:00",
+      "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
     }
   ],
   "cumulative": {
-    "total_requests": 21005,
+    "total_requests": 21615,
     "mcp_calls": 38,
     "mcp_errors": 20,
-    "affiliate_clicks": 45,
+    "affiliate_clicks": 46,
     "by_group": {
-      "health": 17643,
-      "mcp": 1190,
-      "engine_ui": 710,
-      "for_vs_html": 331,
-      "other": 326,
+      "health": 18083,
+      "mcp": 1252,
+      "engine_ui": 715,
+      "other": 362,
+      "for_vs_html": 333,
       "product_html": 188,
       "product_md": 181,
-      "chain_html": 82,
+      "machine_files": 86,
+      "chain_html": 84,
       "chain_md": 82,
-      "machine_files": 74,
-      "guides": 56,
-      "home": 45,
-      "static_pages": 19,
-      "category_html": 17,
+      "guides": 57,
+      "home": 55,
+      "static_pages": 21,
+      "en_other": 19,
+      "category_html": 18,
       "category_md": 15,
-      "llms": 10,
-      "en_epr_checker": 10,
-      "en_power_sharing": 9,
-      "en_dock_checker": 7,
-      "en_airline_wh": 6,
-      "en_about": 3,
-      "go_redirect": 1
+      "llms": 13,
+      "en_epr_checker": 11,
+      "en_power_sharing": 10,
+      "en_dock_checker": 8,
+      "en_airline_wh": 7,
+      "en_about": 6,
+      "home_ko": 4,
+      "go_redirect": 2,
+      "en_chain_html": 2,
+      "en_solve": 1
     },
     "by_agent": {
-      "other": 18628,
+      "other": 19126,
       "GPTBot": 1637,
-      "MCP-client": 380,
+      "MCP-client": 393,
+      "curl": 110,
       "ClaudeBot": 84,
-      "node": 54,
-      "curl": 51,
-      "Chrome": 43,
-      "python-httpx": 41,
-      "Googlebot": 36,
+      "node": 64,
+      "python-httpx": 56,
+      "Chrome": 50,
+      "Googlebot": 37,
       "Gemini": 31,
-      "bingbot": 10,
-      "Safari": 5,
+      "bingbot": 13,
+      "Safari": 6,
       "OAI-SearchBot": 3,
+      "PerplexityBot": 3,
       "Firefox": 2
     },
     "by_day": {
       "2026-12-26": 14392,
-      "2026-12-27": 6613
+      "2026-12-27": 7223
     },
     "mcp_tools": {
       "search_products": 3,
@@ -84,22 +93,26 @@
       "get_purchase_links": 2
     },
     "affiliate_clicks_by_target": {
-      "p:hub-1385864": 1
+      "p:hub-1385864": 1,
+      "p:charger-1221060": 1
     },
     "affiliate_clicks_by_source": {
-      "en_dock_tool": 1
+      "en_dock_tool": 1,
+      "en_samsung_pps_tool": 1
     },
     "affiliate_clicks_by_scope": {
-      "category": 1
+      "category": 1,
+      "product": 1
     },
     "affiliate_clicks_by_category": {
-      "hub": 1
+      "hub": 1,
+      "charger": 1
     },
     "affiliate_clicks_by_agent": {
-      "bingbot": 1
+      "bingbot": 2
     },
     "affiliate_clicks_by_day": {
-      "2026-12-27": 1
+      "2026-12-27": 2
     }
   }
 }

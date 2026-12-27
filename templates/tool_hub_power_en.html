@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › MacBook USB-C hub power loss &amp; PD passthrough calculator</div>
 <h1>MacBook USB-C hub power loss &amp; PD passthrough calculator <span class="muted" style="font-size:.55em;font-weight:600">· how many watts reach the laptop through a hub?</span></h1>
 <p class="lead">A USB-C hub with <b>PD passthrough</b> feeds the charger's power through to the laptop — but the hub controller and its ports (HDMI, Ethernet, USB) draw part of that budget. Seller pages print the hub's <b>PD input rating</b> (every hub here that lists one says <b>100 W</b>) and <b>not</b> the wattage that reaches the laptop. Pick a charger, a hub and a laptop: the calculator shows the <b>zero-loss ceiling = min(charger W, hub PD input W)</b>, checks it against the laptop's minimum and rated-maximum wattage, and keeps any hub reserve you type in as <b>your own assumption</b> — never seller data.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop USB-C 4K60 hubs (PD passthrough) on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/macbook-hub-power-loss">
   <div class="field" style="flex:2 1 300px">
@@ -107,7 +109,7 @@
         <td>{{ h.max_video_text }}</td>
         <td class="num">{{ h.data_rate_text }}</td>
         <td class="num">₩{{ '{:,}'.format(h.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ h.url_id }}?src=en_hub_power_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ h.url_id }}?src=en_hub_power_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ h.url_id }}?src=en_hub_power_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

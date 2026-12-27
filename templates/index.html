@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, product_card %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card, ali_shop_box %}
 {% block content %}
 <section class="hero">
   <h1>AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진</h1>
@@ -29,6 +29,8 @@
   </a>
   {% endfor %}
 </div>
+
+{{ ali_shop_box(ads, ali_links, '알리익스프레스 직구 인기 검색 (제휴)', 'ko') }}
 
 {{ ad_slot(ads) }}
 

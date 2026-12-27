@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, aff_badge %}
+{% from "_macros.html" import ad_slot, coupang_banner, aff_badge, ali_secondary_links %}
 {% block content %}
 <style>
 .chain-calc td{vertical-align:middle}
@@ -141,7 +141,7 @@
   </ul>
 </div>
 
-<h2 id="purchase">부품별 구매 링크 <span class="muted small" style="font-weight:500">· 쿠팡파트너스 제휴</span></h2>
+<h2 id="purchase">부품별 구매 링크 <span class="muted small" style="font-weight:500">· 쿠팡파트너스 제휴 (메인) · AliExpress 직구 보조</span></h2>
 <div class="card">
   <p class="small muted" style="margin-top:0">아래 링크는 <b>/go/p/{{ '{url_id}' }} 클릭 로거</b>를 거쳐 이동합니다. 개별 상품 제휴 링크가 등록된 상품은 그 상품의 쿠팡 링크로, 없으면 카테고리 링크로 302 리다이렉트됩니다. 링크를 통한 구매 시 일정액의 수수료를 받을 수 있으며, 추천·판정은 수수료와 무관합니다.</p>
   <div class="table-wrap">
@@ -164,6 +164,7 @@
       </tbody>
     </table>
   </div>
+  {{ ali_secondary_links(ads, ali_links) }}
   <div class="disclosure">{{ ads.disclosure_html }}</div>
 </div>
 

@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Power bank CCC (3C) mark &amp; China flight checker</div>
 <h1>Power bank CCC (3C) certification &amp; China / international flight checker <span class="muted" style="font-size:.55em;font-weight:600">· 100 Wh / 160 Wh · 3C mark on China domestic flights · 2027 IATA change</span></h1>
 <p class="lead">Since <b>{{ rules.caac_domestic_rule_from }}</b> the Civil Aviation Administration of China (CAAC) prohibits passengers from carrying power banks <b>without a clear 3C (CCC) mark</b>, with an unclear mark, or of a recalled model/batch on <b>domestic flights in China</b>. Since <b>{{ rules.ccc_enforced_from }}</b> a power bank without a CCC certificate and mark may not be sold in China (SAMR). Enter the power bank's capacity, whether the body carries a CCC mark, and the route: the checker combines the CCC rule with the airline Wh rule ({{ airline.no_approval_max_wh|int }} Wh / {{ airline.approval_max_wh|int }} Wh). Anything that cannot be confirmed stays <b>unknown</b> — the seller pages measured here do not print CCC status.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop 100 W power banks (under 100 Wh) on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/powerbank-ccc-china-flight-checker">
   <div class="field" style="flex:0 1 170px"><label for="capacity_mah">Capacity (mAh)</label><input id="capacity_mah" name="capacity_mah" inputmode="numeric" placeholder="e.g. 20000" value="{{ form.capacity_mah }}"></div>
@@ -91,7 +93,7 @@
         <td>{{ p.v2027 }}</td>
         <td><span class="badge gray">{{ p.ccc_text }}</span></td>
         <td class="num">₩{{ '{:,}'.format(p.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ p.url_id }}?src=en_ccc_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ p.url_id }}?src=en_ccc_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ p.url_id }}?src=en_ccc_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

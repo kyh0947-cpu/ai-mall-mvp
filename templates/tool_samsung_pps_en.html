@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Samsung 45 W / 25 W Super Fast Charging (PPS) checker</div>
 <h1>Samsung 45 W / 25 W Super Fast Charging (PPS) compatibility checker <span class="muted" style="font-size:.55em;font-weight:600">· PPS flag · output tier · 5 A vs 3 A cable · multi-port PPS allocation</span></h1>
 <p class="lead">Samsung's Super Fast Charging (25 W) and Super Fast Charging 2.0 (45 W) are built on <b>USB PD PPS (Programmable Power Supply)</b> — a high-wattage charger without PPS falls back to standard charging. Pick a Galaxy tier, a measured charger and a cable: the checker reads the seller-printed <b>PPS flag</b>, the <b>PD output</b>, the <b>cable current rating</b> and the <b>port count</b>. Seller pages print only a PPS flag, not the PPS voltage/current range — that stays <b>unverified</b>, never estimated.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop Samsung 45 W PPS chargers and 5 A cables on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/samsung-45w-pps-checker">
   <div class="field" style="flex:2 1 320px">
@@ -98,7 +100,7 @@
         <td class="num">{{ c.ports_total if c.ports_total is not none else 'not listed' }}</td>
         <td>{{ c.pd_version }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_samsung_pps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_samsung_pps_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_samsung_pps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

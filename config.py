@@ -30,6 +30,15 @@ COUPANG_DISCLOSURE_HTML = (
 )
 COUPANG_DISCLOSURE_AI = "쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다."
 
+# 글로벌(AliExpress Portals) 제휴 — Tracking ID ai_mall (2026-12-27 승인).
+# 실제 발급 링크는 https://s.click.aliexpress.com/e/... 형식만 인정한다.
+ALIEXPRESS_LINK_HOST = "s.click.aliexpress.com"
+ALIEXPRESS_TRACKING_ID_DEFAULT = "ai_mall"
+ALIEXPRESS_DISCLOSURE_HTML = "As an AliExpress Associate, we earn from qualifying purchases."
+ALIEXPRESS_DISCLOSURE_KO = (
+    "알리익스프레스 어소시에이트(제휴) 활동의 일환으로, 적격 구매 시 일정액의 수수료를 받습니다."
+)
+
 
 def _bool_env(name: str, default: bool) -> bool:
     v = os.environ.get(name)
@@ -63,9 +72,37 @@ def is_coupang_affiliate_url(url: Any) -> bool:
     )
 
 
-def normalize_affiliate_links(raw: Any) -> dict[str, dict[str, str]]:
-    """{"items": {id: url}, "categories": {slug: url}} 또는 평탄 매핑을 정규화."""
-    out: dict[str, dict[str, str]] = {"items": {}, "categories": {}}
+def is_aliexpress_affiliate_url(url: Any) -> bool:
+    """실제 AliExpress Portals 제휴 URL(https://s.click.aliexpress.com/...)만 인정한다."""
+    if not isinstance(url, str):
+        return False
+    u = url.strip()
+    if not u or any(ch.isspace() for ch in u):
+        return False
+    try:
+        p = urlparse(u)
+    except ValueError:
+        return False
+    return (
+        p.scheme == "https"
+        and (p.hostname or "").lower() == ALIEXPRESS_LINK_HOST
+        and bool(p.path.strip("/"))
+    )
+
+
+def is_affiliate_url(url: Any) -> bool:
+    """쿠팡파트너스 또는 AliExpress 제휴 URL인지."""
+    return is_coupang_affiliate_url(url) or is_aliexpress_affiliate_url(url)
+
+
+def normalize_affiliate_links(raw: Any) -> dict[str, Any]:
+    """제휴 링크 설정 정규화 — 기존 쿠팡 URL 은 100% 그대로 보존하고, 글로벌(AliExpress)은
+    별도 `global` 섹션({"categories": {...}, "keywords": {...}})으로 분리한다.
+
+    입력 형식: {"items": {...}, "categories": {...}} (+ 선택 "global": {"categories": {...}, "keywords": {...}})
+    또는 평탄 매핑. 쿠팡 호스트 링크만 items/categories 에, AliExpress 호스트 링크만 global 에 들어간다.
+    """
+    out: dict[str, Any] = {"items": {}, "categories": {}, "global": {"categories": {}, "keywords": {}}}
     if not isinstance(raw, dict):
         return out
 
@@ -78,7 +115,7 @@ def normalize_affiliate_links(raw: Any) -> dict[str, dict[str, str]]:
     for k, v in (raw.get("categories") or {}).items() if isinstance(raw.get("categories"), dict) else []:
         put("categories", k, v)
     for k, v in raw.items():
-        if k in ("items", "categories") or not isinstance(k, str):
+        if k in ("items", "categories", "global", "aliexpress") or not isinstance(k, str):
             continue
         if not is_coupang_affiliate_url(v):
             continue
@@ -86,6 +123,14 @@ def normalize_affiliate_links(raw: Any) -> dict[str, dict[str, str]]:
             put("items", k, v)
         else:
             put("categories", k, v)
+
+    ali = raw.get("global") if isinstance(raw.get("global"), dict) else (
+        raw.get("aliexpress") if isinstance(raw.get("aliexpress"), dict) else {})
+    for bucket in ("categories", "keywords"):
+        vals = ali.get(bucket) if isinstance(ali.get(bucket), dict) else {}
+        for k, v in vals.items():
+            if isinstance(k, str) and is_aliexpress_affiliate_url(v):
+                out["global"][bucket][k.strip()] = v.strip()
     return out
 
 
@@ -119,6 +164,10 @@ class Settings:
         return os.environ.get("COUPANG_PARTNERS_ID", COUPANG_PARTNERS_ID_DEFAULT).strip()
 
     @property
+    def aliexpress_tracking_id(self) -> str:
+        return os.environ.get("ALIEXPRESS_TRACKING_ID", ALIEXPRESS_TRACKING_ID_DEFAULT).strip()
+
+    @property
     def coupang_banner_html(self) -> str:
         # 운영자가 환경변수로 설정한 배너 HTML 만 그대로 출력한다(임의 생성 금지).
         return os.environ.get("COUPANG_BANNER_HTML", "").strip()
@@ -131,7 +180,7 @@ class Settings:
         return _bool_env("COUPANG_AFFILIATE_EVENTS", True)
 
     @property
-    def affiliate_links(self) -> dict[str, dict[str, str]]:
+    def affiliate_links(self) -> dict[str, Any]:
         raw: Any = {}
         text = os.environ.get("COUPANG_AFFILIATE_LINKS", "").strip()
         if text:

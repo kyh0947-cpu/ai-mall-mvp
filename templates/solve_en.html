@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C PD charging compatibility solver</div>
 <h1>USB-C PD charging compatibility solver <span class="muted" style="font-size:.55em;font-weight:600">· PD · PPS · ports · 5 A cable · Wh</span></h1>
 <p class="lead">Pick a device profile (15 profiles: MacBook Air, Galaxy S25, iPad, Steam Deck, Switch…) and a charger or power bank from the measured catalog. The solver compares <b>required watts, rated max watts, PD output, PPS, port count, cable rating and power bank Wh</b> and returns pass / warning / unverified checks. A value the seller doesn't print is never estimated — it stays <code>null</code> with a <code>null_reason</code>.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop chargers and cables on AliExpress — global shipping (affiliate)', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/solve">
   <div class="field">
@@ -62,7 +64,8 @@
   <div class="small muted mt-1">{{ result.summary_en }}</div>
   <div class="tiny muted mt-1">Observed {{ result.observed_at }} KST · source Compuzone public product page · verification basis: seller-printed specs only · checked at {{ checked_at }}</div>
   <div class="btn-row mt-2">
-    <a class="btn btn-sm btn-accent" href="{{ result.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">View charger on Coupang (affiliate)</a>
+    {% if result.ali_url %}<a class="btn btn-sm btn-accent" href="{{ result.ali_url }}" rel="nofollow sponsored noopener" target="_blank">Buy charger on AliExpress (global)</a>{% endif %}
+    <a class="btn btn-sm btn-outline" href="{{ result.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">View charger on Coupang (affiliate)</a>
     <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ result.charger_url_id }}">Product page (Korean)</a>
     <a class="btn btn-sm btn-outline" href="{{ base }}/en/solve.md?device={{ selected_device }}&charger_id={{ selected_charger }}&cable={{ cable }}">.md mirror</a>
   </div>
@@ -130,7 +133,8 @@
     <div class="small muted mt-1">₩{{ '{:,}'.format(r.sale_price_krw) }} · observed {{ r.observed_at }} KST</div>
     <div class="btn-row mt-1">
       <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ r.url_id }}">Specs (Korean)</a>
-      <a class="btn btn-sm btn-accent" href="{{ r.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a>
+      {% if r.ali_url %}<a class="btn btn-sm btn-accent" href="{{ r.ali_url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a>{% endif %}
+      <a class="btn btn-sm btn-outline" href="{{ r.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a>
     </div>
   </div>
   {% endfor %}
@@ -155,13 +159,13 @@
         <td class="num">{{ c.ports_text }}</td>
         <td>{{ 'Yes' if c.pps else '—' }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_solve" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row">{% if c.ali_url %}<a class="btn btn-sm btn-accent" href="{{ c.ali_url }}" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a>{% endif %}<a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_solve" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
-<div class="tiny muted mt-1">Prices are unconditional sale prices (VAT included) observed {{ data_updated }} KST; shipping is added in true total cost on product pages. Ads appear only on human-facing pages — .md mirrors and MCP responses carry no ad scripts.</div>
+<div class="tiny muted mt-1">{{ ads.disclosure_ali }} · Prices are unconditional sale prices (VAT included) observed {{ data_updated }} KST; shipping is added in true total cost on product pages. Ads appear only on human-facing pages — .md mirrors and MCP responses carry no ad scripts.</div>
 
 <h2>Frequently asked questions</h2>
 <div class="faq">

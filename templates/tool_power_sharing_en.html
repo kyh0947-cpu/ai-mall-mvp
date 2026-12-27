@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › GaN multi-port power sharing calculator</div>
 <h1>GaN multi-port charger power sharing calculator <span class="muted" style="font-size:.55em;font-weight:600">· 100 W / 65 W · port-by-port wattage drop check</span></h1>
 <p class="lead">A multi-port GaN charger has one <b>total output budget</b>. When a laptop and a phone charge at the same time, the watts are shared between the ports. Pick a charger from the measured catalog and up to three devices: the calculator compares the <b>combined minimum requirement</b> (and the combined rated maximum) with the charger's <b>published total output</b> and reports whether the budget fits or how many watts it falls short. The seller's per-port allocation matrix is not printed on product pages — that split stays <b>unverified</b>, never estimated.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop GaN chargers (100 W / 140 W / 65 W) on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/gan-power-sharing-calculator">
   <div class="field" style="flex:2 1 340px">
@@ -107,7 +109,7 @@
         <td>{{ 'Yes' if c.pps is true else ('No' if c.pps is false else '—') }}</td>
         <td>{{ 'Yes' if c.gan is true else '—' }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_ps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_ps_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_ps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

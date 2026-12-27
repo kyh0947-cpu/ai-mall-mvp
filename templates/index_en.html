@@ -1,5 +1,5 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <section class="hero">
   <div class="tiny" style="letter-spacing:.08em;font-weight:800;color:#bfcaff;margin-bottom:6px">COMPATIBILITY · OPTION-TRAP · WH VERIFICATION ENGINE</div>
@@ -25,6 +25,8 @@
     <a href="{{ base }}/en/solve">USB-C PD solver</a>
   </div>
 </section>
+
+{{ ali_shop_box(ads, ali_links, 'Shop on AliExpress — global shipping (affiliate)', 'en') }}
 
 <div class="card" style="padding:14px 18px">
   <b>{{ total_products }} measured products</b> <span class="muted">· {{ category_count }} categories · {{ chain_count }} compatible gear chains · {{ scenario_count }} scenario guides · {{ tool_count }} MCP tools · prices in KRW (Compuzone, VAT included) · last observed {{ data_updated }}. <a href="{{ base }}/ko">한국어 홈은 여기 →</a></span>

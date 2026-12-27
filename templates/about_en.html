@@ -28,9 +28,9 @@
 
 <div class="card">
   <h2 style="margin-top:0">How the site is funded</h2>
-  <p>AI Mall is free to use and is funded by <b>Google AdSense ads</b> and <b>Coupang Partners affiliate links</b> on human-facing HTML pages only. We may earn a commission on purchases through affiliate links. <b>Rankings, scores and verdicts are calculated independently of ads and commissions.</b> We never invent affiliate links; when none is registered, we only link the seller's original page.</p>
-  <div class="disclosure">{{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
-  <p class="small muted">Responses given to AI agents (MCP, .md, llms.txt) contain no ad scripts or banners, and carry the Coupang Partners disclosure whenever affiliate links are shown.</p>
+  <p>AI Mall is free to use and is funded by <b>Google AdSense ads</b>, <b>AliExpress Associate links</b> (global shoppers) and <b>Coupang Partners affiliate links</b> (Korea) on human-facing HTML pages only. We may earn a commission on purchases through affiliate links. <b>Rankings, scores and verdicts are calculated independently of ads and commissions.</b> We never invent affiliate links; when none is registered, we only link the seller's original page.</p>
+  <div class="disclosure">{{ ads.disclosure_ali }} · {{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
+  <p class="small muted">Global buy buttons use AliExpress Portals tracking links (Tracking ID <code>{{ ads.ali_tracking_id }}</code>) through the <code>/go/ali/{{ '{key}' }}</code> and <code>/go/p/{{ '{url_id}' }}?region=global</code> click loggers. Responses given to AI agents (MCP, .md, llms.txt) contain no ad scripts or banners, and carry the Coupang Partners disclosure whenever affiliate links are shown.</p>
 </div>
 
 <div class="card">

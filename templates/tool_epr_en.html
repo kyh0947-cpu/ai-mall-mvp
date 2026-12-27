@@ -1,9 +1,11 @@
 {% extends "base_en.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C PD 3.1 EPR &amp; E-Marker cable checker</div>
 <h1>USB-C PD 3.1 EPR (240 W / 140 W) &amp; E-Marker cable checker <span class="muted" style="font-size:.55em;font-weight:600">· 28 V / 36 V / 48 V × 5 A · 3 A vs 5 A cables</span></h1>
 <p class="lead">USB Power Delivery 3.1 keeps the old <b>Standard Power Range (SPR)</b> at up to {{ usb_pd.spr_max_w }} W (20 V × 5 A) and adds <b>Extended Power Range (EPR)</b>: 28 V, 36 V and 48 V at up to {{ usb_pd.epr_max_a }} A — <b>140 W</b> at 28 V × 5 A and <b>240 W</b> at 48 V × 5 A. Pick a wattage and a measured cable: the checker compares the seller-printed rating, current and E-Marker with the tier your wattage needs.</p>
+
+{{ ali_shop_box(ads, ali_links, 'Shop USB-C 240 W / 100 W E-Marker cables on AliExpress', 'en') }}
 
 <form class="form card" method="get" action="{{ base }}/en/tools/usbc-epr-cable-checker">
   <div class="field" style="flex:0 1 170px"><label for="watts">Charge wattage (W)</label><input id="watts" name="watts" inputmode="decimal" placeholder="e.g. 140 or 240" value="{{ form.watts }}"></div>
@@ -91,7 +93,7 @@
         <td>{{ c.video_text }}</td>
         <td class="num">{{ c.length_text }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>
@@ -117,7 +119,7 @@
         <td>{{ 'Yes' if c.pps is true else ('No' if c.pps is false else '—') }}</td>
         <td>{{ 'Yes' if c.gan is true else ('—') }}</td>
         <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
-        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+        <td><div class="btn-row"><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool&region=global" rel="nofollow sponsored noopener" target="_blank">AliExpress (global)</a><a class="btn btn-sm btn-outline" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (KR)</a></div></td>
       </tr>
       {% endfor %}
     </tbody>

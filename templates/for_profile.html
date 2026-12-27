@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import ad_slot, coupang_banner, product_card, aff_badge, sticky_cta %}
+{% from "_macros.html" import ad_slot, coupang_banner, product_card, aff_badge, sticky_cta, ali_secondary_links %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/for">기기별 충전 조합</a> › {{ d.profile.name_ko }}</div>
 <h1>⚡ {{ d.profile.name_ko }} 충전 조합</h1>
@@ -26,6 +26,7 @@
     {% for ch in chains %}<a class="btn btn-sm btn-outline" href="{{ base }}/chain/{{ ch.slug }}">{{ ch.type_emoji }} {{ ch.type_label }} {{ '{:,}'.format(ch.total_krw) }}원</a>{% endfor %}
   </div>
   {% endif %}
+  {{ ali_secondary_links(ads, ali_links) }}
 </div>
 
 {% if d.combo['items'] %}

@@ -20,7 +20,7 @@ import re
 from typing import Any
 from urllib.parse import quote
 
-from config import COUPANG_DISCLOSURE_AI, is_coupang_affiliate_url, settings
+from config import COUPANG_DISCLOSURE_AI, is_coupang_affiliate_url, is_aliexpress_affiliate_url, settings
 from normalizer import format_spec_value, resolution_tier
 from schema import Catalog, key_specs, product_url, spec_display, url_id, won
 from taxonomy import (
@@ -1245,6 +1245,7 @@ def score_product(p: dict[str, Any], use_case: str, catalog: Catalog, *, budget_
 
 GO_PRODUCT_PREFIX = "/go/p/"
 GO_CATEGORY_PREFIX = "/go/c/"
+GO_ALIEXPRESS_PREFIX = "/go/ali/"
 
 
 def abs_url(base: str, path: str) -> str:
@@ -1270,6 +1271,128 @@ def go_url(base: str, path: str, src: str | None = None) -> str:
     if src:
         u += ("&" if "?" in u else "?") + "src=" + quote(str(src), safe="")
     return u
+
+
+# ---------------------------------------------------------------------------
+# 글로벌(AliExpress) 제휴 링크 — Tracking ID ai_mall, data/affiliate_links.json `global`
+# ---------------------------------------------------------------------------
+
+ALIEXPRESS_KEYWORD_LABELS: dict[str, str] = {
+    "usb-c-240w-cable": "USB-C 240 W cable",
+    "usb-c-100w-cable": "USB-C 100 W E-Marker cable",
+    "gan-100w-charger": "GaN 100 W charger",
+    "gan-140w-charger": "GaN 140 W charger",
+    "gan-65w-charger": "GaN 65 W charger",
+    "samsung-45w-pps-charger": "Samsung 45 W PPS charger",
+    "powerbank-100w": "100 W power bank (under 100 Wh)",
+    "usb-c-4k60-hub": "USB-C 4K60 hub / dock",
+    "usb-c-4k60-cable": "USB-C 4K60 video cable",
+    "usb-c-hdmi-4k60": "USB-C to HDMI 4K60 adapter",
+}
+ALIEXPRESS_KEYWORD_LABELS_KO: dict[str, str] = {
+    "usb-c-240w-cable": "USB-C 240W 케이블",
+    "usb-c-100w-cable": "USB-C 100W E-Marker 케이블",
+    "gan-100w-charger": "GaN 100W 충전기",
+    "gan-140w-charger": "GaN 140W 충전기",
+    "gan-65w-charger": "GaN 65W 충전기",
+    "samsung-45w-pps-charger": "삼성 45W PPS 충전기",
+    "powerbank-100w": "100W 보조배터리(100Wh 미만)",
+    "usb-c-4k60-hub": "USB-C 4K60 허브·독",
+    "usb-c-4k60-cable": "USB-C 4K60 영상 케이블",
+    "usb-c-hdmi-4k60": "USB-C→HDMI 4K60 어댑터",
+}
+
+
+def aliexpress_global_links() -> dict[str, dict[str, str]]:
+    """등록된 AliExpress 글로벌 제휴 링크 섹션({"keywords": {...}, "categories": {...}})."""
+    aff = settings.affiliate_links
+    g = aff.get("global") if isinstance(aff, dict) else None
+    if not isinstance(g, dict):
+        return {"keywords": {}, "categories": {}}
+    return {"keywords": dict(g.get("keywords") or {}), "categories": dict(g.get("categories") or {})}
+
+
+def aliexpress_link_for(key: str) -> str | None:
+    """키워드(예: usb-c-240w-cable) 또는 카테고리(charger·cable·powerbank·hub)의 AliExpress 링크."""
+    g = aliexpress_global_links()
+    k = (key or "").strip()
+    if not k:
+        return None
+    u = g["keywords"].get(k) or g["categories"].get(k)
+    return u if u and is_aliexpress_affiliate_url(u) else None
+
+
+def aliexpress_go_path(key: str) -> str:
+    return f"{GO_ALIEXPRESS_PREFIX}{key}"
+
+
+def aliexpress_go_url(base: str, key: str, src: str | None = None) -> str:
+    """/go/ali/{key} — 클릭 로거를 거쳐 AliExpress 제휴 URL 로 302."""
+    return go_url(base, aliexpress_go_path(key), src)
+
+
+def aliexpress_keyword_for_product(p: dict[str, Any]) -> str | None:
+    """상품 스펙에 맞는 AliExpress 글로벌 검색 키워드. 등록 링크가 있을 때만 돌려준다."""
+    cat = p.get("category") or ""
+    sp = p.get("specs") or {}
+    key: str | None = None
+    if cat == "cable":
+        w = sp.get("max_power_w") or 0
+        vo = str(sp.get("video_output") or "")
+        if w >= 240:
+            key = "usb-c-240w-cable"
+        elif vo and ("4K" in vo or "8K" in vo):
+            key = "usb-c-4k60-cable"
+        elif w >= 100:
+            key = "usb-c-100w-cable"
+    elif cat == "charger":
+        if sp.get("device_type") == "보조배터리":
+            key = "powerbank-100w"
+        else:
+            w = sp.get("max_output_w") or 0
+            if w >= 140:
+                key = "gan-140w-charger"
+            elif w >= 100:
+                key = "gan-100w-charger"
+            elif w >= 60:
+                key = "gan-65w-charger"
+            elif w >= 45 and sp.get("pps"):
+                key = "samsung-45w-pps-charger"
+    elif cat == "hub":
+        key = "usb-c-4k60-hub"
+    elif cat == "powerbank":
+        key = "powerbank-100w"
+    if key and aliexpress_link_for(key):
+        return key
+    return None
+
+
+def aliexpress_links_for_keys(base: str, keys: list[str], src: str | None = None, *,
+                              lang: str = "en") -> list[dict[str, str]]:
+    """키 목록 → 템플릿용 링크 목록 [{key, label, url}]. 등록 안 된 키는 건너뛴다."""
+    labels = ALIEXPRESS_KEYWORD_LABELS_KO if lang == "ko" else ALIEXPRESS_KEYWORD_LABELS
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for k in keys:
+        if not k or k in seen or not aliexpress_link_for(k):
+            continue
+        seen.add(k)
+        out.append({"key": k, "label": labels.get(k, k), "url": aliexpress_go_url(base, k, src)})
+    return out
+
+
+def aliexpress_links_for_products(base: str, products: list[dict[str, Any]], src: str | None = None, *,
+                                  lang: str = "en", limit: int | None = None) -> list[dict[str, str]]:
+    """상품 목록의 스펙에서 AliExpress 키워드를 뽑아 중복 제거한 링크 목록으로 만든다."""
+    keys: list[str] = []
+    for p in products:
+        k = aliexpress_keyword_for_product(p)
+        if k and k not in keys:
+            keys.append(k)
+    if limit:
+        keys = keys[:limit]
+    return aliexpress_links_for_keys(base, keys, src, lang=lang)
+
 
 
 def affiliate_category_link_for(p: dict[str, Any]) -> tuple[str | None, str | None]:
