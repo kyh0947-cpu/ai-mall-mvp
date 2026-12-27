@@ -1,0 +1,148 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C PD 3.1 EPR &amp; E-Marker cable checker</div>
+<h1>USB-C PD 3.1 EPR (240 W / 140 W) &amp; E-Marker cable checker <span class="muted" style="font-size:.55em;font-weight:600">· 28 V / 36 V / 48 V × 5 A · 3 A vs 5 A cables</span></h1>
+<p class="lead">USB Power Delivery 3.1 keeps the old <b>Standard Power Range (SPR)</b> at up to {{ usb_pd.spr_max_w }} W (20 V × 5 A) and adds <b>Extended Power Range (EPR)</b>: 28 V, 36 V and 48 V at up to {{ usb_pd.epr_max_a }} A — <b>140 W</b> at 28 V × 5 A and <b>240 W</b> at 48 V × 5 A. Pick a wattage and a measured cable: the checker compares the seller-printed rating, current and E-Marker with the tier your wattage needs.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/usbc-epr-cable-checker">
+  <div class="field" style="flex:0 1 170px"><label for="watts">Charge wattage (W)</label><input id="watts" name="watts" inputmode="decimal" placeholder="e.g. 140 or 240" value="{{ form.watts }}"></div>
+  <div class="field" style="flex:2 1 260px">
+    <label for="device">or pick a device (uses its rated max W)</label>
+    <select id="device" name="device">
+      <option value="">— choose a device —</option>
+      {% for d in profiles %}
+      <option value="{{ d.id }}" {% if d.id == selected_device %}selected{% endif %}>{{ d.name }} — min {{ d.required_text }} / max {{ d.max_text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="cable_id">Cable (measured catalog)</label>
+    <select id="cable_id" name="cable_id">
+      <option value="">— optional: choose a cable —</option>
+      {% for c in cables %}
+      <option value="{{ c.url_id }}" {% if c.url_id == selected_cable %}selected{% endif %}>{{ c.name_en }} — {{ c.max_power_text }} · {{ c.max_current_text }} · E-Marker: {{ c.e_marker_text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check</button></div>
+</form>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'supported' else ('caution' if result.verdict == 'unverified' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.requested }}</span>
+    <span>{{ {'supported': 'Cable matches this wattage', 'bottleneck': 'Cable is the bottleneck', 'unverified': 'Unverified — seller did not print every value', 'beyond_pd': 'Beyond USB PD 3.1 EPR (240 W)'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">{{ result.summary }}</div>
+  {% if result.tier %}<div class="small mt-1"><b>Tier:</b> {{ result.tier.label }} — {{ result.tier.voltage_v }} V × {{ result.tier.current_a }} A{% if result.tier.epr %} · Extended Power Range (EPR){% else %} · Standard Power Range (SPR){% endif %}{% if result.tier.e_marker %} · E-Marker required{% endif %}</div>{% endif %}
+  {% if result.device %}<div class="notice mt-2"><b>{{ result.device.name }}:</b> {{ result.device.note }}</div>{% endif %}
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">{% if result.cable %}Cable: <a href="{{ base }}/p/{{ selected_cable }}">{{ result.cable.name }}</a> · max {{ result.cable.max_power_w if result.cable.max_power_w is not none else 'not listed' }} W · max current {{ result.cable.max_current_a if result.cable.max_current_a is not none else 'not listed' }} A · E-Marker {{ 'Yes' if result.cable.e_marker is true else ('No' if result.cable.e_marker is false else 'Not listed') }} · {% endif %}Observed {{ data_updated }} · verification basis: seller-printed specs only · checked at {{ checked_at }}</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>USB PD 3.1 tier table <span class="muted small" style="font-weight:500">· derived: V × A = W · E-Marker rule above {{ usb_pd.e_marker_required_above_a }} A / {{ usb_pd.e_marker_required_above_w }} W</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Tier</th><th class="num">Voltage</th><th class="num">Current</th><th class="num">Max power</th><th>EPR</th><th>E-Marker</th></tr></thead>
+    <tbody>
+      {% for t in tiers %}
+      <tr><td><b>{{ t.label }}</b></td><td class="num">{{ t.voltage }}</td><td class="num">{{ t.current }}</td><td class="num">{{ t.max_w }}</td><td>{{ t.epr }}</td><td>{{ t.e_marker }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="small muted mt-1">
+  A USB-C cable that carries more than {{ usb_pd.e_marker_required_above_a }} A (above {{ usb_pd.e_marker_required_above_w }} W at 20 V) must contain an <b>E-Marker</b> chip. 100 W uses a 5 A · 20 V E-Marker cable; <b>240 W EPR</b> uses a 5 A · 48 V E-Marker cable sold as 240 W-rated. A 3 A cable tops out at {{ usb_pd.spr_3a_max_w }} W. A 240 W cable is backwards compatible — the rating is a ceiling, not a demand.
+</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Cables in the measured catalog <span class="muted small" style="font-weight:500">· {{ cable_stats.total }} cables · 240 W: {{ cable_stats.w240 }} · 100 W: {{ cable_stats.w100 }} · below 100 W: {{ cable_stats.below100 }} · E-Marker listed: {{ cable_stats.e_marker_yes }} · observed {{ data_updated }}</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Cable</th><th class="num">Max power</th><th class="num">Max current</th><th>E-Marker</th><th class="num">Data rate</th><th>Video</th><th class="num">Length</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in cables %}
+      <tr>
+        <td><a href="{{ base }}/p/{{ c.url_id }}">{{ c.name_en }}</a></td>
+        <td class="num">{{ c.max_power_text }}</td>
+        <td class="num">{{ c.max_current_text }}</td>
+        <td><span class="badge {{ 'ok' if c.e_marker is true else ('gray' if c.e_marker is none else 'bad') }}">{{ c.e_marker_text }}</span></td>
+        <td class="num">{{ c.data_rate_text }}</td>
+        <td>{{ c.video_text }}</td>
+        <td class="num">{{ c.length_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only. “Not listed” is a <code>null</code> with a <code>null_reason</code> — never estimated. E-Marker is a chip inside the cable plug that tells the charger the cable's current rating.</div>
+
+<h2>Chargers in the measured catalog <span class="muted small" style="font-weight:500">· {{ charger_stats.total }} chargers · PD 3.1 listed: {{ charger_stats.pd31_count }} · PD 3.1 above 100 W: {{ charger_stats.pd31_above_100 }} · PD output above 100 W (any PD version): {{ charger_stats.above_100_pd }} · highest PD output listed: {{ charger_stats.max_pd_w }} · highest max output listed: {{ charger_stats.max_listed_w }}</span></h2>
+<div class="notice mt-2">
+  <b>EPR reality check (seller-printed):</b> the measured catalog lists <b>{{ charger_stats.pd31_count }}</b> of {{ charger_stats.total }} chargers as PD 3.1 ({{ charger_stats.pd_versions }}) and <b>{{ charger_stats.pd31_above_100 }}</b> of them with a PD output above 100 W. {{ charger_stats.above_100_pd }} charger(s) print a PD output above 100 W ({{ charger_stats.above_100_names|join(', ') }}) without printing a PD version — a “max output” is not the same as EPR: a 200 W multi-port charger can list a 20 W PD output, and 140 W / 240 W EPR charging needs a charger whose page prints PD 3.1 EPR (28 V / 48 V). <b>No charger in this catalog prints PD 3.1 EPR above 100 W, so no 140 W / 240 W charger is verified here.</b>
+</div>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Charger</th><th>PD version</th><th class="num">PD output</th><th class="num">Max output</th><th class="num">Ports</th><th>PPS</th><th>GaN</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in chargers %}
+      <tr>
+        <td><a href="{{ base }}/p/{{ c.url_id }}">{{ c.name_en }}</a></td>
+        <td>{{ c.pd_version }}</td>
+        <td class="num">{{ c.pd_output_text }}</td>
+        <td class="num">{{ c.max_output_text }}</td>
+        <td class="num">{{ c.ports_total if c.ports_total is not none else 'not listed' }}</td>
+        <td>{{ 'Yes' if c.pps is true else ('No' if c.pps is false else '—') }}</td>
+        <td>{{ 'Yes' if c.gan is true else ('—') }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_epr_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Observed {{ data_updated }} · verification basis: seller-printed specs only · values not printed stay “not listed” (null_reason).</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">⚡</span><b>GaN multi-port power sharing calculator</b><span>100 W / 65 W charger budget vs several devices — never estimates the unpublished port split.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline 100 Wh power bank calculator</b><span>100 Wh / 160 Wh rules, airline comparison, multi-device sum and the 2027 IATA change.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker"><span class="emoji">🖥️</span><b>Dual 4K@60 Hz dock &amp; MST checker</b><span>macOS MST limit, DisplayPort bandwidth and hub/cable ratings for two 4K@60 Hz screens.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/usbc-epr-cable-checker.md">{{ base }}/en/tools/usbc-epr-cable-checker.md</a> · Related: <a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a> · <a href="{{ base }}/en/chain/macbook-galaxy-s25-100w-travel">100 W travel charger set</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

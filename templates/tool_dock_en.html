@@ -1,0 +1,189 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › MacBook dual 4K@60 Hz dock &amp; MST checker</div>
+<h1>MacBook dual 4K@60 Hz dock &amp; DisplayPort MST / bandwidth checker <span class="muted" style="font-size:.55em;font-weight:600">· 2× 4K@60 Hz · 12.5 Gbps each · Thunderbolt vs USB-C MST</span></h1>
+<p class="lead">Can one dock drive two 4K@60 Hz displays on a MacBook? It depends on three things: <b>OS support for DisplayPort MST</b> (macOS does not extend two independent displays over a single USB-C DP Alt Mode link — they mirror; a Thunderbolt/USB4 dock carries two separate DisplayPort tunnels), <b>link bandwidth</b> (one 4K@60 Hz screen at 8-bit 4:4:4 needs about 12.5 Gbps; two need 25.1 Gbps — DisplayPort 1.4 HBR3 carries 25.92 Gbps), and the <b>hub and cable ratings the seller prints</b>. Values not printed stay unverified.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/macbook-dual-4k60-dock-checker">
+  <div class="field" style="flex:0 1 150px">
+    <label for="platform">OS</label>
+    <select id="platform" name="platform">
+      {% for pk, pv in platforms.items() %}<option value="{{ pk }}" {% if pk == form.platform %}selected{% endif %}>{{ pv }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="connection">Dock connection</label>
+    <select id="connection" name="connection">
+      {% for ck, cv in connections.items() %}<option value="{{ ck }}" {% if ck == form.connection %}selected{% endif %}>{{ cv.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="d1">Display 1</label>
+    <select id="d1" name="d1">
+      {% for d in displays %}<option value="{{ d.id }}" {% if d.id == form.d1 %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="d2">Display 2</label>
+    <select id="d2" name="d2">
+      <option value="none" {% if form.d2 == 'none' %}selected{% endif %}>— none (one display) —</option>
+      {% for d in displays %}<option value="{{ d.id }}" {% if d.id == form.d2 %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="laptop">Laptop (PD reference)</label>
+    <select id="laptop" name="laptop">
+      {% for l in laptops %}<option value="{{ l.id }}" {% if l.id == form.laptop %}selected{% endif %}>{{ l.name }} (max {{ l.max_text }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="hub_id">Hub / dock (measured catalog, optional)</label>
+    <select id="hub_id" name="hub_id">
+      <option value="">— no hub selected —</option>
+      {% for h in hubs %}
+      <option value="{{ h.url_id }}" {% if h.url_id == form.hub_id %}selected{% endif %}>{{ h.name_en }} — {{ h.hdmi_ports if h.hdmi_ports is not none else '?' }}× HDMI · max video {{ h.max_video_text }} · PD in {{ h.pd_input_text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="cable_id">USB-C cable (optional)</label>
+    <select id="cable_id" name="cable_id">
+      <option value="">— no cable selected —</option>
+      {% for c in cables %}
+      <option value="{{ c.url_id }}" {% if c.url_id == form.cable_id %}selected{% endif %}>{{ c.name_en }} — video {{ c.video_text }} · {{ c.data_rate_text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check the dock</button></div>
+</form>
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'pass' else ('caution' if result.verdict == 'warning' else 'gray') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.total_text }} for {{ result.display_count }} display(s)</span>
+    <span>{{ {'pass': 'Checks passed on paper', 'warning': 'Warning — see the checks below', 'unverified': 'Unverified — seller did not print every value'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">
+    {% for r in result.rows %}{{ r.label }} → {{ r.bandwidth_text }} (8-bit 4:4:4){% if not loop.last %} + {% endif %}{% endfor %} = <b>{{ result.total_text }}</b> · assumed link: {{ result.assumed_link_text }}{% if result.hub_name %} · hub: {{ result.hub_name }}{% endif %}{% if result.cable_name %} · cable: {{ result.cable_name }}{% endif %}
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Display</th><th class="num">Resolution × refresh</th><th class="num">Video data rate</th></tr></thead>
+      <tbody>
+        {% for r in result.rows %}
+        <tr><td>Display {{ r.index }}</td><td class="num">{{ r.width }}×{{ r.height }} @ {{ r.hz }} Hz</td><td class="num"><b>{{ r.bandwidth_text }}</b></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Observed {{ data_updated }} · verification basis: seller-printed specs only (hub max video, cable video/data rate, PD input) · assumed DisplayPort link: {{ result.assumed_link.label }} {{ result.assumed_link.data_gbps }} Gbps — the hub's DisplayPort version is not printed · checked at {{ checked_at }}.</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>Bandwidth reference <span class="muted small" style="font-weight:500">· derived: W × H × Hz × 24 bits × 1.05 timing/audio overhead</span></h2>
+<div class="two-col">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Display (8-bit 4:4:4)</th><th class="num">Video data rate</th></tr></thead>
+      <tbody>
+        {% for b in bw_rows %}<tr><td>{{ b.label }}</td><td class="num">{{ b.bandwidth_text }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Link</th><th class="num">Raw</th><th class="num">Data rate</th><th>MST</th></tr></thead>
+      <tbody>
+        {% for l in link_rows %}
+        <tr><td><b>{{ l.label }}</b>{% if l.assumed %} <span class="badge info">assumed</span>{% endif %}</td><td class="num">{{ l.raw_text }}</td><td class="num">{{ l.data_text }}</td><td>{{ 'Yes' if l.mst else 'No' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="small muted mt-1">
+  Two 4K@60 Hz screens need about 25.1 Gbps of video data: DisplayPort 1.4 HBR3 (25.92 Gbps) fits on paper, DisplayPort 1.2 HBR2 (17.28 Gbps) needs DSC (Display Stream Compression), and HDMI 2.0 (14.4 Gbps) carries one 4K@60 Hz screen per port. <b>macOS:</b> DisplayPort MST is not supported for two independent extended displays on a single USB-C DP Alt Mode link (they mirror) — use a Thunderbolt 3/4/5 or USB4 dock (two separate DisplayPort tunnels, if the Mac model supports two external displays — check Apple's spec) or a DisplayLink dock (needs the DisplayLink Manager driver). <b>Windows / Linux:</b> DisplayPort MST hubs work on DP 1.2+ capable hardware.
+</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Hubs and docks in the measured catalog <span class="muted small" style="font-weight:500">· {{ hubs|length }} hubs · sorted: dual-display listed first · observed {{ data_updated }}</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Hub</th><th>Type</th><th class="num">Ports</th><th class="num">HDMI</th><th>Max video (seller-printed)</th><th class="num">PD input</th><th class="num">Data rate</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for h in hubs %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker?platform={{ form.platform }}&connection={{ form.connection }}&d1=4k60&d2=4k60&hub_id={{ h.url_id }}">{{ h.name_en }}</a>{% if h.dual_listed %} <span class="badge ok">Dual listed</span>{% endif %}</td>
+        <td>{{ h.hub_type }}</td>
+        <td class="num">{{ h.ports_total if h.ports_total is not none else 'not listed' }}</td>
+        <td class="num">{{ h.hdmi_ports if h.hdmi_ports is not none else 'not listed' }}</td>
+        <td>{{ h.max_video_text }}</td>
+        <td class="num">{{ h.pd_input_text }}</td>
+        <td class="num">{{ h.data_rate_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(h.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ h.url_id }}?src=en_dock_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">“Max video” is the seller-printed rating: a single-display rating (e.g. 4K@60 Hz) is not verified for two displays. “Not listed” is a <code>null</code> with a <code>null_reason</code> — never estimated. Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only.</div>
+
+<h2>Cables — video rating and data rate <span class="muted small" style="font-weight:500">· USB 2.0-class (0.48 Gbps) charge cables cannot carry DisplayPort video</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Cable</th><th>Video rating</th><th class="num">Data rate</th><th class="num">Max power</th><th>E-Marker</th><th class="num">Price</th></tr></thead>
+    <tbody>
+      {% for c in cables %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker?platform={{ form.platform }}&connection={{ form.connection }}&d1=4k60&d2=4k60&cable_id={{ c.url_id }}">{{ c.name_en }}</a></td>
+        <td>{{ c.video_text }}</td>
+        <td class="num">{{ c.data_rate_text }}</td>
+        <td class="num">{{ c.max_power_text }}</td>
+        <td>{{ c.e_marker_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers, 5 A E-Marker rule and cable bottlenecks from seller-printed specs.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">⚡</span><b>GaN multi-port power sharing calculator</b><span>100 W / 65 W charger budget vs several devices — never estimates the unpublished port split.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline 100 Wh power bank calculator</b><span>100 Wh / 160 Wh rules, airline comparison, multi-device sum and the 2027 IATA change.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker.md">{{ base }}/en/tools/macbook-dual-4k60-dock-checker.md</a> · Related: <a href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable">4K 60 Hz single-cable setup</a> · <a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

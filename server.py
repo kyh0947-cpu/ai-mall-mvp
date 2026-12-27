@@ -78,13 +78,20 @@ from render import (
     render_tool_airline,
     render_tool_airline_en,
     render_tool_charging,
+    render_tool_dock_en,
+    render_tool_epr_en,
+    render_tool_power_sharing_en,
     render_verify,
     render_vs,
     render_vs_index,
     scenario_md,
     solve_en_md,
     tool_airline_en_md,
+    tool_dock_en_md,
+    tool_epr_en_md,
+    tool_power_sharing_en_md,
     vs_md,
+    EN_ONLY_TOOL_URLS,
 )
 from comparisons import curated_pairs
 from chains import list_chains
@@ -93,7 +100,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -399,6 +406,40 @@ def en_tool_airline_markdown(request: Request):
     return _md(tool_airline_en_md(get_catalog(), base_url(request)))
 
 
+# Week 1 (v0.8.0) — English long-tail tools: PD 3.1 EPR / power sharing / dual 4K@60 Hz dock
+@app.get("/en/tools/usbc-epr-cable-checker", response_class=HTMLResponse)
+def en_tool_epr_page(request: Request):
+    html, status = render_tool_epr_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/usbc-epr-cable-checker.md")
+def en_tool_epr_markdown(request: Request):
+    return _md(tool_epr_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/tools/gan-power-sharing-calculator", response_class=HTMLResponse)
+def en_tool_power_sharing_page(request: Request):
+    html, status = render_tool_power_sharing_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/gan-power-sharing-calculator.md")
+def en_tool_power_sharing_markdown(request: Request):
+    return _md(tool_power_sharing_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/tools/macbook-dual-4k60-dock-checker", response_class=HTMLResponse)
+def en_tool_dock_page(request: Request):
+    html, status = render_tool_dock_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/macbook-dual-4k60-dock-checker.md")
+def en_tool_dock_markdown(request: Request):
+    return _md(tool_dock_en_md(get_catalog(), base_url(request), request.query_params))
+
+
 @app.get("/en/solve", response_class=HTMLResponse)
 def en_solve_page(request: Request):
     html, status = render_solve_en(get_catalog(), base_url(request), request.query_params)
@@ -546,7 +587,8 @@ def home_md(request: Request):
         "",
         "## English-first surfaces",
         f"- Home: {b}/ · Scenario guides: {b}/en/chain · 100Wh calculator: {b}/en/tools/airline-battery-wh · USB-C PD solver: {b}/en/solve · About: {b}/en/about",
-        "- Every English page has a .md mirror and hreflang en/ko/x-default links.",
+        f"- Week 1 long-tail tools: USB-C PD 3.1 EPR & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & MST checker: {b}/en/tools/macbook-dual-4k60-dock-checker",
+        "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool pages: en + x-default).",
         "",
         f"## Scenario guides (5) — /en/chain/{{slug}}",
     ]
@@ -743,6 +785,7 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
     for sc in list_scenarios(catalog):
         urls.append((f"/en/chain/{sc['slug']}", "0.9", "weekly"))
     urls.append(("/en/tools/airline-battery-wh", "0.9", "weekly"))
+    urls.extend((p, pr, fr) for p, pr, fr in EN_ONLY_TOOL_URLS)
     urls.append(("/en/solve", "0.9", "weekly"))
     urls.append(("/en/about", "0.4", "monthly"))
     return urls
@@ -785,7 +828,11 @@ def health():
         "english_pages": {
             "home": "/", "ko_home": "/ko", "scenario_index": "/en/chain",
             "scenarios": [f"/en/chain/{sc['slug']}" for sc in scenarios],
-            "airline_wh_calculator": "/en/tools/airline-battery-wh", "charging_solver": "/en/solve", "about": "/en/about",
+            "airline_wh_calculator": "/en/tools/airline-battery-wh",
+            "usbc_epr_cable_checker": "/en/tools/usbc-epr-cable-checker",
+            "gan_power_sharing_calculator": "/en/tools/gan-power-sharing-calculator",
+            "dual_4k60_dock_checker": "/en/tools/macbook-dual-4k60-dock-checker",
+            "charging_solver": "/en/solve", "about": "/en/about",
         },
         "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],
         "unknown_policy": "null + null_reasons (status unknown / Unverified) — never estimated",

@@ -23,7 +23,7 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.7.0"
+SERVER_VERSION = "0.8.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -459,7 +459,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "differentiators": [
                 "Compatibility: 15 device charging profiles × measured charger PD/PPS/ports/cable/Wh; laptop × monitor USB-C PD & ports; 4K60 single-cable checks",
                 "Option-Trap & true total cost: FreeDOS, barebone, add vs replace options, conditional benefit price, shipping — recalculated to the cheapest satisfying configuration",
-                "Wh Verification: power bank Wh = mAh ÷ 1000 × V and 100Wh / 160Wh airline carry-on rules (ICAO/IATA general principle)",
+                "Wh Verification: power bank Wh = mAh ÷ 1000 × V and 100Wh / 160Wh airline carry-on rules (ICAO/IATA general principle; from 1 Jan 2027 IATA DGR 68 forbids power banks over 100 Wh)",
             ],
         },
         "description": (
@@ -510,6 +510,9 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "scenario_index": f"{b}/en/chain",
             "scenarios": [f"{b}/en/chain/{s}" for s in _SCENARIO_SLUGS],
             "airline_wh_calculator": f"{b}/en/tools/airline-battery-wh",
+            "usbc_epr_cable_checker": f"{b}/en/tools/usbc-epr-cable-checker",
+            "gan_power_sharing_calculator": f"{b}/en/tools/gan-power-sharing-calculator",
+            "dual_4k60_dock_checker": f"{b}/en/tools/macbook-dual-4k60-dock-checker",
             "charging_solver": f"{b}/en/solve",
             "about": f"{b}/en/about",
             "korean_home": f"{b}/ko",
@@ -591,8 +594,10 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append("## English-first surfaces")
     lines.append("")
     lines.append(f"- Home (English-first): {b}/ · Korean home: {b}/ko · hreflang en/ko/x-default on every English page")
-    lines.append(f"- Scenario guides (5): {b}/en/chain · 100Wh power bank calculator: {b}/en/tools/airline-battery-wh · USB-C PD charging solver: {b}/en/solve · About: {b}/en/about")
-    lines.append(f"- Every English page has a markdown mirror (`/en/chain/{{slug}}.md`, `/en/tools/airline-battery-wh.md`, `/en/solve.md`) and English FAQPage / WebApplication / TechArticle JSON-LD.")
+    lines.append(f"- Scenario guides (5): {b}/en/chain · 100 Wh power bank calculator: {b}/en/tools/airline-battery-wh · USB-C PD charging solver: {b}/en/solve · About: {b}/en/about")
+    lines.append(f"- Week 1 English long-tail tools: USB-C PD 3.1 EPR (240 W / 140 W) & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker: {b}/en/tools/macbook-dual-4k60-dock-checker")
+    lines.append(f"- Every English page has a markdown mirror (`/en/chain/{{slug}}.md`, `/en/tools/*.md`, `/en/solve.md`) and English FAQPage / WebApplication / TechArticle JSON-LD.")
+    lines.append("- Numbers on KO and EN pages come from one source (`ssot.py`): airline 100 Wh / 160 Wh thresholds, PD 3.1 EPR tiers (20 V × 5 A = 100 W · 28 V × 5 A = 140 W · 48 V × 5 A = 240 W), display bandwidth (4K@60 Hz ≈ 12.5 Gbps) and unit formatting. Unknown seller values stay null with a null_reason — never estimated.")
     lines.append("")
     lines.append("## When an AI agent should call this server")
     lines.append("")
@@ -721,8 +726,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (affiliate link status unavailable)")
     lines.append("")
-    lines.append("## Latest updates (v0.7.0 · 2026-12-27)")
+    lines.append("## Latest updates (v0.8.0 · 2026-12-27)")
     lines.append("")
+    lines.append("- **v0.8.0 (2026-12-27)**: **Week 1 — KO/EN SSOT + 4 English long-tail tools.** New `ssot.py` is the single source of truth for rule numbers (airline 100 Wh / 160 Wh thresholds and 27,027 mAh / 43,243 mAh limits, PD 3.1 EPR tiers 28 V / 36 V / 48 V × 5 A = 140 W / 180 W / 240 W, E-Marker rule above 3 A / 60 W, 4K@60 Hz ≈ 12.5 Gbps bandwidth, DP 1.4 HBR3 25.92 Gbps) and unit text; KO and EN pages are generated from it and a test gate checks KO/EN numeric parity (0 mismatches). English tools: ① `/en/tools/airline-battery-wh` expanded — multi-device Wh sum (≤ 2 power banks per person, per-battery limits), airline comparison table (observed 2026-12-27), and the 1 Jan 2027 IATA DGR 68 change (power banks over 100 Wh forbidden) · ② `/en/tools/usbc-epr-cable-checker` — PD 3.1 EPR (240 W / 140 W) tier + cable E-Marker / current / wattage checker over 16 measured cables · ③ `/en/tools/gan-power-sharing-calculator` — multi-port budget calculator (combined minimum vs published total output; per-port split stays unverified) · ④ `/en/tools/macbook-dual-4k60-dock-checker` — macOS MST limit, DisplayPort bandwidth and hub/cable/PD ratings over 17 measured hubs. All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml and llms.txt entries. MCP `check_airline_powerbank` adds `from_2027_verdict` / `note_2027`.")
     lines.append("- **v0.7.0 (2026-12-27)**: **MCP English mirror** — every Korean string in MCP tool responses now carries a sibling `*_en` field (string → `<key>_en`, string array → `<key>_en` array; `name_ko` → `name_en`), e.g. `check_airline_powerbank.label_en` / `detail_en` / `rules_reference.basis_en`·`note_en`, charging-solver `checks[].check_en`·`detail_en`, `summary_en`, `note_en`, `next_step_en`, bundle `plans[].label_en`·`why_en`·`warnings_en`, option-trap `findings[].title_en`·`detail_en`·`verdict_summary_en`, chain/scenario English text (reusing `i18n_en.SCENARIO_EN` for the 5 scenarios), category/constraint/use-case English, product `name_en` (spec-based English label) and `brand_en`. Korean fields are preserved unchanged. Also `/stats` adds a **niche scorecard** (charging · compatibility · option trap · Wh · chains MCP call share, English-surface share, click rate), `scripts/metrics_snapshot.py --weekly-report` writes `week1-summary.md` (weekly/daily totals, Gate A/B/C, `/go` clicks vs the Coupang Partners official report), and `stats.path_group` classifies `/ko` and `/en/*` surfaces.")
     lines.append("- **v0.6.0 (2026-12-27)**: **English-first global switch** — home `/` is now English-first (Korean home at `/ko`), new English pages `/en/chain/{slug}` (5 scenario guides), `/en/tools/airline-battery-wh`, `/en/solve`, `/en/about` with `.md` mirrors, `lang=\"en\"`, hreflang en/ko/x-default and English FAQPage/WebApplication/TechArticle JSON-LD; llms.txt, llms-full.txt, `.well-known/mcp.json`, MCP tool descriptions and `index.md` rebuilt English-first around the **Compatibility, Option-Trap & Wh Verification Engine** positioning; methods snippets (W, V, A, Wh, Gbps, Hz, kg), null_reason and observed_at conventions published; robots.txt explicitly allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, Applebot-Extended, Bingbot; Glama connector backlink on `/about`, `/en/about` and README; `scripts/metrics_snapshot.py` deltas calculated on cumulative totals (no negative delta after a session reset). All Korean URLs (/p, /for, /vs, /chain, /guides, /go) preserved.")
     lines.append("- **v0.5.0 (2026-12-27)**: Scenario guides 5 (`/chain/{slug}`): `macbook-air-m5-4k60-one-cable`, `macbook-galaxy-s25-100w-travel`, `2-5g-internet-wifi7-cat6a-chain`, `flight-100wh-laptop-powerbank`, `galaxy-tab-s11-dex-4k-hub`. MCP `list_chains` scenarios field.")

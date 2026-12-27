@@ -1,0 +1,158 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › GaN multi-port power sharing calculator</div>
+<h1>GaN multi-port charger power sharing calculator <span class="muted" style="font-size:.55em;font-weight:600">· 100 W / 65 W · port-by-port wattage drop check</span></h1>
+<p class="lead">A multi-port GaN charger has one <b>total output budget</b>. When a laptop and a phone charge at the same time, the watts are shared between the ports. Pick a charger from the measured catalog and up to three devices: the calculator compares the <b>combined minimum requirement</b> (and the combined rated maximum) with the charger's <b>published total output</b> and reports whether the budget fits or how many watts it falls short. The seller's per-port allocation matrix is not printed on product pages — that split stays <b>unverified</b>, never estimated.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/gan-power-sharing-calculator">
+  <div class="field" style="flex:2 1 340px">
+    <label for="charger_id">Charger (measured catalog)</label>
+    <select id="charger_id" name="charger_id">
+      <option value="">— choose a charger —</option>
+      {% for c in chargers %}
+      <option value="{{ c.url_id }}" {% if c.url_id == form.charger_id %}selected{% endif %}>{{ c.name_en }} — PD {{ c.pd_text }} · max {{ c.max_text }} · {{ c.ports_total if c.ports_total is not none else 'ports not listed' }} ports</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 160px"><label for="total_w">or total output (W)</label><input id="total_w" name="total_w" inputmode="decimal" placeholder="e.g. 100" value="{{ form.total_w }}"></div>
+  <div class="field" style="flex:0 1 110px"><label for="ports">ports</label><input id="ports" name="ports" inputmode="numeric" placeholder="e.g. 3" value="{{ form.ports }}"></div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="dev1">Device 1</label>
+    <select id="dev1" name="dev1">
+      <option value="">— choose —</option>
+      {% for d in profiles %}<option value="{{ d.id }}" {% if d.id == form.dev1 %}selected{% endif %}>{{ d.name }} (min {{ d.required_text }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="dev2">Device 2 (optional)</label>
+    <select id="dev2" name="dev2">
+      <option value="">— none —</option>
+      {% for d in profiles %}<option value="{{ d.id }}" {% if d.id == form.dev2 %}selected{% endif %}>{{ d.name }} (min {{ d.required_text }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="dev3">Device 3 (optional)</label>
+    <select id="dev3" name="dev3">
+      <option value="">— none —</option>
+      {% for d in profiles %}<option value="{{ d.id }}" {% if d.id == form.dev3 %}selected{% endif %}>{{ d.name }} (min {{ d.required_text }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check power sharing</button></div>
+</form>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'fits' else ('caution' if result.verdict in ('warning', 'unknown') else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.charger_name }} · {{ result.total_text }} total</span>
+    <span>{{ {'fits': 'Fits the total budget on paper', 'over_budget': 'Over budget — shortfall ' ~ result.shortfall_text, 'warning': 'Warning — check the checks below', 'unknown': 'Unverified — total output not printed'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">Combined minimum {{ result.demand_text }} · combined rated max {{ result.demand_max_text }} · charger total {{ result.total_text }} · shortfall {{ result.shortfall_text }} · headroom {{ result.headroom_text }} · {{ result.rows|length }} device(s), {{ result.ports_total if result.ports_total is not none else 'ports not listed' }} port(s)</div>
+  {% if result.pd_note %}<div class="notice mt-2">{{ result.pd_note }}</div>{% endif %}
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Device</th><th class="num">Min (required)</th><th class="num">Rated max</th></tr></thead>
+      <tbody>
+        {% for r in result.rows %}
+        <tr><td><b>{{ r.name }}</b></td><td class="num">{{ r.required_text }}</td><td class="num">{{ r.max_text }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">{{ result.note }} Observed {{ data_updated }} · verification basis: seller-printed specs only · checked at {{ checked_at }}.</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>How the budget check works</h2>
+<div class="card">
+  <ol class="small" style="margin:0;padding-left:20px">
+    <li><b>Combined minimum</b> = sum of each device's minimum required watts (e.g. MacBook Air 35 W + Galaxy S25 25 W = 60 W). If it is ≤ the charger's published total output, the budget fits on paper.</li>
+    <li><b>Shortfall</b> = combined minimum − total output. If positive, at least one device must drop below its required wattage (or charge slower).</li>
+    <li><b>Combined rated max</b> = sum of each device's rated maximum watts. If above the total, no device can all reach their rated maximum at the same time.</li>
+    <li><b>Port count</b> = number of devices ≤ total ports — otherwise a device has no port.</li>
+    <li><b>Per-port split is never estimated.</b> {{ ps_note }}</li>
+  </ol>
+</div>
+
+<h2>Multi-port chargers in the measured catalog <span class="muted small" style="font-weight:500">· sorted by effective PD output · observed {{ data_updated }}</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Charger</th><th class="num">Effective total</th><th class="num">PD output</th><th class="num">Max output</th><th class="num">Ports</th><th>PPS</th><th>GaN</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in chargers %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/gan-power-sharing-calculator?charger_id={{ c.url_id }}&dev1=macbook-air&dev2=galaxy-s">{{ c.name_en }}</a></td>
+        <td class="num"><b>{{ c.effective_text }}</b></td>
+        <td class="num">{{ c.pd_text }}</td>
+        <td class="num">{{ c.max_text }}</td>
+        <td class="num">{{ c.ports_total if c.ports_total is not none else 'not listed' }}</td>
+        <td>{{ 'Yes' if c.pps is true else ('No' if c.pps is false else '—') }}</td>
+        <td>{{ 'Yes' if c.gan is true else '—' }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_ps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">“Effective total” = the PD output when the seller prints one (otherwise the max output). Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only; values not printed stay “not listed” (null_reason).</div>
+
+<h2>Scenario table <span class="muted small" style="font-weight:500">· catalog chargers × device combinations · derived from profile minimums</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Charger</th><th class="num">Total</th><th>Devices (min W)</th><th class="num">Combined min</th><th class="num">Shortfall</th><th>Verdict</th></tr></thead>
+    <tbody>
+      {% for s in scenarios %}
+      <tr>
+        <td><a href="{{ base }}/p/{{ s.charger_id }}">{{ s.charger }}</a>{% if s.pd_vs_max_note %}<div class="tiny muted">{{ s.pd_vs_max_note }}</div>{% endif %}</td>
+        <td class="num">{{ s.total_text }}</td>
+        <td class="small">{{ s.devices_text }}</td>
+        <td class="num">{{ s.demand_text }}</td>
+        <td class="num">{{ s.shortfall_text }}</td>
+        <td><span class="badge {{ 'ok' if s.verdict == 'fits' else ('bad' if s.verdict == 'over_budget' else 'warn') }}">{{ {'fits': 'Fits', 'over_budget': 'Over budget', 'warning': 'Warning', 'unknown': 'Unverified'}.get(s.verdict, s.verdict) }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Example: a 100 W charger with a MacBook Air (35 W) + Galaxy S25 (25 W) + Galaxy Tab (45 W) = 105 W combined minimum — 5 W over the 100 W budget. A 65 W charger with MacBook Air + Galaxy S25 = 60 W fits. Values come from the device profiles and seller-printed charger output — the per-port split is not printed.</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers, 5 A E-Marker rule and cable bottlenecks from seller-printed specs.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline 100 Wh power bank calculator</b><span>100 Wh / 160 Wh rules, airline comparison, multi-device sum and the 2027 IATA change.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker"><span class="emoji">🖥️</span><b>Dual 4K@60 Hz dock &amp; MST checker</b><span>macOS MST limit, DisplayPort bandwidth and hub/cable ratings for two 4K@60 Hz screens.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/gan-power-sharing-calculator.md">{{ base }}/en/tools/gan-power-sharing-calculator.md</a> · Related: <a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a> · <a href="{{ base }}/en/chain/macbook-galaxy-s25-100w-travel">100 W travel charger set</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

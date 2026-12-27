@@ -15,6 +15,9 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ssot import (AIRLINE, USB_PD, airline_reference, display_bandwidth_gbps, fmt_a, fmt_gbps, fmt_mah, fmt_unit, fmt_v, fmt_w,
+                  fmt_wh, fmt_wh_limit, pd_tier_table, POWER_SHARING_NOTE, VIDEO, DP_LINKS, fmt_num)
+
 # ---------------------------------------------------------------------------
 # 사이트·카테고리·브랜드
 # ---------------------------------------------------------------------------
@@ -132,19 +135,38 @@ HOME_FAQ_EN = [
           "contain no ad scripts."},
 ]
 
+AIRLINE_REF = airline_reference()
+_AIR = AIRLINE_REF
+_EX = _AIR["by_mah"]
+
 AIRLINE_FAQ_EN = [
-    {"q": "Can I take a 20,000 mAh power bank on a plane?",
-     "a": "Yes. At 3.7 V, 20,000 mAh is about 74 Wh — at or below 100 Wh, so it is allowed in carry-on baggage without airline "
-          "approval. It must not go in checked baggage."},
+    {"q": f"Can I take a {fmt_mah(20000)} power bank on a plane?",
+     "a": f"Yes. At {fmt_v(_AIR['default_voltage_v'])}, {fmt_mah(20000)} is about {fmt_wh(_EX['20000']['wh'])} — at or below {fmt_wh_limit(_AIR['no_approval_max_wh'])}, "
+          f"so it is allowed in carry-on baggage without airline approval. It must not go in checked baggage. Since 27 Mar 2026, ICAO also limits "
+          f"a passenger to {_AIR['max_powerbanks_per_person']} power banks per person and forbids recharging a power bank on board."},
     {"q": "What if the Wh rating is not printed on the power bank?",
-     "a": "Check the label for mAh and V (or Wh) and calculate Wh = mAh ÷ 1000 × V. If no voltage is printed, the common "
-          "lithium-ion value of 3.7 V is used. Bring the product label as evidence for airport security."},
-    {"q": "Which mAh value crosses the 100 Wh limit?",
-     "a": "100 Wh ÷ 3.7 V × 1000 ≈ 27,028 mAh. Up to about 27,000 mAh (99.9 Wh) is allowed without approval; above 100 Wh up to "
-          "160 Wh requires airline approval; above 160 Wh (about 43,243 mAh) is generally forbidden."},
+     "a": f"Check the label for mAh and V (or Wh) and calculate Wh = mAh ÷ 1000 × V. If no voltage is printed, the common "
+          f"lithium-ion value of {fmt_v(_AIR['default_voltage_v'])} is used. Bring the product label as evidence for airport security."},
+    {"q": f"Which mAh value crosses the {fmt_wh_limit(_AIR['no_approval_max_wh'])} limit?",
+     "a": f"{fmt_wh_limit(_AIR['no_approval_max_wh'])} ÷ {fmt_v(_AIR['default_voltage_v'])} × 1000 ≈ {_AIR['mah_at_no_approval_max']:,} mAh. "
+          f"Up to about {fmt_mah(27000)} ({fmt_wh(_EX['27000']['wh'])}) is allowed without approval; above {fmt_wh_limit(_AIR['no_approval_max_wh'])} "
+          f"up to {fmt_wh_limit(_AIR['approval_max_wh'])} requires airline approval (until 31 Dec 2026); above {fmt_wh_limit(_AIR['approval_max_wh'])} "
+          f"(about {_AIR['mah_at_approval_max']:,} mAh) is generally forbidden."},
     {"q": "Can power banks go in checked baggage?",
      "a": "As a general rule, power banks and spare lithium batteries are forbidden in checked baggage and allowed only in "
           "carry-on baggage. Check your airline's rules — limits and approval procedures vary."},
+    {"q": "What changes on 1 January 2027 for power banks?",
+     "a": f"From 1 Jan 2027 the IATA Dangerous Goods Regulations 68th edition forbid power banks over {fmt_wh_limit(_AIR['no_approval_max_wh'])} "
+          f"for passengers and crew — the {fmt_wh_limit(_AIR['no_approval_max_wh'])}–{fmt_wh_limit(_AIR['approval_max_wh'])} approval tier is not carried over. "
+          f"A {fmt_mah(30000)} bank ({fmt_wh(_EX['30000']['wh'])}) that can fly with approval in 2026 cannot be carried in 2027. "
+          "National rules and airlines can be stricter or switch on a later date — check your airline's own page before you fly."},
+    {"q": "How many power banks can I carry, and can I charge them on board?",
+     "a": f"Since 27 Mar 2026 (ICAO addendum) a passenger may carry at most {_AIR['max_powerbanks_per_person']} power banks, in the cabin only, "
+          f"and recharging a power bank on board is prohibited. Airlines can be stricter: Delta allows 2 at {fmt_wh_limit(100)} each with no exceptions, "
+          f"Emirates 1 under {fmt_wh_limit(100)}, Lufthansa Group 2 (use and charging banned since 15 Jan 2026), Korean Air Group bans use and charging since 26 Jan 2026."},
+    {"q": "Can I add the Wh of two power banks together?",
+     "a": "No — the 100 Wh / 160 Wh limits apply to each battery, not to the sum. Airlines count each power bank separately. "
+          "The multi-device calculator adds the Wh only for airline forms and to show how many units fall in the 100–160 Wh band."},
 ]
 
 SOLVE_FAQ_EN = [
@@ -173,6 +195,95 @@ ABOUT_FAQ_EN = [
      "a": "Yes. The home page, five scenario guides, the airline 100 Wh power bank calculator and the USB-C PD charging "
           "compatibility solver are available in English. Product data and guides remain in Korean because the catalog is "
           "from a Korean retailer."},
+]
+
+# --- Week 1 (v0.8.0) long-tail pages — all numbers derived from ssot.py -----
+from charging import PROFILE_BY_ID as _PROFILES  # noqa: E402  (no import cycle)
+
+_MBA = _PROFILES["macbook-air"]        # 35 W min · 70 W max
+_GAL = _PROFILES["galaxy-s"]            # 25 W min · 45 W max
+_TAB = _PROFILES["galaxy-tab"]          # 45 W min · 45 W max
+_IPH = _PROFILES["iphone-usbc"]         # 20 W min · 27 W max
+
+EPR_FAQ_EN = [
+    {"q": "What is USB-C PD 3.1 EPR (Extended Power Range)?",
+     "a": f"USB Power Delivery 3.1 adds Extended Power Range (EPR): fixed voltages of 28 V, 36 V and 48 V at up to {USB_PD['epr_max_a']} A, "
+          f"raising the maximum from {fmt_w(USB_PD['spr_max_w'])} in Standard Power Range (20 V × 5 A) to {fmt_w(USB_PD['epr_max_w'])} "
+          f"(48 V × 5 A). EPR is what makes 140 W (28 V × 5 A) and 240 W (48 V × 5 A) USB-C charging possible."},
+    {"q": "What does a 140 W USB-C charger mean?",
+     "a": f"140 W is the first EPR tier: 28 V × 5 A. A 140 W laptop charger needs a PD 3.1 EPR charger, a 5 A / 240 W E-Marker cable "
+          f"and a laptop that accepts 28 V EPR. A 100 W (20 V × 5 A) charger cannot reach 140 W."},
+    {"q": "Do I need an E-Marker cable for 100 W or 240 W?",
+     "a": f"Yes for both. A USB-C cable that carries more than {USB_PD['e_marker_required_above_a']} A (above {fmt_w(USB_PD['e_marker_required_above_w'])} at 20 V) "
+          f"must contain an E-Marker chip. 100 W uses a 5 A · 20 V E-Marker cable; 240 W EPR uses a 5 A · 48 V E-Marker cable sold as 240 W-rated. "
+          f"A 3 A cable tops out at {fmt_w(USB_PD['spr_3a_max_w'])}."},
+    {"q": "Is a 240 W cable backwards compatible with 65 W or 100 W chargers?",
+     "a": "Yes — a higher-rated E-Marker cable is safe with lower-wattage chargers and devices; the charger and device negotiate the "
+          "voltage and current. The cable rating is a ceiling, not a demand."},
+    {"q": "Why does a 100 W charger sometimes not give 100 W?",
+     "a": f"Two common causes: the cable is a 3 A cable (capped at {fmt_w(USB_PD['spr_3a_max_w'])}) instead of a 5 A E-Marker cable, "
+          f"or the charger is multi-port and shares its total output when several ports are used. Seller pages rarely print the "
+          f"per-port allocation, so it is marked unverified."},
+    {"q": "How do I read the EPR tier table?",
+     "a": f"Up to {fmt_w(60)}: 20 V × 3 A, no E-Marker needed. {fmt_w(60)}–{fmt_w(100)}: 20 V × 5 A, E-Marker cable required. "
+          f"Above {fmt_w(100)}: PD 3.1 EPR at 28 V (up to 140 W), 36 V (up to 180 W) or 48 V (up to 240 W), always 5 A and an E-Marker cable."},
+]
+
+POWER_SHARING_FAQ_EN = [
+    {"q": "What happens when a 100 W GaN charger powers a laptop and a phone at the same time?",
+     "a": f"A {fmt_w(100)} charger has a {fmt_w(100)} total output budget. A MacBook Air (min {fmt_w(_MBA['required_w'])}, rated max {fmt_w(_MBA['max_w'])}) "
+          f"plus a Galaxy S24/S25 (min {fmt_w(_GAL['required_w'])}, rated max {fmt_w(_GAL['max_w'])}) need {fmt_w(_MBA['required_w'] + _GAL['required_w'])} "
+          f"minimum combined — inside the {fmt_w(100)} budget, so both can charge. The per-port split is not printed by the seller, so the "
+          f"exact watts each port receives stay unverified. Their rated maximum is {fmt_w(_MBA['max_w'] + _GAL['max_w'])} combined, so not both "
+          f"reach rated max at once."},
+    {"q": "Does a 65 W charger split power across ports?",
+     "a": f"Yes in principle: a 65 W multi-port charger shares its {fmt_w(65)} total output between the ports in use. A MacBook Air plus a "
+          f"Galaxy phone need {fmt_w(_MBA['required_w'] + _GAL['required_w'])} minimum combined — fits in {fmt_w(65)} — while a MacBook Air plus a "
+          f"Galaxy Tab ({fmt_w(_TAB['required_w'])}) need {fmt_w(_MBA['required_w'] + _TAB['required_w'])}, {fmt_w(_MBA['required_w'] + _TAB['required_w'] - 65)} over budget. "
+          f"Which port is throttled is not printed by the seller (unverified)."},
+    {"q": "Why can't this calculator show exact per-port watts?",
+     "a": POWER_SHARING_NOTE + " Many charger pages print only a total output, or a single max output that applies to one port alone."},
+    {"q": "Is GaN better than a silicon charger?",
+     "a": "GaN (gallium nitride) chargers are smaller and run cooler for the same wattage, and most multi-port chargers from 65 W to 240 W "
+          "in the catalog are GaN. Whether a model meets your device's need depends on its published PD output, PPS support, port count and "
+          "total output — not on GaN alone."},
+    {"q": "How do I charge a laptop and a phone from one charger without slowing the laptop?",
+     "a": f"Check the charger's total output against the combined minimum requirement first: {fmt_w(_MBA['required_w'])} (MacBook Air) + "
+          f"{fmt_w(_GAL['required_w'])} (Galaxy) + {fmt_w(_IPH['required_w'])} (iPhone) = {fmt_w(_MBA['required_w'] + _GAL['required_w'] + _IPH['required_w'])}. "
+          f"A charger with at least that much total output fits on paper; for rated-max speeds use one whose total covers the rated maxima too "
+          f"({fmt_w(_MBA['max_w'] + _GAL['max_w'] + _IPH['max_w'])})."},
+]
+
+_D14 = DP_LINKS[VIDEO["assumed_link"]]          # DP 1.4 HBR3 25.92 Gbps
+_D12 = DP_LINKS["dp12_hbr2"]                     # DP 1.2 HBR2 17.28 Gbps
+_BW_4K60 = display_bandwidth_gbps(3840, 2160, 60)          # 12.5 Gbps
+_BW_DUAL_4K60 = display_bandwidth_gbps(3840 * 2, 2160, 60)  # 25.1 Gbps
+
+DOCK_FAQ_EN = [
+    {"q": "Can a MacBook drive two 4K 60 Hz monitors from one USB-C port?",
+     "a": "It depends on the dock technology. A Thunderbolt 3/4/5 or USB4 dock carries two separate DisplayPort tunnels and supports two "
+          "independent displays on Macs whose chip supports two external displays (check Apple's spec for your model). A plain USB-C dock that "
+          "splits one DisplayPort Alt Mode link with MST does not work for extended desktops on macOS — both monitors mirror the same image. "
+          "DisplayLink docks add displays over USB data but need the DisplayLink Manager driver."},
+    {"q": "What is DisplayPort MST and why doesn't macOS use it?",
+     "a": "MST (Multi-Stream Transport, DisplayPort 1.2+) lets one DisplayPort link carry several independent display streams — Windows and Linux "
+          "use it for extended desktops through MST hubs. macOS does not support MST for multiple independent extended displays, so MST displays "
+          "are mirrored on a Mac."},
+    {"q": "How much bandwidth does dual 4K@60 Hz need?",
+     "a": f"One 4K@60 Hz screen at 8-bit 4:4:4 needs about {fmt_gbps(_BW_4K60)} of video data (3840 × 2160 × 60 × 24 bits, plus ~5 % timing/audio overhead). "
+          f"Two screens need about {fmt_gbps(_BW_DUAL_4K60)}. DisplayPort 1.4 HBR3 carries {fmt_gbps(_D14['data_gbps'])} — enough on paper; DisplayPort 1.2 HBR2 carries "
+          f"{fmt_gbps(_D12['data_gbps'])} and needs DSC (Display Stream Compression) for two 4K@60 Hz streams."},
+    {"q": "Do I need a Thunderbolt dock or is USB-C enough for dual 4K@60 Hz?",
+     "a": "On Windows, a USB-C DP Alt Mode MST hub can drive two 4K@60 Hz displays if the laptop GPU supports DP 1.2+ MST and the hub supports DSC or "
+          "enough link bandwidth. On a MacBook, use a Thunderbolt/USB4 dock (or a DisplayLink dock) — a USB-C MST hub mirrors. A hub page that lists "
+          "only a single-display rating (e.g. 4K@60 Hz) is not verified for two displays."},
+    {"q": "Does the dock charge the MacBook?",
+     "a": f"Look at the hub's PD input rating: 100 W PD input is common. The wattage actually passed through to the laptop is not printed by the seller, "
+          f"so this checker marks pass-through as unverified. For a MacBook Air (rated max {fmt_w(_MBA['max_w'])}) a {fmt_w(100)} PD input is enough on paper; "
+          f"a MacBook Pro 14 ({fmt_w(_PROFILES['macbook-pro-14']['max_w'])}) needs a higher-wattage charger."},
+    {"q": "Which cable do I need for a dual-display dock?",
+     "a": "Use the USB-C cable that came with the dock, or a cable that lists a video rating (DisplayPort Alt Mode / Thunderbolt / USB 4) — a "
+          "USB 2.0-class charge cable (0.48 Gbps) cannot carry video. The cable's data rate and video rating are shown in the measured catalog table."},
 ]
 
 # MCP 툴 영문 한 줄 설명 (홈 화면용)
@@ -250,7 +361,7 @@ PRODUCT_EN: dict[str, dict[str, Any]] = {
     },
     "router-1397094": {
         "name": "ipTIME BE5100 PLUS (Wi-Fi 7 router)",
-        "chips": ["Wi-Fi 7", "Wireless 4,800 Mbps", "Wired 2.5G", "2 bands", "LAN ×4"],
+        "chips": ["Wi-Fi 7", "Wireless 4,800 Mbps", "Wired 2.5 Gbps", "2 bands", "LAN ×4"],
     },
     "hub-1385864": {
         "name": "NEXI NX-UC71MH 7-in-1 USB-C hub [NX1790]",
@@ -258,23 +369,23 @@ PRODUCT_EN: dict[str, dict[str, Any]] = {
     },
     "router-1302707": {
         "name": "ipTIME BE9400QCA tri-band Wi-Fi 7 router",
-        "chips": ["Wi-Fi 7", "Wireless 9,400 Mbps", "Wired 2.5G", "3 bands"],
+        "chips": ["Wi-Fi 7", "Wireless 9,400 Mbps", "Wired 2.5 Gbps", "3 bands"],
     },
     "router-1295722": {
         "name": "ASUS TUF Gaming BE9400 (Wi-Fi 7 router)",
-        "chips": ["Wi-Fi 7", "Wireless 5,760 Mbps", "Wired 2.5G", "3 bands"],
+        "chips": ["Wi-Fi 7", "Wireless 5,760 Mbps", "Wired 2.5 Gbps", "3 bands"],
     },
     "router-1295721": {
         "name": "ASUS ROG GS-BE7200X (Wi-Fi 7 router)",
-        "chips": ["Wi-Fi 7", "Wireless 5,760 Mbps", "Wired 10G", "2 bands"],
+        "chips": ["Wi-Fi 7", "Wireless 5,760 Mbps", "Wired 10 Gbps", "2 bands"],
     },
     "router-1347297": {
         "name": "ipTIME BE19000QCA (Wi-Fi 7 router)",
-        "chips": ["Wi-Fi 7", "Wireless 11,520 Mbps", "Wired 10G", "4 bands"],
+        "chips": ["Wi-Fi 7", "Wireless 11,520 Mbps", "Wired 10 Gbps", "4 bands"],
     },
     "router-1023285": {
         "name": "TP-Link Omada ER707-M2 (2.5 Gbps VPN router)",
-        "chips": ["Wi-Fi not listed", "Wired 2.5G"],
+        "chips": ["Wi-Fi not listed", "Wired 2.5 Gbps"],
     },
     "charger-1312148": {
         "name": "Nexode retractable-cable PD PPS 165 W 20,000 mAh power bank [U-55987]",
@@ -374,6 +485,9 @@ def en_product_label(p: dict[str, Any]) -> str:
     m = re.search(r"\[([A-Za-z0-9][A-Za-z0-9\-_./+ ]{2,30})\]", str(p.get("name_ko") or ""))
     if m:
         model = m.group(1).strip()
+        # '[1.2m]' / '[0.8M]' / '[100W]' are measurements, not model names
+        if re.fullmatch(r"\d+(?:\.\d+)?\s*[A-Za-z]{1,4}", model):
+            model = ""
     bits: list[str] = []
     if cat == "charger":
         dt = sp.get("device_type")

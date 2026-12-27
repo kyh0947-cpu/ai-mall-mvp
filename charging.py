@@ -15,6 +15,8 @@ from config import COUPANG_DISCLOSURE_AI, settings
 from engine import (_price_summary, _value_bounds, _value_score, abs_url, affiliate_target_for_category,
                     clamp, go_category_path, go_url, purchase_links_for, score_product)
 from schema import Catalog
+from ssot import (AIRLINE, airline_verdict as _ssot_airline_verdict,
+                  powerbank_wh as _ssot_powerbank_wh)
 from taxonomy import category_label
 
 # ---------------------------------------------------------------------------
@@ -91,25 +93,34 @@ def _resolve_profile(device: Any) -> dict[str, Any]:
 # 기내 보조배터리 Wh 계산
 # ---------------------------------------------------------------------------
 
-def powerbank_wh(capacity_mah: float, voltage: float = 3.7) -> float:
-    return round(float(capacity_mah) / 1000.0 * float(voltage), 1)
+def powerbank_wh(capacity_mah: float, voltage: float = AIRLINE["default_voltage_v"]) -> float:
+    """SSOT: ``ssot.powerbank_wh`` — Wh = mAh ÷ 1000 × V."""
+    return _ssot_powerbank_wh(capacity_mah, voltage)
 
 
-def airline_powerbank_check(*, capacity_mah: float | None = None, voltage: float = 3.7, wh: float | None = None) -> dict[str, Any]:
+def airline_powerbank_check(*, capacity_mah: float | None = None, voltage: float | None = None, wh: float | None = None) -> dict[str, Any]:
+    voltage = AIRLINE["default_voltage_v"] if voltage is None else voltage
     if wh is None:
         if capacity_mah is None:
             raise ValueError("capacity_mah 또는 wh 중 하나는 필요합니다.")
         wh = powerbank_wh(capacity_mah, voltage)
     wh = round(float(wh), 1)
-    if wh <= 100:
-        verdict, label = "allowed", "기내 반입 가능(항공사 승인 없이)"
+    # SSOT thresholds (ssot.AIRLINE): 100 Wh / 160 Wh · 3.7 V default.
+    verdict = _ssot_airline_verdict(wh)
+    if verdict == "allowed":
+        label = "기내 반입 가능(항공사 승인 없이)"
         detail = "100Wh 이하 보조배터리는 일반적으로 기내 반입(휴대)만 허용됩니다. 위탁 수하물(화물칸)에는 넣을 수 없습니다."
-    elif wh <= 160:
-        verdict, label = "airline_approval_required", "항공사 승인 필요(100Wh 초과 ~ 160Wh 이하)"
+    elif verdict == "airline_approval_required":
+        label = "항공사 승인 필요(100Wh 초과 ~ 160Wh 이하)"
         detail = "100Wh를 넘고 160Wh 이하이면 항공사 승인이 필요하며, 보통 1인당 2개까지 여유 물량으로 반입할 수 있습니다. 예약 전 항공사에 승인 여부를 확인하세요."
     else:
-        verdict, label = "forbidden", "기내 반입 불가(160Wh 초과)"
+        label = "기내 반입 불가(160Wh 초과)"
         detail = "160Wh를 넘는 보조배터리는 일반 여객기 기내 반입이 허용되지 않습니다."
+    from_2027 = _ssot_airline_verdict(wh, post_2027=True)
+    note_2027 = None
+    if verdict == "airline_approval_required":
+        note_2027 = ("2027-01-01부터 시행되는 IATA DGR 68판에서는 100Wh를 초과하는 보조배터리가 여객·승무원 휴대 자체가 금지됩니다 "
+                     "(100Wh 상한). 100~160Wh 승인 제도는 2026-12-31까지의 한시 규정입니다.")
     return {
         "capacity_mah": int(capacity_mah) if capacity_mah is not None else None,
         "voltage_v": float(voltage),
@@ -118,10 +129,18 @@ def airline_powerbank_check(*, capacity_mah: float | None = None, voltage: float
         "verdict": verdict,
         "label": label,
         "detail": detail,
+        "from_2027_verdict": from_2027,
+        "note_2027": note_2027,
         "rules_reference": {
             "basis": "ICAO/IATA 리튬이온 배터리 일반 원칙(보조배터리·여분 배터리)",
-            "thresholds_wh": {"allowed_without_approval_max": 100, "with_airline_approval_max": 160, "forbidden_above": 160},
+            "thresholds_wh": {
+                "allowed_without_approval_max": AIRLINE["no_approval_max_wh"],
+                "with_airline_approval_max": AIRLINE["approval_max_wh"],
+                "forbidden_above": AIRLINE["approval_max_wh"],
+            },
             "note": "항공사·국가별 규정이 다를 수 있고, 보조배터리는 위탁 수하물 금지·기내 반입만 허용이 일반 원칙입니다. 최종 판단은 이용 항공사 규정을 확인하세요.",
+            "rule_observed_at": AIRLINE["rule_observed_at"],
+            "iata_dgr68_effective": AIRLINE["iata_dgr68_effective"],
         },
     }
 

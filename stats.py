@@ -102,6 +102,14 @@ def path_group(path: str) -> str:
         return "en_chain_md" if p.endswith(".md") else "en_chain_html"
     if p.startswith("/en/tools/airline-battery-wh"):
         return "en_airline_wh"
+    if p.startswith("/en/tools/usbc-epr-cable-checker"):
+        return "en_epr_checker"
+    if p.startswith("/en/tools/gan-power-sharing-calculator"):
+        return "en_power_sharing"
+    if p.startswith("/en/tools/macbook-dual-4k60-dock-checker"):
+        return "en_dock_checker"
+    if p.startswith("/en/tools"):
+        return "en_other"
     if p.startswith("/en/solve"):
         return "en_solve"
     if p.startswith("/en/about"):

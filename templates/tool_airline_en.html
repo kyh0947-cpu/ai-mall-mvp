@@ -2,8 +2,10 @@
 {% from "_macros.html" import ad_slot, coupang_banner %}
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Airline 100 Wh power bank calculator</div>
-<h1>Airline power bank Wh calculator <span class="muted" style="font-size:.55em;font-weight:600">· 100 Wh / 160 Wh carry-on rules</span></h1>
-<p class="lead">The carry-on limit is in Wh, not mAh. Enter the capacity (mAh) or a printed Wh rating: the calculator converts with <b>Wh = mAh ÷ 1000 × V</b> (3.7 V default) and checks the 100 Wh and 160 Wh limits (ICAO/IATA general rule).</p>
+<h1>Airline power bank Wh calculator <span class="muted" style="font-size:.55em;font-weight:600">· 100 Wh / 160 Wh carry-on rules · airline comparison · multi-device sum</span></h1>
+<p class="lead">The carry-on limit is in Wh, not mAh. Enter the capacity (mAh) or a printed Wh rating: the calculator converts with <b>Wh = mAh ÷ 1000 × V</b> ({{ ref.default_voltage_v }} V default) and checks the {{ ref.no_approval_max_wh|int }} Wh and {{ ref.approval_max_wh|int }} Wh limits (ICAO/IATA framework). One battery at a time, or several power banks added together below.</p>
+
+<div class="notice mt-2"><b>Rule change — {{ dgr68_effective }}:</b> from that date the IATA DGR 68th edition forbids power banks over {{ ref.no_approval_max_wh|int }} Wh for passengers and crew. The {{ ref.no_approval_max_wh|int }}–{{ ref.approval_max_wh|int }} Wh approval tier is not carried over. A 30,000 mAh bank ({{ ref.by_mah['30000'].wh }} Wh) that can fly with approval in 2026 cannot be carried in 2027. Check your airline's own page — national rules and airlines can be stricter or switch on a later date.</div>
 
 <form class="form card" method="get" action="{{ base }}/en/tools/airline-battery-wh">
   <div class="field"><label for="capacity_mah">Capacity (mAh)</label><input id="capacity_mah" name="capacity_mah" inputmode="decimal" placeholder="e.g. 20000" value="{{ form.capacity_mah }}"></div>
@@ -19,31 +21,93 @@
     <span>{{ en_result.label }}</span>
   </div>
   <div class="small muted mt-1">{{ en_result.detail }}</div>
-  <div class="tiny muted mt-1">Formula: {{ en_result.formula }} · verification basis: user input; voltage defaults to 3.7 V when not printed · checked at {{ checked_at }} KST.</div>
-  {% if result.wh <= 100 %}
+  <div class="tiny muted mt-1">Formula: {{ en_result.formula }} · verification basis: user input; voltage defaults to {{ ref.default_voltage_v }} V when not printed · checked at {{ checked_at }}.</div>
+  {% if result.wh <= ref.no_approval_max_wh %}
   <div class="notice green mt-2">Carry-on (hand) baggage only — power banks are generally forbidden in checked baggage.</div>
+  {% endif %}
+  {% if en_result.note_2027 %}
+  <div class="notice mt-2"><b>From {{ dgr68_effective }}:</b> {{ en_result.note_2027 }}</div>
   {% endif %}
 </div>
 {% elif tool_error %}
 <div class="notice red mt-2">{{ tool_error }}</div>
 {% endif %}
 
-{{ ad_slot(ads, en=True) }}
-
-<h2>How the rule works</h2>
-<div class="card">
-  <div class="table-wrap">
+<h2 id="multi">Two or more power banks — add them up</h2>
+<p class="small muted" style="margin-top:0">Enter every power bank you are carrying, separated by commas — as mAh (e.g. 20000, 10000) or Wh (e.g. 74 Wh, 37 Wh). Each battery is judged on its own {{ ref.no_approval_max_wh|int }} Wh / {{ ref.approval_max_wh|int }} Wh limit; the Wh total is added only for airline forms and to show the count in the {{ ref.no_approval_max_wh|int }}–{{ ref.approval_max_wh|int }} Wh band.</p>
+<form class="form card" method="get" action="{{ base }}/en/tools/airline-battery-wh#multi">
+  <div class="field" style="flex:1 1 320px"><label for="units">Power banks (mAh or Wh)</label><input id="units" name="units" placeholder="e.g. 20000, 10000" value="{{ form.units }}"></div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Add them up</button></div>
+</form>
+{% if multi_error %}<div class="notice red mt-2">{{ multi_error }}</div>{% endif %}
+{% if multi %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if multi.verdict == 'allowed' else ('caution' if multi.verdict in ('airline_approval_required', 'warning') else 'trap') }}" id="multi-result">
+    <span style="font-size:20px;font-weight:800">{{ '{:.1f}'.format(multi.total_wh) }} Wh total</span>
+    <span>{{ multi.count }} power bank(s) · {{ multi.allowed_units }} at ≤ {{ ref.no_approval_max_wh|int }} Wh · {{ multi.approval_units }} in {{ ref.no_approval_max_wh|int }}–{{ ref.approval_max_wh|int }} Wh · {{ multi.forbidden_units }} over {{ ref.approval_max_wh|int }} Wh</span>
+  </div>
+  <div class="table-wrap mt-2">
     <table>
-      <thead><tr><th>Rated energy</th><th>Rule (ICAO/IATA general principle)</th><th>Examples at 3.7 V</th></tr></thead>
+      <thead><tr><th>#</th><th class="num">Energy</th><th>Until 31 Dec 2026</th><th>From {{ dgr68_effective }}</th></tr></thead>
       <tbody>
-        <tr><td class="best"><b>≤ 100 Wh</b></td><td>Carry-on baggage only, no airline approval</td><td>20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh</td></tr>
-        <tr><td><b>100 Wh &lt; Wh ≤ 160 Wh</b></td><td>Airline approval required (usually up to 2 per passenger)</td><td>30,000 mAh ≈ 111.0 Wh</td></tr>
-        <tr><td><b>&gt; 160 Wh</b></td><td>Not allowed on passenger flights</td><td>above ≈ 43,243 mAh</td></tr>
+        {% for u in multi.units %}
+        <tr><td>{{ u.index }}</td><td class="num"><b>{{ '{:.1f}'.format(u.wh) }} Wh</b></td><td><span class="badge {{ 'ok' if u.verdict == 'allowed' else ('warn' if u.verdict == 'airline_approval_required' else 'bad') }}">{{ u.label_en }}</span></td><td>{{ u.post_2027_label }}</td></tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>
-  <div class="tiny muted mt-1">Power banks and spare lithium batteries are forbidden in checked baggage — carry-on only. Rules differ by airline and country; confirm with your airline. Units: Wh, V, mAh with a space between number and unit.</div>
+  {% for w in multi.warnings %}<div class="notice mt-2">{{ w }}</div>{% endfor %}
+  <div class="tiny muted mt-1">{{ multi.total_note }} · Limits per person: {{ multi.max_per_person }} power banks (ICAO, since 27 Mar 2026) · checked at {{ checked_at }}.</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>How the rule works <span class="muted small" style="font-weight:500">· policy observed {{ policy_observed_at }} KST</span></h2>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Rated energy</th><th>Rule until 31 Dec 2026 (ICAO/IATA)</th><th>From {{ dgr68_effective }} (IATA DGR 68)</th><th>Examples at {{ ref.default_voltage_v }} V</th></tr></thead>
+      <tbody>
+        <tr><td class="best"><b>≤ {{ ref.no_approval_max_wh|int }} Wh</b></td><td>Carry-on baggage only, no airline approval</td><td>Unchanged</td><td>20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh</td></tr>
+        <tr><td><b>{{ ref.no_approval_max_wh|int }} Wh &lt; Wh ≤ {{ ref.approval_max_wh|int }} Wh</b></td><td>Airline approval required (max 2 per passenger)</td><td>Forbidden for power banks (flat {{ ref.no_approval_max_wh|int }} Wh ceiling)</td><td>30,000 mAh ≈ 111.0 Wh</td></tr>
+        <tr><td><b>&gt; {{ ref.approval_max_wh|int }} Wh</b></td><td>Not allowed on passenger flights</td><td>Unchanged</td><td>above ≈ {{ '{:,}'.format(ref.mah_at_approval_max) }} mAh</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="small muted mt-1">
+    <b>{{ ref.no_approval_max_wh|int }} Wh ÷ {{ ref.default_voltage_v }} V × 1000 ≈ {{ '{:,}'.format(ref.mah_at_no_approval_max) }} mAh</b> · {{ ref.approval_max_wh|int }} Wh ÷ {{ ref.default_voltage_v }} V × 1000 ≈ {{ '{:,}'.format(ref.mah_at_approval_max) }} mAh.
+    Since 27 Mar 2026 (ICAO Technical Instructions addendum): at most {{ ref.max_powerbanks_per_person }} power banks per person, carry-on only, and recharging a power bank on board is prohibited.
+    Power banks and spare lithium batteries are forbidden in checked baggage — carry-on only. Rules differ by airline and country; confirm with your airline. Units: Wh, V, mAh with a space between number and unit.
+  </div>
   <div class="disclosure">{{ ads.disclosure_en }} <span lang="ko" class="tiny">{{ ads.disclosure_html }}</span></div>
+</div>
+
+<h2>Airline comparison <span class="muted small" style="font-weight:500">· observed {{ policy_observed_at }} KST · public airline and regulator pages</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Carrier</th><th>Per person</th><th>≤ {{ ref.no_approval_max_wh|int }} Wh</th><th>{{ ref.no_approval_max_wh|int }}–{{ ref.approval_max_wh|int }} Wh</th><th>In-flight use</th><th>Source</th></tr></thead>
+    <tbody>
+      {% for a in airlines %}
+      <tr><td><b>{{ a.name }}</b></td><td>{{ a.per_person }}</td><td>{{ a.under_100 }}</td><td>{{ a.over_100_160 }}</td><td>{{ a.in_flight }}</td><td class="tiny muted">{{ a.source }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">{{ airline_sources_note }} This table is not part of the seller-printed product verification basis; it is airline policy observed on {{ policy_observed_at }}.</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Quick reference by capacity <span class="muted small" style="font-weight:500">· at {{ ref.default_voltage_v }} V · {{ ref.no_approval_max_wh|int }} Wh / {{ ref.approval_max_wh|int }} Wh rule</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th class="num">Capacity</th><th class="num">Energy</th><th>Until 31 Dec 2026</th><th>From {{ dgr68_effective }}</th></tr></thead>
+    <tbody>
+      {% for r in rule_rows %}
+      <tr><td class="num">{{ r.mah }}</td><td class="num"><b>{{ r.wh }}</b></td><td><span class="badge {{ 'ok' if r.verdict == 'allowed' else ('warn' if r.verdict == 'airline_approval_required' else 'bad') }}">{{ r.label }}</span></td><td>{{ r.post_2027 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 <h2>Power banks in the measured catalog <span class="muted small" style="font-weight:500">· sorted by Wh · observed {{ data_updated }}</span></h2>
@@ -64,10 +128,16 @@
     </tbody>
   </table>
 </div>
-<div class="tiny muted mt-1">Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; shipping and option prices are shown on the product page. Missing values are <code>null</code> with a <code>null_reason</code> — never estimated.</div>
+<div class="tiny muted mt-1">Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only. Shipping and option prices are shown on the product page. Missing values are <code>null</code> with a <code>null_reason</code> — never estimated.</div>
 
-{{ coupang_banner(ads) }}
 {{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers, 5 A E-Marker rule and cable bottlenecks from seller-printed specs.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">⚡</span><b>GaN multi-port power sharing calculator</b><span>100 W / 65 W charger budget vs several devices — never estimates the unpublished port split.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker"><span class="emoji">🖥️</span><b>Dual 4K@60 Hz dock &amp; MST checker</b><span>macOS MST limit, DisplayPort bandwidth and hub/cable ratings for two 4K@60 Hz screens.</span></a>
+</div>
 
 <h2>Frequently asked questions</h2>
 <div class="faq">
@@ -78,6 +148,6 @@
 
 <div class="card mt-3">
   <h3>For AI agents</h3>
-  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/airline-battery-wh.md">{{ base }}/en/tools/airline-battery-wh.md</a> · MCP tool <code>check_airline_powerbank</code> with <code>{"capacity_mah": 20000}</code> returns the same verdict as JSON. Related: <a href="{{ base }}/en/chain/flight-100wh-laptop-powerbank">100 Wh laptop power bank + cable set</a> · <a href="{{ base }}/tools/airline-battery-wh" hreflang="ko">한국어 버전</a>.</p>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/airline-battery-wh.md">{{ base }}/en/tools/airline-battery-wh.md</a> · MCP tool <code>check_airline_powerbank</code> with <code>{"capacity_mah": 20000}</code> returns the same verdict as JSON (including <code>from_2027_verdict</code>). Related: <a href="{{ base }}/en/chain/flight-100wh-laptop-powerbank">100 Wh laptop power bank + cable set</a> · <a href="{{ base }}/en/solve">USB-C PD charging solver</a> · <a href="{{ base }}/tools/airline-battery-wh" hreflang="ko">한국어 버전</a>.</p>
 </div>
 {% endblock %}

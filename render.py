@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -40,11 +41,15 @@ from taxonomy import CATEGORIES, CATEGORY_ORDER, SPEC_SCHEMA, USE_CASES, categor
 from i18n_en import (
     ABOUT_FAQ_EN,
     AIRLINE_FAQ_EN,
+    AIRLINE_REF,
     CATEGORY_EN,
+    DOCK_FAQ_EN,
     EN_OVERALL,
     EN_SEVERITY_LABEL,
     EN_STATUS_LABEL,
+    EPR_FAQ_EN,
     HOME_FAQ_EN,
+    POWER_SHARING_FAQ_EN,
     PROFILE_EN,
     SCENARIO_EN,
     SITE_EN,
@@ -58,6 +63,10 @@ from i18n_en import (
     en_product_label,
     scenario_en,
 )
+from ssot import (AIRLINE, AIRLINES, AIRLINE_SOURCES_NOTE, DISPLAY_BY_ID, DISPLAY_PRESETS, DP_LINKS, POWER_SHARING_NOTE,
+                  USB_PD, VIDEO, airline_multi_check, airline_reference, display_bandwidth_gbps, epr_cable_check,
+                  evaluate_dock, evaluate_power_sharing, fmt_a, fmt_gbps, fmt_hz, fmt_mah, fmt_unit, fmt_v, fmt_w, fmt_wh,
+                  fmt_wh_limit, format_video_label, parse_video_label, pd_tier, pd_tier_table, powerbank_wh, today_kst)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 _env = Environment(
@@ -159,6 +168,30 @@ def alternates_for(base: str, en_path: str, ko_path: str) -> list[dict[str, str]
         {"hreflang": "ko", "url": f"{b}{ko_path}"},
         {"hreflang": "x-default", "url": f"{b}{en_path}"},
     ]
+
+
+def en_only_alternates(base: str, path: str) -> list[dict[str, str]]:
+    """English-only page (no Korean counterpart): hreflang en + x-default."""
+    b = base.rstrip("/")
+    return [
+        {"hreflang": "en", "url": f"{b}{path}"},
+        {"hreflang": "x-default", "url": f"{b}{path}"},
+    ]
+
+
+EN_ONLY_TOOL_URLS: list[tuple[str, str, str]] = [
+    ("/en/tools/usbc-epr-cable-checker", "0.9", "weekly"),
+    ("/en/tools/gan-power-sharing-calculator", "0.9", "weekly"),
+    ("/en/tools/macbook-dual-4k60-dock-checker", "0.9", "weekly"),
+]
+
+
+def _en_only_urls(base: str = "") -> list[tuple[str, str, str]]:
+    """Week 1 (v0.8.0) English-only long-tail tool routes — single list for sitemap/health/tests."""
+    return list(EN_ONLY_TOOL_URLS)
+
+
+EN_ONLY_TOOL_PATHS = [p for p, _, _ in EN_ONLY_TOOL_URLS]
 
 
 def data_updated_en(catalog: Catalog) -> str:
@@ -2343,16 +2376,52 @@ def chain_index_en_md(catalog: Catalog, base: str) -> str:
     return "\n".join(L)
 
 
+def _parse_power_units(raw: str, default_v: float) -> list[dict[str, Any]]:
+    """'20000, 10000' (mAh) or '74 Wh, 37 Wh' → unit dicts. Values ≥ 1000 are read as mAh."""
+    units: list[dict[str, Any]] = []
+    for part in re.split(r"[,;\n]+", raw or ""):
+        s = part.strip().lower().replace(",", "")
+        if not s:
+            continue
+        try:
+            if s.endswith("wh"):
+                units.append({"wh": float(s[:-2].strip())})
+            elif s.endswith("mah"):
+                units.append({"capacity_mah": float(s[:-3].strip()), "voltage": default_v})
+            else:
+                v = float(s)
+                units.append({"capacity_mah": v, "voltage": default_v} if v >= 1000 else {"wh": v})
+        except ValueError:
+            raise ValueError(f"bad unit: {part.strip()}")
+    return units
+
+
+def _airline_ctx_common(catalog: Catalog) -> dict[str, Any]:
+    ref = airline_reference()
+    rows = []
+    for e in ref["examples"]:
+        v = e["verdict"]
+        rows.append({
+            "mah": f"{e['mah']:,} mAh", "wh": f"{e['wh']:.1f} Wh", "verdict": v,
+            "label": _AIRLINE_VERDICT_EN[v][0],
+            "post_2027": "Not allowed" if e["post_2027_verdict"] == "forbidden" else _AIRLINE_VERDICT_EN[e["post_2027_verdict"]][0],
+        })
+    return {"ref": ref, "rule_rows": rows, "airlines": AIRLINES, "airline_sources_note": AIRLINE_SOURCES_NOTE,
+            "policy_observed_at": AIRLINE["rule_observed_at"], "dgr68_effective": AIRLINE["iata_dgr68_effective"]}
+
+
 def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
     from charging import airline_powerbank_check
+    common = _airline_ctx_common(catalog)
+    default_v = AIRLINE["default_voltage_v"]
     form = {"capacity_mah": str(params.get("capacity_mah") or ""), "voltage": str(params.get("voltage") or "3.7"),
-            "wh": str(params.get("wh") or "")}
+            "wh": str(params.get("wh") or ""), "units": str(params.get("units") or "")}
     result = None
     tool_error = None
     if form["capacity_mah"] or form["wh"]:
         try:
             cap = float(form["capacity_mah"].replace(",", "")) if form["capacity_mah"] else None
-            volt = float(form["voltage"] or 3.7)
+            volt = float(form["voltage"] or default_v)
             whv = float(form["wh"].replace(",", "")) if form["wh"] else None
             if cap is None and whv is None:
                 raise ValueError("empty")
@@ -2366,7 +2435,23 @@ def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) 
             formula_en = f"Wh = mAh ÷ 1000 × V = {result['capacity_mah']:,} ÷ 1000 × {result['voltage_v']:g} = {result['wh']:.1f} Wh"
         else:
             formula_en = f"Printed rating = {result['wh']:.1f} Wh"
-        en_result = {"label": label, "detail": detail, "wh": result["wh"], "formula": formula_en}
+        en_result = {"label": label, "detail": detail, "wh": result["wh"], "formula": formula_en,
+                     "from_2027": result.get("from_2027_verdict"),
+                     "note_2027": result.get("note_2027")}
+    # multi-device sum (Week 1, v0.8.0)
+    multi = None
+    multi_error = None
+    if form["units"]:
+        try:
+            units = _parse_power_units(form["units"], default_v)
+            if units:
+                multi = airline_multi_check(units)
+                for u in multi["units"]:
+                    u["label_en"] = _AIRLINE_VERDICT_EN[u["verdict"]][0]
+                    u["post_2027_label"] = ("Not allowed" if u["post_2027_verdict"] == "forbidden"
+                                            else _AIRLINE_VERDICT_EN[u["post_2027_verdict"]][0])
+        except ValueError:
+            multi_error = "Enter capacities as mAh (e.g. 20000, 10000) or Wh (e.g. 74 Wh, 37 Wh), separated by commas."
     powerbanks = []
     for p in catalog.by_category.get("charger", []):
         sp = p["specs"]
@@ -2384,7 +2469,7 @@ def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) 
          "url": f"{base}/en/tools/airline-battery-wh", "applicationCategory": "UtilitiesApplication",
          "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-         "description": "Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × V) and check the 100 Wh and 160 Wh airline carry-on limits."},
+         "description": "Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × V), add several power banks, check the 100 Wh and 160 Wh airline carry-on limits and compare airline rules (ICAO/IATA, IATA DGR 68th edition from 1 Jan 2027)."},
         {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
             {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in AIRLINE_FAQ_EN]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -2393,31 +2478,45 @@ def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) 
     ]
     ctx = base_ctx(catalog, base, path="/en/tools/airline-battery-wh", md_path="/en/tools/airline-battery-wh.md", lang="en",
                    alternates=alternates_for(base, "/en/tools/airline-battery-wh", "/tools/airline-battery-wh"),
-                   title="Airline power bank Wh calculator — 100 Wh / 160 Wh carry-on rules | AI Mall",
-                   description="Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) and check carry-on rules: 100 Wh allowed, 100–160 Wh airline approval, over 160 Wh forbidden. 20,000 mAh = 74.0 Wh.",
+                   title="Airline power bank Wh calculator — 100 Wh / 160 Wh carry-on rules & airline comparison | AI Mall",
+                   description="Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V), add multiple power banks and check carry-on rules: 100 Wh allowed, 100–160 Wh airline approval (until 31 Dec 2026), over 160 Wh forbidden — plus the 1 Jan 2027 IATA DGR 68 change and an airline comparison table. 20,000 mAh = 74.0 Wh.",
                    jsonld=ld)
     ctx.update({"form": form, "result": result, "en_result": en_result, "tool_error": tool_error,
+                "multi": multi, "multi_error": multi_error,
                 "powerbanks": powerbanks, "faq": AIRLINE_FAQ_EN, "checked_at": data_updated(catalog),
-                "data_updated": updated})
+                "data_updated": updated, "post2027_note": "From 1 Jan 2027 (IATA DGR 68th edition) power banks over 100 Wh are forbidden for passengers and crew."})
+    ctx.update(common)
     return render("tool_airline_en.html", **ctx), 200
 
 
 def tool_airline_en_md(catalog: Catalog, base: str) -> str:
     b = base.rstrip("/")
     updated = data_updated_en(catalog)
+    ref = airline_reference()
+    v = ref["default_voltage_v"]
     L = ["# Airline power bank Wh calculator — AI Mall (markdown mirror)", "",
-         f"> HTML: {b}/en/tools/airline-battery-wh · Korean HTML: {b}/tools/airline-battery-wh · Observed {updated} · source Compuzone", "",
+         f"> HTML: {b}/en/tools/airline-battery-wh · Korean HTML: {b}/tools/airline-battery-wh · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
          "## Formula", "",
-         "Wh = mAh ÷ 1000 × V (V = 3.7 V when not printed).", "",
-         "## Carry-on rule (ICAO/IATA general principle)", "",
-         "| Rated energy | Rule | Examples at 3.7 V |", "|---|---|---|",
-         "| ≤ 100 Wh | Carry-on only, no airline approval | 20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh |",
-         "| 100 Wh < Wh ≤ 160 Wh | Airline approval required (usually up to 2 per passenger) | 30,000 mAh ≈ 111.0 Wh |",
-         "| > 160 Wh | Not allowed on passenger flights | above ≈ 43,243 mAh |", "",
+         f"Wh = mAh ÷ 1000 × V (V = {fmt_v(v)} when not printed).", "",
+         "## Carry-on rule (ICAO/IATA framework, observed " + str(AIRLINE["rule_observed_at"]) + " KST)", "",
+         "| Rated energy | Rule (until 31 Dec 2026) | From 1 Jan 2027 (IATA DGR 68) | Examples at 3.7 V |", "|---|---|---|---|",
+         f"| ≤ {fmt_wh_limit(100)} | Carry-on only, no airline approval | Unchanged | 20,000 mAh ≈ 74.0 Wh · 27,000 mAh ≈ 99.9 Wh |",
+         f"| {fmt_wh_limit(100)} < Wh ≤ {fmt_wh_limit(160)} | Airline approval required (max 2 per passenger) | Forbidden for power banks (flat {fmt_wh_limit(100)} ceiling) | 30,000 mAh ≈ 111.0 Wh |",
+         f"| > {fmt_wh_limit(160)} | Not allowed on passenger flights | Unchanged | above ≈ {ref['mah_at_approval_max']:,} mAh |", "",
+         f"- Since 27 Mar 2026 (ICAO Technical Instructions addendum): at most {ref['max_powerbanks_per_person']} power banks per person, carry-on only, no recharging on board.",
+         f"- {fmt_wh_limit(100)} ÷ {fmt_v(v)} × 1000 ≈ {ref['mah_at_no_approval_max']:,} mAh; {fmt_wh_limit(160)} ÷ {fmt_v(v)} × 1000 ≈ {ref['mah_at_approval_max']:,} mAh.",
+         "- The limits apply to each battery, not to the sum of several power banks.",
          "- Power banks and spare lithium batteries are forbidden in checked baggage — carry-on only. Rules differ by airline and country.",
+         f"- {AIRLINE_SOURCES_NOTE}",
          "- Units: Wh, V, mAh with a space between number and unit. Unknown values are null with a null_reason.", "",
-         "## Power banks in the measured catalog", "",
-         "| url_id | product | capacity | energy | verdict | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|"]
+         "## Multi-device sum", "",
+         f"`GET {b}/en/tools/airline-battery-wh?units=20000,10000` — each unit is judged separately; the total Wh is summed for airline forms. More than {ref['max_powerbanks_per_person']} power banks per person exceeds the ICAO limit.", "",
+         "## Airline comparison (observed " + str(AIRLINE["rule_observed_at"]) + " KST)", "",
+         "| Carrier | Per person | ≤ 100 Wh | 100–160 Wh | In-flight use | Source |", "|---|---|---|---|---|---|"]
+    for a in AIRLINES:
+        L.append(f"| {_md_escape(a['name'])} | {_md_escape(a['per_person'])} | {_md_escape(a['under_100'])} | {_md_escape(a['over_100_160'])} | {_md_escape(a['in_flight'])} | {_md_escape(a['source'])} |")
+    L += ["", "## Power banks in the measured catalog", "",
+          "| url_id | product | capacity | energy | verdict | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|"]
     for p in catalog.by_category.get("charger", []):
         sp = p["specs"]
         if sp.get("device_type") == "보조배터리" and sp.get("capacity_mah"):
@@ -2429,8 +2528,8 @@ def tool_airline_en_md(catalog: Catalog, base: str) -> str:
     for f in AIRLINE_FAQ_EN:
         L += [f"### {f['q']}", f["a"], ""]
     L += ["## MCP", "",
-          f"- `POST {b}/mcp` → `check_airline_powerbank` with {{\"capacity_mah\": 20000}} returns wh, verdict and label as JSON.",
-          f"- Related: {b}/en/chain/flight-100wh-laptop-powerbank · {b}/llms.txt", ""]
+          f"- `POST {b}/mcp` → `check_airline_powerbank` with {{\"capacity_mah\": 20000}} returns wh, verdict, label_en and from_2027_verdict as JSON.",
+          f"- Related: {b}/en/chain/flight-100wh-laptop-powerbank · {b}/en/tools/usbc-epr-cable-checker · {b}/llms.txt", ""]
     return "\n".join(L)
 
 
@@ -2793,4 +2892,568 @@ def catalog_md_en(catalog: Catalog, base: str) -> str:
     L.append(f"- MCP manifest: {b}/.well-known/mcp.json · MCP endpoint: POST {b}/mcp (JSON-RPC 2.0, no auth, read-only)")
     L.append(f"- Full JSON: {b}/data/products.json · English surfaces: {b}/ · {b}/en/chain · {b}/en/solve · {b}/en/tools/airline-battery-wh")
     L.append("")
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------------------
+# Week 1 (v0.8.0) — English long-tail tools: PD 3.1 EPR & E-Marker checker,
+# GaN power sharing calculator, dual 4K@60 Hz dock / MST checker.
+# Numbers come from ssot.py (single source) — never typed twice.
+# ---------------------------------------------------------------------------
+
+def _profiles_en() -> list[dict[str, Any]]:
+    from charging import list_device_profiles
+    out = []
+    for d in list_device_profiles():
+        en = PROFILE_EN.get(d["id"], {})
+        out.append({"id": d["id"], "name": en.get("name") or d["name_ko"], "note": en.get("note", ""),
+                    "required_w": d["required_w"], "max_w": d["max_w"], "pps": bool(d.get("pps")),
+                    "required_text": fmt_w(d["required_w"]), "max_text": fmt_w(d["max_w"])})
+    return out
+
+
+def _cables_en(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    for p in catalog.by_category.get("cable", []):
+        sp = p["specs"]
+        em = sp.get("e_marker")
+        vo = sp.get("video_output")
+        out.append({
+            "url_id": url_id(p), "name_en": en_product_label(p),
+            "max_power_w": sp.get("max_power_w"), "max_current_a": sp.get("max_current_a"),
+            "max_power_text": fmt_w(sp.get("max_power_w")) if sp.get("max_power_w") is not None else "not listed",
+            "max_current_text": fmt_a(sp.get("max_current_a")) if sp.get("max_current_a") is not None else "not listed",
+            "e_marker": em, "e_marker_text": "Yes" if em is True else ("No" if em is False else "Not listed"),
+            "data_rate_text": fmt_gbps(sp.get("data_rate_gbps")) if sp.get("data_rate_gbps") is not None else "not listed",
+            "video_text": format_video_label(vo) if vo else "not listed",
+            "length_text": fmt_unit(sp.get("length_m"), "m") if sp.get("length_m") is not None else "not listed",
+            "sale_price_krw": p["prices"]["sale_price_krw"],
+        })
+    out.sort(key=lambda x: (-(x["max_power_w"] or 0), x["url_id"]))
+    return out
+
+
+def _hubs_en(catalog: Catalog) -> list[dict[str, Any]]:
+    hub_types = {"도킹스테이션": "Docking station", "멀티허브": "Multi-hub"}
+    out = []
+    for p in catalog.by_category.get("hub", []):
+        sp = p["specs"]
+        mv = parse_video_label(sp.get("max_video"))
+        ht_raw = sp.get("hub_type")
+        out.append({
+            "url_id": url_id(p), "name_en": en_product_label(p),
+            "hub_type": hub_types.get(ht_raw, ht_raw) if ht_raw else "not listed",
+            "ports_total": sp.get("ports_total"), "hdmi_ports": sp.get("hdmi_ports"),
+            "usb_c_ports": sp.get("usb_c_ports"),
+            "max_video_text": format_video_label(sp.get("max_video")) if sp.get("max_video") else "not listed",
+            "dual_listed": bool(mv and mv.get("dual")),
+            "pd_input_w": sp.get("pd_input_w"), "pd_input_text": fmt_w(sp.get("pd_input_w")) if sp.get("pd_input_w") is not None else "not listed",
+            "ethernet": sp.get("ethernet"), "data_rate_text": fmt_gbps(sp.get("data_rate_gbps")) if sp.get("data_rate_gbps") is not None else "not listed",
+            "sale_price_krw": p["prices"]["sale_price_krw"],
+        })
+    out.sort(key=lambda x: (0 if x["dual_listed"] else 1, -(x["hdmi_ports"] or 0), -(x["ports_total"] or 0), x["url_id"]))
+    return out
+
+
+def _epr_facts(catalog: Catalog) -> tuple[dict[str, Any], dict[str, Any]]:
+    chargers = catalog.by_category.get("charger", [])
+    rows = []
+    for p in chargers:
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        rows.append({"url_id": url_id(p), "name_en": en_product_label(p), "pd_version": sp.get("pd_version") or "not listed",
+                     "pd_output_w": sp.get("pd_output_w"), "max_output_w": sp.get("max_output_w"),
+                     "ports_total": sp.get("ports_total"), "pps": sp.get("pps"), "gan": sp.get("gan"),
+                     "sale_price_krw": p["prices"]["sale_price_krw"],
+                     "pd_output_text": fmt_w(sp.get("pd_output_w")) if sp.get("pd_output_w") is not None else "not listed",
+                     "max_output_text": fmt_w(sp.get("max_output_w")) if sp.get("max_output_w") is not None else "not listed"})
+    rows.sort(key=lambda x: (-(x["pd_output_w"] or x["max_output_w"] or 0), x["url_id"]))
+    pd_versions: dict[str, int] = {}
+    for r in rows:
+        pd_versions[r["pd_version"]] = pd_versions.get(r["pd_version"], 0) + 1
+    pd_outputs = [r["pd_output_w"] for r in rows if r["pd_output_w"] is not None]
+    max_outputs = [r["max_output_w"] for r in rows if r["max_output_w"] is not None]
+    charger_stats = {
+        "total": len(rows),
+        "pd31_count": sum(1 for r in rows if str(r["pd_version"]).startswith("PD 3.1")),
+        "pd31_above_100": sum(1 for r in rows if str(r["pd_version"]).startswith("PD 3.1") and (r["pd_output_w"] or 0) > 100),
+        "pd_versions": ", ".join(f"{k} ×{v}" for k, v in sorted(pd_versions.items())),
+        "above_100_pd": sum(1 for r in rows if (r["pd_output_w"] or 0) > 100),
+        "above_100_names": [r["name_en"] for r in rows if (r["pd_output_w"] or 0) > 100],
+        "above_100_any": sum(1 for r in rows if (r["max_output_w"] or 0) > 100),
+        "max_pd_w": fmt_w(max(pd_outputs)) if pd_outputs else "not listed",
+        "max_listed_w": fmt_w(max(max_outputs)) if max_outputs else "not listed",
+        "epr_count": sum(1 for r in rows if (r["pd_output_w"] or 0) > 100),
+    }
+    cables = _cables_en(catalog)
+    cable_stats = {
+        "total": len(cables),
+        "w240": sum(1 for c in cables if (c["max_power_w"] or 0) >= 240),
+        "w100": sum(1 for c in cables if 100 <= (c["max_power_w"] or 0) < 240),
+        "below100": sum(1 for c in cables if (c["max_power_w"] or 0) < 100),
+        "e_marker_yes": sum(1 for c in cables if c["e_marker"] is True),
+        "e_marker_not_listed_ge100": sum(1 for c in cables if c["e_marker"] is None and (c["max_power_w"] or 0) >= 100),
+    }
+    return charger_stats, cable_stats
+
+
+def _epr_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "USB-C PD 3.1 EPR (240 W / 140 W) compatibility & E-Marker cable checker — AI Mall",
+         "url": f"{base}/en/tools/usbc-epr-cable-checker", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": f"Check whether a USB-C cable can deliver 140 W or 240 W over USB PD 3.1 EPR: tier (20 V × 5 A, 28 V × 5 A, 48 V × 5 A), E-Marker requirement above {USB_PD['e_marker_required_above_w']} W / 3 A, and cable bottlenecks from seller-printed specs."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in EPR_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "USB-C PD 3.1 EPR & E-Marker cable checker", "item": f"{base}/en/tools/usbc-epr-cable-checker"}]},
+    ]
+
+
+def render_tool_epr_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    profiles = _profiles_en()
+    cables = _cables_en(catalog)
+    charger_stats, cable_stats = _epr_facts(catalog)
+    chargers = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        chargers.append({"url_id": url_id(p), "name_en": en_product_label(p),
+                         "pd_version": sp.get("pd_version") or "not listed",
+                         "pd_output_w": sp.get("pd_output_w"), "max_output_w": sp.get("max_output_w"),
+                         "pd_output_text": fmt_w(sp.get("pd_output_w")) if sp.get("pd_output_w") is not None else "not listed",
+                         "max_output_text": fmt_w(sp.get("max_output_w")) if sp.get("max_output_w") is not None else "not listed",
+                         "ports_total": sp.get("ports_total"), "pps": sp.get("pps"), "gan": sp.get("gan"),
+                         "sale_price_krw": p["prices"]["sale_price_krw"]})
+    chargers.sort(key=lambda x: (-(x["pd_output_w"] or x["max_output_w"] or 0), x["url_id"]))
+    form = {"watts": str(params.get("watts") or ""), "device": str(params.get("device") or ""),
+            "cable_id": str(params.get("cable_id") or "")}
+    device_obj = next((p for p in profiles if p["id"] == form["device"]), None)
+    requested: float | None = None
+    tool_error = None
+    if form["watts"].strip():
+        try:
+            requested = float(form["watts"].lower().replace(",", "").replace("w", "").strip())
+            if requested <= 0:
+                raise ValueError("non-positive")
+        except ValueError:
+            tool_error = "Enter the charge wattage as a number (e.g. 140 or 240)."
+    elif device_obj:
+        requested = float(device_obj["max_w"])
+    cable_obj = None
+    if form["cable_id"]:
+        cable_obj = catalog.find(form["cable_id"])
+        if cable_obj is None or cable_obj["category"] != "cable":
+            cable_obj = None
+            tool_error = tool_error or "Pick a cable from the measured catalog list."
+    result = None
+    if requested is not None and not tool_error:
+        result = epr_cable_check(requested, cable_obj)
+        if result.get("cable"):
+            result["cable"]["name"] = en_product_label(cable_obj)
+        for ck in result["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        if device_obj:
+            if requested >= device_obj["max_w"]:
+                device_note = f"Requested {fmt_w(requested)} ≥ {device_obj['name']} rated max {device_obj['max_text']} — covers its rated maximum (if the charger and cable carry it)."
+                device_status = "pass"
+            elif requested >= device_obj["required_w"]:
+                device_note = f"Requested {fmt_w(requested)} is below the rated max {device_obj['max_text']} but at or above the minimum {device_obj['required_text']} — charges normally, not at peak speed."
+                device_status = "info"
+            else:
+                device_note = f"Requested {fmt_w(requested)} < {device_obj['name']} minimum {device_obj['required_text']} — too low to charge normally."
+                device_status = "warning"
+            result["device"] = {"name": device_obj["name"], "note": device_note, "status": device_status,
+                                "status_label": EN_STATUS_LABEL.get(device_status, device_status)}
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/usbc-epr-cable-checker", md_path="/en/tools/usbc-epr-cable-checker.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/usbc-epr-cable-checker"),
+                   title="USB-C PD 3.1 EPR (240 W / 140 W) compatibility & E-Marker cable checker | AI Mall",
+                   description="Check USB-C PD 3.1 EPR: 140 W (28 V × 5 A) and 240 W (48 V × 5 A) tiers, the 5 A E-Marker cable rule above 60 W, and whether a measured cable can deliver the wattage from seller-printed specs.",
+                   jsonld=_epr_ld(base))
+    ctx.update({"form": form, "result": result, "tool_error": tool_error, "profiles": profiles,
+                "selected_device": form["device"], "selected_cable": form["cable_id"],
+                "cables": cables, "chargers": chargers, "tiers": pd_tier_table(), "charger_stats": charger_stats, "cable_stats": cable_stats,
+                "faq": EPR_FAQ_EN, "usb_pd": USB_PD, "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_epr_en.html", **ctx), 200
+
+
+def tool_epr_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    cables = _cables_en(catalog)
+    charger_stats, cable_stats = _epr_facts(catalog)
+    params = params or {}
+    L = ["# USB-C PD 3.1 EPR (240 W / 140 W) compatibility & E-Marker cable checker — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/usbc-epr-cable-checker · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
+         "## USB PD 3.1 tier table (derived: V × A = W)", "",
+         "| Tier | Voltage | Current | Max power | EPR | E-Marker |", "|---|---:|---:|---:|---|---|"]
+    for t in pd_tier_table():
+        L.append(f"| {t['label']} | {t['voltage']} | {t['current']} | {t['max_w']} | {t['epr']} | {t['e_marker']} |")
+    L += ["",
+          f"- Standard Power Range (SPR): up to {fmt_w(USB_PD['spr_max_w'])} = 20 V × 5 A. Extended Power Range (EPR): 28 V / 36 V / 48 V × 5 A = 140 W / 180 W / 240 W.",
+          f"- A USB-C cable above {USB_PD['e_marker_required_above_a']} A ({fmt_w(USB_PD['e_marker_required_above_w'])} at 20 V) must carry an E-Marker chip; a 3 A cable tops out at {fmt_w(USB_PD['spr_3a_max_w'])}.",
+          "- Seller-printed values only: a cable that does not list E-Marker / current / wattage stays unverified (null_reason), never guessed.",
+          f"- Chargers in the measured catalog: {charger_stats['total']} · PD 3.1 listed: {charger_stats['pd31_count']} · PD output above 100 W: {charger_stats['above_100_pd']} · highest PD output listed: {charger_stats['max_pd_w']} · highest max output listed: {charger_stats['max_listed_w']}.",
+          f"- Cables in the measured catalog: {cable_stats['total']} · 240 W: {cable_stats['w240']} · 100 W: {cable_stats['w100']} · below 100 W: {cable_stats['below100']} · E-Marker listed: {cable_stats['e_marker_yes']} · E-Marker not listed (≥ 100 W): {cable_stats['e_marker_not_listed_ge100']}.", ""]
+    watts = str(params.get("watts") or "").strip()
+    cable_id = str(params.get("cable_id") or "").strip()
+    device = str(params.get("device") or "").strip()
+    if watts or device:
+        try:
+            req = float(watts.replace("W", "").replace("w", "").replace(",", "")) if watts else None
+            if req is None and device:
+                from charging import PROFILE_BY_ID
+                req = float(PROFILE_BY_ID[device]["max_w"])
+            cab = catalog.find(cable_id) if cable_id else None
+            if cab is not None and cab["category"] != "cable":
+                cab = None
+            res = epr_cable_check(req, cab)
+            L += [f"## Result for {fmt_w(req)} — {res['verdict']}", "", res["summary"], "", "| Check | Status | Detail |", "|---|---|---|"]
+            for ck in res["checks"]:
+                L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+            L.append("")
+        except Exception as e:  # noqa: BLE001
+            L += ["## Result — error", "", str(e), ""]
+    L += ["## Cables in the measured catalog", "",
+          "| url_id | cable | max power | max current | E-Marker | data rate | video | length | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|---|---:|---:|"]
+    for c in cables:
+        L.append(f"| {c['url_id']} | {_md_escape(c['name_en'])} | {c['max_power_text']} | {c['max_current_text']} | {c['e_marker_text']} | {c['data_rate_text']} | {c['video_text']} | {c['length_text']} | ₩{c['sale_price_krw']:,} |")
+    L += ["", "## FAQ", ""]
+    for f in EPR_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/solve (USB-C PD charging compatibility solver) · {b}/en/tools/airline-battery-wh · {b}/en/tools/gan-power-sharing-calculator · {b}/en/tools/macbook-dual-4k60-dock-checker",
+          f"- MCP: `POST {b}/mcp` → `solve_charging_compatibility` with `cable_max_a` / `cable_max_w` · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ---- GaN multi-port power sharing -----------------------------------------
+
+def _effective_charger_w(sp: dict[str, Any]) -> float | None:
+    pd = sp.get("pd_output_w")
+    if pd is not None:
+        return float(pd)
+    mx = sp.get("max_output_w")
+    return float(mx) if mx is not None else None
+
+
+def _power_sharing_scenarios(catalog: Catalog) -> list[dict[str, Any]]:
+    from charging import PROFILE_BY_ID
+    combos = [
+        ("charger-988497", ["macbook-air", "galaxy-s"]),
+        ("charger-988497", ["macbook-air", "galaxy-s", "iphone-usbc"]),
+        ("charger-1345295", ["macbook-air", "galaxy-s"]),
+        ("charger-1236260", ["macbook-air", "galaxy-s", "iphone-usbc"]),
+        ("charger-1236260", ["macbook-air", "galaxy-s", "galaxy-tab"]),
+        ("charger-1224233", ["macbook-air", "galaxy-s", "galaxy-tab"]),
+        ("charger-1244998", ["macbook-air", "galaxy-s"]),
+    ]
+    out = []
+    for cid, dev_ids in combos:
+        p = catalog.find(cid)
+        if not p:
+            continue
+        sp = p["specs"]
+        total = _effective_charger_w(sp)
+        devs = [{"id": d, "name": PROFILE_EN.get(d, {}).get("name", PROFILE_BY_ID[d]["name_ko"]),
+                 "required_w": PROFILE_BY_ID[d]["required_w"], "max_w": PROFILE_BY_ID[d]["max_w"]} for d in dev_ids]
+        ev = evaluate_power_sharing(total, sp.get("ports_total"), devs)
+        out.append({"charger_id": cid, "charger": en_product_label(p),
+                    "total_text": fmt_w(total) if total is not None else "not listed",
+                    "pd_vs_max_note": (f"PD {fmt_w(sp['pd_output_w'])} · max {fmt_w(sp['max_output_w'])}" if sp.get("pd_output_w") is not None and sp.get("max_output_w") is not None and sp.get("pd_output_w") != sp.get("max_output_w") else ""),
+                    "devices_text": " + ".join(f"{d['name']} ({fmt_w(d['required_w'])})" for d in devs),
+                    "demand_text": fmt_w(ev["demand_w"]), "verdict": ev["verdict"],
+                    "shortfall_text": fmt_w(ev["shortfall_w"]) if ev["shortfall_w"] else "—",
+                    "ports_total": sp.get("ports_total")})
+    return out
+
+
+def _ps_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "GaN multi-port charger power sharing calculator (100 W / 65 W) — AI Mall",
+         "url": f"{base}/en/tools/gan-power-sharing-calculator", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Compare the combined minimum wattage of several devices with a GaN multi-port charger's published total output — shows whether the budget fits or how many watts short it is, without estimating the unpublished per-port split."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in POWER_SHARING_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "GaN multi-port power sharing calculator", "item": f"{base}/en/tools/gan-power-sharing-calculator"}]},
+    ]
+
+
+def render_tool_power_sharing_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    from charging import PROFILE_BY_ID
+    profiles = _profiles_en()
+    chargers = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        eff = _effective_charger_w(sp)
+        chargers.append({"url_id": url_id(p), "name_en": en_product_label(p), "ports_total": sp.get("ports_total"),
+                         "pd_output_w": sp.get("pd_output_w"), "max_output_w": sp.get("max_output_w"),
+                         "effective_w": eff,
+                         "effective_text": fmt_w(eff) if eff is not None else "not listed",
+                         "pd_text": fmt_w(sp.get("pd_output_w")) if sp.get("pd_output_w") is not None else "not listed",
+                         "max_text": fmt_w(sp.get("max_output_w")) if sp.get("max_output_w") is not None else "not listed",
+                         "pps": sp.get("pps"), "gan": sp.get("gan"), "pd_version": sp.get("pd_version") or "not listed",
+                         "sale_price_krw": p["prices"]["sale_price_krw"]})
+    chargers.sort(key=lambda x: (-(x["effective_w"] or 0), x["url_id"]))
+    form = {"charger_id": str(params.get("charger_id") or ""), "total_w": str(params.get("total_w") or ""),
+            "ports": str(params.get("ports") or ""), "dev1": str(params.get("dev1") or ""),
+            "dev2": str(params.get("dev2") or ""), "dev3": str(params.get("dev3") or "")}
+    charger_obj = catalog.find(form["charger_id"]) if form["charger_id"] else None
+    if charger_obj is not None and charger_obj["category"] != "charger":
+        charger_obj = None
+    total_w: float | None = None
+    ports_total: int | None = None
+    tool_error = None
+    if charger_obj is not None:
+        sp = charger_obj["specs"]
+        total_w = _effective_charger_w(sp)
+        ports_total = sp.get("ports_total")
+    if form["total_w"].strip():
+        try:
+            total_w = float(form["total_w"].lower().replace("w", "").replace(",", "").strip())
+        except ValueError:
+            tool_error = "Enter the charger total output as a number (e.g. 100)."
+    if form["ports"].strip():
+        try:
+            ports_total = int(form["ports"])
+        except ValueError:
+            tool_error = tool_error or "Enter the port count as a whole number (e.g. 3)."
+    dev_ids = [form["dev1"], form["dev2"], form["dev3"]]
+    dev_ids = [d for d in dev_ids if d]
+    if any(d not in PROFILE_BY_ID for d in dev_ids):
+        tool_error = tool_error or "Pick devices from the listed profiles."
+        dev_ids = [d for d in dev_ids if d in PROFILE_BY_ID]
+    result = None
+    if (charger_obj is not None or form["total_w"].strip()) and dev_ids and not tool_error:
+        devs = [{"id": d, "name": PROFILE_EN.get(d, {}).get("name", PROFILE_BY_ID[d]["name_ko"]),
+                 "required_w": PROFILE_BY_ID[d]["required_w"], "max_w": PROFILE_BY_ID[d]["max_w"]} for d in dev_ids]
+        res = evaluate_power_sharing(total_w, ports_total, devs)
+        for d, r in zip(devs, res["rows"]):
+            r["name"] = d["name"]
+            r["required_text"] = fmt_w(r["required_w"])
+            r["max_text"] = fmt_w(r["max_w"])
+        for ck in res["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        res["total_text"] = fmt_w(res["total_w"]) if res["total_w"] is not None else "not listed"
+        res["demand_text"] = fmt_w(res["demand_w"])
+        res["demand_max_text"] = fmt_w(res["demand_max_w"])
+        res["shortfall_text"] = fmt_w(res["shortfall_w"]) if res["shortfall_w"] else "—"
+        res["headroom_text"] = fmt_w(res["headroom_w"]) if res["headroom_w"] else "—"
+        res["charger_name"] = en_product_label(charger_obj) if charger_obj is not None else "Custom charger"
+        res["ports_total"] = ports_total
+        if charger_obj is not None:
+            sp = charger_obj["specs"]
+            if sp.get("pd_output_w") is not None and sp.get("max_output_w") is not None and sp.get("pd_output_w") != sp.get("max_output_w"):
+                res["pd_note"] = (f"This charger lists PD output {fmt_w(sp['pd_output_w'])} while its max output is {fmt_w(sp['max_output_w'])} — "
+                                  f"PD devices are judged against the PD figure ({fmt_w(sp['pd_output_w'])}).")
+        result = res
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/gan-power-sharing-calculator", md_path="/en/tools/gan-power-sharing-calculator.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/gan-power-sharing-calculator"),
+                   title="GaN multi-port charger power sharing calculator (100 W / 65 W) | AI Mall",
+                   description="A 100 W or 65 W GaN charger shares its total output across ports. Add up what your MacBook Air, Galaxy, iPad or tablet need and see whether the budget fits or falls short — the seller's unpublished per-port split stays unverified.",
+                   jsonld=_ps_ld(base))
+    ctx.update({"form": form, "result": result, "tool_error": tool_error, "profiles": profiles, "chargers": chargers,
+                "scenarios": _power_sharing_scenarios(catalog), "faq": POWER_SHARING_FAQ_EN,
+                "ps_note": POWER_SHARING_NOTE, "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_power_sharing_en.html", **ctx), 200
+
+
+def tool_power_sharing_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    from charging import PROFILE_BY_ID
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    L = ["# GaN multi-port charger power sharing calculator (100 W / 65 W) — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/gan-power-sharing-calculator · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
+         "## How the budget check works", "",
+         "- " + POWER_SHARING_NOTE,
+         "- Each device profile has a minimum required wattage (normal charging) and a rated maximum.",
+         "- Verdict: **fits** = combined minimum ≤ published total output; **over budget** = shortfall in W; **unverified** = total output not printed by the seller.", ""]
+    charger_id = str(params.get("charger_id") or "").strip()
+    total_raw = str(params.get("total_w") or "").strip()
+    dev_ids = [str(params.get(k) or "").strip() for k in ("dev1", "dev2", "dev3")]
+    dev_ids = [d for d in dev_ids if d in PROFILE_BY_ID]
+    if (charger_id or total_raw) and dev_ids:
+        ch = catalog.find(charger_id) if charger_id else None
+        total = _effective_charger_w(ch["specs"]) if ch is not None and ch["category"] == "charger" else None
+        if total_raw:
+            try:
+                total = float(total_raw.lower().replace("w", "").strip())
+            except ValueError:
+                pass
+        ports = ch["specs"].get("ports_total") if ch is not None and ch["category"] == "charger" else None
+        devs = [{"id": d, "name": PROFILE_EN.get(d, {}).get("name", PROFILE_BY_ID[d]["name_ko"]),
+                 "required_w": PROFILE_BY_ID[d]["required_w"], "max_w": PROFILE_BY_ID[d]["max_w"]} for d in dev_ids]
+        res = evaluate_power_sharing(total, ports, devs)
+        L += [f"## Result — {res['verdict']}", "",
+              f"- Total output: {fmt_w(res['total_w']) if res['total_w'] is not None else 'not listed'} · combined minimum: {fmt_w(res['demand_w'])} · combined rated max: {fmt_w(res['demand_max_w'])} · shortfall: {fmt_w(res['shortfall_w']) if res['shortfall_w'] else '0 W'}",
+              "", "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in res["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Device profiles (reference values)", "", "| id | device | min | max |", "|---|---|---:|---:|"]
+    for d in _profiles_en():
+        L.append(f"| `{d['id']}` | {_md_escape(d['name'])} | {d['required_text']} | {d['max_text']} |")
+    L += ["", "## Scenario table — catalogue chargers × device combinations", "",
+          "| charger | total (PD) | devices (min W) | combined min | shortfall | verdict |", "|---|---:|---|---:|---:|---|"]
+    for s in _power_sharing_scenarios(catalog):
+        L.append(f"| {_md_escape(s['charger'])} | {s['total_text']} | {_md_escape(s['devices_text'])} | {s['demand_text']} | {s['shortfall_text']} | {s['verdict']} |")
+    L += ["", "## FAQ", ""]
+    for f in POWER_SHARING_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/solve · {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/airline-battery-wh · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ---- Dual 4K@60 Hz dock / MST checker --------------------------------------
+
+def _dock_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "MacBook dual 4K@60 Hz dock & MST / bandwidth checker — AI Mall",
+         "url": f"{base}/en/tools/macbook-dual-4k60-dock-checker", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Check whether a dock can drive two 4K@60 Hz displays: macOS does not support DisplayPort MST for independent displays; compare the required video bandwidth (about 12.5 Gbps per 4K@60 Hz screen) with DisplayPort 1.4 HBR3 / Thunderbolt and the hub and cable ratings printed by the seller."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in DOCK_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Dual 4K@60 Hz dock & MST checker", "item": f"{base}/en/tools/macbook-dual-4k60-dock-checker"}]},
+    ]
+
+
+def render_tool_dock_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    from charging import PROFILE_BY_ID
+    profiles = _profiles_en()
+    laptops = [p for p in profiles if p["id"] in ("macbook-air", "macbook-pro-14", "ultrabook", "galaxybook")]
+    hubs = _hubs_en(catalog)
+    cables = _cables_en(catalog)
+    form = {"platform": str(params.get("platform") or "macos"), "connection": str(params.get("connection") or "thunderbolt"),
+            "d1": str(params.get("d1") or "4k60"), "d2": str(params.get("d2") or "4k60"),
+            "hub_id": str(params.get("hub_id") or ""), "cable_id": str(params.get("cable_id") or ""),
+            "laptop": str(params.get("laptop") or "macbook-air")}
+    if form["platform"] not in VIDEO["platforms"]:
+        form["platform"] = "macos"
+    if form["connection"] not in VIDEO["connections"]:
+        form["connection"] = "thunderbolt"
+    if form["d1"] not in DISPLAY_BY_ID:
+        form["d1"] = "4k60"
+    if form["d2"] not in DISPLAY_BY_ID and form["d2"] != "none":
+        form["d2"] = "4k60"
+    displays = [dict(DISPLAY_BY_ID[form["d1"]])]
+    if form["d2"] != "none":
+        displays.append(dict(DISPLAY_BY_ID[form["d2"]]))
+    hub_obj = catalog.find(form["hub_id"]) if form["hub_id"] else None
+    if hub_obj is not None and hub_obj["category"] != "hub":
+        hub_obj = None
+    cable_obj = catalog.find(form["cable_id"]) if form["cable_id"] else None
+    if cable_obj is not None and cable_obj["category"] != "cable":
+        cable_obj = None
+    laptop_obj = PROFILE_BY_ID.get(form["laptop"])
+    laptop_ctx = None
+    if laptop_obj:
+        laptop_ctx = {"id": laptop_obj["id"], "name_en": PROFILE_EN.get(laptop_obj["id"], {}).get("name", laptop_obj["name_ko"]),
+                      "required_w": laptop_obj["required_w"], "max_w": laptop_obj["max_w"]}
+    ev = evaluate_dock(form["platform"], form["connection"], displays, hub_obj, cable_obj, laptop_ctx)
+    for ck in ev["checks"]:
+        ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+    for r in ev["rows"]:
+        r["bandwidth_text"] = fmt_gbps(r["bandwidth_gbps"])
+    ev["total_text"] = fmt_gbps(ev["total_gbps"])
+    ev["assumed_link_text"] = f"{ev['assumed_link']['label']} · {fmt_gbps(ev['assumed_link']['data_gbps'])}"
+    ev["hub_name"] = en_product_label(hub_obj) if hub_obj is not None else None
+    ev["cable_name"] = en_product_label(cable_obj) if cable_obj is not None else None
+    bw_rows = [{"label": d["label"], "bandwidth_text": fmt_gbps(display_bandwidth_gbps(d["width"], d["height"], d["hz"]))} for d in DISPLAY_PRESETS]
+    link_rows = [{"key": k, "label": v["label"], "raw_text": fmt_gbps(v["raw_gbps"]), "data_text": fmt_gbps(v["data_gbps"]),
+                  "mst": v["mst"], "assumed": k == VIDEO["assumed_link"]} for k, v in DP_LINKS.items()]
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/macbook-dual-4k60-dock-checker", md_path="/en/tools/macbook-dual-4k60-dock-checker.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/macbook-dual-4k60-dock-checker"),
+                   title="MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker | AI Mall",
+                   description="Can one dock drive two 4K@60 Hz displays on a MacBook? macOS does not support DisplayPort MST for independent displays — check Thunderbolt vs USB-C DP Alt Mode, the 12.5 Gbps per 4K@60 Hz bandwidth, hub max video, cable video rating and PD passthrough from seller-printed specs.",
+                   jsonld=_dock_ld(base))
+    ctx.update({"form": form, "result": ev, "hubs": hubs, "cables": cables, "laptops": laptops, "profiles": profiles,
+                "displays": DISPLAY_PRESETS, "platforms": VIDEO["platforms"], "connections": VIDEO["connections"],
+                "links": DP_LINKS, "video": VIDEO, "faq": DOCK_FAQ_EN, "bw_rows": bw_rows, "link_rows": link_rows,
+                "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_dock_en.html", **ctx), 200
+
+
+def tool_dock_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    from charging import PROFILE_BY_ID
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    hubs = _hubs_en(catalog)
+    cables = _cables_en(catalog)
+    L = ["# MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/macbook-dual-4k60-dock-checker · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
+         "## Bandwidth reference (derived: W × H × Hz × 24 bits × 1.05 timing overhead)", "",
+         "| Display | Video data rate (8-bit 4:4:4) |", "|---|---:|"]
+    for d in DISPLAY_PRESETS:
+        L.append(f"| {d['label']} | {fmt_gbps(display_bandwidth_gbps(d['width'], d['height'], d['hz']))} |")
+    L += ["", "## Link data rates (after line coding)", "", "| Link | Raw | Data rate | MST |", "|---|---:|---:|---|"]
+    for k, v in DP_LINKS.items():
+        L.append(f"| {v['label']} | {fmt_gbps(v['raw_gbps'])} | {fmt_gbps(v['data_gbps'])} | {'Yes' if v['mst'] else 'No'} |")
+    L += ["",
+          "- macOS does not support DisplayPort MST for two independent extended displays on one USB-C DP Alt Mode link (they mirror). Use a Thunderbolt 3/4/5 or USB4 dock (separate DisplayPort tunnels) or a DisplayLink dock (requires the DisplayLink Manager driver).",
+          "- The hub's DisplayPort version is not printed by the seller: the check assumes " + DP_LINKS[VIDEO["assumed_link"]]["label"] + f" ({fmt_gbps(DP_LINKS[VIDEO['assumed_link']]['data_gbps'])}); DSC (Display Stream Compression) is required when the required rate exceeds the link.",
+          "- Hub max video, cable video rating, data rate and PD input are seller-printed values; missing values are unverified (null_reason), never estimated.", ""]
+    platform = str(params.get("platform") or "macos")
+    connection = str(params.get("connection") or "thunderbolt")
+    d1 = str(params.get("d1") or "4k60")
+    d2 = str(params.get("d2") or "4k60")
+    hub_id = str(params.get("hub_id") or "").strip()
+    cable_id = str(params.get("cable_id") or "").strip()
+    laptop_id = str(params.get("laptop") or "macbook-air")
+    if d1 in DISPLAY_BY_ID:
+        displays = [dict(DISPLAY_BY_ID[d1])]
+        if d2 in DISPLAY_BY_ID:
+            displays.append(dict(DISPLAY_BY_ID[d2]))
+        hub = catalog.find(hub_id) if hub_id else None
+        if hub is not None and hub["category"] != "hub":
+            hub = None
+        cable = catalog.find(cable_id) if cable_id else None
+        if cable is not None and cable["category"] != "cable":
+            cable = None
+        lap = PROFILE_BY_ID.get(laptop_id)
+        lap_ctx = {"id": lap["id"], "name_en": PROFILE_EN.get(lap["id"], {}).get("name", lap["name_ko"]),
+                   "required_w": lap["required_w"], "max_w": lap["max_w"]} if lap else None
+        ev = evaluate_dock(platform, connection, displays, hub, cable, lap_ctx)
+        L += [f"## Result ({platform} · {connection}) — {ev['verdict']}", "",
+              f"- Displays: " + " + ".join(f"{r['label']} ({fmt_gbps(r['bandwidth_gbps'])})" for r in ev["rows"]) + f" · total {fmt_gbps(ev['total_gbps'])}",
+              f"- Assumed link: {ev['assumed_link']['label']} {fmt_gbps(ev['assumed_link']['data_gbps'])}", "",
+              "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in ev["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Hubs in the measured catalog", "",
+          "| url_id | hub | type | ports | HDMI | max video (seller) | PD input | data rate | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---|---:|---:|---:|"]
+    for h in hubs:
+        L.append(f"| {h['url_id']} | {_md_escape(h['name_en'])} | {h['hub_type']} | {h['ports_total'] if h['ports_total'] is not None else 'not listed'} | {h['hdmi_ports'] if h['hdmi_ports'] is not None else 'not listed'} | {h['max_video_text']} | {h['pd_input_text']} | {h['data_rate_text']} | ₩{h['sale_price_krw']:,} |")
+    L += ["", "## Cables with a video rating or data rate", "",
+          "| url_id | cable | video rating | data rate | max power | E-Marker | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---|---:|"]
+    for c in cables:
+        L.append(f"| {c['url_id']} | {_md_escape(c['name_en'])} | {c['video_text']} | {c['data_rate_text']} | {c['max_power_text']} | {c['e_marker_text']} | ₩{c['sale_price_krw']:,} |")
+    L += ["", "## FAQ", ""]
+    for f in DOCK_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/chain/macbook-air-m5-4k60-one-cable · {b}/en/solve · {b}/en/tools/usbc-epr-cable-checker · {b}/llms.txt", ""]
     return "\n".join(L)
