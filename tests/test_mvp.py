@@ -28,6 +28,7 @@ import server  # noqa: E402
 from config import settings  # noqa: E402
 from mcp_tools import TOOL_NAMES, TOOLS  # noqa: E402
 from schema import load_catalog, url_id  # noqa: E402
+from schema import GOOGLE_PRODUCT_CATEGORY, GOOGLE_PRODUCT_TAXONOMY_URL, product_jsonld  # noqa: E402
 from stats import Stats  # noqa: E402
 from taxonomy import CATEGORIES, CATEGORY_ORDER, SPEC_SCHEMA, USE_CASES  # noqa: E402
 
@@ -794,6 +795,69 @@ class ServerTests(unittest.TestCase):
         self.assertGreaterEqual(len(prod["additionalProperty"]), 3)
         self.assertEqual(prod["brand"]["name"], "LG전자")
         self.assertTrue(any(d.get("@type") == "BreadcrumbList" for d in data))
+        # --- 판매자 목록(Merchant listings) 구조화된 데이터 검증 항목 ---
+        # category: 한국어 평문 대신 Google Product Taxonomy CategoryCode
+        self.assertEqual(len(prod["category"]), 1)
+        cc = prod["category"][0]
+        self.assertEqual(cc["@type"], "CategoryCode")
+        self.assertEqual(cc["inCodeSet"], GOOGLE_PRODUCT_TAXONOMY_URL)
+        self.assertEqual(cc["codeValue"], "Electronics > Computers > Laptops")
+        # 빈 priceValidUntil(None)은 내보내지 않는다
+        self.assertNotIn("priceValidUntil", prod["offers"])
+        # offers.shippingDetails: 배송비 + shippingDestination + deliveryTime
+        sd = prod["offers"]["shippingDetails"]
+        self.assertEqual(sd["@type"], "OfferShippingDetails")
+        self.assertEqual(sd["shippingRate"], {"@type": "MonetaryAmount", "value": 0, "currency": "KRW"})
+        self.assertEqual(sd["shippingDestination"], {"@type": "DefinedRegion", "addressCountry": "KR"})
+        dt = sd["deliveryTime"]
+        self.assertEqual(dt["@type"], "ShippingDeliveryTime")
+        for part in ("handlingTime", "transitTime"):
+            qv = dt[part]
+            self.assertEqual(qv["@type"], "QuantitativeValue")
+            self.assertIn(qv["unitCode"], ("DAY", "d"))
+            self.assertIsInstance(qv["minValue"], int)
+            self.assertIsInstance(qv["maxValue"], int)
+            self.assertLessEqual(qv["minValue"], qv["maxValue"])
+        # offers.hasMerchantReturnPolicy
+        rp = prod["offers"]["hasMerchantReturnPolicy"]
+        self.assertEqual(rp["@type"], "MerchantReturnPolicy")
+        self.assertEqual(rp["applicableCountry"], "KR")
+        self.assertEqual(rp["returnPolicyCategory"], "https://schema.org/MerchantReturnFiniteReturnWindow")
+        self.assertEqual(rp["merchantReturnDays"], 7)
+        self.assertEqual(rp["returnMethod"], "https://schema.org/ReturnByMail")
+        self.assertEqual(rp["returnFees"], "https://schema.org/ReturnFeesCustomerResponsibility")
+
+    def test_jsonld_merchant_fields_all_products(self):
+        # 12개 카테고리 전부 Google Product Taxonomy 매핑이 있다
+        self.assertEqual(set(GOOGLE_PRODUCT_CATEGORY), set(CATEGORY_ORDER))
+        for c, (gpc_id, path) in GOOGLE_PRODUCT_CATEGORY.items():
+            self.assertIsInstance(gpc_id, int)
+            self.assertRegex(path, r"^[A-Za-z].* > ", c)
+        # 모든 상품의 Product JSON-LD가 4개 오류 항목을 채운다
+        paid_checked = 0
+        for p in CATALOG.products:
+            ld = product_jsonld(p, "https://ai-mall-mvp.onrender.com")
+            cc = ld["category"][0]
+            self.assertEqual(cc["@type"], "CategoryCode", p["id"])
+            self.assertEqual(cc["codeValue"], GOOGLE_PRODUCT_CATEGORY[p["category"]][1])
+            off = ld["offers"]
+            self.assertNotIn("priceValidUntil", off)
+            sd = off["shippingDetails"]
+            self.assertEqual(sd["shippingDestination"]["addressCountry"], "KR")
+            self.assertEqual(sd["shippingDestination"]["@type"], "DefinedRegion")
+            self.assertEqual(sd["shippingRate"]["currency"], "KRW")
+            fee = p["prices"].get("shipping_fee_krw")
+            self.assertEqual(sd["shippingRate"]["value"], 0 if fee == 0 else fee)
+            if fee:
+                paid_checked += 1
+            self.assertEqual(sd["deliveryTime"]["@type"], "ShippingDeliveryTime")
+            self.assertEqual(sd["deliveryTime"]["handlingTime"]["unitCode"], "DAY")
+            self.assertEqual(sd["deliveryTime"]["transitTime"]["unitCode"], "DAY")
+            rp = off["hasMerchantReturnPolicy"]
+            self.assertEqual(rp["@type"], "MerchantReturnPolicy")
+            self.assertEqual(rp["applicableCountry"], "KR")
+            self.assertEqual(rp["merchantReturnDays"], 7)
+        self.assertGreater(paid_checked, 0)
 
     def test_category_page_jsonld_and_cards(self):
         r = self._get("/c/laptop")
