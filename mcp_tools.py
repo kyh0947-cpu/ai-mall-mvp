@@ -22,7 +22,7 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.4.0"
+SERVER_VERSION = "0.5.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -293,12 +293,13 @@ TOOLS: list[dict[str, Any]] = [
             "기기 프로파일 15종별로 실측 카탈로그에서 묶은 '최소 필수(essential)·완전체(complete)·최고 사양(premium)' 조합 목록을 반환합니다. "
             "목록 각 항목에 구성품별 실총액·쿠팡 제휴 링크(coupang_url)·Negative Proof 제목·호환성 판정이 포함되고, "
             "slug 를 주면 해당 조합의 상세(구성품별 purchase_links·공정위 고지·호환성 판정 근거·Negative Proof·손실회피·FAQ)를 반환합니다. "
-            "'맥북 에어 완전체를 맞추려면 뭘 사야 해?' 같은 질문에 먼저 쓰세요. profile_id·type 으로 응답을 좁힐 수 있습니다."
+            "'맥북 에어 완전체를 맞추려면 뭘 사야 해?' 같은 질문에 먼저 쓰세요. profile_id·type 으로 응답을 좁힐 수 있습니다. "
+            "목록의 scenarios 필드와 slug 조회는 검색 의도별 시나리오 세팅 5종(4K60 원케이블·맥북+갤럭시 100W·2.5G Wi-Fi 7·기내반입 100Wh·갤럭시탭 DeX 4K 허브)도 반환합니다."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "slug": {"type": "string", "description": "조합 상세. 예: 'macbook-air-complete' (목록: /chain.md)"},
+                "slug": {"type": "string", "description": "조합 상세. 예: 'macbook-air-complete', 시나리오 'macbook-air-m5-4k60-one-cable' (목록: /chain.md)"},
                 "profile_id": {"type": "string", "description": "기기 프로파일 id 필터. 예: 'macbook-air', 'galaxy-s', 'ipad-usbc'"},
                 "type": {"type": "string", "enum": ["essential", "complete", "premium"], "description": "조합 유형 필터"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 50, "description": "최대 반환 조합 수(전체 40개 이하)"},
@@ -439,7 +440,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "charging_compatibility": {"tool": "solve_charging_compatibility", "description": "기기 프로파일 15종 × 충전기 실측 스펙(PD·PPS·포트·케이블·Wh) 판정"},
             "bundle_optimization": {"tool": "optimize_gear_bundle", "description": "예산 내 충전 번들 파레토 3안(최저가·균형·최고출력)"},
             "comparison": {"tool": "compare_products", "description": "같은 카테고리 2~5개 스펙·가격·용도별 점수 비교 + 비교 페이지 URL"},
-            "chains": {"tool": "list_chains", "description": "기기별 충전기·케이블·허브·보조배터리 호환 조합 40개 + Negative Proof"},
+            "chains": {"tool": "list_chains", "description": "기기별 충전기·케이블·허브·보조배터리 호환 조합 40개 + 시나리오 세팅 5종 + Negative Proof"},
             "purchase_links": {"tool": "get_purchase_links", "description": "등록된 쿠팡파트너스 제휴 구매 링크(/go/p/{url_id} 클릭 로거) + 공정위 고지 + 근거 페이지 URL",
                                "redirect_endpoint": f"{b}/go/p/{{url_id}}", "category_redirect_endpoint": f"{b}/go/c/{{category}}",
                                "click_logging": True},
@@ -626,8 +627,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (등록 링크 현황을 불러오지 못했습니다)")
     lines.append("")
-    lines.append("## 최신 업데이트 (v0.4.0 · 2026-12-27)")
+    lines.append("## 최신 업데이트 (v0.5.0 · 2026-12-27)")
     lines.append("")
+    lines.append("- **v0.5.0 (2026-12-27)**: **시나리오 세팅 5종** `/chain/{slug}` 신설 — `macbook-air-m5-4k60-one-cable`(4K60 원케이블)·`macbook-galaxy-s25-100w-travel`(100W 여행 1충전기)·`2-5g-internet-wifi7-cat6a-chain`(2.5G Wi-Fi 7)·`flight-100wh-laptop-powerbank`(기내반입 100Wh)·`galaxy-tab-s11-dex-4k-hub`(DeX 4K 허브). 각 페이지에 구성품 실총액·판정 근거·Negative Proof·상황별 대안·`/go/p/{{url_id}}` 링크·`.md` 미러. MCP `list_chains` 에 `scenarios` 필드·시나리오 slug 조회 추가.")
     lines.append("- **v0.4.0 (2026-12-27)**: `/go/p/{url_id}`·`/go/c/{category}` 클릭 로거 & 302 리다이렉트, **개별 상품 제휴 링크 39개** 등록, Sticky CTA·공정위 대가성 배지(`/p/`·`/compare`·`/vs/`·`/for/`·`/chain/`), MCP 응답의 `purchase_url`·`purchase_links`(클릭 로거)와 `evidence` 페이지 URL, `.well-known/mcp.json` keywords·capabilities 보강.")
     lines.append("- **v0.3.0**: IndexNow 키 파일 서빙·`/chain` 호환 조합 40개·`list_chains` 툴.")
     lines.append("- **v0.2.0**: USB-C 케이블 16종·허브 17종 추가, `/for` 15종·`/vs` 147쌍·가이드 26편.")
@@ -642,6 +644,17 @@ def llms_txt(base: str, catalog: Catalog) -> str:
             lines.append(f"- `{ch['slug']}` [{CHAIN_TYPES[ch['type']]['label']}] {ch['profile']['name_ko']} — {ch['total_krw']:,}원 · {parts} · `{b}/chain/{ch['slug']}.md`")
     except Exception:
         lines.append("- (체인 목록을 불러오지 못했습니다)")
+    lines.append("")
+    lines.append("## 시나리오 세팅(/chain/{slug}) — 검색 의도별 Top 5 · 마크다운 미러")
+    lines.append("")
+    try:
+        from scenarios import list_scenarios
+        for sc in list_scenarios(catalog):
+            parts = " + ".join(f"{x['role']} {x['name']}" for x in sc["components"])
+            lines.append(f"- `{sc['slug']}` — {sc['name']} · {sc['total_krw']:,}원 · {parts} · HTML `{b}/chain/{sc['slug']}` · md `{b}/chain/{sc['slug']}.md`")
+            lines.append(f"  - 훅: {sc['hook']}")
+    except Exception:
+        lines.append("- (시나리오 목록을 불러오지 못했습니다)")
     lines.append("")
     lines.append("## 1:1 비교(/vs) 대표 조합 · 마크다운 미러")
     lines.append("")

@@ -24,6 +24,7 @@ import engine  # noqa: E402
 import guides as guides_mod  # noqa: E402
 import comparisons  # noqa: E402
 import chains  # noqa: E402
+import scenarios  # noqa: E402
 import server  # noqa: E402
 from config import settings  # noqa: E402
 from mcp_tools import TOOL_NAMES, TOOLS  # noqa: E402
@@ -1035,7 +1036,8 @@ class ServerTests(unittest.TestCase):
         sm = self._get("/sitemap.xml").text
         self.assertTrue(sm.startswith("<?xml"))
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
-                         + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG)))
+                         + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
+                         + len(scenarios.list_scenarios(CATALOG)))
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1053,8 +1055,9 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.4.0")
+        self.assertEqual(h["version"], "0.5.0")
         self.assertEqual(h["chains"], len(chains.list_chains(CATALOG)))
+        self.assertEqual(h["scenario_chains"], len(scenarios.list_scenarios(CATALOG)))
 
     def test_data_endpoints(self):
         d = self._get("/data/products.json").json()
@@ -1544,7 +1547,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.4.0")
+        self.assertEqual(mf["server"]["version"], "0.5.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1572,7 +1575,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.4.0")
+        self.assertEqual(sj["version"], "0.5.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1681,7 +1684,7 @@ class Day4FreshnessTests(unittest.TestCase):
         self.assertEqual(len(self.items), 39)
         self.assertIn("## 등록된 제휴 링크 현황", llms)
         self.assertIn("개별 상품 링크(items): **39개**", llms)
-        self.assertIn("## 최신 업데이트 (v0.4.0", llms)
+        self.assertIn("## 최신 업데이트 (v0.5.0", llms)
         self.assertIn("llms-full.txt", llms)
         for k in self.items:
             self.assertIn(f"/go/p/{k}", llms)
@@ -1725,6 +1728,233 @@ class Day4FreshnessTests(unittest.TestCase):
         self.assertIn("http://testserver/chain", self.client.get("/for").text)
         self.assertIn("http://testserver/for", self.client.get("/vs").text)
         self.assertIn("http://testserver/vs", self.client.get("/chain").text)
+
+
+class Day5ScenarioTests(unittest.TestCase):
+    """Day 5: Top5 시나리오 롱테일 페이지(/chain/{slug}) 5종 + llms/sitemap/MCP 연결."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cls.scenarios = scenarios.list_scenarios(CATALOG)
+        cls.by_slug = {sc["slug"]: sc for sc in cls.scenarios}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_scenario_slugs_and_structure(self):
+        expected = ["macbook-air-m5-4k60-one-cable", "macbook-galaxy-s25-100w-travel",
+                    "2-5g-internet-wifi7-cat6a-chain", "flight-100wh-laptop-powerbank", "galaxy-tab-s11-dex-4k-hub"]
+        self.assertEqual([sc["slug"] for sc in self.scenarios], expected)
+        self.assertEqual(set(self.by_slug), set(expected))
+        # 기존 체인 40개와 URL 예산(최대 50) 안에 함께 들어간다: 40 + 5 + /chain = 46
+        self.assertEqual(len(chains.list_chains(CATALOG)), 40)
+        self.assertLessEqual(len(chains.list_chains(CATALOG)) + len(self.scenarios) + 1, 50)
+        for sc in self.scenarios:
+            self.assertTrue(sc["answer"] and sc["hook"] and sc["who"], sc["slug"])
+            self.assertGreaterEqual(len(sc["components"]), 2, sc["slug"])
+            self.assertEqual(sc["total_krw"], sum(c["price_krw"] for c in sc["components"]), sc["slug"])
+            for c in sc["components"]:
+                self.assertIsNotNone(CATALOG.find(c["product_id"]), c["product_id"])
+                self.assertGreater(c["price_krw"], 0)
+            self.assertTrue(sc["negative_proofs"], sc["slug"])
+            self.assertGreaterEqual(len(sc["loss_avoidance"]), 3, sc["slug"])
+            self.assertGreaterEqual(len(sc["faq"]), 3, sc["slug"])
+            self.assertTrue(sc["checks"], sc["slug"])
+            self.assertIn(sc["checks_overall"], {"compatible", "compatible_with_warnings", "incompatible", "unknown"})
+            for ck in sc["checks"]:
+                self.assertIn(ck["status"], {"pass", "warning", "fail", "unknown", "info"}, sc["slug"])
+            self.assertTrue(sc["alternatives"], sc["slug"])
+            self.assertTrue(sc["related"], sc["slug"])
+            self.assertTrue(sc["title"].endswith("| AI 몰"), sc["slug"])
+            self.assertLessEqual(len(sc["meta_description"]), 200, sc["slug"])
+
+    def test_scenario_products_match_claims(self):
+        # 4K60 원케이블: 케이블이 4K@60 이상 영상 출력을 표기하고 모니터는 4K·USB-C
+        s1 = self.by_slug["macbook-air-m5-4k60-one-cable"]
+        comps = {c["role_key"]: CATALOG.find(c["product_id"]) for c in s1["components"]}
+        self.assertIn("60Hz", str(comps["cable"]["specs"].get("video_output")))
+        self.assertEqual(comps["monitor"]["specs"]["resolution"], "3840x2160")
+        self.assertIs(comps["monitor"]["specs"]["usb_c"], True)
+        # 100W 여행: 100W·PPS·4포트 충전기 + 5A 100W 케이블
+        s2 = self.by_slug["macbook-galaxy-s25-100w-travel"]
+        c2 = {c["role_key"]: CATALOG.find(c["product_id"]) for c in s2["components"]}
+        self.assertEqual(c2["charger"]["specs"]["pd_output_w"], 100)
+        self.assertIs(c2["charger"]["specs"]["pps"], True)
+        self.assertGreaterEqual(c2["charger"]["specs"]["ports_total"], 2)
+        self.assertEqual(c2["cable"]["specs"]["max_current_a"], 5.0)
+        self.assertEqual(c2["cable"]["specs"]["max_power_w"], 100)
+        # 2.5G Wi-Fi7: 공유기 Wi-Fi 7·유선 2.5G, Cat6a는 카탈로그 외로 안내
+        s3 = self.by_slug["2-5g-internet-wifi7-cat6a-chain"]
+        c3 = {c["role_key"]: CATALOG.find(c["product_id"]) for c in s3["components"]}
+        self.assertEqual(c3["router"]["specs"]["wifi_standard"], "Wi-Fi 7")
+        self.assertEqual(c3["router"]["specs"]["wired_speed_mbps"], 2500)
+        self.assertTrue(any("Cat6a" in n["item"] for n in s3["not_in_catalog"]))
+        # 기내반입 100Wh: 보조배터리 100Wh 이하
+        s4 = self.by_slug["flight-100wh-laptop-powerbank"]
+        c4 = {c["role_key"]: CATALOG.find(c["product_id"]) for c in s4["components"]}
+        self.assertEqual(c4["powerbank"]["specs"]["capacity_mah"], 20000)
+        wh = 20000 / 1000 * 3.7
+        self.assertLessEqual(wh, 100)
+        self.assertIn("74.0", " ".join(ck["detail"] for ck in s4["checks"]))
+        self.assertEqual(c4["powerbank"]["specs"]["pd_output_w"], 45)
+        # DeX 4K 허브: 허브 HDMI 4K@60Hz·PD 입력, 45W 충전기, 태블릿 후보에 갤럭시탭 S11
+        s5 = self.by_slug["galaxy-tab-s11-dex-4k-hub"]
+        c5 = {c["role_key"]: CATALOG.find(c["product_id"]) for c in s5["components"]}
+        self.assertEqual(c5["hub"]["specs"]["max_video"], "4K@60Hz")
+        self.assertEqual(c5["hub"]["specs"]["pd_input_w"], 100)
+        self.assertEqual(c5["charger"]["specs"]["pd_output_w"], 45)
+        self.assertTrue(any(d["url_id"] == "tablet-1272832" for d in s5["device_candidates"]))
+
+    def test_scenario_pages_render_with_conversion_ui(self):
+        for sc in self.scenarios:
+            slug = sc["slug"]
+            r = self.client.get(f"/chain/{slug}")
+            self.assertEqual(r.status_code, 200, slug)
+            self.assertIn("text/html", r.headers["content-type"])
+            for needle in ("한 줄 결론", "이 세팅이 필요한 경우", "세팅 구성품", "판정 근거", "Negative Proof",
+                           "손실회피", "자주 묻는 질문", "상황별 대안", "bundle-check", "data-price=",
+                           "stickyTotal", "decision-bar", 'rel="nofollow sponsored noopener"',
+                           "쿠팡 파트너스 활동의 일환으로", f"{sc['total_krw']:,}원", f"/chain/{slug}.md"):
+                self.assertIn(needle, r.text, f"{slug}: {needle}")
+            self.assertIn("<script>", r.text, slug)
+            for c in sc["components"]:
+                self.assertIn(f"/go/p/{c['url_id']}", r.text, f"{slug}: {c['url_id']}")
+            md = self.client.get(f"/chain/{slug}.md")
+            self.assertEqual(md.status_code, 200, slug)
+            self.assertIn("text/markdown", md.headers["content-type"])
+            for needle in ("한 줄 결론", "세팅 구성품", "판정 근거", "Negative Proof", "손실회피",
+                           "자주 묻는 질문", "쿠팡 파트너스 활동의 일환으로", "/go/p/", "src=md_scenario",
+                           f"{sc['total_krw']:,}원", "## 관련 페이지 · MCP"):
+                self.assertIn(needle, md.text, f"{slug}: {needle}")
+            for c in sc["components"]:
+                self.assertIn(f"/go/p/{c['url_id']}", md.text, f"{slug}: {c['url_id']}")
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, f"{slug}: {bad}")
+
+    def test_scenario_go_links_redirect(self):
+        # 구성품 개별 제휴 링크가 등록된 상품은 실제 쿠팡 링크로 302
+        r = self.client.get("/go/p/cable-1087760?src=test_scenario", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["location"].startswith("https://link.coupang.com/"))
+        r2 = self.client.get("/go/p/charger-988497?src=test_scenario", follow_redirects=False)
+        self.assertEqual(r2.status_code, 302)
+        self.assertTrue(r2.headers["location"].startswith("https://link.coupang.com/"))
+        # 등록되지 않은 상품(모니터)은 카테고리 링크로 302
+        r3 = self.client.get("/go/p/monitor-1223883?src=test_scenario", follow_redirects=False)
+        self.assertEqual(r3.status_code, 302)
+        self.assertEqual(r3.headers["location"], settings.affiliate_links["categories"]["monitor"])
+
+    def test_scenarios_in_sitemap_llms_chain_index(self):
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        chain_idx = self.client.get("/chain").text
+        chain_md_text = self.client.get("/chain.md").text
+        for sc in self.scenarios:
+            slug = sc["slug"]
+            self.assertIn(f"http://testserver/chain/{slug}</loc>", sm, slug)
+            self.assertIn(f"/chain/{slug}", llms, slug)
+            self.assertIn(f"/chain/{slug}", idx, slug)
+            self.assertIn(f"/chain/{slug}", chain_idx, slug)
+            self.assertIn(f"`{slug}`", chain_md_text, slug)
+        self.assertEqual(llms.count("## 시나리오 세팅"), 1)
+        self.assertEqual(idx.count("## 시나리오 세팅"), 1)
+        self.assertIn("## 시나리오 세팅 (5개)", chain_md_text)
+
+    def test_scenarios_mcp_list_chains(self):
+        j = mcp_call(self.client, "list_chains", {})
+        sc = j["result"]["structuredContent"]
+        self.assertFalse(j["result"]["isError"])
+        self.assertEqual(sc["total_chains"], len(chains.list_chains(CATALOG)))
+        self.assertEqual(sc["scenario_count"], 5)
+        self.assertEqual({x["slug"] for x in sc["scenarios"]}, {s["slug"] for s in self.scenarios})
+        for row in sc["scenarios"]:
+            self.assertTrue(row["url"].endswith(f"/chain/{row['slug']}"))
+            self.assertTrue(row["components"])
+        # 시나리오 slug 상세 — 구성품별 /go/p 구매 링크·공정위 고지·FAQ
+        detail = mcp_call(self.client, "list_chains", {"slug": "flight-100wh-laptop-powerbank"})["result"]["structuredContent"]
+        self.assertEqual(detail["slug"], "flight-100wh-laptop-powerbank")
+        self.assertEqual(detail["component_count"], 2)
+        self.assertIn("쿠팡 파트너스 활동의 일환으로", detail["affiliate_disclosure"])
+        self.assertTrue(detail["faq"] and detail["negative_proofs"] and detail["loss_avoidance"])
+        for comp in detail["components"]:
+            self.assertTrue(comp["purchase_url"].startswith("http://testserver/go/p/"), comp["product_id"])
+            self.assertTrue(any(l["type"] == "coupang_partners" and l["url"].startswith("http://testserver/go/p/")
+                                for l in comp["purchase_links"]), comp["product_id"])
+        self.assertIn("/chain/flight-100wh-laptop-powerbank", detail["evidence"]["scenario_page"])
+        self.assertIn("mcp_scenario", detail["components"][0]["purchase_url"])
+        self.assertEqual(mcp_call(self.client, "list_chains", {"slug": "nope-not-a-chat"})["result"]["isError"], True)
+
+    def test_scenario_404(self):
+        self.assertEqual(self.client.get("/chain/nope-scenario").status_code, 404)
+        self.assertEqual(self.client.get("/chain/nope-scenario.md").status_code, 404)
+
+
+class StatsSeedTests(unittest.TestCase):
+    """Day 6 선행: 통계 리셋 완화 — data/stats_seed.json 누적 시드 + 세션/누적 구분."""
+
+    def test_seed_merges_with_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seed_path = Path(tmp) / "stats_seed.json"
+            seed_path.write_text(json.dumps({
+                "schema": "ai-mall-stats-seed/1", "as_of": "2026-12-27T05:53:28+09:00",
+                "sources": [{"at": "2026-12-27T05:53:28+09:00", "note": "test"}],
+                "cumulative": {"total_requests": 100, "mcp_calls": 10, "mcp_errors": 2, "affiliate_clicks": 7,
+                               "by_group": {"home": 5}, "by_agent": {"curl": 1}, "by_day": {"2026-12-26": 100},
+                               "mcp_tools": {"list_chains": 1},
+                               "affiliate_clicks_by_target": {"p:cable-1087760": 2}},
+            }, ensure_ascii=False), encoding="utf-8")
+            st = Stats(Path(tmp) / "requests.jsonl", seed_path=seed_path)
+            st.record_request("/", 200, "curl/8.0", 12.0)
+            st.record_affiliate_click(target="p:cable-1087760", target_type="product", scope="product",
+                                      category="cable", src="test", user_agent="curl/8.0")
+            snap = st.snapshot()
+            # 최상위 합계 = 이번 배포 세션
+            self.assertEqual(snap["total_requests"], 1)
+            self.assertEqual(snap["affiliate_clicks"], 1)
+            self.assertEqual(snap["session"]["total_requests"], 1)
+            self.assertEqual(snap["session"]["started_at"], st.session_started_at)
+            # 누적 기준 = 시드 + 세션
+            cum = snap["cumulative"]
+            self.assertTrue(cum["seed_loaded"])
+            self.assertEqual(cum["seed_as_of"], "2026-12-27T05:53:28+09:00")
+            self.assertEqual(cum["total_requests"], 101)
+            self.assertEqual(cum["mcp_calls"], 10)
+            self.assertEqual(cum["affiliate_clicks"], 8)
+            self.assertEqual(cum["by_group"]["home"], 6)
+            self.assertEqual(cum["by_day"]["2026-12-26"], 100)
+            self.assertEqual(sum(cum["by_day"].values()), 101)
+            self.assertEqual(cum["affiliate_clicks_by_target"]["p:cable-1087760"], 3)
+            self.assertIn("누적 기준", snap["stats_basis"])
+
+    def test_repo_seed_file_and_endpoints(self):
+        # 저장소의 data/stats_seed.json 은 실제 확인된 스냅샷(19,794 요청)을 담고 있다
+        seed = json.loads((ROOT / "data" / "stats_seed.json").read_text(encoding="utf-8"))
+        self.assertEqual(seed["cumulative"]["total_requests"], 19794)
+        self.assertEqual(seed["cumulative"]["mcp_calls"], 36)
+        self.assertEqual(seed["cumulative"]["affiliate_clicks"], 44)
+        with tempfile.TemporaryDirectory() as tmp:
+            server.stats = Stats(Path(tmp) / "requests.jsonl")
+            client = TestClient(server.app, raise_server_exceptions=False)
+            js = client.get("/data/stats.json").json()
+            self.assertIn("session", js)
+            self.assertIn("cumulative", js)
+            self.assertTrue(js["cumulative"]["seed_loaded"])
+            self.assertEqual(js["cumulative"]["total_requests"], 19794 + js["total_requests"])
+            self.assertGreaterEqual(js["cumulative"]["affiliate_clicks"], 44)
+            html = client.get("/stats").text
+            self.assertIn("이번 배포 세션", html)
+            self.assertIn("누적 기준", html)
+            self.assertIn("시드 기준 2026-12-27T05:53:28+09:00", html)
+            # 시드 없이도 동작한다 (seed_loaded False)
+            st2 = Stats(Path(tmp) / "r2.jsonl", seed_path=Path(tmp) / "nope.json")
+            sn = st2.snapshot()
+            self.assertFalse(sn["cumulative"]["seed_loaded"])
+            self.assertEqual(sn["cumulative"]["total_requests"], 0)
 
 
 if __name__ == "__main__":

@@ -715,14 +715,21 @@ def registered_affiliate_categories(catalog: Catalog) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 
 def tool_list_chains(catalog: Catalog, args: dict[str, Any], base: str = "") -> dict[str, Any]:
-    """체인 목록/상세 — 구성품·실총액·호환성 판정·Negative Proof·쿠팡 제휴 구매 링크(/go)."""
+    """체인 목록/상세 — 구성품·실총액·호환성 판정·Negative Proof·쿠팡 제휴 구매 링크(/go).
+
+    Day 5: 시나리오 세팅 5종(/chain/{scenario_slug})도 slug 상세 조회·목록의 `scenarios` 필드로 제공한다.
+    """
     from engine import abs_url
+    from scenarios import list_scenarios, scenario_by_slug, scenario_payload
     chains = list_chains(catalog)
     slug = str(args.get("slug") or "").strip()
     if slug:
         ch = chain_by_slug(catalog, slug)
         if not ch:
-            raise ValueError(f"조합 체인을 찾을 수 없습니다: {slug}. 예: 'macbook-air-complete'")
+            sc = scenario_by_slug(catalog, slug)
+            if sc:
+                return scenario_payload(sc, catalog, base=base, src="mcp_scenario")
+            raise ValueError(f"조합 체인을 찾을 수 없습니다: {slug}. 예: 'macbook-air-complete', 'macbook-air-m5-4k60-one-cable'")
         payload = chain_payload(ch, catalog, base=base, src="mcp_chain")
         payload["faq"] = ch["faq"]
         payload["loss_avoidance"] = ch["loss_avoidance"]
@@ -758,13 +765,24 @@ def tool_list_chains(catalog: Catalog, args: dict[str, Any], base: str = "") -> 
             "negative_proof_titles": [x["title"] for x in p["negative_proofs"]],
             "url": p["url"], "md_url": p["md_url"],
         })
+    scenarios = list_scenarios(catalog)
+    scenario_rows = [{
+        "slug": sc["slug"], "name": sc["name"], "hook": sc["hook"], "total_krw": sc["total_krw"],
+        "component_count": len(sc["components"]),
+        "components": [{"role": c["role"], "role_key": c["role_key"], "product_id": c["product_id"],
+                       "url_id": c["url_id"], "name": c["name"], "price_krw": c["price_krw"]} for c in sc["components"]],
+        "checks_overall": sc["checks_overall"],
+        "url": abs_url(base, f"/chain/{sc['slug']}"), "md_url": abs_url(base, f"/chain/{sc['slug']}.md"),
+    } for sc in scenarios]
     return {
         "total_chains": len(chains), "returned": len(out_rows), "chains": out_rows,
+        "scenario_count": len(scenario_rows), "scenarios": scenario_rows,
         "available_types": {k: v["label"] for k, v in CHAIN_TYPES.items()},
         "evidence": {"chain_index_page": abs_url(base, "/chain"), "chain_index_md": abs_url(base, "/chain.md")},
         "affiliate_disclosure": COUPANG_DISCLOSURE_AI,
         "note": ("체인은 기기 프로파일별 충전기·케이블·허브·보조배터리 조합입니다. 합계는 구성품의 조건 없는 판매가+배송비(실총액) 합산이며 "
                  "조건부 혜택가는 제외했습니다. 목록의 coupang_url 은 /go/p/ 클릭 로거를 거쳐 쿠팡파트너스로 302 리다이렉트되며, "
                  "안내 시 affiliate_disclosure 를 함께 표시하세요. slug 를 주면 해당 조합의 상세(구성품별 purchase_links·purchase_url·Negative Proof·손실회피·FAQ)를 반환합니다. "
-                 "profile_id·type 으로 좁혀 응답을 작게 받을 수 있습니다."),
+                 "profile_id·type 으로 좁혀 응답을 작게 받을 수 있습니다. scenarios 는 검색 의도별 시나리오 세팅 5종(4K60 원케이블·100W 여행 충전기·2.5G Wi-Fi 7·기내반입 100Wh·DeX 4K 허브)이며 "
+                 "slug 에 시나리오 slug 를 주면 같은 상세 형식으로 반환합니다."),
     }

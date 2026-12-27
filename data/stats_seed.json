@@ -1,0 +1,26 @@
+{
+  "schema": "ai-mall-stats-seed/1",
+  "as_of": "2026-12-27T05:53:28+09:00",
+  "basis": "Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포·재시작 시 logs/requests.jsonl 이 초기화됩니다. 이 파일은 초기화 전에 마지막으로 확인된 누적 스냅샷을 보관해 /stats·/data/stats.json 의 '누적 기준(시드 + 이번 세션)'을 이어가기 위한 시드입니다. 재배포 사이 유실된 구간은 포함하지 않습니다. 갱신: python3 scripts/metrics_snapshot.py --update-seed",
+  "sources": [
+    {"at": "2026-12-27T05:53:28+09:00", "note": "아침 스캔 /data/stats.json 스냅샷(v0.3.0 세션) — total_requests·mcp_calls·by_group·by_agent·by_day·by_status·mcp_tools", "file": "downloads/scan_20261227/aimall_stats.json"},
+    {"at": "2026-12-27T19:20:00+09:00", "note": "Day 4 배포(e7e01ca) 직전 확인치 affiliate_clicks 44 (배포로 초기화됨, P-34 기록)"}
+  ],
+  "cumulative": {
+    "total_requests": 19794,
+    "mcp_calls": 36,
+    "mcp_errors": 20,
+    "affiliate_clicks": 44,
+    "by_status": {"200": 19245, "202": 288, "404": 220, "405": 40, "204": 1},
+    "by_group": {"health": 16690, "mcp": 1056, "engine_ui": 708, "for_vs_html": 331, "other": 300, "product_html": 188, "product_md": 181, "chain_html": 82, "chain_md": 82, "guides": 56, "machine_files": 55, "home": 20, "category_html": 17, "category_md": 15, "llms": 7, "static_pages": 6},
+    "by_agent": {"other": 17562, "GPTBot": 1637, "MCP-client": 359, "ClaudeBot": 84, "python-httpx": 36, "node": 36, "Googlebot": 29, "Gemini": 28, "Chrome": 16, "OAI-SearchBot": 3, "curl": 2, "Safari": 2},
+    "by_day": {"2026-12-26": 14392, "2026-12-27": 5402},
+    "mcp_tools": {"search_products": 3, "compare_products": 3, "recommend_by_constraints": 4, "verify_option_trap": 3, "check_compatibility": 3, "list_categories": 6, "solve_charging_compatibility": 3, "optimize_gear_bundle": 3, "check_airline_powerbank": 3, "list_chains": 3, "get_purchase_links": 2},
+    "affiliate_clicks_by_day": {},
+    "affiliate_clicks_by_target": {},
+    "affiliate_clicks_by_scope": {},
+    "affiliate_clicks_by_category": {},
+    "affiliate_clicks_by_source": {},
+    "affiliate_clicks_by_agent": {}
+  }
+}

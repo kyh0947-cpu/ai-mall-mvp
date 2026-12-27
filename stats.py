@@ -3,6 +3,9 @@
 - 저장: logs/requests.jsonl (한 줄 = 이벤트 1건). IP·User-Agent 원문은 저장하지 않고
   봇/에이전트 그룹(분류값)·경로 그룹·상태코드·응답시간·MCP 툴 이름만 기록한다.
 - Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포 시 초기화될 수 있다.
+  → data/stats_seed.json (누적 시드)을 읽어 /data/stats.json·/stats 에
+    '이번 배포 세션(session)' vs '누적 기준(cumulative = 시드 + 이번 세션)'을 함께 표기한다.
+    (시드는 scripts/metrics_snapshot.py --update-seed 로 갱신)
 """
 
 from __future__ import annotations
@@ -14,9 +17,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from config import LOGS_DIR
+from config import DATA_DIR, LOGS_DIR
 
 KST = timezone(timedelta(hours=9))
+DEFAULT_SEED_PATH = DATA_DIR / "stats_seed.json"
+_COUNTER_KEYS = ("total_requests", "mcp_calls", "mcp_errors", "affiliate_clicks")
+_MAP_KEYS = (
+    "by_group", "by_agent", "by_status", "by_day", "mcp_tools",
+    "affiliate_clicks_by_day", "affiliate_clicks_by_target", "affiliate_clicks_by_scope",
+    "affiliate_clicks_by_category", "affiliate_clicks_by_source", "affiliate_clicks_by_agent",
+)
 
 _BOT_PATTERNS: list[tuple[str, str]] = [
     ("GPTBot", r"gptbot"),
@@ -91,8 +101,10 @@ def path_group(path: str) -> str:
 
 
 class Stats:
-    def __init__(self, log_path: Path | None = None):
-        self.log_path = log_path or (LOGS_DIR / "requests.jsonl")
+    def __init__(self, log_path: Path | None = None, seed_path: Path | str | None = None):
+        self.log_path = Path(log_path) if log_path is not None else (LOGS_DIR / "requests.jsonl")
+        self.seed_path = Path(seed_path) if seed_path is not None else DEFAULT_SEED_PATH
+        self.session_started_at = datetime.now(KST).isoformat(timespec="seconds")
         self._lock = threading.Lock()
         self.data: dict[str, Any] = {
             "total_requests": 0,
@@ -113,7 +125,42 @@ class Stats:
             "response_ms_sum": 0.0,
             "early_observation": None,
         }
+        self.seed: dict[str, Any] | None = self._load_seed()
         self._load_existing()
+
+    def _load_seed(self) -> dict[str, Any] | None:
+        """data/stats_seed.json — 재배포로 logs/requests.jsonl 이 초기화되기 전 누적 스냅샷."""
+        try:
+            if self.seed_path and self.seed_path.exists():
+                raw = json.loads(self.seed_path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict):
+                    return raw
+        except (OSError, json.JSONDecodeError):
+            pass
+        return None
+
+    def _cumulative(self, d: dict[str, Any]) -> dict[str, Any]:
+        seed = self.seed or {}
+        base = seed.get("cumulative") if isinstance(seed.get("cumulative"), dict) else {}
+        out: dict[str, Any] = {"seed_loaded": bool(base), "seed_as_of": seed.get("as_of"),
+                               "seed_sources": seed.get("sources") or []}
+        for k in _COUNTER_KEYS:
+            try:
+                out[k] = int(base.get(k) or 0) + int(d.get(k) or 0)
+            except (TypeError, ValueError):
+                out[k] = int(d.get(k) or 0)
+        for k in _MAP_KEYS:
+            m: dict[str, int] = {}
+            for src in (base.get(k) or {}, d.get(k) or {}):
+                if not isinstance(src, dict):
+                    continue
+                for kk, vv in src.items():
+                    try:
+                        m[str(kk)] = m.get(str(kk), 0) + int(vv or 0)
+                    except (TypeError, ValueError):
+                        continue
+            out[k] = m
+        return out
 
     def _empty(self) -> dict[str, Any]:
         return {
@@ -204,15 +251,32 @@ class Stats:
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
             d = json.loads(json.dumps(self.data))
-        d["avg_response_ms"] = round(d["response_ms_sum"] / d["total_requests"], 1) if d["total_requests"] else None
+        avg = round(d["response_ms_sum"] / d["total_requests"], 1) if d["total_requests"] else None
+        d["avg_response_ms"] = avg
         d["by_day"] = dict(sorted(d["by_day"].items())[-14:])
         d["by_group"] = dict(sorted(d["by_group"].items(), key=lambda kv: -kv[1]))
         d["by_agent"] = dict(sorted(d["by_agent"].items(), key=lambda kv: -kv[1]))
         d["affiliate_clicks_by_target"] = dict(sorted(d["affiliate_clicks_by_target"].items(), key=lambda kv: -kv[1])[:30])
         d["affiliate_clicks_by_day"] = dict(sorted(d["affiliate_clicks_by_day"].items())[-14:])
+        d.pop("response_ms_sum", None)
+        # 이번 배포 세션(프로세스 시작 이후) vs 누적 기준(시드 + 이번 세션)
+        session = {"started_at": self.session_started_at, "total_requests": d["total_requests"],
+                   "mcp_calls": d["mcp_calls"], "mcp_errors": d["mcp_errors"],
+                   "affiliate_clicks": d["affiliate_clicks"], "avg_response_ms": avg}
+        cum = self._cumulative(d)
+        cum["by_day"] = dict(sorted(cum["by_day"].items())[-14:])
+        cum["by_group"] = dict(sorted(cum["by_group"].items(), key=lambda kv: -kv[1]))
+        cum["by_agent"] = dict(sorted(cum["by_agent"].items(), key=lambda kv: -kv[1]))
+        cum["affiliate_clicks_by_target"] = dict(sorted(cum["affiliate_clicks_by_target"].items(), key=lambda kv: -kv[1])[:30])
+        d["session"] = session
+        d["cumulative"] = cum
+        d["session_started_at"] = self.session_started_at
+        d["stats_basis"] = ("최상위 합계(total_requests·mcp_calls·affiliate_clicks 등)는 '이번 배포 세션'(프로세스 시작 이후), "
+                            "cumulative 는 '누적 기준'(data/stats_seed.json 시드 + 이번 세션)입니다. "
+                            "Render 무료 플랜 재배포 시 logs/requests.jsonl(세션 파일)은 초기화되고, 재배포 사이 구간은 시드에 없으면 빠집니다.")
         d["note"] = "IP 주소·User-Agent 원문은 저장하지 않습니다. 봇/에이전트 분류·경로 그룹·상태코드·MCP 툴 이름·제휴 클릭 대상만 집계합니다."
-        d["persistence"] = "logs/requests.jsonl (Render 무료 플랜은 재배포·재시작 시 초기화될 수 있음)"
+        d["persistence"] = ("logs/requests.jsonl(이번 세션) + data/stats_seed.json(누적 시드). "
+                            "Render 무료 플랜은 재배포·재시작 시 세션 파일이 초기화됩니다 — 시드로 누적 기준을 이어갑니다.")
         d["generated_at"] = datetime.now(KST).isoformat(timespec="seconds")
         d.pop("early_observation", None)
-        d.pop("response_ms_sum", None)
         return d

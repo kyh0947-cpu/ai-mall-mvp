@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, aff_badge %}
+{% block content %}
+<style>
+.chain-calc td{vertical-align:middle}
+.chain-calc .chk{width:22px;height:22px;accent-color:#2f4bff}
+.chain-calc tr.excluded{opacity:.45}
+.chain-calc tr.excluded .price-cell{text-decoration:line-through}
+.np-card{border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:12px;padding:11px 14px;background:#fff;margin-top:8px}
+.np-card.risk{border-left-color:#c81e1e;background:#fff7f7}
+.np-card.warn{border-left-color:#b45309;background:#fffbf2}
+.np-card.info{border-left-color:#2f4bff;background:#f8f9ff}
+.np-card b{display:block;font-size:14.5px}
+.np-card .small{margin-top:2px}
+.decision-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(17,24,39,.96);color:#fff;border-top:1px solid #334155;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:10px 14px 8px}
+.decision-in{max-width:var(--max);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.decision-sum{font-size:15px}
+.decision-sum b{font-size:20px;letter-spacing:-.02em}
+.decision-bar .btn-accent{background:#ff5a3c;color:#fff}
+.decision-bar .btn-outline{background:transparent;color:#e2e8f0;border-color:#64748b}
+.decision-bar .disc{color:#94a3b8;font-size:11px;text-align:center;margin-top:2px}
+.chain-wrap{padding-bottom:96px}
+.loss-box{background:#eef1ff;border:1px solid #cfd8ff;border-radius:14px;padding:14px 18px}
+.loss-box ul{margin:6px 0 0;padding-left:20px}
+.loss-box li{margin:5px 0;font-size:14px}
+.answer-box{background:#fff;border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:14px;padding:14px 18px;margin:12px 0 4px}
+.answer-box p{margin:0 0 8px;font-size:15.5px}
+.answer-box p:last-child{margin-bottom:0}
+.sc-quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+</style>
+<div class="chain-wrap">
+<div class="crumbs"><a href="{{ base }}/">홈</a> › <a href="{{ base }}/chain">호환 조합 체인</a> › 시나리오 세팅 › {{ d.name }}</div>
+{{ aff_badge(ads) }}
+<h1>{{ d.name }} <span class="muted" style="font-size:.55em;font-weight:600">실총액 합계 {{ '{:,}'.format(d.total_krw) }}원</span></h1>
+<p class="lead">{{ d.hook }}</p>
+
+<div class="answer-box">
+  <div class="tiny muted" style="font-weight:700;letter-spacing:.02em">한 줄 결론</div>
+  {% for para in d.answer %}<p>{{ para }}</p>{% endfor %}
+  <div class="sc-quick">
+    <span class="chip b">구성품 {{ comps|length }}종</span>
+    <span class="chip">실총액 합계 {{ '{:,}'.format(d.total_krw) }}원</span>
+    <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(d.checks_overall, 'gray') }}">{{ d.checks_overall_label }}</span>
+    <span class="chip">기준 {{ d.retrieved_at[:16]|replace('T',' ') }} KST · 출처 컴퓨존</span>
+  </div>
+</div>
+
+<div class="card" style="padding:14px 16px">
+  <div class="btn-row">
+    <a class="btn btn-sm btn-outline" href="{{ base }}/chain/{{ d.slug }}.md">.md 미러 (AI용)</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/chain">전체 조합 체인</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/for">기기별 충전 조합</a>
+    <a class="btn btn-sm btn-outline" href="{{ base }}/llms.txt">llms.txt</a>
+  </div>
+  <div class="small muted mt-1">{{ d.profile_note }} {{ d.profile_reference_note }}</div>
+</div>
+
+<h2>이 세팅이 필요한 경우</h2>
+<div class="card">
+  <ul style="margin:0;padding-left:20px">
+    {% for w in d.who %}<li style="margin:4px 0">{{ w }}</li>{% endfor %}
+  </ul>
+</div>
+
+<h2>세팅 구성품 <span class="muted small" style="font-weight:500">· 체크를 풀면 합계에서 빠집니다</span></h2>
+<div class="card">
+  <div class="table-wrap">
+    <table class="chain-calc" id="bundleCalc">
+      <thead><tr><th>포함</th><th>역할</th><th>상품</th><th>스펙</th><th class="num">실총액(판매가+배송비)</th><th>구매</th></tr></thead>
+      <tbody>
+        {% for c in comps %}
+        <tr data-role="{{ c.role_key }}">
+          <td><input type="checkbox" class="chk bundle-check" data-price="{{ c.price_krw }}" checked aria-label="{{ c.role }} 포함"></td>
+          <td><b>{{ c.role }}</b></td>
+          <td>
+            <a href="{{ base }}/p/{{ c.url_id }}"><b>{{ c.name }}</b></a>
+            {% if c.brand %}<div class="tiny muted">{{ c.brand }}</div>{% endif %}
+            <div class="tiny muted" style="margin-top:3px">{{ c.why }}</div>
+          </td>
+          <td><div class="chips">{% for chip in c.chips %}<span class="chip">{{ chip }}</span>{% endfor %}</div></td>
+          <td class="num price-cell"><b>{{ '{:,}'.format(c.price_krw) }}원</b><div class="tiny muted">배송 {{ '{:,}'.format(c.shipping_fee_krw) }}원</div></td>
+          <td>
+            <div class="btn-row">
+              {% for l in c.coupang_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡(제휴)</a>{% endfor %}
+              {% for l in c.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">가격 출처</a>{% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4"><b>선택 합계</b> <span class="muted small">(<b id="bundleCount">{{ comps|length }}</b>종 · 조건부 혜택가 제외 · 실총액 기준)</span></td>
+          <td class="num best" colspan="2"><b id="bundleTotal">{{ '{:,}'.format(d.total_krw) }}원</b></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">실총액 = 조건 없는 판매가(부가세 포함) + 배송비. '혜택가'(회원·쿠폰·카드 조건부)는 합계에서 제외했습니다. 가격은 {{ d.retrieved_at[:16]|replace('T',' ') }} KST 수집 시점 기준입니다.</div>
+  <div class="disclosure">{{ ads.disclosure_html }}</div>
+</div>
+
+{{ ad_slot(ads) }}
+
+<h2>판정 근거 — 이 조합이 조건을 채우는지 <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(d.checks_overall, 'gray') }}" style="vertical-align:middle">{{ d.checks_overall_label }}</span></h2>
+<div class="card">
+  {% if d.checks_summary %}<div class="small" style="margin-bottom:8px">{{ d.checks_summary }}</div>{% endif %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th>판정</th><th>근거</th></tr></thead>
+      <tbody>
+        {% for ck in d.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">판정은 카탈로그에 표기된 스펙만으로 계산했습니다. 표기가 없는 값(모니터 USB-C PD 출력·허브 패스스루 실제 W·유선 LAN 속도 등)은 추정하지 않고 '확인 불가'로 둡니다.</div>
+</div>
+
+<h2>Negative Proof — 미지원·오작동·함정 경고 <span class="muted small" style="font-weight:500">· 사기 전에 확인할 {{ d.negative_proofs|length }}가지</span></h2>
+<div>
+  {% for p in d.negative_proofs %}
+  <div class="np-card {{ p.severity }}">
+    <span class="badge {{ {'risk':'bad','warn':'warn','info':'info'}.get(p.severity, 'gray') }}">{{ {'risk':'위험','warn':'주의','info':'참고'}.get(p.severity, p.severity) }}</span>
+    <b>{{ p.title }}</b>
+    <div class="small muted">{{ p.detail }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>손실회피 — 이 세팅에서 빠지면 생기는 일</h2>
+<div class="loss-box">
+  <b>빠진 부품·잘못된 규격 하나 때문에 다시 사지 않도록, 함정을 금액과 함께 적었습니다.</b>
+  <ul>
+    {% for s in d.loss_avoidance %}<li>{{ s }}</li>{% endfor %}
+  </ul>
+</div>
+
+<h2 id="purchase">부품별 구매 링크 <span class="muted small" style="font-weight:500">· 쿠팡파트너스 제휴</span></h2>
+<div class="card">
+  <p class="small muted" style="margin-top:0">아래 링크는 <b>/go/p/{{ '{url_id}' }} 클릭 로거</b>를 거쳐 이동합니다. 개별 상품 제휴 링크가 등록된 상품은 그 상품의 쿠팡 링크로, 없으면 카테고리 링크로 302 리다이렉트됩니다. 링크를 통한 구매 시 일정액의 수수료를 받을 수 있으며, 추천·판정은 수수료와 무관합니다.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>역할</th><th>상품</th><th class="num">실총액</th><th>링크</th></tr></thead>
+      <tbody>
+        {% for c in comps %}
+        <tr>
+          <td><b>{{ c.role }}</b></td>
+          <td><a href="{{ base }}/p/{{ c.url_id }}">{{ c.name }}</a></td>
+          <td class="num">{{ '{:,}'.format(c.price_krw) }}원</td>
+          <td>
+            <div class="btn-row">
+              {% for l in c.coupang_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 {{ c.role }} 보기(제휴)</a>{% endfor %}
+              {% for l in c.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">판매처 원문</a>{% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="disclosure">{{ ads.disclosure_html }}</div>
+</div>
+
+{% if alts %}
+<h2>상황별 대안 <span class="muted small" style="font-weight:500">· 합계에 포함되지 않음</span></h2>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>상품</th><th>스펙</th><th class="num">실총액</th><th>언제 고르나</th><th>링크</th></tr></thead>
+      <tbody>
+        {% for a in alts %}
+        <tr>
+          <td><a href="{{ base }}/p/{{ a.url_id }}"><b>{{ a.name }}</b></a></td>
+          <td><div class="chips">{% for chip in a.chips %}<span class="chip">{{ chip }}</span>{% endfor %}</div></td>
+          <td class="num">{{ '{:,}'.format(a.price_krw) }}원</td>
+          <td class="small">{{ a.note }}</td>
+          <td>
+            <div class="btn-row">
+              {% for l in a.coupang_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡(제휴)</a>{% endfor %}
+              {% for l in a.source_links %}<a class="btn btn-sm btn-outline" href="{{ l.url }}" rel="nofollow noopener" target="_blank">출처</a>{% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="disclosure">{{ ads.disclosure_html }}</div>
+</div>
+{% endif %}
+
+{% if d.not_in_catalog %}
+<h2>카탈로그에 없는 품목 — 규격 기준만 안내 <span class="muted small" style="font-weight:500">· 링크 없음</span></h2>
+<div class="card">
+  {% for n in d.not_in_catalog %}
+  <div class="np-card info"><b>{{ n.item }}</b><div class="small muted">{{ n.note }}</div></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ coupang_banner(ads) }}
+
+{% if candidates %}
+<h2>이 조합이 맞는 {{ d.device_category_name }} 후보 <span class="muted small" style="font-weight:500">· 본체 가격은 위 합계에 포함되지 않습니다</span></h2>
+<div class="grid grid-2">
+  {% for dc in candidates %}
+  <div class="card" style="padding:14px 16px">
+    <a href="{{ base }}/p/{{ dc.url_id }}"><b>{{ dc.name }}</b></a>
+    <div class="chips mt-1">
+      <span class="chip b">실총액 {{ '{:,}'.format(dc.price_krw) }}원</span>
+      {% for chip in dc.chips %}<span class="chip g">{{ chip }}</span>{% endfor %}
+      {% for f in dc.flags %}<span class="chip a">{{ f }}</span>{% endfor %}
+    </div>
+    {% if dc.note %}<div class="tiny muted mt-1">{{ dc.note }}</div>{% endif %}
+    <div class="btn-row mt-1">
+      <a class="btn btn-sm btn-outline" href="{{ base }}/p/{{ dc.url_id }}">스펙 보기</a>
+      {% if dc.purchase_url %}<a class="btn btn-sm btn-accent" href="{{ dc.purchase_url }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="btn-row mt-1">
+  <a class="btn btn-sm btn-outline" href="{{ base }}/c/{{ d.device_category }}">{{ d.device_category_name }} 전체 보기 ({{ base }}/c/{{ d.device_category }})</a>
+</div>
+{% endif %}
+
+<h2>자주 묻는 질문</h2>
+<div class="faq">
+  {% for f in d.faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<h2>관련 페이지</h2>
+<div class="chips">
+  {% for r in d.related %}
+  <a class="chip-link" href="{{ base }}{{ r.path }}">{{ r.label }} <span class="tiny muted">{{ r.note }}</span></a>
+  {% endfor %}
+  <a class="chip-link" href="{{ base }}/chain">전체 조합 체인 →</a>
+</div>
+
+{% if related_vs %}
+<h2>이 조합 부품의 1:1 비교</h2>
+<div class="grid grid-2">
+  {% for x in related_vs %}
+  <a class="cat-card" href="{{ base }}/vs/{{ x.slug }}"><b>{{ x.a.name_ko }} vs {{ x.b.name_ko }}</b><span>{{ x.reason }}</span></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if guides %}
+<h2>관련 가이드</h2>
+<div class="grid grid-2">
+  {% for g in guides %}
+  <a class="cat-card" href="{{ base }}/guides/{{ g.slug }}"><b>{{ g.title }}</b><span>{{ g.description }}</span><div class="meta">{{ g.read_min }}분 읽기</div></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{{ ad_slot(ads) }}
+
+<div class="card mt-3">
+  <h3>AI 에이전트용 요약</h3>
+  <p class="small muted" style="margin-top:0">마크다운 미러: <a href="{{ base }}/chain/{{ d.slug }}.md">{{ base }}/chain/{{ d.slug }}.md</a> · MCP <code>list_chains</code>에 <code>{"slug":"{{ d.slug }}"}</code>를 넣으면 같은 구성·판정·제휴 링크 JSON을 받습니다. 광고 스크립트는 .md·MCP 응답에 들어가지 않습니다.</p>
+</div>
+</div>
+
+{% if primary_link %}
+<div class="decision-bar" role="region" aria-label="세팅 선택 요약">
+  <div class="decision-in">
+    <div class="decision-sum">
+      <span style="color:#94a3b8;font-size:12.5px">{{ d.name }} · 선택 <b id="stickyCount">{{ comps|length }}</b>종 · 합계</span>
+      <b id="stickyTotal">{{ '{:,}'.format(d.total_krw) }}원</b>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-accent" href="{{ primary_link }}" rel="nofollow sponsored noopener" target="_blank">쿠팡에서 보기(제휴)</a>
+      <a class="btn btn-outline" href="#purchase">부품별 링크</a>
+    </div>
+  </div>
+  <div class="disc">{{ ads.disclosure_html }}</div>
+</div>
+{% endif %}
+
+<script>
+(function () {
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.bundle-check'));
+  function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function update() {
+    var total = 0, count = 0;
+    checks.forEach(function (c) {
+      var row = c.closest('tr');
+      if (c.checked) { total += parseInt(c.getAttribute('data-price'), 10) || 0; count += 1; }
+      if (row) { row.classList.toggle('excluded', !c.checked); }
+    });
+    var bt = document.getElementById('bundleTotal');
+    var bc = document.getElementById('bundleCount');
+    var st = document.getElementById('stickyTotal');
+    var sc = document.getElementById('stickyCount');
+    var btTxt = fmt(total) + '원';
+    if (bt) { bt.textContent = btTxt; }
+    if (bc) { bc.textContent = count; }
+    if (st) { st.textContent = btTxt; }
+    if (sc) { sc.textContent = count; }
+  }
+  checks.forEach(function (c) { c.addEventListener('change', update); });
+  update();
+})();
+</script>
+{% endblock %}

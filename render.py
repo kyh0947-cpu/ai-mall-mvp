@@ -1358,6 +1358,7 @@ def _chain_comps_with_links(catalog: Catalog, chain: dict[str, Any], base: str =
 
 def render_chain_index(catalog: Catalog, base: str) -> str:
     from chains import CHAIN_TYPE_ORDER, CHAIN_TYPES, list_chains
+    from scenarios import list_scenarios
     chains = list_chains(catalog)
     groups = []
     for t in CHAIN_TYPE_ORDER:
@@ -1366,8 +1367,8 @@ def render_chain_index(catalog: Catalog, base: str) -> str:
             groups.append({"type": t, "meta": CHAIN_TYPES[t], "chains": rows})
     ctx = base_ctx(catalog, base, path="/chain", md_path="/chain.md",
                    title="호환 조합 체인 — 충전기·케이블·허브 완전체 조합 | AI 몰",
-                   description="기기 프로파일 15종별로 충전기·케이블·허브·보조배터리를 실측 카탈로그에서 묶은 '최소 필수·완전체·최고 사양' 조합. 구성품 실총액 합계, 호환성 판정, 빠진 부품·함정 경고(Negative Proof), 부품별 쿠팡 제휴 링크를 한 페이지에 제공합니다.")
-    ctx.update({"groups": groups, "total": len(chains)})
+                   description="기기 프로파일 15종별로 충전기·케이블·허브·보조배터리를 실측 카탈로그에서 묶은 '최소 필수·완전체·최고 사양' 조합과 시나리오별 추천 세팅 5종. 구성품 실총액 합계, 호환성 판정, 빠진 부품·함정 경고(Negative Proof), 부품별 쿠팡 제휴 링크를 한 페이지에 제공합니다.")
+    ctx.update({"groups": groups, "total": len(chains), "scenarios": list_scenarios(catalog)})
     return render("chain_index.html", **ctx)
 
 
@@ -1422,6 +1423,19 @@ def chain_index_md(catalog: Catalog, base: str) -> str:
     L.append("> 기기 프로파일별 '최소 필수(essential) / 완전체(complete) / 최고 사양(premium)' 조합입니다. 합계는 구성품의 조건 없는 판매가+배송비(실총액) 합산이며 조건부 혜택가는 제외했습니다.")
     L.append("> 각 조합 페이지(.md)에 구성품별 쿠팡파트너스 제휴 링크·공정위 고지, 호환성 판정, Negative Proof(미지원·오작동·함정 경고)가 있습니다.")
     L.append("")
+    try:
+        from scenarios import list_scenarios
+        scs = list_scenarios(catalog)
+        if scs:
+            L.append(f"## 시나리오 세팅 ({len(scs)}개) — 검색 의도별 Top 5")
+            L.append("| slug | 세팅 | 합계(실총액) | 구성품 | HTML | 마크다운 |")
+            L.append("|---|---|---:|---|---|---|")
+            for sc in scs:
+                parts = " + ".join(f"{x['role']} {x['name']}" for x in sc["components"])
+                L.append(f"| `{sc['slug']}` | {_md_escape(sc['name'])} | {won(sc['total_krw'])} | {_md_escape(parts)} | {b}/chain/{sc['slug']} | {b}/chain/{sc['slug']}.md |")
+            L.append("")
+    except Exception:
+        pass
     for t in CHAIN_TYPE_ORDER:
         rows = [c for c in chains if c["type"] == t]
         if not rows:
@@ -1512,6 +1526,181 @@ def chain_md(catalog: Catalog, base: str, slug: str) -> str | None:
     for x in _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4):
         L.append(f"- 이 조합 부품의 1:1 비교: {x['a']['name_ko']} vs {x['b']['name_ko']} — {b}/vs/{x['slug']} · {b}/vs/{x['slug']}.md")
     L.append(f"- MCP: `POST {b}/mcp` → `list_chains` {{\"slug\": \"{ch['slug']}\"}} 로 같은 조합·제휴 링크 JSON을 받습니다.")
+    L.append("- 가격은 수집 시점 기준이며 실제 결제 가격과 다를 수 있습니다. 구매 전 판매처 원문을 확인하세요.")
+    L.append("")
+    return "\n".join(L)
+
+
+def _scenario_comps_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+    out = []
+    for c in sc["components"]:
+        p = catalog.find(c["product_id"])
+        links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
+        out.append({**c,
+                    "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+    return out
+
+
+def _scenario_alts_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+    out = []
+    for a in sc.get("alternatives") or []:
+        p = catalog.find(a["product_id"])
+        links = purchase_links_for(p, catalog, base=base, src=src)["links"] if p else []
+        out.append({**a,
+                    "coupang_links": [l for l in links if l["type"] == "coupang_partners"],
+                    "source_links": [l for l in links if l["type"] != "coupang_partners"]})
+    return out
+
+
+def _scenario_candidates_with_links(catalog: Catalog, sc: dict[str, Any], base: str = "", src: str | None = None) -> list[dict[str, Any]]:
+    out = []
+    for c in sc.get("device_candidates") or []:
+        p = catalog.find(c["product_id"])
+        pl = purchase_links_for(p, catalog, base=base, src=src) if p else None
+        out.append({**c, "purchase_url": pl["purchase_url"] if pl else None})
+    return out
+
+
+def render_scenario(catalog: Catalog, base: str, slug: str) -> tuple[str, int]:
+    """Day 5 Top 5 시나리오 롱테일 페이지(/chain/{slug})."""
+    from scenarios import scenario_by_slug
+    sc = scenario_by_slug(catalog, slug)
+    if not sc:
+        return render_not_found(catalog, base, "없는 조합 체인입니다."), 404
+    comps = _scenario_comps_with_links(catalog, sc, base=base, src="scenario")
+    alts = _scenario_alts_with_links(catalog, sc, base=base, src="scenario_alt")
+    candidates = _scenario_candidates_with_links(catalog, sc, base=base, src="scenario_device")
+    primary_link = None
+    for c in comps:
+        if c["coupang_links"]:
+            primary_link = c["coupang_links"][0]["url"]
+            break
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in sc["faq"]]}
+    item_ld = {"@context": "https://schema.org", "@type": "ItemList", "name": sc["name"],
+               "numberOfItems": len(comps),
+               "itemListElement": [
+                   {"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f"{base}/p/{c['url_id']}",
+                    "item": {"@type": "Product", "name": c["name"],
+                             "offers": {"@type": "Offer", "priceCurrency": "KRW", "price": c["sale_price_krw"],
+                                        "url": f"{base}/p/{c['url_id']}"}}}
+                   for i, c in enumerate(comps)]}
+    crumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "홈", "item": f"{base}/"},
+        {"@type": "ListItem", "position": 2, "name": "호환 조합 체인", "item": f"{base}/chain"},
+        {"@type": "ListItem", "position": 3, "name": sc["name"], "item": f"{base}/chain/{sc['slug']}"}]}
+    ctx = base_ctx(catalog, base, path=f"/chain/{sc['slug']}", md_path=f"/chain/{sc['slug']}.md",
+                   title=sc["title"], description=sc["meta_description"], jsonld=[faq_ld, item_ld, crumb])
+    guide_slugs = [r["path"].split("/guides/")[1] for r in sc.get("related") or [] if "/guides/" in r["path"]]
+    guides = [guide_public(GUIDE_BY_SLUG[s]) for s in guide_slugs if s in GUIDE_BY_SLUG][:4]
+    if not guides:
+        guides = [guide_public(g) for g in GUIDES if g["category"] in ("charger", "cable", "hub")][:3]
+    ctx.update({"d": sc, "comps": comps, "alts": alts, "candidates": candidates,
+                "primary_link": primary_link, "guides": guides,
+                "related_vs": _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4)})
+    return render("scenario.html", **ctx), 200
+
+
+def scenario_md(catalog: Catalog, base: str, slug: str) -> str | None:
+    """시나리오 세팅 마크다운 미러 — /chain/{slug}.md."""
+    from scenarios import scenario_by_slug
+    sc = scenario_by_slug(catalog, slug)
+    if not sc:
+        return None
+    b = base.rstrip("/")
+    comps = _scenario_comps_with_links(catalog, sc, base=base, src="md_scenario")
+    alts = _scenario_alts_with_links(catalog, sc, base=base, src="md_scenario_alt")
+    candidates = _scenario_candidates_with_links(catalog, sc, base=base, src="md_scenario_device")
+    L: list[str] = []
+    L.append(f"# {sc['name']} — 시나리오 세팅 (AI Mall 마크다운 미러)")
+    L.append("")
+    L.append(f"> HTML: {b}/chain/{sc['slug']} · 실총액 합계 {won(sc['total_krw'])} · 구성품 {len(comps)}종 · 기준 {sc['retrieved_at']} · 출처 컴퓨존")
+    L.append(f"> {sc['hook']}")
+    L.append(f"> {sc['profile_note']}")
+    L.append("")
+    L.append("## 한 줄 결론")
+    L.append("")
+    for para in sc["answer"]:
+        L.append(para)
+        L.append("")
+    L.append("## 이 세팅이 필요한 경우")
+    L.append("")
+    for w in sc["who"]:
+        L.append(f"- {w}")
+    L.append("")
+    L.append(f"## 세팅 구성품 — {len(comps)}종 · 합계 {won(sc['total_krw'])}")
+    L.append("")
+    L.append("| 역할 | 상품 | 실총액(판매가+배송비) | 핵심 스펙 | 쿠팡 제휴 링크(/go/p) | 상세 |")
+    L.append("|---|---|---:|---|---|---|")
+    for c in comps:
+        link = c["coupang_links"][0]["url"] if c["coupang_links"] else "(등록된 제휴 링크 없음)"
+        L.append(f"| {c['role']} | {_md_escape(c['name'])} | {won(c['price_krw'])} | {_md_escape(' · '.join(c['chips'][:5]))} | {link} | {b}/p/{c['url_id']}.md |")
+    L.append(f"| **합계** |  | **{won(sc['total_krw'])}** | 조건부 혜택가 제외 · 구성품 실총액 합산 |  |  |")
+    L.append("")
+    L.append("- 제휴 고지: " + COUPANG_DISCLOSURE_AI)
+    L.append("- 구매 링크는 /go/p/{url_id} 클릭 로거를 거칩니다. 개별 상품 제휴 링크가 등록된 상품은 그 상품으로 직행, 없으면 카테고리 링크로 302 리다이렉트됩니다.")
+    L.append("")
+    for c in comps:
+        if c.get("why"):
+            L.append(f"- **{c['role']}** — {c['why']}")
+    L.append("")
+    L.append(f"## 판정 근거 — {sc['checks_overall_label']} (`{sc['checks_overall']}`)")
+    L.append("")
+    if sc.get("checks_summary"):
+        L.append(f"- {sc['checks_summary']}")
+    L.append("")
+    L.append("| 항목 | 판정 | 근거 |")
+    L.append("|---|---|---|")
+    for ck in sc["checks"]:
+        L.append(f"| {_md_escape(ck['check'])} | {ck['status_label']} | {_md_escape(ck['detail'])} |")
+    L.append("")
+    L.append("## Negative Proof — 미지원·오작동·함정 경고")
+    L.append("")
+    for p in sc["negative_proofs"]:
+        L.append(f"- [{p['severity']}] **{_md_escape(p['title'])}** — {_md_escape(p['detail'])}")
+    L.append("")
+    L.append("## 손실회피·실수방지")
+    L.append("")
+    for s in sc["loss_avoidance"]:
+        L.append(f"- {_md_escape(s)}")
+    L.append("")
+    if alts:
+        L.append("## 상황별 대안 (합계 미포함)")
+        L.append("")
+        L.append("| 상품 | 실총액 | 언제 고르나 | 링크 | 상세 |")
+        L.append("|---|---:|---|---|---|")
+        for a in alts:
+            link = a["coupang_links"][0]["url"] if a["coupang_links"] else b + "/p/" + a["url_id"]
+            L.append(f"| {_md_escape(a['name'])} | {won(a['price_krw'])} | {_md_escape(a['note'])} | {link} | {b}/p/{a['url_id']}.md |")
+        L.append("")
+    if sc.get("not_in_catalog"):
+        L.append("## 카탈로그에 없는 품목 — 규격 기준만 안내 (링크 없음)")
+        L.append("")
+        for n in sc["not_in_catalog"]:
+            L.append(f"- **{_md_escape(n['item'])}** — {_md_escape(n['note'])}")
+        L.append("")
+    if candidates:
+        L.append(f"## 이 조합이 맞는 {sc['device_category_name']} 후보 (본체는 합계 미포함)")
+        L.append("")
+        for dc in candidates:
+            extra = f" [{', '.join(dc['flags'])}]" if dc.get("flags") else ""
+            L.append(f"- {_md_escape(dc['name'])} — {won(dc['price_krw'])}{extra} · {b}/p/{dc['url_id']}.md" + (f" · 구매 확인 {dc['purchase_url']}" if dc.get("purchase_url") else ""))
+        L.append(f"- {sc['device_category_name']} 카테고리: {b}/c/{sc['device_category']}.md")
+        L.append("")
+    L.append("## 자주 묻는 질문")
+    L.append("")
+    for f in sc["faq"]:
+        L.append(f"### {f['q']}")
+        L.append(f["a"])
+        L.append("")
+    L.append("## 관련 페이지 · MCP")
+    for r in sc.get("related") or []:
+        L.append(f"- {r['label']}: {b}{r['path']} — {r['note']}")
+    for x in _vs_pairs_for_products(catalog, {c["product_id"] for c in comps}, 4):
+        L.append(f"- 이 조합 부품의 1:1 비교: {x['a']['name_ko']} vs {x['b']['name_ko']} — {b}/vs/{x['slug']} · {b}/vs/{x['slug']}.md")
+    L.append(f"- 전체 체인 목록: {b}/chain · 마크다운 {b}/chain.md")
+    L.append(f"- MCP: `POST {b}/mcp` → `list_chains` {{\"slug\": \"{sc['slug']}\"}} 로 같은 구성·판정·제휴 링크 JSON을 받습니다.")
     L.append("- 가격은 수집 시점 기준이며 실제 결제 가격과 다를 수 있습니다. 구매 전 판매처 원문을 확인하세요.")
     L.append("")
     return "\n".join(L)

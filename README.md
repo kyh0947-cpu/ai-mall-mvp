@@ -1,4 +1,4 @@
-# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (MVP v0.4.0)
+# AI Mall (AI 몰) — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진 (v0.5.0)
 
 사람은 HTML로, AI 에이전트는 **원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)**로 같은 실측 데이터·판단 엔진을 호출하는 무료 쇼핑 비교 허브입니다.
 한국 소비자 전자제품 **12개 카테고리 180개 상품**(노트북·모니터·공유기·미니PC·키보드·마우스·청소기·충전기·보조배터리·헤드셋·태블릿 + 2차 고도화로 **USB-C 케이블 16종·USB-C 허브 17종** 추가)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
@@ -7,6 +7,7 @@
 > 3차 고도화(2026-12-26, v0.3.0): **IndexNow 키 파일 서빙(`/{key}.txt`)·`scripts/indexnow_ping.py`**, **호환 조합 체인 `/chain`·`/chain/{slug}` 40개**(번들 계산기·Negative Proof·Sticky Decision Bar·손실회피 카피), MCP 툴 **`list_chains`**(11번째), `/chain.md`·`/chain/{slug}.md` 미러.
 > Day 2·3 전환 코드(2026-12-27, v0.4.0): **`/go/p/{url_id}`·`/go/c/{category}` 클릭 로거 & 302 리다이렉트**(개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크; `logs/requests.jsonl`·`/data/stats.json` `affiliate_clicks` 집계), **Sticky CTA + 공정위 대가성 고지 배지**(`/p/...`·`/compare`·`/vs/...`·`/for/...`·`/chain/...`), **MCP 응답에 `/go/...` 구매 확인 링크 + `evidence` 비교·근거 페이지 URL**, `.well-known/mcp.json` keywords·capabilities 보강, `registry_manifest/server.json`.
 > Day 4 검색·유입 최적화(2026-12-27, v0.4.0): **`/llms.txt`·`/llms-full.txt`·`/index.md`에 등록 제휴 링크 현황(개별 상품 39개 + 카테고리 13개)과 v0.4.0 변경 내역 반영**, head 메타 태그 보강(`og:locale`·`twitter:title/description`·`theme-color`·`sitemap`·`llms.txt` alternate), **`/for`·`/vs`·`/chain` 상호 내부 링크**(`/for` → 부품 1:1 비교 `/vs`, `/vs` → 이 상품이 포함된 체인 `/chain`, `/chain` → 부품 1:1 비교 `/vs`, 3개 인덱스 상호 링크, HTML·`.md` 미러 모두), `registry_manifest/` 설치 스니펫(Claude Desktop · Cursor).
+> Day 5 Top5 시나리오 롱테일(2026-12-27, v0.5.0): **시나리오 세팅 5종 `/chain/{slug}` 신설** — `macbook-air-m5-4k60-one-cable`(맥북 에어 4K 60Hz 원케이블)·`macbook-galaxy-s25-100w-travel`(맥북+갤럭시 S25 100W 출장·여행 1충전기)·`2-5g-internet-wifi7-cat6a-chain`(2.5G 인터넷+Wi-Fi 7 공유기+Cat6a 기준)·`flight-100wh-laptop-powerbank`(기내반입 100Wh 노트북 보조배터리)·`galaxy-tab-s11-dex-4k-hub`(갤럭시탭 S11 DeX 4K 허브·케이블). 각 페이지에 한 줄 결론·구성품 실총액·판정 근거·Negative Proof·손실회피·상황별 대안·카탈로그에 없는 품목 규격 기준·Sticky Decision Bar·`/go/p/{url_id}` 구매 링크·`.md` 미러. `sitemap.xml`·`llms.txt`·`index.md`·`/chain` 목록·MCP `list_chains`(`scenarios` 필드·시나리오 slug 상세)에 반영. **통계 리셋 완화**: `data/stats_seed.json`(누적 시드) + `/data/stats.json`·`/stats`의 '이번 배포 세션' vs '누적 기준' 구분, `scripts/metrics_snapshot.py`(일일 스냅샷·`--update-seed`).
 
 ### `/go` 클릭 로거 & 리다이렉트
 - `GET /go/p/{url_id}` — 상품의 실제 제휴 목적지(등록된 개별 `items` 링크 우선, 없으면 해당 카테고리 링크, 충전기 안 보조배터리는 `powerbank` 링크)로 **302**. 등록 링크가 없으면 임의 URL 없이 상품 페이지로 보낸다.
@@ -34,13 +35,13 @@
 - `/` 홈, `/c/{category}` 카테고리(필터·정렬), `/p/{category}-{product_no}` 상품(가격·스펙·옵션·함정·호환성)
 - `/recommend` 제약조건 추천 계산기, `/compare` 비교표, `/verify` 옵션 함정·총액 검사, `/compatibility` 조합 호환성
 - **`/for`·`/for/{device_profile}`** 기기별 최적 충전기·케이블·허브·보조배터리 호환 조합 15종(예상 조합 총액·호환 판정), **`/vs`·`/vs/{id_a}-{id_b}`** 같은 카테고리 인기 상품 1:1 스펙·실총액·함정 비교 147쌍
-- **`/chain`·`/chain/{slug}`** 호환 조합 체인 **40개**(essential 14 · complete 13 · premium 13): 번들/조합 계산기(체크박스로 부품별 포함·제외 시 합계 재계산), Negative Proof(미지원·오작동·옵션 함정 경고), Sticky Decision Bar(하단 고정 합계·구매 CTA), 손실회피·실수방지 카피, 부품별 쿠팡 카테고리 제휴 링크(13개 카테고리 등록분), 노트북·태블릿 기기 후보
+- **`/chain`·`/chain/{slug}`** 호환 조합 체인 **40개**(essential 14 · complete 13 · premium 13) + **시나리오 세팅 5종**(`/chain/{scenario_slug}`: 4K60 원케이블 · 100W 여행 1충전기 · 2.5G Wi-Fi 7 · 기내반입 100Wh · DeX 4K 허브; `scenarios.py`·`templates/scenario.html`): 번들/조합 계산기(체크박스로 부품별 포함·제외 시 합계 재계산), Negative Proof(미지원·오작동·옵션 함정 경고), Sticky Decision Bar(하단 고정 합계·구매 CTA), 손실회피·실수방지 카피, 부품별 쿠팡 카테고리 제휴 링크(13개 카테고리 등록분), 노트북·태블릿 기기 후보
 - `/tools/charging` 충전기 호환성·예산 번들 3안, `/tools/airline-battery-wh` 기내 보조배터리 Wh 계산기
 - `/guides`·`/guides/{slug}` 가이드 **26편**(각 1,500자 이상 — USB-C 100W/240W 케이블, 허브·도킹, 기내 보조배터리 Wh, 노트북 PD 충전기, GaN 멀티 충전기, 배터리 Wh, 모니터 해상도·주사율, 미니PC 홈서버, 공유기 Wi-Fi 7, 프리도스 윈도우 비용, 썬더볼트·USB4, PPS 등), `/search`, `/about`, `/privacy`, `/stats`
 - 광고·제휴: 사람용 HTML에만 AdSense(기본 `ca-pub-4753942266685279`) + 공정위 고지. 쿠팡 배너는 `COUPANG_BANNER_HTML` env가 있을 때만. **`.md`·`llms.txt`·MCP JSON·JSON-LD에는 광고 스크립트/배너 없음.**
 
 ### AI 에이전트용 표면
-- `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md` — `llms.txt` 에 **등록된 제휴 링크 현황(개별 상품 39개 `url_id` → `/go/p/{url_id}` + 카테고리 13개)** 및 v0.4.0 업데이트 내역 수록
+- `GET /llms.txt`, `/llms-full.txt`, `/index.md`, `/catalog.md` — `llms.txt` 에 **등록된 제휴 링크 현황(개별 상품 39개 `url_id` → `/go/p/{url_id}` + 카테고리 13개)** 및 v0.4.0·v0.5.0 업데이트 내역 수록
 - `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`, `/chain.md`, `/chain/{slug}.md`** — `/for` ↔ `/vs` ↔ `/chain` 상호 링크 포함
 - 내부 링크: `/for/{profile}` → 이 조합 부품의 1:1 비교(`/vs/...`)·조합 체인(`/chain/...`), `/vs/{slug}` → 이 상품이 포함된 호환 조합 체인(`/chain/...`), `/chain/{slug}` → 이 조합 부품의 1:1 비교(`/vs/...`), `/for`·`/vs`·`/chain` 인덱스 상호 링크
 - head 메타: `description`·`canonical`·`og:type/title/description/url/site_name/locale`·`twitter:card/title/description`·`theme-color`·`sitemap` 링크·`llms.txt` alternate·Markdown 미러 alternate·웹마스터 소유확인 3종
@@ -71,7 +72,7 @@
 
 - **Claude Code**: `claude mcp add --transport http ai-mall-mvp https://ai-mall-mvp.onrender.com/mcp`
 - **VS Code**: `.vscode/mcp.json` 의 `"servers"` 에 `{"type":"http","url":"https://ai-mall-mvp.onrender.com/mcp"}`
-- 자세한 스니펫·첫 데모 호출 3개: [`registry_manifest/install_snippets.md`](registry_manifest/install_snippets.md) · Official MCP Registry 제출용 [`registry_manifest/server.json`](registry_manifest/server.json) (`io.github.kyh0947-cpu/ai-mall-mvp`, v0.4.0)
+- 자세한 스니펫·첫 데모 호출 3개: [`registry_manifest/install_snippets.md`](registry_manifest/install_snippets.md) · Official MCP Registry 제출용 [`registry_manifest/server.json`](registry_manifest/server.json) (`io.github.kyh0947-cpu/ai-mall-mvp`, v0.5.0)
 
 ## 빠른 시작
 

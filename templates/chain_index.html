@@ -33,6 +33,25 @@
 </div>
 {% endfor %}
 
+{% if scenarios %}
+<h2>⭐ 시나리오 세팅 <span class="muted small" style="font-weight:500">· 검색 의도별 Top {{ scenarios|length }} — 4K60 원케이블 · 100W 여행 충전기 · 2.5G Wi-Fi 7 · 기내반입 100Wh · DeX 4K 허브</span></h2>
+<p class="small muted">검색 질문이 뚜렷한 세팅을 실측 카탈로그 상품으로 묶었습니다. 각 페이지에 한 줄 결론, 구성품 실총액 합계, 판정 근거, Negative Proof, 상황별 대안, 부품별 <code>/go/p/{{ '{url_id}' }}</code> 구매 링크, <code>.md</code> 미러가 있습니다.</p>
+<div class="grid grid-3">
+  {% for sc in scenarios %}
+  <a class="cat-card" href="{{ base }}/chain/{{ sc.slug }}">
+    <b>{{ sc.name }}</b>
+    <span>{{ sc.hook }}</span>
+    <div class="chips mt-1">
+      <span class="chip b">합계 {{ '{:,}'.format(sc.total_krw) }}원</span>
+      <span class="chip">{{ sc.components|length }}종</span>
+      <span class="badge {{ {'compatible':'ok','compatible_with_warnings':'warn','incompatible':'bad','unknown':'gray'}.get(sc.checks_overall, 'gray') }}">{{ sc.checks_overall_label }}</span>
+    </div>
+    <div class="meta">{% for x in sc.components %}{{ x.role }}{% if not loop.last %} + {% endif %}{% endfor %}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
 {{ ad_slot(ads) }}
 {{ coupang_banner(ads) }}
 

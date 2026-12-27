@@ -4,7 +4,7 @@ Render 실배포(`https://ai-mall-mvp.onrender.com`)와 GitHub 계정(`kyh0947-c
 
 | 파일 | 용도 |
 |---|---|
-| `server.json` | Official MCP Registry(`registry.modelcontextprotocol.io`) 제출용 서버 매니페스트 — `io.github.kyh0947-cpu/ai-mall-mvp` v0.4.0, `remotes` 에 Streamable HTTP `/mcp` |
+| `server.json` | Official MCP Registry(`registry.modelcontextprotocol.io`) 제출용 서버 매니페스트 — `io.github.kyh0947-cpu/ai-mall-mvp` v0.5.0, `remotes` 에 Streamable HTTP `/mcp` |
 | `mcp_config.json` | Claude Desktop(브리지) / Cursor / VS Code 용 `mcpServers` JSON |
 | `install_snippets.md` | Claude Desktop · Cursor · Claude Code · VS Code 연결 스니펫과 첫 데모 호출 |
 | `cursor_deeplink.txt` | Cursor 1클릭 설치 딥링크 (`cursor://…?config=<base64>`) |
@@ -19,7 +19,7 @@ mcp-publisher validate registry_manifest/server.json
 cd registry_manifest && mcp-publisher publish
 ```
 
-- 발행 이력: v0.1.0(2026-12-26, Muse) → v0.4.0(2026-12-27, Muse 발행 예정).
+- 발행 이력: v0.1.0(2026-12-26, Muse) → v0.4.0(2026-12-27 19:20 KST, Muse) → v0.5.0(2026-12-27, Muse 발행 요청).
 - 레지스트리 조회: `https://registry.modelcontextprotocol.io/v0/servers?search=ai-mall-mvp`
 - `description` 은 레지스트리 제한 100자 이하(현재 94자). `version` 은 앱 버전(`SERVER_VERSION`/`APP_VERSION`)과 같아야 하며 `tests/test_mvp.py::test_registry_server_json_manifest` 가 검사합니다.
 

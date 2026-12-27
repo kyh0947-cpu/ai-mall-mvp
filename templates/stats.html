@@ -5,10 +5,16 @@
 <p class="lead">사람과 AI 에이전트가 이 사이트를 어떻게 쓰는지 투명하게 공개합니다. IP 주소와 User-Agent 원문은 저장하지 않고, 분류값·경로 그룹·상태코드·MCP 툴 이름만 집계합니다.</p>
 <div class="card">
   <div class="grid grid-4">
-    <div><div class="tiny muted">전체 요청</div><div class="score">{{ '{:,}'.format(stats.total_requests) }}</div></div>
+    <div><div class="tiny muted">전체 요청 · 이번 배포 세션</div><div class="score">{{ '{:,}'.format(stats.total_requests) }}</div><div class="tiny muted">세션 시작 {{ stats.session_started_at }}</div></div>
     <div><div class="tiny muted">평균 응답</div><div class="score">{{ stats.avg_response_ms if stats.avg_response_ms is not none else '—' }}<span style="font-size:14px">ms</span></div></div>
-    <div><div class="tiny muted">MCP 툴 호출</div><div class="score">{{ '{:,}'.format(stats.mcp_calls) }}</div><div class="tiny muted">오류 {{ stats.mcp_errors }}건</div></div>
+    <div><div class="tiny muted">MCP 툴 호출 · 이번 세션</div><div class="score">{{ '{:,}'.format(stats.mcp_calls) }}</div><div class="tiny muted">오류 {{ stats.mcp_errors }}건</div></div>
     <div><div class="tiny muted">집계 시각</div><div class="small" style="font-weight:700;margin-top:6px">{{ stats.generated_at }}</div><div class="tiny muted">{{ stats.persistence }}</div></div>
+  </div>
+  <div class="grid grid-4 mt-2">
+    <div><div class="tiny muted">누적 기준 — 전체 요청 (시드 + 세션)</div><div class="score">{{ '{:,}'.format(stats.cumulative.total_requests) }}</div>{% if stats.cumulative.seed_loaded %}<div class="tiny muted">시드 기준 {{ stats.cumulative.seed_as_of }}</div>{% else %}<div class="tiny muted">시드 없음 — 이번 세션만</div>{% endif %}</div>
+    <div><div class="tiny muted">누적 — MCP 툴 호출</div><div class="score">{{ '{:,}'.format(stats.cumulative.mcp_calls) }}</div><div class="tiny muted">오류 {{ stats.cumulative.mcp_errors }}건</div></div>
+    <div><div class="tiny muted">누적 — 제휴 클릭</div><div class="score">{{ '{:,}'.format(stats.cumulative.affiliate_clicks) }}</div><div class="tiny muted">이번 세션 {{ '{:,}'.format(stats.affiliate_clicks) }}건</div></div>
+    <div><div class="tiny muted">집계 구분</div><div class="small" style="font-weight:700;margin-top:6px">이번 배포 세션 vs 누적 기준</div><div class="tiny muted">재배포 시 세션 파일은 초기화 → 시드(data/stats_seed.json)로 누적을 이어갑니다. 재배포 사이 유실 구간은 시드에 없으면 빠집니다.</div></div>
   </div>
 </div>
 
@@ -46,7 +52,7 @@
     <span class="tiny muted">대상·카테고리·유입원·에이전트 분류만 집계 · IP·UA 원문 미저장</span>
   </div>
   <div class="grid grid-4 mt-1">
-    <div><div class="tiny muted">누적 제휴 클릭</div><div class="score">{{ '{:,}'.format(stats.affiliate_clicks) }}</div></div>
+    <div><div class="tiny muted">누적 제휴 클릭 (시드 + 세션)</div><div class="score">{{ '{:,}'.format(stats.cumulative.affiliate_clicks) }}</div></div>
     {% for k, v in stats.affiliate_clicks_by_scope.items() %}<div><div class="tiny muted">범위 · {{ k }}</div><div class="score">{{ '{:,}'.format(v) }}</div></div>{% endfor %}
   </div>
   <div class="grid grid-2 mt-2">

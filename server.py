@@ -61,6 +61,7 @@ from render import (
     render_privacy,
     render_product,
     render_recommend,
+    render_scenario,
     render_search,
     render_stats,
     render_tool_airline,
@@ -68,6 +69,7 @@ from render import (
     render_verify,
     render_vs,
     render_vs_index,
+    scenario_md,
     vs_md,
 )
 from comparisons import curated_pairs
@@ -77,7 +79,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 APP_TITLE = "AI Mall — AI가 스펙·실총액·호환성을 계산하는 쇼핑 판단 엔진"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -299,6 +301,9 @@ def chain_index_markdown(request: Request):
 def chain_markdown(slug: str, request: Request):
     body = chain_md(get_catalog(), base_url(request), slug)
     if body is None:
+        # Day 5: 시나리오 세팅(/chain/{scenario_slug}.md)도 같은 URL 공간에 둔다.
+        body = scenario_md(get_catalog(), base_url(request), slug)
+    if body is None:
         return PlainTextResponse("# Not found\n", status_code=404)
     return _md(body)
 
@@ -306,6 +311,9 @@ def chain_markdown(slug: str, request: Request):
 @app.get("/chain/{slug}", response_class=HTMLResponse)
 def chain_page(slug: str, request: Request):
     html, status = render_chain(get_catalog(), base_url(request), slug)
+    if status == 404:
+        # Day 5: 시나리오 세팅(/chain/{scenario_slug}).
+        html, status = render_scenario(get_catalog(), base_url(request), slug)
     return _html(html, status)
 
 
@@ -487,6 +495,11 @@ def home_md(request: Request):
     lines.append(f"- 전체: {b}/chain (md: {b}/chain.md) — 기기별 '최소 필수(essential)·완전체(complete)·최고 사양(premium)' 충전기+케이블+허브+보조배터리 조합. 구성품 실총액 합계·호환성 판정·Negative Proof·부품별 쿠팡 제휴 링크 포함")
     for x in list_chains(catalog):
         lines.append(f"- {x['name']}: {b}/chain/{x['slug']} (md: {b}/chain/{x['slug']}.md) — {x['total_krw']:,}원 · " + " + ".join(c["role"] for c in x["components"]))
+    from scenarios import list_scenarios
+    lines += ["", f"## 시나리오 세팅 (/chain/{{slug}}, {len(list_scenarios(catalog))}개) — 검색 의도별 Top 5"]
+    for sc in list_scenarios(catalog):
+        lines.append(f"- {sc['name']}: {b}/chain/{sc['slug']} (md: {b}/chain/{sc['slug']}.md) — {sc['total_krw']:,}원 · " + " + ".join(c["role"] for c in sc["components"]))
+        lines.append(f"  - {sc['hook']}")
     lines += [
         "",
         f"## 가이드 ({len(GUIDES)}편)",
@@ -643,6 +656,10 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
         urls.append((f"/vs/{x['slug']}", "0.7", "weekly"))
     for x in list_chains(catalog):
         urls.append((f"/chain/{x['slug']}", "0.8", "weekly"))
+    # Day 5: 시나리오 세팅 5종(/chain/{scenario_slug}) — 검색 의도별 롱테일
+    from scenarios import list_scenarios
+    for sc in list_scenarios(catalog):
+        urls.append((f"/chain/{sc['slug']}", "0.9", "weekly"))
     return urls
 
 
@@ -655,11 +672,15 @@ def favicon():
 def health():
     catalog = get_catalog()
     inow = indexnow_config()
+    from scenarios import list_scenarios
+    scenarios = list_scenarios(catalog)
     return JSONResponse({
         "status": "ok", "app": "ai-mall-mvp", "version": APP_VERSION,
         "products": len(catalog.products),
         "categories": {c: len(catalog.by_category.get(c, [])) for c in CATEGORY_ORDER},
         "chains": len(list_chains(catalog)),
+        "scenario_chains": len(scenarios),
+        "scenarios": [sc["slug"] for sc in scenarios],
         "catalog_retrieved_at": catalog.retrieved_at,
         "mcp_endpoint": "/mcp", "mcp_tools": [t["name"] for t in TOOLS],
         "protocol_version": DEFAULT_PROTOCOL, "server_name": SERVER_NAME, "server_version": SERVER_VERSION,
@@ -669,7 +690,9 @@ def health():
         "go_redirect": {"product": "/go/p/{url_id}", "category": "/go/c/{category}",
                         "note": "302 → 등록된 쿠팡파트너스 URL. 개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크. 클릭은 /data/stats.json 의 affiliate_clicks로 집계"},
         "affiliate_clicks": stats.data.get("affiliate_clicks", 0),
-        "sticky_cta_pages": ["/p/{url_id}", "/compare", "/vs/{slug}", "/for/{profile_id}", "/chain/{slug}"],
+        "stats_session_started_at": stats.session_started_at,
+        "stats_seed_loaded": bool(stats.seed),
+        "sticky_cta_pages": ["/p/{url_id}", "/compare", "/vs/{slug}", "/for/{profile_id}", "/chain/{slug}", "/chain/{scenario_slug}"],
         "indexnow_key_file": f"/{inow['key']}.txt" if inow.get("key") else None,
         "indexnow_host": inow.get("host") or None,
         "sitemap_urls": len(sitemap_urls(catalog)),
