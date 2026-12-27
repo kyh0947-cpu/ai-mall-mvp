@@ -402,22 +402,41 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(engine.affiliate_target_for_product(self.cat.find("charger-1346438"))["url"],
                          "https://link.coupang.com/a/jLYzEEae4a")  # 보조배터리 전용 링크
         # M-33: 노트북 등 나머지 카테고리도 카테고리 제휴 링크가 연결된다(scope=category)
+        # M-53(2026-12-27): 인기 상위 39개 상품은 개별(items) 링크가 우선 적용된다
         lap = engine.tool_get_purchase_links(self.cat, {"product_ids": ["laptop-1327342"]})["links"][0]
         lcp = [l for l in lap["links"] if l["type"] == "coupang_partners"][0]
         self.assertEqual(lcp["url"], "/go/p/laptop-1327342?src=mcp_links")
-        self.assertEqual(lcp["scope"], "category")
+        self.assertEqual(lcp["scope"], "product")
         self.assertEqual(engine.affiliate_target_for_product(self.cat.find("laptop-1327342"))["url"],
+                         "https://link.coupang.com/a/jOYFfekt0m")
+        # 상위 39개에 없는 노트북은 카테고리 링크로 폴백
+        lap2 = engine.tool_get_purchase_links(self.cat, {"product_ids": ["laptop-1346483"]})["links"][0]
+        lap2cp = [l for l in lap2["links"] if l["type"] == "coupang_partners"][0]
+        self.assertEqual(lap2cp["scope"], "category")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("laptop-1346483"))["url"],
                          "https://link.coupang.com/a/jL2WycoQ8G")
         aff = settings.affiliate_links
         self.assertEqual(len(aff["categories"]), 13)
         for key in ("laptop", "monitor", "mini-pc", "router", "keyboard", "mouse", "vacuum", "headset", "tablet",
                     "charger", "powerbank", "cable", "hub"):
             self.assertTrue(aff["categories"].get(key), key)
-        # 새 케이블·허브 카탈로그 상품도 카테고리 링크를 받는다
+        # M-53: 개별 상품 링크 39개 — 전부 실링크이고 카탈로그 상품에 연결된다
+        self.assertEqual(len(aff["items"]), 39)
+        for uid, url in aff["items"].items():
+            self.assertTrue(url.startswith("https://link.coupang.com/a/"), uid)
+            product = self.cat.find(uid)
+            self.assertIsNotNone(product, uid)
+            self.assertEqual(engine.affiliate_target_for_product(product)["url"], url, uid)
+            self.assertEqual(engine.affiliate_target_for_product(product)["scope"], "product", uid)
+        # 새 케이블·허브 카탈로그 상품도 링크를 받는다 — 상위 39개(cable-1184476)는 개별 링크, 그 밖은 카테고리 링크
         cab = engine.tool_get_purchase_links(self.cat, {"product_ids": ["cable-1184476"]})["links"][0]
         self.assertEqual([l for l in cab["links"] if l["type"] == "coupang_partners"][0]["url"],
                          "/go/p/cable-1184476?src=mcp_links")
         self.assertEqual(engine.affiliate_target_for_product(self.cat.find("cable-1184476"))["url"],
+                         "https://link.coupang.com/a/jOY5iHX9z2")
+        cab2 = engine.tool_get_purchase_links(self.cat, {"product_ids": ["cable-685144"]})["links"][0]
+        self.assertEqual([l for l in cab2["links"] if l["type"] == "coupang_partners"][0]["scope"], "category")
+        self.assertEqual(engine.affiliate_target_for_product(self.cat.find("cable-685144"))["url"],
                          "https://link.coupang.com/a/jLYAoVvrc4")
 
     def test_go_product_prefers_item_link_when_registered(self):
@@ -1355,13 +1374,18 @@ class Day23ConversionTests(unittest.TestCase):
         self.assertIn("affiliate_clicks", before)
         r = self.client.get("/go/p/laptop-1327342?src=test_src", headers={"user-agent": "Mozilla/5.0 Chrome/120"}, follow_redirects=False)
         self.assertEqual(r.status_code, 302)
-        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        # M-53: 상위 39개 상품은 개별(items) 링크로 직행
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOYFfekt0m")
         self.assertIn("no-store", r.headers.get("cache-control", ""))
         self.assertIn("noindex", r.headers.get("x-robots-tag", ""))
         # 보조배터리는 powerbank 전용 링크로
         r2 = self.client.get("/go/p/charger-1346438", follow_redirects=False)
         self.assertEqual(r2.status_code, 302)
         self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jLYzEEae4a")
+        # 개별 링크가 없는 상품은 카테고리 링크로 폴백
+        r2b = self.client.get("/go/p/laptop-1346483", follow_redirects=False)
+        self.assertEqual(r2b.status_code, 302)
+        self.assertEqual(r2b.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
         # 카테고리
         r3 = self.client.get("/go/c/charger", follow_redirects=False)
         self.assertEqual(r3.status_code, 302)
@@ -1375,6 +1399,7 @@ class Day23ConversionTests(unittest.TestCase):
         self.assertGreaterEqual(after["affiliate_clicks_by_target"].get("p:laptop-1327342", 0), 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_category"].get("laptop", 0), 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_category"].get("powerbank", 0), 1)
+        self.assertGreaterEqual(after["affiliate_clicks_by_scope"].get("product", 0), 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_scope"].get("category", 0), 4)
         self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("test_src", 0), 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("direct", 0), 1)
@@ -1405,7 +1430,9 @@ class Day23ConversionTests(unittest.TestCase):
             "categories": {"laptop": "https://link.coupang.com/a/jL2WycoQ8G"},
         }, ensure_ascii=False)}
         with mock.patch.dict(os.environ, env, clear=False):
-            before = self.client.get("/data/stats.json").json()["affiliate_clicks"]
+            before_json = self.client.get("/data/stats.json").json()
+            before = before_json["affiliate_clicks"]
+            before_product = before_json.get("affiliate_clicks_by_scope", {}).get("product", 0)
             r = self.client.get("/go/p/laptop-1327342?src=item_test", follow_redirects=False)
             self.assertEqual(r.status_code, 302)
             self.assertEqual(r.headers["location"], "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123")
@@ -1415,7 +1442,7 @@ class Day23ConversionTests(unittest.TestCase):
             self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
             after = self.client.get("/data/stats.json").json()
             self.assertEqual(after["affiliate_clicks"], before + 2)
-            self.assertEqual(after["affiliate_clicks_by_scope"].get("product"), 1)
+            self.assertEqual(after["affiliate_clicks_by_scope"].get("product", 0), before_product + 1)
         # 등록 링크가 하나도 없으면 임의 URL을 만들지 않고 상품 페이지로 보낸다
         with mock.patch.dict(os.environ, {"COUPANG_AFFILIATE_LINKS": json.dumps({"items": {}, "categories": {}})}, clear=False):
             r3 = self.client.get("/go/p/laptop-1327342", follow_redirects=False)
@@ -1472,7 +1499,8 @@ class Day23ConversionTests(unittest.TestCase):
         before = self.client.get("/data/stats.json").json()["affiliate_clicks"]
         g = self.client.get(cp["url"].replace(base, ""), follow_redirects=False)
         self.assertEqual(g.status_code, 302)
-        self.assertEqual(g.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        # M-53 개별 상품(items) 링크로 직행
+        self.assertEqual(g.headers["location"], "https://link.coupang.com/a/jOYFfekt0m")
         after = self.client.get("/data/stats.json").json()
         self.assertEqual(after["affiliate_clicks"], before + 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("mcp_links", 0), 1)
