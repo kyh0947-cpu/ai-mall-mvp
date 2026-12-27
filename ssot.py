@@ -732,3 +732,569 @@ def evaluate_dock(platform: str, connection: str, displays: list[dict[str, Any]]
         "platform": platform, "connection": connection,
         "display_count": len(rows),
     }
+
+
+# ---------------------------------------------------------------------------
+# 5. USB-C hub PD passthrough / power loss (Week 2, v0.9.0)
+# ---------------------------------------------------------------------------
+# A hub with PD passthrough feeds charger power to the laptop; the hub itself
+# and its ports consume part of that budget. Sellers print the hub's PD input
+# rating (mostly 100 W) but never the pass-through wattage -> the zero-loss
+# ceiling is min(charger W, hub PD input W); any hub reserve is a USER
+# assumption and is labelled as such (never seller data, never estimated).
+HUB_POWER = {
+    "note": (
+        "A USB-C hub with PD passthrough passes the charger's power through to the laptop, but the hub "
+        "controller and its ports draw part of that budget. Seller pages print the hub's PD input rating "
+        "(mostly 100 W) but not the wattage that reaches the laptop. This calculator uses "
+        "min(charger W, hub PD input W) as the zero-loss ceiling; a hub reserve you type in stays your own "
+        "assumption and is never treated as seller data."
+    ),
+    "cable_note": (
+        "The charger-to-hub cable must also carry the charger wattage — a 3 A cable tops out at 60 W; "
+        "above 60 W a 5 A E-Marker cable is required."
+    ),
+}
+
+HUB_POWER_MODE_EN = {
+    "무전원": "Bus-powered (no power adapter of its own)",
+    "유·무전원": "Bus or self-powered (optional power adapter)",
+}
+
+
+def evaluate_hub_power(charger_w: float | None, hub_pd_input_w: float | None, reserve_w: float | None,
+                       laptop: dict[str, Any]) -> dict[str, Any]:
+    """MacBook USB-C hub power loss / passthrough check.
+
+    ``laptop``: {name, required_w, max_w}.  ``reserve_w`` is the USER's assumption of how much the hub
+    keeps for itself and its ports (seller pages do not print it) — None keeps pass-through unverified.
+    """
+    name = laptop.get("name") or "laptop"
+    req = float(laptop["required_w"])
+    mx = float(laptop["max_w"])
+    checks: list[dict[str, Any]] = []
+    ceiling: float | None = None
+    delivered: float | None = None
+
+    # 1) charger output
+    if charger_w is not None:
+        checks.append({"check": "Charger output", "status": "info",
+                       "detail": f"Charger rated {fmt_w(charger_w)} (PD output; fed into the hub's PD input port)."})
+    # 2) hub PD input rating (seller-printed)
+    if hub_pd_input_w is None:
+        checks.append({"check": "Hub PD input (seller-printed)", "status": "unknown",
+                       "detail": "Seller does not print a PD input rating for this hub (null_reason: pd_input_w not listed) — pass-through cannot be confirmed."})
+    elif charger_w is not None and float(charger_w) > float(hub_pd_input_w):
+        checks.append({"check": "Hub PD input (seller-printed)", "status": "warning",
+                       "detail": f"Charger {fmt_w(charger_w)} exceeds the hub's PD input {fmt_w(hub_pd_input_w)} — the hub accepts at most {fmt_w(hub_pd_input_w)}; the rest cannot pass through."})
+    else:
+        checks.append({"check": "Hub PD input (seller-printed)", "status": "pass",
+                       "detail": f"Hub PD input {fmt_w(hub_pd_input_w)}" + (f" ≥ charger {fmt_w(charger_w)}." if charger_w is not None else " (seller-printed).")})
+    # 3) zero-loss ceiling
+    if charger_w is not None and hub_pd_input_w is not None:
+        ceiling = round(min(float(charger_w), float(hub_pd_input_w)), 1)
+    elif charger_w is not None and hub_pd_input_w is None:
+        ceiling = None
+    elif hub_pd_input_w is not None and charger_w is None:
+        ceiling = float(hub_pd_input_w)
+    if ceiling is None:
+        checks.append({"check": "Zero-loss ceiling (min of charger and hub input)", "status": "unknown",
+                       "detail": "Cannot be calculated — the hub's PD input rating is not printed by the seller (unverified)."})
+    elif ceiling >= mx:
+        checks.append({"check": "Zero-loss ceiling (min of charger and hub input)", "status": "pass",
+                       "detail": f"Ceiling {fmt_w(ceiling)} ≥ {name} rated max {fmt_w(mx)} — enough on paper if the hub took nothing."})
+    elif ceiling >= req:
+        checks.append({"check": "Zero-loss ceiling (min of charger and hub input)", "status": "info",
+                       "detail": f"Ceiling {fmt_w(ceiling)} is below the rated max {fmt_w(mx)} but at or above the minimum {fmt_w(req)} — charges normally, not at peak speed."})
+    else:
+        checks.append({"check": "Zero-loss ceiling (min of charger and hub input)", "status": "fail",
+                       "detail": f"Ceiling {fmt_w(ceiling)} < {name} minimum {fmt_w(req)} — the laptop cannot charge reliably through this hub even with zero loss."})
+    # 4) hub reserve (user assumption)
+    if reserve_w is None:
+        checks.append({"check": "Hub reserve (hub + ports draw)", "status": "unknown",
+                       "detail": "Seller does not print how much the hub keeps for itself and its ports (null_reason) — the wattage that reaches the laptop is unverified. If your hub manual states a figure, enter it as the reserve to model it."})
+    elif reserve_w < 0:
+        checks.append({"check": "Hub reserve (hub + ports draw)", "status": "warning",
+                       "detail": "Reserve cannot be negative — enter 0 or more."})
+    else:
+        checks.append({"check": "Hub reserve (hub + ports draw)", "status": "info",
+                       "detail": f"Assumed hub reserve {fmt_w(reserve_w)} — your input, not seller-printed data."})
+    # 5) delivered to laptop (only with a ceiling and a reserve)
+    if ceiling is not None and reserve_w is not None and reserve_w >= 0:
+        delivered = round(max(0.0, ceiling - float(reserve_w)), 1)
+        if delivered >= mx:
+            checks.append({"check": "Delivered to laptop (ceiling − reserve)", "status": "pass",
+                           "detail": f"{fmt_w(delivered)} ≥ {name} rated max {fmt_w(mx)} — covers the laptop's rated maximum."})
+        elif delivered >= req:
+            checks.append({"check": "Delivered to laptop (ceiling − reserve)", "status": "info",
+                           "detail": f"{fmt_w(delivered)} is below rated max {fmt_w(mx)} but ≥ minimum {fmt_w(req)} — charges normally, not at peak speed."})
+        else:
+            checks.append({"check": "Delivered to laptop (ceiling − reserve)", "status": "fail",
+                           "detail": f"{fmt_w(delivered)} < {name} minimum {fmt_w(req)} — below the minimum; use a higher-wattage charger, a lower-loss hub, or charge directly."})
+        loss = round(float(charger_w) - delivered, 1) if charger_w is not None else None
+        if loss is not None:
+            checks.append({"check": "Power lost vs direct connection", "status": "info",
+                           "detail": f"Charger {fmt_w(charger_w)} → hub → laptop {fmt_w(delivered)}: {fmt_w(loss)} not reaching the laptop (with your assumed reserve — an assumption, not seller data)."})
+    else:
+        checks.append({"check": "Delivered to laptop (ceiling − reserve)", "status": "unknown",
+                       "detail": "Cannot be calculated without a seller-printed hub PD input and a hub reserve — stays unverified (never estimated)."})
+    # 6) direct baseline
+    if charger_w is not None:
+        checks.append({"check": "Direct connection baseline", "status": "info",
+                       "detail": f"Plugged straight into the laptop, the same charger can deliver up to {fmt_w(charger_w)} (subject to the cable: 5 A / E-Marker above 60 W). The hub path loses the hub reserve."})
+    statuses = {c["status"] for c in checks}
+    if "fail" in statuses:
+        verdict = "fail"
+    elif "warning" in statuses:
+        verdict = "warning"
+    elif reserve_w is None or ceiling is None or "unknown" in statuses:
+        verdict = "unverified"
+    else:
+        verdict = "pass"
+    if ceiling is not None and reserve_w is not None and reserve_w >= 0:
+        delivered = round(max(0.0, ceiling - float(reserve_w)), 1)
+    return {
+        "charger_w": charger_w, "pd_input_w": hub_pd_input_w, "reserve_w": reserve_w,
+        "ceiling_w": ceiling, "delivered_w": delivered,
+        "ceiling_text": fmt_w(ceiling) if ceiling is not None else "not listed",
+        "delivered_text": fmt_w(delivered) if delivered is not None else "not listed",
+        "laptop": {"name": name, "required_w": req, "max_w": mx},
+        "checks": checks, "verdict": verdict, "note": HUB_POWER["note"],
+    }
+
+
+# ---------------------------------------------------------------------------
+# 6. USB-C monitor / external display no-signal troubleshooter (Week 2)
+# ---------------------------------------------------------------------------
+_RES_RANK = {"FHD": 1, "QHD": 2, "4K": 3, "8K": 4}
+
+
+def resolution_class(width: int, height: int) -> str:
+    px = int(width) * int(height)
+    if px >= 7680 * 4320:
+        return "8K"
+    if px >= 3840 * 2160:
+        return "4K"
+    if px >= 2560 * 1440:
+        return "QHD"
+    return "FHD"
+
+
+def video_rating_covers(video_label: Any, width: int, height: int, hz: float) -> dict[str, Any]:
+    """Does a seller video rating (e.g. '4K@60Hz', '8K@60Hz') cover this monitor mode?
+
+    Compared by video data rate (W × H × Hz × 24 bits × 1.05): an 8K@60 Hz rating (50.1 Gbps)
+    covers a 4K@100 Hz mode (20.9 Gbps) even though its refresh number is lower.
+    covers=True/False/None.
+    """
+    p = parse_video_label(video_label)
+    if not p or not p.get("res"):
+        return {"covers": None, "label": format_video_label(video_label), "reason": "no resolution in the seller rating"}
+    dims = {"4K": (3840, 2160), "8K": (7680, 4320)}.get(p["res"])
+    if dims is None:
+        return {"covers": None, "label": format_video_label(video_label), "reason": "resolution of the seller rating cannot be interpreted"}
+    mon_cls = resolution_class(width, height)
+    mon_bw = display_bandwidth_gbps(int(width), int(height), float(hz))
+    label = format_video_label(video_label)
+    if p.get("hz") is None:
+        return {"covers": None, "label": label,
+                "reason": f"seller rating does not state the refresh rate; the monitor's {mon_cls} @ {fmt_hz(hz)} mode needs {fmt_gbps(mon_bw)}"}
+    rating_bw = display_bandwidth_gbps(dims[0], dims[1], float(p["hz"]))
+    if rating_bw + 0.05 >= mon_bw:
+        return {"covers": True, "label": label,
+                "reason": f"rating {label} carries {fmt_gbps(rating_bw)} ≥ the monitor's {mon_cls} @ {fmt_hz(hz)} mode {fmt_gbps(mon_bw)}"}
+    return {"covers": False, "label": label,
+            "reason": f"rating {label} carries {fmt_gbps(rating_bw)} < the monitor's {mon_cls} @ {fmt_hz(hz)} mode {fmt_gbps(mon_bw)}"}
+
+
+DISPLAY_STEPS: list[dict[str, str]] = [
+    {"title": "Swap the cable first — use the one that came with the monitor",
+     "body": "A USB-C charging cable can be USB 2.0-class (0.48 Gbps) and cannot carry DisplayPort Alt Mode video. Use the monitor's own USB-C cable or one the seller rates for video / Thunderbolt / USB4."},
+    {"title": "Pick the right input on the monitor",
+     "body": "Select the USB-C / Thunderbolt input in the monitor's source menu — many monitors do not auto-switch to USB-C."},
+    {"title": "Bypass the hub: laptop → monitor directly",
+     "body": "A hub adds handshake points. If the direct connection works, the hub (its HDMI rating or power) is the cause."},
+    {"title": "Check that the laptop's USB-C port carries video",
+     "body": "Not every USB-C port supports DisplayPort Alt Mode. A port marked with a DisplayPort / Thunderbolt icon usually does; check the laptop manual."},
+    {"title": "Match the resolution and refresh rate to the link",
+     "body": "A hub or cable rated 4K@30 Hz will not show a 4K@60 Hz mode; a 4K@120 Hz mode exceeds a DisplayPort 1.4 HBR3 link (25.92 Gbps). Lower the refresh rate to 60 Hz or use a higher-tier link."},
+    {"title": "Two displays on one USB-C link on a Mac",
+     "body": "macOS does not extend two independent displays over DisplayPort MST on one USB-C DP Alt Mode link (they mirror). Use a Thunderbolt/USB4 dock (two separate DisplayPort tunnels) or a DisplayLink dock."},
+    {"title": "Power the hub",
+     "body": "A bus-powered hub (no power adapter) may not have enough power for HDMI output. Connect the hub's PD charger to its PD input port."},
+    {"title": "Reset the handshake",
+     "body": "Connect monitor power first, then the cable; unplug and replug; then use the OS display settings (Detect displays / Win+P) to force the external output."},
+]
+
+
+def evaluate_no_display(os_name: str, laptop: dict[str, Any] | None, monitor: dict[str, Any] | None,
+                        hub: dict[str, Any] | None = None, cable: dict[str, Any] | None = None,
+                        *, connection: str = "direct", two_displays: bool = False) -> dict[str, Any]:
+    """USB-C monitor / external display no-signal troubleshooter (seller-printed facts only)."""
+    checks: list[dict[str, Any]] = []
+    link = DP_LINKS[VIDEO["assumed_link"]]
+    link_cap = link["data_gbps"]
+    # 1) laptop USB-C port
+    if laptop is not None:
+        ports = laptop.get("ports")
+        ports_txt = ", ".join(ports) if ports else "not listed"
+        if not ports:
+            checks.append({"check": "Laptop USB-C port (seller-printed)", "status": "unknown",
+                           "detail": "Seller does not list the port types for this laptop (null_reason: ports not listed) — check the laptop's own spec for a USB-C port with DisplayPort Alt Mode."})
+        elif "usb_c" not in ports and "thunderbolt" not in ports:
+            checks.append({"check": "Laptop USB-C port (seller-printed)", "status": "fail",
+                           "detail": f"Seller-printed ports: {ports_txt} — no USB-C port, so a USB-C monitor cannot connect directly."})
+        else:
+            checks.append({"check": "Laptop USB-C port (seller-printed)", "status": "pass",
+                           "detail": f"Seller-printed ports: {ports_txt} — USB-C present." + (" Thunderbolt listed — Thunderbolt/USB4 docks and DisplayPort Alt Mode video are supported." if "thunderbolt" in ports else " Whether this USB-C port carries DisplayPort Alt Mode is not printed by the seller (unverified) — check the laptop manual.")})
+    # 2) monitor USB-C input
+    if monitor is not None:
+        if monitor.get("usb_c") is False:
+            checks.append({"check": "Monitor USB-C input (seller-printed)", "status": "fail",
+                           "detail": f"Seller lists no USB-C input for this monitor (HDMI ×{monitor.get('hdmi_ports') if monitor.get('hdmi_ports') is not None else 'not listed'} · DP ×{monitor.get('dp_ports') if monitor.get('dp_ports') is not None else 'not listed'}) — connect with those, or use a USB-C → HDMI/DP adapter."})
+        elif monitor.get("usb_c") is True:
+            pd_note = (f" USB-C PD output {fmt_w(monitor['usb_c_pd_w'])} listed (also charges the laptop)."
+                       if monitor.get("usb_c_pd_w") is not None else
+                       " Seller does not print the USB-C PD output wattage (null_reason).")
+            checks.append({"check": "Monitor USB-C input (seller-printed)", "status": "pass",
+                           "detail": "Monitor lists a USB-C input." + pd_note})
+        else:
+            checks.append({"check": "Monitor USB-C input (seller-printed)", "status": "unknown",
+                           "detail": "Seller does not state whether this monitor has a USB-C input (null_reason)."})
+        # 3) monitor mode bandwidth
+        if monitor.get("width") and monitor.get("height") and monitor.get("hz"):
+            bw = display_bandwidth_gbps(monitor["width"], monitor["height"], monitor["hz"])
+            cls = resolution_class(monitor["width"], monitor["height"])
+            if bw > link_cap:
+                checks.append({"check": "Monitor mode bandwidth", "status": "warning",
+                               "detail": f"{cls} @ {fmt_hz(monitor['hz'])} needs {fmt_gbps(bw)} > {link['label']} {fmt_gbps(link_cap)} (assumed link) — needs DSC or a lower refresh rate (e.g. 60 Hz)."})
+            else:
+                checks.append({"check": "Monitor mode bandwidth", "status": "pass",
+                               "detail": f"{cls} @ {fmt_hz(monitor['hz'])} needs {fmt_gbps(bw)} — inside one {link['label']} {fmt_gbps(link_cap)} link (assumed)."})
+    # 4) cable video capability
+    if cable is not None:
+        dr = cable.get("data_rate_gbps")
+        vo = cable.get("video_output")
+        if dr is not None and float(dr) <= 0.5:
+            checks.append({"check": "Cable video capability", "status": "fail",
+                           "detail": f"USB 2.0-class cable ({fmt_gbps(dr)} data rate) — cannot carry DisplayPort Alt Mode video. This is the most common cause of 'no signal'."})
+        elif vo is None:
+            checks.append({"check": "Cable video capability", "status": "unknown",
+                           "detail": "Seller does not print a video rating for this cable (null_reason: video_output not listed) — unverified. Use the cable that came with the monitor or one rated for DisplayPort Alt Mode."})
+        elif monitor is not None and monitor.get("width"):
+            cov = video_rating_covers(vo, monitor["width"], monitor["height"], monitor["hz"])
+            if cov["covers"] is True:
+                checks.append({"check": "Cable video capability", "status": "pass", "detail": f"Cable video rating {cov['label']} — {cov['reason']}."})
+            elif cov["covers"] is False:
+                checks.append({"check": "Cable video capability", "status": "warning", "detail": f"Cable video rating {cov['label']} — {cov['reason']}."})
+            else:
+                checks.append({"check": "Cable video capability", "status": "unknown", "detail": f"Cable video rating {cov['label']} — {cov['reason']} (unverified)."})
+        else:
+            checks.append({"check": "Cable video capability", "status": "pass", "detail": f"Seller lists a video rating: {format_video_label(vo)}."})
+    # 5) hub
+    if hub is not None:
+        hdmi = hub.get("hdmi_ports")
+        mv = hub.get("max_video")
+        hdr = hub.get("data_rate_gbps")
+        if hdmi is not None and int(hdmi) == 0:
+            checks.append({"check": "Hub video output (seller-printed)", "status": "warning",
+                           "detail": "Hub lists no HDMI port (seller-printed) — use a hub with an HDMI/DisplayPort output."})
+        elif mv is None:
+            checks.append({"check": "Hub video output (seller-printed)", "status": "unknown",
+                           "detail": "Seller does not print a max video rating for this hub (null_reason: max_video not listed) — unverified."})
+        elif monitor is not None and monitor.get("width"):
+            cov = video_rating_covers(mv, monitor["width"], monitor["height"], monitor["hz"])
+            if cov["covers"] is True:
+                checks.append({"check": "Hub video output (seller-printed)", "status": "pass", "detail": f"Hub lists {cov['label']} — {cov['reason']}."})
+            elif cov["covers"] is False:
+                checks.append({"check": "Hub video output (seller-printed)", "status": "warning", "detail": f"Hub lists {cov['label']} — {cov['reason']}. The display may stay blank or fall back to a lower mode."})
+            else:
+                checks.append({"check": "Hub video output (seller-printed)", "status": "unknown", "detail": f"Hub lists {cov['label']} — {cov['reason']} (unverified)."})
+        if hdr is not None and float(hdr) <= 0.5:
+            checks.append({"check": "Hub data rate", "status": "warning", "detail": f"Hub data rate {fmt_gbps(hdr)} is USB 2.0-class — it cannot carry DisplayPort Alt Mode video."})
+    # 6) two displays on one link
+    if two_displays:
+        if connection == "thunderbolt":
+            checks.append({"check": "Two displays on one link", "status": "pass",
+                           "detail": "Thunderbolt/USB4 carries two separate DisplayPort tunnels — two independent displays work if the laptop supports two external displays."})
+        elif os_name == "macos":
+            checks.append({"check": "Two displays on one link", "status": "warning",
+                           "detail": "macOS does not support DisplayPort MST for two independent extended displays over one USB-C DP Alt Mode link — the two monitors mirror. Use a Thunderbolt/USB4 dock or a DisplayLink dock."})
+        else:
+            checks.append({"check": "Two displays on one link", "status": "info",
+                           "detail": "Windows/Linux support DisplayPort MST for independent displays when the laptop GPU and port support DP 1.2+ MST — check the laptop spec."})
+    if connection == "hub":
+        checks.append({"check": "Connection path", "status": "info",
+                       "detail": "Path: laptop USB-C → hub → HDMI/DP → monitor. Test laptop → monitor directly to isolate the hub."})
+    statuses = {c["status"] for c in checks}
+    if "fail" in statuses:
+        verdict = "fail"
+    elif "warning" in statuses:
+        verdict = "warning"
+    elif "unknown" in statuses:
+        verdict = "unverified"
+    else:
+        verdict = "pass"
+    return {"checks": checks, "verdict": verdict, "steps": DISPLAY_STEPS, "assumed_link": {"key": VIDEO["assumed_link"], **link}}
+
+
+# ---------------------------------------------------------------------------
+# 7. Power bank CCC (3C) mark & China / international flight checker (Week 2)
+# ---------------------------------------------------------------------------
+# Rule sources (public, observed 2026-12-27 KST):
+#  * SAMR Announcement No. 10 of 2023 (14 Mar 2023): CCC management for lithium-ion
+#    batteries/battery packs and power banks (移动电源); from 1 Aug 2023 applications
+#    accepted; from 1 Aug 2024 products without a CCC certificate and mark may not be
+#    manufactured, sold, imported or used in business activities. Standards
+#    GB 4943.1-2022 and GB 31241-2022.
+#  * CAAC emergency notice (26-27 Jun 2025, effective 28 Jun 2025): passengers may not
+#    carry power banks without a 3C (CCC) mark, with an unclear mark, or of a recalled
+#    model/batch on domestic flights (境内航班).
+#  * CAAC long-standing power bank rule: carry-on only; ≤ 100 Wh no approval;
+#    100–160 Wh airline approval (max 2); > 160 Wh forbidden; no use in flight.
+CCC_RULES = {
+    "samr_announcement": "SAMR Announcement No. 10 of 2023 (14 Mar 2023)",
+    "ccc_application_from": "2023-08-01",
+    "ccc_enforced_from": "2024-08-01",
+    "caac_domestic_rule_from": "2025-06-28",
+    "standards": "GB 4943.1-2022 · GB 31241-2022",
+    "observed_at": "2026-12-27",
+    "verify_platform": "全国认证认可信息公共服务平台 (CNCA public query platform)",
+}
+CCC_ROUTES: dict[str, str] = {
+    "china_domestic": "Domestic flight within China (境内航班)",
+    "china_international": "International flight departing China",
+    "other_international": "International flight not departing China",
+}
+
+
+def evaluate_powerbank_ccc(wh: float, ccc_status: str, route: str, *, count: int = 1, recalled: str = "no") -> dict[str, Any]:
+    """Power bank CCC (3C) mark + Wh carry-on check for China / international routes.
+
+    ccc_status: 'yes' | 'no' | 'unknown' (what is printed on the power bank body).
+    recalled: 'yes' | 'no' | 'unknown'.
+    """
+    w = float(wh)
+    checks: list[dict[str, Any]] = []
+    v2026 = airline_verdict(w)
+    v2027 = airline_verdict(w, post_2027=True)
+    # 1) Wh (airline rule, shared with the airline calculator SSOT)
+    if v2026 == "allowed":
+        checks.append({"check": "Rated energy (Wh) — airline rule", "status": "pass",
+                       "detail": f"{fmt_wh(w)} ≤ {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} — allowed in carry-on without airline approval."})
+    elif v2026 == "airline_approval_required":
+        checks.append({"check": "Rated energy (Wh) — airline rule", "status": "warning",
+                       "detail": f"{fmt_wh(w)} is in the {fmt_wh_limit(AIRLINE['no_approval_max_wh'])}–{fmt_wh_limit(AIRLINE['approval_max_wh'])} band — airline approval required (until 31 Dec 2026); from 1 Jan 2027 (IATA DGR 68) power banks over {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} are forbidden."})
+    else:
+        checks.append({"check": "Rated energy (Wh) — airline rule", "status": "fail",
+                       "detail": f"{fmt_wh(w)} is above {fmt_wh_limit(AIRLINE['approval_max_wh'])} — forbidden on passenger flights."})
+    # 2) CCC mark itself
+    if ccc_status == "yes":
+        checks.append({"check": "CCC (3C) mark on the body", "status": "pass",
+                       "detail": "A valid CCC (3C) mark is confirmed on the power bank body."})
+    elif ccc_status == "no":
+        checks.append({"check": "CCC (3C) mark on the body", "status": "fail" if route == "china_domestic" else "info",
+                       "detail": "No CCC (3C) mark on the body." + (" Since 28 Jun 2025 CAAC prohibits power banks without a clear 3C/CCC mark on domestic flights in China (境内航班)." if route == "china_domestic" else " Since 1 Aug 2024 a power bank without a CCC certificate and mark may not be manufactured, sold, imported or used in business activities in China (SAMR) — relevant if you buy it in China.")})
+    else:
+        checks.append({"check": "CCC (3C) mark on the body", "status": "unknown",
+                       "detail": "CCC (3C) mark not confirmed. Check the mark printed on the body (and verify the certificate on the official CNCA public query platform) — this site cannot query the certificate for you, so it stays unknown."})
+    # 3) recalled model/batch
+    if recalled == "yes":
+        checks.append({"check": "Recalled model / batch", "status": "fail",
+                       "detail": "A recalled model or batch — prohibited on China domestic flights (CAAC 28 Jun 2025) and subject to the manufacturer's recall."})
+    elif recalled == "unknown":
+        checks.append({"check": "Recalled model / batch", "status": "unknown",
+                       "detail": "Recall status not confirmed — check the SAMR defect recall notices before flying."})
+    # 4) route-specific rule
+    if route == "china_domestic":
+        if ccc_status == "yes" and recalled != "yes":
+            checks.append({"check": "Route rule — China domestic flight", "status": "pass",
+                           "detail": "CAAC (effective 28 Jun 2025): a clear 3C/CCC mark is required on domestic flights; marked and not recalled."})
+        elif ccc_status == "no" or recalled == "yes":
+            checks.append({"check": "Route rule — China domestic flight", "status": "fail",
+                           "detail": "CAAC (effective 28 Jun 2025): power banks without a 3C/CCC mark, with an unclear mark, or of a recalled model/batch may not be carried on domestic flights in China."})
+        else:
+            checks.append({"check": "Route rule — China domestic flight", "status": "unknown",
+                           "detail": "CAAC (effective 28 Jun 2025): power banks without a clear 3C/CCC mark are prohibited on domestic flights in China. Your CCC mark is not confirmed → unknown."})
+    elif route == "china_international":
+        checks.append({"check": "Route rule — international flight departing China", "status": "unknown",
+                       "detail": "The 28 Jun 2025 CAAC notice covers domestic flights (境内航班). For international flights departing China the airline's and destination's rules apply; whether a CCC mark is required is not stated in that notice → unknown — confirm with your airline."})
+    else:
+        checks.append({"check": "Route rule — international flight outside China", "status": "info",
+                       "detail": "CCC is a Chinese market-access requirement (SAMR, enforced from 1 Aug 2024) — not a flight rule outside China. The airline's 100 Wh / 160 Wh carry-on rules apply."})
+    # 5) count (ICAO 2 per person since 27 Mar 2026)
+    if count > AIRLINE["max_powerbanks_per_person"]:
+        checks.append({"check": "Carry count", "status": "warning",
+                       "detail": f"{count} power banks exceed the ICAO limit of {AIRLINE['max_powerbanks_per_person']} per person (since 27 Mar 2026)."})
+    else:
+        checks.append({"check": "Carry count", "status": "pass",
+                       "detail": f"{count} power bank(s) — within the ICAO limit of {AIRLINE['max_powerbanks_per_person']} per person (since 27 Mar 2026)."})
+    # 6) 2027 change
+    if v2027 == "forbidden" and v2026 != "forbidden":
+        checks.append({"check": "From 1 Jan 2027 (IATA DGR 68)", "status": "warning",
+                       "detail": f"Power banks over {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} become forbidden for passengers and crew on 1 Jan 2027."})
+    statuses = {c["status"] for c in checks}
+    if "fail" in statuses:
+        verdict = "fail"
+    elif "warning" in statuses:
+        verdict = "warning"
+    elif "unknown" in statuses:
+        verdict = "unverified"
+    else:
+        verdict = "pass"
+    return {
+        "wh": round(w, 1), "wh_text": fmt_wh(w), "ccc_status": ccc_status, "route": route,
+        "count": count, "recalled": recalled, "v2026": v2026, "v2027": v2027,
+        "checks": checks, "verdict": verdict,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 8. Samsung 45 W / 25 W Super Fast Charging (PPS) checker (Week 2)
+# ---------------------------------------------------------------------------
+# Samsung UK support page (observed 2026-12-27 KST): Super Fast Charging needs a
+# USB-C PD charger that supports PPS. EP-T2510 25 W: PPS 3.3–11.0 V / 2.25 A. EP-T4511
+# 45 W: PPS 5–20 V / 2.25 A, Super Fast Charging 2.0 "based on use with a 45 W, 5 A
+# cable. For Galaxy S25 and later models, SFC 2.0 is supported when using the 3 A USB
+# cable included with the device." EP-T5020 / EP-T6530: SFC 2.0 only on USB-C port 1
+# and not when two or more ports are connected.
+SAMSUNG_PPS = {
+    "source_note": (
+        "Samsung UK support — official wired charger table (observed 2026-12-27 KST): Super Fast Charging needs USB PD PPS; "
+        "EP-T2510 25 W PPS 3.3–5.9 V / 3 A, 3.3–11.0 V / 2.25 A; EP-T4511 45 W PPS 5–20 V / 2.25 A; SFC 2.0 with a 45 W, 5 A cable, "
+        "and on Galaxy S25 and later with the 3 A in-box cable; multi-port models deliver SFC 2.0 only on USB-C port 1 while a single port is used."
+    ),
+    "observed_at": "2026-12-27",
+}
+
+SFC_DEVICES: list[dict[str, Any]] = [
+    {"id": "galaxy-25w", "name": "Galaxy S25 / S25 Edge · S24 base (25 W Super Fast Charging)",
+     "max_w": 25, "cable_rule": "3a_ok",
+     "note": "25 W Super Fast Charging — a USB PD PPS charger and a 3 A USB-C cable suffice."},
+    {"id": "galaxy-45w-s25", "name": "Galaxy S25+ / S25 Ultra / S25 FE (45 W Super Fast Charging 2.0)",
+     "max_w": 45, "cable_rule": "3a_ok_s25",
+     "note": "Samsung: 45 W SFC 2.0 is based on a 45 W, 5 A cable; for Galaxy S25 and later the 3 A in-box cable also enables it."},
+    {"id": "galaxy-45w-prev", "name": "Galaxy S24+ / S24 Ultra · Note 10+ · Tab S7+ (45 W SFC 2.0)",
+     "max_w": 45, "cable_rule": "5a_required",
+     "note": "Before Galaxy S25, 45 W Super Fast Charging 2.0 needed a 5 A (E-Marker) cable — the in-box 3 A cable was limited to 25 W."},
+    {"id": "galaxy-tab-45w", "name": "Galaxy Tab S10 / S11 (45 W charging)",
+     "max_w": 45, "cable_rule": "5a_recommended",
+     "note": "Samsung's 45 W guidance names a 5 A cable; the 3 A in-box cable exception is stated for Galaxy S25 and later phones only."},
+]
+SFC_DEVICE_BY_ID = {d["id"]: d for d in SFC_DEVICES}
+
+
+def evaluate_samsung_pps(device_id: str, charger_specs: dict[str, Any] | None, cable_specs: dict[str, Any] | None,
+                         ports_in_use: int = 1) -> dict[str, Any]:
+    """Samsung 45 W / 25 W Super Fast Charging (PPS) compatibility from seller-printed specs."""
+    dev = SFC_DEVICE_BY_ID.get(device_id) or SFC_DEVICES[0]
+    mx = float(dev["max_w"])
+    checks: list[dict[str, Any]] = []
+    sp = charger_specs or {}
+    eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+    # 1) PPS flag (seller-printed)
+    pps = sp.get("pps")
+    if pps is True:
+        checks.append({"check": "Charger PPS (seller-printed)", "status": "pass",
+                       "detail": "Seller lists PPS (Programmable Power Supply) — the Samsung Super Fast Charging path."})
+    elif pps is False:
+        checks.append({"check": "Charger PPS (seller-printed)", "status": "fail",
+                       "detail": "Seller lists no PPS — Samsung Super Fast Charging needs USB PD PPS; even a high-wattage charger without PPS falls back to standard charging."})
+    else:
+        checks.append({"check": "Charger PPS (seller-printed)", "status": "unknown",
+                       "detail": "Seller does not list PPS support (null_reason: pps not printed) — unverified."})
+    # 2) output vs device tier
+    if eff is None:
+        checks.append({"check": "Charger output vs device tier", "status": "unknown",
+                       "detail": "Seller does not print the charger output (null_reason) — cannot compare with the device tier."})
+    elif float(eff) >= mx:
+        checks.append({"check": "Charger output vs device tier", "status": "pass",
+                       "detail": f"PD output {fmt_w(eff)} ≥ {dev['name']} tier {fmt_w(mx)} — enough output on paper."})
+    elif float(eff) >= 25:
+        checks.append({"check": "Charger output vs device tier", "status": "info",
+                       "detail": f"PD output {fmt_w(eff)} ≥ 25 W but below the {fmt_w(mx)} tier — at most 25 W Super Fast Charging."})
+    else:
+        checks.append({"check": "Charger output vs device tier", "status": "fail",
+                       "detail": f"PD output {fmt_w(eff)} < 25 W — cannot reach Super Fast Charging."})
+    # 3) PPS voltage/current profile — not printed in the catalog
+    checks.append({"check": "PPS voltage/current profile (seller-printed)", "status": "info",
+                   "detail": "Seller lists only a PPS flag, not the PPS voltage/current range (Samsung's 45 W EP-T4511 prints PPS 5–20 V / 2.25 A; the 25 W EP-T2510 prints 3.3–11.0 V / 2.25 A). Whether this charger's PPS profile reaches the device's top point is unverified — never estimated."})
+    # 4) cable
+    if cable_specs is None:
+        checks.append({"check": "Cable current rating", "status": "unknown",
+                       "detail": "No cable selected — pick a measured cable to check its seller-printed current rating."})
+    else:
+        ca = cable_specs.get("max_current_a")
+        cw = cable_specs.get("max_power_w")
+        rule = dev["cable_rule"]
+        if ca is None:
+            checks.append({"check": "Cable current rating", "status": "unknown",
+                           "detail": "Seller does not print the cable current rating (null_reason: max_current_a not printed) — unverified."})
+        elif rule == "3a_ok":
+            if float(ca) >= 3:
+                checks.append({"check": "Cable current rating", "status": "pass",
+                               "detail": f"Cable {fmt_a(ca)} ≥ 3 A — enough for 25 W Super Fast Charging."})
+            else:
+                checks.append({"check": "Cable current rating", "status": "fail",
+                               "detail": f"Cable {fmt_a(ca)} < 3 A — below the 25 W requirement."})
+        elif rule == "3a_ok_s25":
+            if float(ca) >= 5:
+                checks.append({"check": "Cable current rating", "status": "pass",
+                               "detail": f"Cable {fmt_a(ca)} (5 A class) — matches Samsung's 45 W, 5 A cable guidance."})
+            elif float(ca) >= 3:
+                checks.append({"check": "Cable current rating", "status": "info",
+                               "detail": f"Cable {fmt_a(ca)} — for Galaxy S25 and later Samsung says Super Fast Charging 2.0 works with the 3 A in-box cable; 5 A is the general 45 W guidance."})
+            else:
+                checks.append({"check": "Cable current rating", "status": "fail",
+                               "detail": f"Cable {fmt_a(ca)} < 3 A — below the 45 W requirement."})
+        elif rule == "5a_required":
+            if float(ca) >= 5:
+                checks.append({"check": "Cable current rating", "status": "pass",
+                               "detail": f"Cable {fmt_a(ca)} (5 A) — required for 45 W Super Fast Charging 2.0 on this generation."})
+            else:
+                checks.append({"check": "Cable current rating", "status": "fail",
+                               "detail": f"Cable {fmt_a(ca)} < 5 A — this generation needs a 5 A (E-Marker) cable for 45 W; a 3 A cable tops out at 25 W."})
+        else:  # 5a_recommended
+            if float(ca) >= 5:
+                checks.append({"check": "Cable current rating", "status": "pass",
+                               "detail": f"Cable {fmt_a(ca)} (5 A) — matches Samsung's 45 W guidance for this device class."})
+            elif float(ca) >= 3:
+                checks.append({"check": "Cable current rating", "status": "warning",
+                               "detail": f"Cable {fmt_a(ca)} — Samsung's 45 W guidance names a 5 A cable for this device class; 3 A may top out at 25 W (unverified)."})
+            else:
+                checks.append({"check": "Cable current rating", "status": "fail",
+                               "detail": f"Cable {fmt_a(ca)} < 3 A — below the 45 W requirement."})
+        if cw is not None:
+            if float(cw) >= mx:
+                checks.append({"check": "Cable rated power", "status": "pass", "detail": f"Cable rating {fmt_w(cw)} ≥ device tier {fmt_w(mx)}."})
+            else:
+                checks.append({"check": "Cable rated power", "status": "fail", "detail": f"Cable rating {fmt_w(cw)} < device tier {fmt_w(mx)}."})
+        else:
+            checks.append({"check": "Cable rated power", "status": "unknown",
+                           "detail": "Seller does not print the cable wattage rating (null_reason: max_power_w not printed) — unverified."})
+    # 5) ports / multi-port PPS allocation
+    ports_total = sp.get("ports_total")
+    if ports_total is None:
+        checks.append({"check": "Port usage & PPS allocation", "status": "unknown",
+                       "detail": "Seller does not print the port count (null_reason)."})
+    elif int(ports_total) > 1:
+        if ports_in_use >= 2:
+            checks.append({"check": "Port usage & PPS allocation", "status": "warning",
+                           "detail": f"Charger has {ports_total} ports and {ports_in_use} are in use — Samsung's multi-port models deliver Super Fast Charging 2.0 only on USB-C port 1 and not when two or more ports are connected; the per-port PPS split of this charger is not printed (unverified)."})
+        else:
+            checks.append({"check": "Port usage & PPS allocation", "status": "info",
+                           "detail": f"Charger has {ports_total} ports with one in use — Samsung's multi-port models deliver SFC 2.0 only on USB-C port 1 and only while a single port is used; the per-port PPS allocation of this charger is not printed (unverified)."})
+    else:
+        checks.append({"check": "Port usage & PPS allocation", "status": "pass",
+                       "detail": "Single-port charger — no port-sharing allocation to consider."})
+    statuses = {c["status"] for c in checks}
+    if "fail" in statuses:
+        verdict = "fail"
+    elif "warning" in statuses:
+        verdict = "warning"
+    elif "unknown" in statuses:
+        verdict = "unverified"
+    else:
+        verdict = "pass"
+    return {"device": dev, "checks": checks, "verdict": verdict,
+            "charger_w": eff, "source_note": SAMSUNG_PPS["source_note"]}

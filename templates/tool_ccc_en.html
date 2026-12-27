@@ -1,0 +1,122 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Power bank CCC (3C) mark &amp; China flight checker</div>
+<h1>Power bank CCC (3C) certification &amp; China / international flight checker <span class="muted" style="font-size:.55em;font-weight:600">· 100 Wh / 160 Wh · 3C mark on China domestic flights · 2027 IATA change</span></h1>
+<p class="lead">Since <b>{{ rules.caac_domestic_rule_from }}</b> the Civil Aviation Administration of China (CAAC) prohibits passengers from carrying power banks <b>without a clear 3C (CCC) mark</b>, with an unclear mark, or of a recalled model/batch on <b>domestic flights in China</b>. Since <b>{{ rules.ccc_enforced_from }}</b> a power bank without a CCC certificate and mark may not be sold in China (SAMR). Enter the power bank's capacity, whether the body carries a CCC mark, and the route: the checker combines the CCC rule with the airline Wh rule ({{ airline.no_approval_max_wh|int }} Wh / {{ airline.approval_max_wh|int }} Wh). Anything that cannot be confirmed stays <b>unknown</b> — the seller pages measured here do not print CCC status.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/powerbank-ccc-china-flight-checker">
+  <div class="field" style="flex:0 1 170px"><label for="capacity_mah">Capacity (mAh)</label><input id="capacity_mah" name="capacity_mah" inputmode="numeric" placeholder="e.g. 20000" value="{{ form.capacity_mah }}"></div>
+  <div class="field" style="flex:0 1 130px"><label for="wh">or rated Wh</label><input id="wh" name="wh" inputmode="decimal" placeholder="e.g. 74" value="{{ form.wh }}"></div>
+  <div class="field" style="flex:0 1 110px"><label for="voltage">Voltage (V)</label><input id="voltage" name="voltage" inputmode="decimal" value="{{ form.voltage }}"></div>
+  <div class="field" style="flex:1 1 220px">
+    <label for="ccc">CCC (3C) mark on the body</label>
+    <select id="ccc" name="ccc">
+      {% for k, v in ccc_options.items() %}<option value="{{ k }}" {% if k == form.ccc %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 280px">
+    <label for="route">Route</label>
+    <select id="route" name="route">
+      {% for k, v in routes.items() %}<option value="{{ k }}" {% if k == form.route %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 110px"><label for="count">How many</label><input id="count" name="count" inputmode="numeric" value="{{ form.count }}"></div>
+  <div class="field" style="flex:1 1 200px">
+    <label for="recalled">Recalled model / batch?</label>
+    <select id="recalled" name="recalled">
+      {% for k, v in recall_options.items() %}<option value="{{ k }}" {% if k == form.recalled %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check</button></div>
+</form>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'pass' else ('caution' if result.verdict == 'unverified' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.wh_text }}</span>
+    <span>{{ {'pass': 'OK to carry on — checks pass', 'unverified': 'Unverified — a value is not confirmed', 'warning': 'Caution — see the checks below', 'fail': 'Not allowed — see the failed check'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">Route: {{ result.route_label }} · CCC (3C) mark: {{ ccc_options.get(result.ccc_status, result.ccc_status) }} · Recalled: {{ recall_options.get(result.recalled, result.recalled) }} · Count: {{ result.count }} · 2026 airline rule: {{ result.v2026 }} · from 1 Jan 2027: {{ result.v2027 }}</div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Rule sources: SAMR·CAAC public notices observed {{ rules.observed_at }} KST · Observed {{ data_updated }} · verification basis: seller-printed specs only · checked at {{ checked_at }}</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>Rules used <span class="muted small" style="font-weight:500">· public notices, observed {{ rules.observed_at }} KST</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Rule</th><th>What it says</th><th>From</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>CCC (3C) for power banks sold in China</b></td><td>Lithium-ion batteries and power banks (移动电源) are under CCC management; a power bank without a CCC certificate and mark may not be manufactured, sold, imported or used in business activities in China. Standards {{ rules.standards }}.</td><td>{{ rules.ccc_enforced_from }}</td><td>SAMR {{ rules.samr_announcement }} (applications from {{ rules.ccc_application_from }})</td></tr>
+      <tr><td><b>CAAC — domestic flights in China (境内航班)</b></td><td>Passengers may not carry power banks without a 3C (CCC) mark, with an unclear mark, or of a recalled model/batch.</td><td>{{ rules.caac_domestic_rule_from }}</td><td>CAAC emergency notice (China Eastern · Air China notices 26–27 Jun 2025; CCTV 28 Jun 2025)</td></tr>
+      <tr><td><b>Airline carry-on rule (ICAO/IATA)</b></td><td>Carry-on only (never checked); ≤ {{ airline.no_approval_max_wh|int }} Wh no approval; {{ airline.no_approval_max_wh|int }}–{{ airline.approval_max_wh|int }} Wh airline approval; &gt; {{ airline.approval_max_wh|int }} Wh forbidden; no use to charge devices in flight; at most {{ airline.max_powerbanks_per_person }} power banks per person (since 27 Mar 2026).</td><td>current (until 31 Dec 2026)</td><td>ICAO/IATA guidance to operators (27 Mar 2026 addendum)</td></tr>
+      <tr><td><b>2027 change (IATA DGR 68)</b></td><td>Power banks over {{ airline.no_approval_max_wh|int }} Wh are forbidden for passengers and crew — the {{ airline.no_approval_max_wh|int }}–{{ airline.approval_max_wh|int }} Wh approval tier is not carried over.</td><td>{{ airline.iata_dgr68_effective }}</td><td>IATA Dangerous Goods Regulations 68th edition</td></tr>
+      <tr><td><b>How to confirm a CCC certificate</b></td><td>Check the certificate on the official {{ rules.verify_platform }} (free public service). This site cannot query the certificate — a CCC mark confirmed only by you stays a user input.</td><td>—</td><td>CNCA public query platform</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="small muted mt-1">Wh = mAh ÷ 1000 × {{ airline.default_voltage_v }} V (default voltage). {{ airline.no_approval_max_wh|int }} Wh ≈ {{ '{:,}'.format(airline.mah_at_no_approval_max) }} mAh · {{ airline.approval_max_wh|int }} Wh ≈ {{ '{:,}'.format(airline.mah_at_approval_max) }} mAh.</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Power banks in the measured catalog <span class="muted small" style="font-weight:500">· CCC status not printed by the seller (Korean retailer) — unknown for every item</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Power bank</th><th class="num">Capacity</th><th class="num">Computed Wh</th><th>2026 airline rule</th><th>From 1 Jan 2027</th><th>CCC mark</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for p in powerbanks %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/powerbank-ccc-china-flight-checker?capacity_mah={{ p.capacity_mah }}&ccc=unknown">{{ p.name_en }}</a></td>
+        <td class="num">{{ p.capacity_text }}</td>
+        <td class="num"><b>{{ p.wh_text }}</b></td>
+        <td>{{ p.v2026 }}</td>
+        <td>{{ p.v2027 }}</td>
+        <td><span class="badge gray">{{ p.ccc_text }}</span></td>
+        <td class="num">₩{{ '{:,}'.format(p.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ p.url_id }}?src=en_ccc_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Wh is computed from the seller-printed capacity at {{ airline.default_voltage_v }} V (the rated Wh is not printed on these pages). Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only. “Not printed” is a <code>null</code> with a <code>null_reason</code> — never guessed.</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline 100 Wh power bank calculator</b><span>Wh from mAh, multi-device sum, airline comparison table and the 2027 IATA change.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/samsung-45w-pps-checker"><span class="emoji">🔋</span><b>Samsung 45 W / 25 W PPS checker</b><span>Charger PPS flag, output tier, 5 A vs 3 A cable and multi-port allocation.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers and the 5 A E-Marker rule.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/powerbank-ccc-china-flight-checker.md">{{ base }}/en/tools/powerbank-ccc-china-flight-checker.md</a> · Related: <a href="{{ base }}/en/tools/airline-battery-wh">airline 100 Wh calculator</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

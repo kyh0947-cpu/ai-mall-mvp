@@ -1,0 +1,159 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › Samsung 45 W / 25 W Super Fast Charging (PPS) checker</div>
+<h1>Samsung 45 W / 25 W Super Fast Charging (PPS) compatibility checker <span class="muted" style="font-size:.55em;font-weight:600">· PPS flag · output tier · 5 A vs 3 A cable · multi-port PPS allocation</span></h1>
+<p class="lead">Samsung's Super Fast Charging (25 W) and Super Fast Charging 2.0 (45 W) are built on <b>USB PD PPS (Programmable Power Supply)</b> — a high-wattage charger without PPS falls back to standard charging. Pick a Galaxy tier, a measured charger and a cable: the checker reads the seller-printed <b>PPS flag</b>, the <b>PD output</b>, the <b>cable current rating</b> and the <b>port count</b>. Seller pages print only a PPS flag, not the PPS voltage/current range — that stays <b>unverified</b>, never estimated.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/samsung-45w-pps-checker">
+  <div class="field" style="flex:2 1 320px">
+    <label for="device">Galaxy device tier</label>
+    <select id="device" name="device">
+      {% for d in devices %}<option value="{{ d.id }}" {% if d.id == form.device %}selected{% endif %}>{{ d.name }} — {{ d.max_w }} W tier</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 320px">
+    <label for="charger_id">Charger (measured catalog)</label>
+    <select id="charger_id" name="charger_id">
+      <option value="">— choose a charger —</option>
+      {% for c in chargers %}<option value="{{ c.url_id }}" {% if c.url_id == form.charger_id %}selected{% endif %}>{{ c.name_en }} — PD {{ c.effective_text }} · PPS {{ 'Yes' if c.pps is true else ('No' if c.pps is false else 'not listed') }} · {{ c.ports_total if c.ports_total is not none else '?' }} ports</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="cable_id">USB-C cable (measured catalog, optional)</label>
+    <select id="cable_id" name="cable_id">
+      <option value="">— optional: choose a cable —</option>
+      {% for c in cables %}<option value="{{ c.url_id }}" {% if c.url_id == form.cable_id %}selected{% endif %}>{{ c.name_en }} — {{ c.max_current_text }} · {{ c.max_power_text }} · E-Marker: {{ c.e_marker_text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 190px">
+    <label for="ports">Ports in use</label>
+    <select id="ports" name="ports">
+      <option value="1" {% if form.ports == '1' %}selected{% endif %}>1 port (single)</option>
+      <option value="2" {% if form.ports == '2' %}selected{% endif %}>2 or more ports</option>
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check</button></div>
+</form>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'pass' else ('caution' if result.verdict == 'unverified' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.device.max_w }} W tier</span>
+    <span>{{ {'pass': 'Checks passed on paper', 'unverified': 'Unverified — seller did not print every value', 'warning': 'Warning — see the checks below', 'fail': 'Not compatible — a check failed'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">Device: {{ result.device.name }} · Charger: {{ result.charger_name }} ({{ result.charger_w_text }}){% if result.cable_name %} · Cable: {{ result.cable_name }}{% endif %} · Ports in use: {{ form.ports }}</div>
+  <div class="notice mt-2"><b>Device rule:</b> {{ result.device.note }}</div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Rule source: Samsung support (observed {{ observed_rule }} KST) · Observed {{ data_updated }} · verification basis: seller-printed specs only · checked at {{ checked_at }}</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>Samsung Super Fast Charging tiers <span class="muted small" style="font-weight:500">· Samsung support, observed {{ observed_rule }} KST</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>id</th><th>Galaxy tier</th><th class="num">Max tier</th><th>Cable rule</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for d in devices %}
+      <tr><td><code>{{ d.id }}</code></td><td><b>{{ d.name }}</b></td><td class="num">{{ d.max_w }} W</td><td><code>{{ d.cable_rule }}</code></td><td class="small">{{ d.note }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="small muted mt-1">{{ source_note }} Also: Fast charging must be switched on in the phone — Settings → Battery → Charging settings — and the lock screen shows the charging mode only for the first few seconds.</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Chargers in the measured catalog <span class="muted small" style="font-weight:500">· {{ stats.total }} chargers · PPS listed: {{ stats.pps_yes }} · no PPS: {{ stats.pps_no }} · not listed: {{ stats.pps_none }} · PPS and ≥ 45 W: {{ stats.pps_45 }} · ≥ 45 W: {{ stats.ge_45 }} · observed {{ data_updated }}</span></h2>
+<div class="notice mt-2">
+  <b>Reality check (seller-printed):</b> <b>{{ stats.pps_yes }}</b> of {{ stats.total }} chargers list PPS ({{ stats.pps_no }} lists none, {{ stats.pps_none }} not listed), and <b>{{ stats.pps_45 }}</b> combine PPS with an output of at least 45 W. No seller page in this catalog prints the PPS voltage/current range, so whether a charger's PPS profile reaches the 45 W point stays <b>unverified</b>.
+</div>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Charger</th><th>PPS</th><th class="num">PD output</th><th class="num">Max output</th><th class="num">Ports</th><th>PD version</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in chargers %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/samsung-45w-pps-checker?device={{ form.device }}&charger_id={{ c.url_id }}&cable_id={{ form.cable_id }}&ports={{ form.ports }}">{{ c.name_en }}</a></td>
+        <td><span class="badge {{ 'ok' if c.pps is true else ('bad' if c.pps is false else 'gray') }}">{{ 'Yes' if c.pps is true else ('No' if c.pps is false else 'Not listed') }}</span></td>
+        <td class="num">{{ c.effective_text }}</td>
+        <td class="num">{{ c.max_output_w if c.max_output_w is not none else 'not listed' }} W</td>
+        <td class="num">{{ c.ports_total if c.ports_total is not none else 'not listed' }}</td>
+        <td>{{ c.pd_version }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_samsung_pps_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">“Not listed” is a <code>null</code> with a <code>null_reason</code> — never estimated. Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only.</div>
+
+<h2>Cables in the measured catalog <span class="muted small" style="font-weight:500">· seller-printed current and power rating</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Cable</th><th class="num">Max current</th><th class="num">Max power</th><th>E-Marker</th><th class="num">Price</th></tr></thead>
+    <tbody>
+      {% for c in cables %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/samsung-45w-pps-checker?device={{ form.device }}&charger_id={{ form.charger_id }}&cable_id={{ c.url_id }}&ports={{ form.ports }}">{{ c.name_en }}</a></td>
+        <td class="num">{{ c.max_current_text }}</td>
+        <td class="num">{{ c.max_power_text }}</td>
+        <td>{{ c.e_marker_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Scenario table — measured chargers × Galaxy tiers <span class="muted small" style="font-weight:500">· what the seller-printed specs say</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Charger</th><th>Galaxy tier</th><th>Cable</th><th class="num">Ports in use</th><th>Verdict</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for s in scenarios %}
+      <tr><td>{{ s.charger }}</td><td>{{ s.device }}</td><td>{{ s.cable }}</td><td class="num">{{ s.ports }}</td><td><b>{{ s.verdict }}</b></td><td class="small">{{ s.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers and the 5 A E-Marker rule.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">⚡</span><b>GaN multi-port power sharing calculator</b><span>Charger total budget vs several devices.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/powerbank-ccc-china-flight-checker"><span class="emoji">✈️</span><b>Power bank CCC &amp; China flight checker</b><span>3C mark, 100 Wh / 160 Wh and the 2027 IATA change.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/samsung-45w-pps-checker.md">{{ base }}/en/tools/samsung-45w-pps-checker.md</a> · Related: <a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a> · <a href="{{ base }}/en/tools/usbc-epr-cable-checker">EPR &amp; E-Marker checker</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

@@ -80,6 +80,10 @@ from render import (
     render_tool_charging,
     render_tool_dock_en,
     render_tool_epr_en,
+    render_tool_hub_power_en,
+    render_tool_no_display_en,
+    render_tool_ccc_en,
+    render_tool_samsung_pps_en,
     render_tool_power_sharing_en,
     render_verify,
     render_vs,
@@ -89,6 +93,10 @@ from render import (
     tool_airline_en_md,
     tool_dock_en_md,
     tool_epr_en_md,
+    tool_hub_power_en_md,
+    tool_no_display_en_md,
+    tool_ccc_en_md,
+    tool_samsung_pps_en_md,
     tool_power_sharing_en_md,
     vs_md,
     EN_ONLY_TOOL_URLS,
@@ -100,7 +108,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -440,6 +448,51 @@ def en_tool_dock_markdown(request: Request):
     return _md(tool_dock_en_md(get_catalog(), base_url(request), request.query_params))
 
 
+# Week 2 (v0.9.0) — English long-tail tools: hub power loss, USB-C no display, power bank CCC / China flight, Samsung 45 W / 25 W PPS
+@app.get("/en/tools/macbook-hub-power-loss", response_class=HTMLResponse)
+def en_tool_hub_power_page(request: Request):
+    html, status = render_tool_hub_power_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/macbook-hub-power-loss.md")
+def en_tool_hub_power_markdown(request: Request):
+    return _md(tool_hub_power_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/tools/usbc-no-display-troubleshooter", response_class=HTMLResponse)
+def en_tool_no_display_page(request: Request):
+    html, status = render_tool_no_display_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/usbc-no-display-troubleshooter.md")
+def en_tool_no_display_markdown(request: Request):
+    return _md(tool_no_display_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/tools/powerbank-ccc-china-flight-checker", response_class=HTMLResponse)
+def en_tool_ccc_page(request: Request):
+    html, status = render_tool_ccc_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/powerbank-ccc-china-flight-checker.md")
+def en_tool_ccc_markdown(request: Request):
+    return _md(tool_ccc_en_md(get_catalog(), base_url(request), request.query_params))
+
+
+@app.get("/en/tools/samsung-45w-pps-checker", response_class=HTMLResponse)
+def en_tool_samsung_pps_page(request: Request):
+    html, status = render_tool_samsung_pps_en(get_catalog(), base_url(request), dict(request.query_params))
+    return _html(html, status)
+
+
+@app.get("/en/tools/samsung-45w-pps-checker.md")
+def en_tool_samsung_pps_markdown(request: Request):
+    return _md(tool_samsung_pps_en_md(get_catalog(), base_url(request), request.query_params))
+
+
 @app.get("/en/solve", response_class=HTMLResponse)
 def en_solve_page(request: Request):
     html, status = render_solve_en(get_catalog(), base_url(request), request.query_params)
@@ -588,6 +641,7 @@ def home_md(request: Request):
         "## English-first surfaces",
         f"- Home: {b}/ · Scenario guides: {b}/en/chain · 100Wh calculator: {b}/en/tools/airline-battery-wh · USB-C PD solver: {b}/en/solve · About: {b}/en/about",
         f"- Week 1 long-tail tools: USB-C PD 3.1 EPR & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & MST checker: {b}/en/tools/macbook-dual-4k60-dock-checker",
+        f"- Week 2 long-tail tools: MacBook USB-C hub power loss & PD passthrough calculator: {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter: {b}/en/tools/usbc-no-display-troubleshooter · Power bank CCC (3C) mark & China flight checker: {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W / 25 W Super Fast Charging (PPS) checker: {b}/en/tools/samsung-45w-pps-checker",
         "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool pages: en + x-default).",
         "",
         f"## Scenario guides (5) — /en/chain/{{slug}}",
@@ -832,6 +886,10 @@ def health():
             "usbc_epr_cable_checker": "/en/tools/usbc-epr-cable-checker",
             "gan_power_sharing_calculator": "/en/tools/gan-power-sharing-calculator",
             "dual_4k60_dock_checker": "/en/tools/macbook-dual-4k60-dock-checker",
+            "hub_power_loss_calculator": "/en/tools/macbook-hub-power-loss",
+            "usbc_no_display_troubleshooter": "/en/tools/usbc-no-display-troubleshooter",
+            "powerbank_ccc_china_flight_checker": "/en/tools/powerbank-ccc-china-flight-checker",
+            "samsung_45w_pps_checker": "/en/tools/samsung-45w-pps-checker",
             "charging_solver": "/en/solve", "about": "/en/about",
         },
         "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],

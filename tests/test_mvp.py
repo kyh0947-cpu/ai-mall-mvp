@@ -1049,7 +1049,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 13)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about · Week 1: 3 English-only tools
+                         + 17)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about · Week 1: 3 English-only tools · Week 2: 4 English-only tools
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1070,7 +1070,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 180)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.8.0")
+        self.assertEqual(h["version"], "0.9.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1566,7 +1566,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.8.0")
+        self.assertEqual(mf["server"]["version"], "0.9.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1606,7 +1606,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.8.0")
+        self.assertEqual(sj["version"], "0.9.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1716,7 +1716,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.8.0", llms)
+        self.assertIn("## Latest updates (v0.9.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -1982,7 +1982,7 @@ class StatsSeedTests(unittest.TestCase):
         seed_clicks = seed["cumulative"]["affiliate_clicks"]
         self.assertGreaterEqual(seed_total, 19794)   # never goes backwards below the Day 5 baseline
         self.assertGreaterEqual(seed_mcp, 36)
-        self.assertEqual(seed_clicks, 44)
+        self.assertGreaterEqual(seed_clicks, 44)   # monotonic counter; --update-seed merges live clicks
         self.assertTrue(seed["as_of"].startswith("2026-12-"))
         with tempfile.TemporaryDirectory() as tmp:
             server.stats = Stats(Path(tmp) / "requests.jsonl")
@@ -2310,7 +2310,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.8.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.9.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3100,6 +3100,293 @@ class Week1SsotAndLongTailTests(unittest.TestCase):
         sc2 = mcp_call(self.client, "check_airline_powerbank", {"capacity_mah": 20000})["result"]["structuredContent"]
         self.assertEqual(sc2["verdict"], "allowed")
         self.assertEqual(sc2["from_2027_verdict"], "allowed")
+
+
+class Week2LongTailTests(unittest.TestCase):
+    """Week 2 (v0.9.0): 4 English long-tail tools — hub power loss, USB-C no display, power bank CCC/China flight, Samsung 45W PPS."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+    NEW_TOOLS = ["/en/tools/macbook-hub-power-loss", "/en/tools/usbc-no-display-troubleshooter",
+                 "/en/tools/powerbank-ccc-china-flight-checker", "/en/tools/samsung-45w-pps-checker"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _strip(self, html_text: str) -> str:
+        t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        return re.sub(r"\s+", " ", t)
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        return [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S)]
+
+    # ---- pages: structure, mirrors, SEO, ads, units ---------------------
+    def test_new_longtail_pages_html_md_hreflang_jsonld_ads(self):
+        queries = {
+            "/en/tools/macbook-hub-power-loss": "?charger_id=charger-1236260&hub_id=hub-1371593&laptop=macbook-air&reserve_w=15",
+            "/en/tools/usbc-no-display-troubleshooter": "?os=macos&laptop=laptop-1342565&monitor=monitor-1223883&connection=hub&hub_id=hub-1385864&cable_id=cable-1087760&displays=1",
+            "/en/tools/powerbank-ccc-china-flight-checker": "?capacity_mah=20000&ccc=yes&route=china_domestic&count=1&recalled=no",
+            "/en/tools/samsung-45w-pps-checker": "?device=galaxy-45w-s25&charger_id=charger-1221060&cable_id=cable-1184476&ports=1",
+        }
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        home = self.client.get("/").text
+        health = self.client.get("/health").json()
+        for path, qs in queries.items():
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            rq = self.client.get(path + qs)
+            self.assertEqual(rq.status_code, 200, path + qs)
+            t = rq.text
+            self.assertIn('<html lang="en">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="en" href="http://testserver{path}">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="x-default" href="http://testserver{path}">', t)
+            self.assertNotIn('hreflang="ko"', t)
+            self.assertIn(f'<link rel="canonical" href="http://testserver{path}">', t)
+            self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.AD_CLIENT, t)
+            self.assertIn(f'name="google-adsense-account" content="{self.AD_CLIENT}"', t)
+            self.assertIn('class="ad-slot"', t)
+            lds = self._jsonld(t)
+            by_type = {ld.get("@type"): ld for ld in lds}
+            for need in ("WebApplication", "FAQPage", "BreadcrumbList"):
+                self.assertIn(need, by_type, path)
+            self.assertEqual(by_type["FAQPage"].get("inLanguage"), "en")
+            self.assertEqual(by_type["WebApplication"].get("inLanguage"), "en")
+            self.assertIn("Observed 2026-", t, path)
+            self.assertIn("verification basis: seller-printed specs only", t, path)
+            self.assertNotIn("KST KST", t, path)
+            stripped = re.sub(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", " ", t)
+            stripped = re.sub(r"\b\d+[A-Z]+\d+[A-Z]*\b", " ", stripped)  # model codes like 27U631A
+            self.assertEqual(unspaced.findall(stripped), [], path)
+            body = self._strip(t)
+            ko = [w for w in self._HANGUL.findall(body) if w not in self._ALLOWED_KO]
+            self.assertEqual(ko, [], f"{path}: {ko[:10]}")
+            md = self.client.get(path + ".md" + qs)
+            self.assertEqual(md.status_code, 200, path + ".md")
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn(f"http://testserver{path}", md.text)
+            self.assertIn("Observed 2026-", md.text)
+            self.assertIn("verification basis: seller-printed specs only", md.text)
+            self.assertIn("KST", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, path + ".md")
+            self.assertIn(f"http://testserver{path}</loc>", sm, path)
+            self.assertIn(path, llms, path)
+            self.assertIn(path, idx, path)
+            self.assertIn(path, home, path)
+        ep = health["english_pages"]
+        self.assertEqual(ep["hub_power_loss_calculator"], "/en/tools/macbook-hub-power-loss")
+        self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
+        self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
+        self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
+        self.assertEqual(health["sitemap_urls"], 455)
+
+    def test_hub_power_calculator_cases(self):
+        base = "/en/tools/macbook-hub-power-loss"
+        # 100 W charger + 100 W PD-input hub + MacBook Air (max 70 W) + 15 W reserve → 85 W delivered, pass
+        t = self.client.get(f"{base}?charger_id=charger-1236260&hub_id=hub-1371593&laptop=macbook-air&reserve_w=15").text
+        ts = self._strip(t)
+        self.assertIn("100 W ceiling", t)
+        self.assertIn("Charges on paper with your assumed reserve", t)
+        self.assertIn("Zero-loss ceiling 100 W · Hub reserve 15 W → delivered 85 W", ts)
+        self.assertIn("Ceiling 100 W ≥ MacBook Air (M2/M3) rated max 70 W", t)
+        self.assertIn("85 W ≥ MacBook Air (M2/M3) rated max 70 W", t)
+        self.assertIn("15 W not reaching the laptop", t)
+        self.assertIn("your input, not seller-printed data", t)
+        # no reserve → unverified (seller does not print pass-through)
+        t = self.client.get(f"{base}?charger_id=charger-1287204&hub_id=hub-1371593&laptop=macbook-air").text
+        self.assertIn("Unverified — the seller does not print the pass-through wattage", t)
+        self.assertIn("Seller does not print how much the hub keeps for itself and its ports", t)
+        # 65 W charger + MacBook Pro 14 (96 W minimum) → fail even at zero loss
+        t = self.client.get(f"{base}?charger_id=charger-988497&hub_id=hub-1371593&laptop=macbook-pro-14").text
+        self.assertIn("Not enough watts — below the laptop minimum", t)
+        self.assertIn("Ceiling 65 W &lt; MacBook Pro 14 minimum 96 W", t)
+        # 200 W charger whose PD output is printed as 20 W → ceiling 20 W < MacBook Air minimum 35 W
+        t = self.client.get(f"{base}?charger_id=charger-1244998&hub_id=hub-1371593&laptop=macbook-air").text
+        self.assertIn("Charger rated 20 W", t)
+        self.assertIn("Ceiling 20 W &lt; MacBook Air (M2/M3) minimum 35 W", t)
+        # custom charger watts + reserve 20 W → 80 W
+        t = self.client.get(f"{base}?charger_w=100&hub_id=hub-1371593&laptop=macbook-air&reserve_w=20").text
+        ts = self._strip(t)
+        self.assertIn("delivered 80 W", ts)
+        self.assertIn("20 W not reaching the laptop", t)
+        # reality check: 7 of 17 hubs print PD input (100 W), 0 print pass-through
+        t = self._strip(self.client.get(base).text)
+        self.assertIn("only 7 of 17 hubs print a PD input rating (100 W), 10 do not, and 0 print how much wattage passes through", t)
+        self.assertIn("17 hubs · PD input listed: 7 (100 W) · not listed: 10 · pass-through wattage listed by any seller: 0", t)
+        # error path
+        t = self.client.get(f"{base}?charger_w=abc").text
+        self.assertIn("Enter the charger wattage as a number", t)
+        md = self.client.get(f"{base}.md?charger_id=charger-1236260&hub_id=hub-1371593&laptop=macbook-air&reserve_w=15").text
+        self.assertIn("## Result — pass", md)
+        self.assertIn("| url_id | hub | type | ports | HDMI | PD input (seller) |", md)
+        self.assertIn("Zero-loss ceiling scenarios", md)
+
+    def test_no_display_troubleshooter_cases(self):
+        base = "/en/tools/usbc-no-display-troubleshooter"
+        # USB-C monitor + 8K@60 40 Gbps cable + dual 4K@60 hub on a 4K@100 Hz monitor
+        t = self.client.get(f"{base}?os=macos&laptop=laptop-1342565&monitor=monitor-1223883&connection=hub&hub_id=hub-1385864&cable_id=cable-1087760&displays=1").text
+        self.assertIn("Seller-printed ports: hdmi, displayport, usb_a, usb_c — USB-C present", t)
+        self.assertIn("Monitor lists a USB-C input", t)
+        self.assertIn("4K @ 100 Hz needs 20.9 Gbps", t)
+        self.assertIn("rating 8K@60 Hz carries 50.2 Gbps ≥ the monitor&#39;s 4K @ 100 Hz mode 20.9 Gbps", t)
+        self.assertIn("Hub lists Dual 4K@60 Hz — rating Dual 4K@60 Hz carries 12.5 Gbps &lt; the monitor&#39;s 4K @ 100 Hz mode 20.9 Gbps", t)
+        # monitor without USB-C input + USB 2.0-class cable → both fail
+        t = self.client.get(f"{base}?os=macos&monitor=monitor-1364783&cable_id=cable-1184474").text
+        self.assertIn("Seller lists no USB-C input for this monitor (HDMI ×1 · DP ×1)", t)
+        self.assertIn("USB 2.0-class cable (0.48 Gbps data rate) — cannot carry DisplayPort Alt Mode video", t)
+        self.assertIn("Blocked — a check failed", t)
+        # two displays over a USB-C hub on macOS → MST mirror warning
+        t = self.client.get(f"{base}?os=macos&connection=hub&displays=2&monitor=monitor-1223883").text
+        self.assertIn("macOS does not support DisplayPort MST for two independent extended displays", t)
+        # 4K@30 Hz hub on a 4K@100 Hz monitor → hub rating below the mode
+        t = self.client.get(f"{base}?os=macos&monitor=monitor-1223883&hub_id=hub-1371593&connection=hub").text
+        self.assertIn("Hub lists 4K@30 Hz — rating 4K@30 Hz carries 6.3 Gbps &lt; the monitor&#39;s 4K @ 100 Hz mode 20.9 Gbps", t)
+        # catalog facts
+        t = self._strip(self.client.get(base).text)
+        self.assertIn("18 monitors · USB-C input listed: 4 · USB-C PD output listed: 1", t)
+        self.assertIn("only 4 of 18 monitors list a USB-C input, and only 1 prints a USB-C PD output wattage", t)
+        self.assertIn("Of 16 cables, 4 list a video rating and 3 are USB 2.0-class", t)
+        self.assertIn("Of 20 laptops, 16 print their port list", t)
+        self.assertIn("Troubleshooting order", t)
+        md = self.client.get(f"{base}.md?os=macos&monitor=monitor-1364783&cable_id=cable-1184474").text
+        self.assertIn("## Troubleshooting order", md)
+        self.assertIn("## Result (macos · direct) — fail", md)
+        self.assertIn("| url_id | monitor | USB-C input | USB-C PD output |", md)
+
+    def test_ccc_checker_cases(self):
+        base = "/en/tools/powerbank-ccc-china-flight-checker"
+        # 20,000 mAh = 74.0 Wh, no CCC mark, China domestic → fail
+        t = self.client.get(f"{base}?capacity_mah=20000&ccc=no&route=china_domestic&count=1&recalled=no").text
+        self.assertIn("74.0 Wh ≤ 100 Wh", t)
+        self.assertIn("No CCC (3C) mark on the body. Since 28 Jun 2025 CAAC prohibits power banks without a clear 3C/CCC mark on domestic flights in China", t)
+        self.assertIn("Not allowed — see the failed check", t)
+        self.assertIn("CAAC (effective 28 Jun 2025)", t)
+        # valid CCC mark, 3 power banks → count warning
+        t = self.client.get(f"{base}?capacity_mah=20000&ccc=yes&route=china_domestic&count=3").text
+        self.assertIn("3 power banks exceed the ICAO limit of 2 per person", t)
+        self.assertIn("Caution — see the checks below", t)
+        # 30,000 mAh = 111.0 Wh, unknown CCC → unverified + 2027 warning
+        t = self.client.get(f"{base}?capacity_mah=30000&ccc=unknown&route=china_domestic").text
+        self.assertIn("111.0 Wh is in the 100 Wh–160 Wh band", t)
+        self.assertIn("Caution — see the checks below", t)
+        self.assertIn("CCC (3C) mark not confirmed", t)
+        self.assertIn("Power banks over 100 Wh become forbidden for passengers and crew on 1 Jan 2027", t)
+        # international departing China → route rule unknown (notice covers domestic flights)
+        t = self.client.get(f"{base}?wh=74&ccc=yes&route=china_international").text
+        self.assertIn("The 28 Jun 2025 CAAC notice covers domestic flights", t)
+        self.assertIn("Unverified — a value is not confirmed", t)
+        # flight outside China → CCC not a flight rule (info); unknown CCC stays unknown → unverified
+        t = self.client.get(f"{base}?capacity_mah=20000&ccc=unknown&route=other_international").text
+        self.assertIn("not a flight rule outside China", t)
+        # recalled model → fail
+        t = self.client.get(f"{base}?capacity_mah=20000&ccc=yes&route=china_domestic&recalled=yes").text
+        self.assertIn("A recalled model or batch — prohibited", t)
+        self.assertIn("Not allowed — see the failed check", t)
+        # over 160 Wh → forbidden
+        t = self.client.get(f"{base}?capacity_mah=50000&ccc=yes&route=other_international").text
+        self.assertIn("185.0 Wh is above 160 Wh — forbidden on passenger flights", t)
+        # catalog power banks: CCC not printed → unknown
+        t = self._strip(self.client.get(base).text)
+        self.assertIn("CCC status not printed by the seller (Korean retailer) — unknown for every item", t)
+        self.assertIn("74.4 Wh", t)
+        self.assertIn("Not printed (unknown)", t)
+        self.assertIn("SAMR Announcement No. 10 of 2023", t)
+        self.assertIn("GB 4943.1-2022", t)
+        md = self.client.get(f"{base}.md?capacity_mah=20000&ccc=no&route=china_domestic").text
+        self.assertIn("## Rules used (public sources)", md)
+        self.assertIn("## Result — fail", md)
+        self.assertIn("| url_id | power bank | capacity | computed Wh |", md)
+
+    def test_samsung_pps_checker_cases(self):
+        base = "/en/tools/samsung-45w-pps-checker"
+        # Samsung 45 W EP-T4511 charger + 5 A cable + S25+ tier → all printed checks pass
+        t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-1221060&cable_id=cable-1184476&ports=1").text
+        self.assertIn("Seller lists PPS (Programmable Power Supply)", t)
+        self.assertIn("PD output 45 W ≥ Galaxy S25+ / S25 Ultra / S25 FE (45 W Super Fast Charging 2.0) tier 45 W", t)
+        self.assertIn("Cable 5 A (5 A class)", t)
+        self.assertIn("Single-port charger", t)
+        self.assertIn("Checks passed on paper", t)
+        # 25 W EP-T2510 + S25 base tier → 25 W path
+        t = self.client.get(f"{base}?device=galaxy-25w&charger_id=charger-1077669&cable_id=cable-1184474&ports=1").text
+        self.assertIn("Cable 5 A ≥ 3 A — enough for 25 W Super Fast Charging", t)
+        self.assertIn("PD output 25 W ≥ Galaxy S25 / S25 Edge · S24 base (25 W Super Fast Charging) tier 25 W", t)
+        # pre-S25 45 W tier needs a 5 A cable → 5 A cable passes (rule text)
+        t = self.client.get(f"{base}?device=galaxy-45w-prev&charger_id=charger-1221060&cable_id=cable-1389675&ports=1").text
+        self.assertIn("required for 45 W Super Fast Charging 2.0 on this generation", t)
+        # multi-port charger with 2 ports in use → warning
+        t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-988497&cable_id=cable-1184476&ports=2").text
+        self.assertIn("Charger has 3 ports and 2 are in use", t)
+        self.assertIn("Warning — see the checks below", t)
+        # 200 W charger whose PD output is printed as 20 W → fail output
+        t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-1244998&cable_id=cable-1184476&ports=1").text
+        self.assertIn("PD output 20 W &lt; 25 W — cannot reach Super Fast Charging", t)
+        self.assertIn("Not compatible — a check failed", t)
+        # charger without PPS (67 W GaN) → fail PPS
+        t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-1403920&cable_id=cable-1184476&ports=1").text
+        self.assertIn("Seller lists no PPS — Samsung Super Fast Charging needs USB PD PPS", t)
+        self.assertIn("Not compatible — a check failed", t)
+        # no cable → cable check unverified → verdict unverified
+        t = self.client.get(f"{base}?device=galaxy-45w-s25&charger_id=charger-1221060").text
+        self.assertIn("No cable selected — pick a measured cable", t)
+        self.assertIn("Unverified — seller did not print every value", t)
+        # catalog facts: 14 chargers · PPS 13 · no PPS 1 · PPS and ≥ 45 W 10
+        t = self._strip(self.client.get(base).text)
+        self.assertIn("14 chargers · PPS listed: 13 · no PPS: 1 · not listed: 0 · PPS and ≥ 45 W: 10 · ≥ 45 W: 11", t)
+        self.assertIn("No seller page in this catalog prints the PPS voltage/current range", t)
+        md = self.client.get(f"{base}.md?device=galaxy-45w-s25&charger_id=charger-1221060&cable_id=cable-1184476&ports=1").text
+        self.assertIn("## Scenario table — measured chargers × Galaxy tiers", md)
+        self.assertIn("## Result — pass", md)
+
+    def test_ssot_week2_reference(self):
+        import ssot
+        # hub power: zero-loss ceiling and user-assumed reserve
+        r = ssot.evaluate_hub_power(100, 100, 15, {"name": "MacBook Air", "required_w": 35, "max_w": 70})
+        self.assertEqual(r["ceiling_w"], 100.0)
+        self.assertEqual(r["delivered_w"], 85.0)
+        self.assertEqual(r["verdict"], "pass")
+        r2 = ssot.evaluate_hub_power(100, 100, None, {"name": "MacBook Air", "required_w": 35, "max_w": 70})
+        self.assertEqual(r2["verdict"], "unverified")
+        self.assertIsNone(r2["delivered_w"])
+        r3 = ssot.evaluate_hub_power(65, 100, 0, {"name": "MacBook Pro 14", "required_w": 96, "max_w": 96})
+        self.assertEqual(r3["verdict"], "fail")
+        # video rating coverage is bandwidth-based: 8K@60 (50.2 Gbps) covers 4K@100 (20.9 Gbps)
+        self.assertTrue(ssot.video_rating_covers("8K@60Hz", 3840, 2160, 100)["covers"])
+        self.assertFalse(ssot.video_rating_covers("4K@30Hz", 3840, 2160, 100)["covers"])
+        self.assertTrue(ssot.video_rating_covers("4K@60Hz", 3840, 2160, 60)["covers"])
+        self.assertEqual(ssot.resolution_class(3840, 2160), "4K")
+        self.assertEqual(ssot.display_bandwidth_gbps(3840, 2160, 100), 20.9)
+        self.assertEqual(ssot.display_bandwidth_gbps(7680, 4320, 60), 50.2)
+        # CCC rules: 74.0 Wh, no CCC, China domestic → fail; unknown → unverified
+        c1 = ssot.evaluate_powerbank_ccc(74.0, "no", "china_domestic")
+        self.assertEqual(c1["verdict"], "fail")
+        c2 = ssot.evaluate_powerbank_ccc(74.0, "unknown", "china_domestic")
+        self.assertEqual(c2["verdict"], "unverified")
+        c3 = ssot.evaluate_powerbank_ccc(111.0, "yes", "china_domestic")
+        self.assertEqual(c3["verdict"], "warning")
+        self.assertEqual(c3["v2027"], "forbidden")
+        c4 = ssot.evaluate_powerbank_ccc(74.0, "yes", "other_international")
+        self.assertEqual(c4["verdict"], "pass")
+        # Samsung PPS: PPS flag / output tier / 3 A cable on different generations
+        s1 = ssot.evaluate_samsung_pps("galaxy-45w-s25", {"pd_output_w": 45, "max_output_w": 45, "pps": True, "ports_total": 1}, {"max_current_a": 3.0, "max_power_w": 60.0})
+        self.assertEqual(s1["verdict"], "pass")
+        s2 = ssot.evaluate_samsung_pps("galaxy-45w-prev", {"pd_output_w": 45, "max_output_w": 45, "pps": True, "ports_total": 1}, {"max_current_a": 3.0, "max_power_w": 60.0})
+        self.assertEqual(s2["verdict"], "fail")
+        s3 = ssot.evaluate_samsung_pps("galaxy-45w-s25", {"pd_output_w": 67, "max_output_w": 67, "pps": False, "ports_total": 2}, {"max_current_a": 5.0, "max_power_w": 100.0}, ports_in_use=2)
+        self.assertEqual(s3["verdict"], "fail")
 
 
 if __name__ == "__main__":

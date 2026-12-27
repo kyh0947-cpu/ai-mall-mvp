@@ -286,6 +286,94 @@ DOCK_FAQ_EN = [
           "USB 2.0-class charge cable (0.48 Gbps) cannot carry video. The cable's data rate and video rating are shown in the measured catalog table."},
 ]
 
+# --- Week 2 (v0.9.0) long-tail tools — numbers derived from ssot.py ----
+from ssot import CCC_RULES, HUB_POWER, SAMSUNG_PPS, SFC_DEVICES  # noqa: E402
+
+_MBP = _PROFILES["macbook-pro-14"]
+_HUB_PD = 100          # every hub that prints pd_input_w in the catalog lists 100 W
+
+HUB_POWER_FAQ_EN = [
+    {"q": "Does a USB-C hub reduce the charging wattage my MacBook receives?",
+     "a": f"Yes — a hub with PD passthrough shares the charger's budget between the laptop and the hub itself (HDMI, Ethernet and USB ports draw power). "
+          f"Seller pages print the hub's PD input rating (e.g. {fmt_w(_HUB_PD)}), not how much reaches the laptop, so the calculator shows the zero-loss ceiling "
+          f"min(charger W, hub PD input W) and keeps any hub reserve you enter as your own assumption."},
+    {"q": "How many watts does a MacBook Air need from a hub?",
+     "a": f"A MacBook Air profile needs at least {fmt_w(_MBA['required_w'])} to charge normally and up to {fmt_w(_MBA['max_w'])} for faster charging. "
+          f"With a {fmt_w(_HUB_PD)} PD-input hub and a {fmt_w(_HUB_PD)} charger the zero-loss ceiling is {fmt_w(_HUB_PD)} — enough on paper for both; "
+          f"the actual figure depends on the hub reserve, which the seller does not print (unverified)."},
+    {"q": "What is a hub's PD input and PD passthrough?",
+     "a": "PD input is the maximum charger wattage the hub's USB-C power input accepts. PD passthrough is the power the hub forwards to the host laptop — "
+          "it is less than the input because the hub controller and its ports consume part of it. A hub that lists a 100 W PD input caps any charger above 100 W."},
+    {"q": "Why does a 100 W charger only give my MacBook about 85 W through a hub?",
+     "a": "The hub keeps a reserve for itself and its ports (commonly quoted as roughly 10–15 W for 100 W hubs). That figure is vendor-specific and not printed "
+          "on the seller pages measured here, so this site does not estimate it — enter the reserve stated in your hub's manual to model the delivered wattage."},
+    {"q": "Is it better to charge the MacBook directly instead of through the hub?",
+     "a": f"Direct charging skips the hub reserve: a charger plugged straight into the laptop can deliver up to its PD output (subject to the cable — a 5 A E-Marker "
+          f"cable is required above {fmt_w(USB_PD['e_marker_required_above_w'])}). Charge through the hub when you need the hub's ports; use the laptop's own charger when you need the fastest charge. "
+          f"A {fmt_w(_MBP['max_w'])} MacBook Pro 14 needs a charger whose PD output covers {fmt_w(_MBP['max_w'])} even before the hub reserve."},
+]
+
+NO_DISPLAY_FAQ_EN = [
+    {"q": "Why does my USB-C monitor say no signal when I connect it to my laptop?",
+     "a": "The most common causes are: a USB-C charge cable that is USB 2.0-class (0.48 Gbps) and cannot carry DisplayPort Alt Mode video; a laptop USB-C port "
+          "without DisplayPort Alt Mode; the wrong input selected on the monitor; or a hub whose HDMI rating is below the monitor's resolution/refresh rate. "
+          "Test the cable and the laptop-to-monitor direct connection first."},
+    {"q": "Does every USB-C port carry video?",
+     "a": "No. Only USB-C ports that support DisplayPort Alt Mode (or Thunderbolt/USB4) carry video. Seller pages in this catalog rarely print whether a port does, "
+          "so the troubleshooter marks it unverified and asks you to check the laptop manual."},
+    {"q": "Why do two monitors on one USB-C dock mirror each other on a MacBook?",
+     "a": "macOS does not support DisplayPort MST for two independent extended displays over one USB-C DP Alt Mode link — they mirror. Use a Thunderbolt 3/4/5 or USB4 "
+          "dock (two separate DisplayPort tunnels) or a DisplayLink dock (needs the DisplayLink Manager driver)."},
+    {"q": "How much bandwidth does a 4K 60 Hz or 4K 120 Hz monitor need?",
+     "a": f"4K@60 Hz at 8-bit 4:4:4 needs about {fmt_gbps(display_bandwidth_gbps(3840, 2160, 60))} of video data — inside DisplayPort 1.4 HBR3 "
+          f"({fmt_gbps(DP_LINKS['dp14_hbr3']['data_gbps'])}). 4K@120 Hz needs about {fmt_gbps(display_bandwidth_gbps(3840, 2160, 120))} and exceeds one HBR3 link, "
+          f"so it needs DSC (Display Stream Compression) or a lower refresh rate. A cable or hub rated 4K@30 Hz will not show a 4K@60 Hz mode."},
+    {"q": "Should I connect through the hub or directly to the monitor?",
+     "a": "For troubleshooting, connect the laptop directly to the monitor first. If that works, the hub (video rating, data rate or power) is the cause — connect the hub's "
+          "PD charger, check its HDMI/DisplayPort output rating, or use a hub that lists the monitor's resolution and refresh rate."},
+]
+
+CCC_FAQ_EN = [
+    {"q": "What is the CCC (3C) mark on a power bank?",
+     "a": "CCC (China Compulsory Certification, 3C in Chinese) is China's mandatory market-access mark. SAMR Announcement No. 10 of 2023 put lithium-ion batteries and "
+          "power banks under CCC management: applications opened 1 Aug 2023 and from 1 Aug 2024 a power bank without a CCC certificate and mark may not be manufactured, sold, "
+          "imported or used in business activities in China (standards GB 4943.1-2022 and GB 31241-2022)."},
+    {"q": "Can I take a power bank without a 3C/CCC mark on a flight in China?",
+     "a": f"No — since {CCC_RULES['caac_domestic_rule_from']} the Civil Aviation Administration of China (CAAC) prohibits passengers from carrying power banks without a 3C "
+          f"(CCC) mark, with an unclear mark, or of a recalled model/batch on domestic flights (境内航班). A valid clear mark on the body is required."},
+    {"q": "Does the CCC rule apply to international flights departing China?",
+     "a": "The CAAC notice of 28 Jun 2025 is worded for domestic flights (境内航班). For international flights departing China, the airline's and destination's rules apply; "
+          "whether a CCC mark is required is not stated in that notice — the checker marks it unknown and tells you to confirm with your airline."},
+    {"q": "How do I get a power bank on a plane in general (100 Wh / 160 Wh)?",
+     "a": f"Power banks must be in carry-on baggage (never checked), at most {AIRLINE['max_powerbanks_per_person']} per person since 27 Mar 2026. Up to "
+          f"{fmt_wh_limit(AIRLINE['no_approval_max_wh'])} no airline approval is needed; {fmt_wh_limit(AIRLINE['no_approval_max_wh'])}–{fmt_wh_limit(AIRLINE['approval_max_wh'])} needs airline approval (until 31 Dec 2026) "
+          f"and from 1 Jan 2027 (IATA DGR 68) power banks over {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} are forbidden; above {fmt_wh_limit(AIRLINE['approval_max_wh'])} is forbidden now. "
+          f"Wh = mAh ÷ 1000 × {fmt_v(AIRLINE['default_voltage_v'])}."},
+    {"q": "How can I verify a power bank's CCC certificate?",
+     "a": f"The certificate is checked on the official {CCC_RULES['verify_platform']} (a free public service). This site cannot query the certificate for you — "
+          f"the measured catalog (a Korean retailer) does not print CCC status for any power bank, so CCC status stays unknown here and you confirm it on the body mark and the official platform."},
+]
+
+SAMSUNG_PPS_FAQ_EN = [
+    {"q": "What charger does Samsung 45 W Super Fast Charging 2.0 need?",
+     "a": "A USB-C PD charger that supports PPS (Programmable Power Supply) and delivers 45 W. Samsung's own 45 W EP-T4511 prints PPS 5–20 V / 2.25 A and "
+          "Samsung says Super Fast Charging 2.0 is based on use with a 45 W, 5 A cable; for Galaxy S25 and later models the 3 A in-box cable also enables it. "
+          "A high-wattage charger without PPS falls back to standard charging."},
+    {"q": "Does a 25 W Samsung charger need PPS too?",
+     "a": "Yes. Super Fast Charging (25 W) is Samsung's PPS-based mode: the 25 W EP-T2510 prints PDO 9 V / 2.77 A and PPS 3.3–5.9 V / 3 A, "
+          "3.3–11.0 V / 2.25 A. A standard 3 A USB-C cable is sufficient for 25 W."},
+    {"q": "Do I need a 5 A cable for 45 W on a Galaxy phone?",
+     "a": f"It depends on the model. Samsung states the 45 W mode is based on a 45 W, 5 A cable, and for Galaxy S25 and later the 3 A cable in the box works too. "
+          f"Before Galaxy S25, the 45 W mode needed a 5 A (E-Marker) cable — a 3 A cable topped out at 25 W. Above {USB_PD['e_marker_required_above_a']} A a USB-C cable must carry an E-Marker chip."},
+    {"q": "Why does my multi-port charger only give 25 W to my Galaxy?",
+     "a": "Samsung's multi-port models (EP-T5020, EP-T6530) deliver Super Fast Charging 2.0 only on USB-C port 1 and not when two or more ports are connected. "
+          "Other sellers do not print the per-port PPS allocation, so the checker marks per-port split as unverified when several ports are in use."},
+    {"q": "My charger has PPS — why do I still not see 'Super fast charging 2.0'?",
+     "a": "Check three things: the phone model supports 45 W (e.g. S25+, S25 Ultra, S25 FE); the charger's PPS profile reaches the needed voltage/current "
+          "(seller pages here print only a PPS flag, not the range); and the cable meets the current requirement. Also make sure Fast charging is on in "
+          "Settings → Battery → Charging settings — the lock screen shows the mode only for the first few seconds."},
+]
+
 # MCP 툴 영문 한 줄 설명 (홈 화면용)
 TOOL_SHORT_EN: dict[str, str] = {
     "recommend_by_constraints": "Budget, weight, RAM, OS… → ranked picks + rejection reasons + true total cost",

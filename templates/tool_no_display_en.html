@@ -1,0 +1,162 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › USB-C monitor no-signal troubleshooter</div>
+<h1>USB-C monitor / external display no signal — troubleshooter <span class="muted" style="font-size:.55em;font-weight:600">· laptop port · monitor USB-C · cable video rating · hub HDMI · DisplayPort MST</span></h1>
+<p class="lead">The monitor says <b>“no signal”</b> or the external display is not detected. This troubleshooter checks the seller-printed facts first — whether the laptop lists a USB-C port, whether the monitor has a USB-C input, whether the cable is a USB 2.0-class charge cable (0.48 Gbps — it cannot carry DisplayPort Alt Mode video), the hub's HDMI max video, and the bandwidth a 4K@60 Hz or 4K@120 Hz mode needs — then gives you an ordered checklist. Values the seller does not print stay <b>unverified</b>.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/usbc-no-display-troubleshooter">
+  <div class="field" style="flex:0 1 150px">
+    <label for="os">OS</label>
+    <select id="os" name="os">
+      {% for ok, ov in os_options.items() %}<option value="{{ ok }}" {% if ok == form.os %}selected{% endif %}>{{ ov }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 280px">
+    <label for="laptop">Laptop (measured catalog)</label>
+    <select id="laptop" name="laptop">
+      <option value="">— optional: choose a laptop —</option>
+      {% for l in laptops %}<option value="{{ l.url_id }}" {% if l.url_id == form.laptop %}selected{% endif %}>{{ l.name_en }} — ports: {{ l.ports_text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="monitor">Monitor (measured catalog)</label>
+    <select id="monitor" name="monitor">
+      <option value="">— optional: choose a monitor —</option>
+      {% for m in monitors %}<option value="{{ m.url_id }}" {% if m.url_id == form.monitor %}selected{% endif %}>{{ m.name_en }} · {{ 'USB-C' if m.usb_c is true else 'no USB-C' }} · HDMI {{ m.hdmi_ports if m.hdmi_ports is not none else '?' }} / DP {{ m.dp_ports if m.dp_ports is not none else '?' }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 260px">
+    <label for="connection">Connection path</label>
+    <select id="connection" name="connection">
+      {% for ck, cv in connections.items() %}<option value="{{ ck }}" {% if ck == form.connection %}selected{% endif %}>{{ cv }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 140px">
+    <label for="displays">Displays</label>
+    <select id="displays" name="displays">
+      <option value="1" {% if form.displays == '1' %}selected{% endif %}>1 display</option>
+      <option value="2" {% if form.displays == '2' %}selected{% endif %}>2 displays</option>
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 280px">
+    <label for="hub_id">Hub / dock (optional)</label>
+    <select id="hub_id" name="hub_id">
+      <option value="">— no hub selected —</option>
+      {% for h in hubs %}<option value="{{ h.url_id }}" {% if h.url_id == form.hub_id %}selected{% endif %}>{{ h.name_en }} — HDMI {{ h.hdmi_ports if h.hdmi_ports is not none else '?' }} · max video {{ h.max_video_text }} · {{ h.data_rate_text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:2 1 280px">
+    <label for="cable_id">USB-C cable (optional)</label>
+    <select id="cable_id" name="cable_id">
+      <option value="">— no cable selected —</option>
+      {% for c in cables %}<option value="{{ c.url_id }}" {% if c.url_id == form.cable_id %}selected{% endif %}>{{ c.name_en }} — video {{ c.video_text }} · {{ c.data_rate_text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Troubleshoot</button></div>
+</form>
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'pass' else ('caution' if result.verdict == 'unverified' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{% if result.verdict == 'pass' %}Checks passed on paper{% elif result.verdict == 'unverified' %}Unverified — seller did not print every value{% elif result.verdict == 'warning' %}Warning — see the checks below{% else %}Blocked — a check failed{% endif %}</span>
+    <span>{{ os_options[form.os] }} · {{ connections[form.connection] }} · {{ form.displays }} display(s)</span>
+  </div>
+  <div class="small muted mt-1">
+    {% if result.laptop_name %}Laptop: {{ result.laptop_name }}{% endif %}{% if result.monitor_name %} · Monitor: {{ result.monitor_name }}{% endif %}{% if result.hub_name %} · Hub: {{ result.hub_name }}{% endif %}{% if result.cable_name %} · Cable: {{ result.cable_name }}{% endif %}
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Observed {{ data_updated }} · verification basis: seller-printed specs only · assumed DisplayPort link: {{ result.assumed_link.label }} {{ result.assumed_link.data_gbps }} Gbps · checked at {{ checked_at }}</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>Troubleshooting order <span class="muted small" style="font-weight:500">· most likely cause first</span></h2>
+<ol class="mt-2">
+  {% for st in steps %}
+  <li style="margin-bottom:8px"><b>{{ st.title }}</b><div class="small muted">{{ st.body }}</div></li>
+  {% endfor %}
+</ol>
+
+{{ coupang_banner(ads) }}
+
+<h2>Monitors in the measured catalog <span class="muted small" style="font-weight:500">· {{ stats.monitors }} monitors · USB-C input listed: {{ stats.monitors_usbc }} · USB-C PD output listed: {{ stats.monitors_usbc_pd }} · observed {{ data_updated }}</span></h2>
+<div class="notice mt-2">
+  <b>Reality check (seller-printed):</b> only <b>{{ stats.monitors_usbc }}</b> of {{ stats.monitors }} monitors list a USB-C input, and only <b>{{ stats.monitors_usbc_pd }}</b> prints a USB-C PD output wattage (the others say “not listed”). A monitor without a USB-C input needs HDMI / DisplayPort (or a USB-C → HDMI/DP adapter). Of {{ stats.cables }} cables, <b>{{ stats.cables_video }}</b> list a video rating and <b>{{ stats.cables_usb2 }}</b> are USB 2.0-class (≤ 0.5 Gbps) — those cannot carry DisplayPort Alt Mode video. Of {{ stats.laptops }} laptops, <b>{{ stats.laptops_ports_listed }}</b> print their port list.
+</div>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Monitor</th><th class="num">Resolution × refresh</th><th>USB-C input</th><th class="num">USB-C PD output</th><th class="num">HDMI</th><th class="num">DP</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for m in monitors %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/usbc-no-display-troubleshooter?os={{ form.os }}&connection={{ form.connection }}&displays={{ form.displays }}&monitor={{ m.url_id }}&laptop={{ form.laptop }}">{{ m.name_en }}</a></td>
+        <td class="num">{{ m.resolution }} @ {{ m.hz }} Hz</td>
+        <td><span class="badge {{ 'ok' if m.usb_c is true else 'bad' }}">{{ 'Yes' if m.usb_c is true else 'No' }}</span></td>
+        <td class="num">{{ m.usb_c_pd_text }}</td>
+        <td class="num">{{ m.hdmi_ports if m.hdmi_ports is not none else 'not listed' }}</td>
+        <td class="num">{{ m.dp_ports if m.dp_ports is not none else 'not listed' }}</td>
+        <td class="num">₩{{ '{:,}'.format(m.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ m.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">“Not listed” is a <code>null</code> with a <code>null_reason</code> — never estimated. Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only.</div>
+
+<h2>Cables — video rating and data rate <span class="muted small" style="font-weight:500">· USB 2.0-class (0.48 Gbps) charge cables cannot carry DisplayPort Alt Mode video</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Cable</th><th>Video rating</th><th class="num">Data rate</th><th class="num">Max power</th><th>E-Marker</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for c in cables %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/usbc-no-display-troubleshooter?os={{ form.os }}&connection={{ form.connection }}&displays={{ form.displays }}&monitor={{ form.monitor }}&cable_id={{ c.url_id }}">{{ c.name_en }}</a></td>
+        <td>{{ c.video_text }}</td>
+        <td class="num">{{ c.data_rate_text }}</td>
+        <td class="num">{{ c.max_power_text }}</td>
+        <td>{{ c.e_marker_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(c.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ c.url_id }}?src=en_no_display_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker"><span class="emoji">🖥️</span><b>Dual 4K@60 Hz dock &amp; MST checker</b><span>macOS MST limit, DisplayPort bandwidth and hub/cable ratings for two 4K@60 Hz screens.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-hub-power-loss"><span class="emoji">🔌</span><b>MacBook USB-C hub power loss calculator</b><span>Charger → hub → laptop: zero-loss ceiling vs hub reserve.</span></a>
+  <a class="cat-card" href="{{ base }}/en/solve"><span class="emoji">⚡</span><b>USB-C PD charging compatibility solver</b><span>15 device profiles × measured charger specs.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/usbc-no-display-troubleshooter.md">{{ base }}/en/tools/usbc-no-display-troubleshooter.md</a> · Related: <a href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker">dual 4K@60 Hz dock checker</a> · <a href="{{ base }}/en/solve">USB-C PD solver</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}

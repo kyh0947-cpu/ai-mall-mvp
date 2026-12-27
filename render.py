@@ -42,6 +42,7 @@ from i18n_en import (
     ABOUT_FAQ_EN,
     AIRLINE_FAQ_EN,
     AIRLINE_REF,
+    CCC_FAQ_EN,
     CATEGORY_EN,
     DOCK_FAQ_EN,
     EN_OVERALL,
@@ -49,8 +50,11 @@ from i18n_en import (
     EN_STATUS_LABEL,
     EPR_FAQ_EN,
     HOME_FAQ_EN,
+    HUB_POWER_FAQ_EN,
+    NO_DISPLAY_FAQ_EN,
     POWER_SHARING_FAQ_EN,
     PROFILE_EN,
+    SAMSUNG_PPS_FAQ_EN,
     SCENARIO_EN,
     SITE_EN,
     SOLVE_FAQ_EN,
@@ -63,10 +67,13 @@ from i18n_en import (
     en_product_label,
     scenario_en,
 )
-from ssot import (AIRLINE, AIRLINES, AIRLINE_SOURCES_NOTE, DISPLAY_BY_ID, DISPLAY_PRESETS, DP_LINKS, POWER_SHARING_NOTE,
-                  USB_PD, VIDEO, airline_multi_check, airline_reference, display_bandwidth_gbps, epr_cable_check,
-                  evaluate_dock, evaluate_power_sharing, fmt_a, fmt_gbps, fmt_hz, fmt_mah, fmt_unit, fmt_v, fmt_w, fmt_wh,
-                  fmt_wh_limit, format_video_label, parse_video_label, pd_tier, pd_tier_table, powerbank_wh, today_kst)
+from ssot import (AIRLINE, AIRLINES, AIRLINE_SOURCES_NOTE, CCC_RULES, CCC_ROUTES, DISPLAY_BY_ID, DISPLAY_PRESETS, DISPLAY_STEPS,
+                  DP_LINKS, HUB_POWER, HUB_POWER_MODE_EN, POWER_SHARING_NOTE, SAMSUNG_PPS, SFC_DEVICES, SFC_DEVICE_BY_ID,
+                  USB_PD, VIDEO, airline_multi_check, airline_reference, airline_verdict, display_bandwidth_gbps, epr_cable_check,
+                  evaluate_dock, evaluate_hub_power, evaluate_no_display, evaluate_power_sharing, evaluate_powerbank_ccc,
+                  evaluate_samsung_pps, fmt_a, fmt_gbps, fmt_hz, fmt_mah, fmt_unit, fmt_v, fmt_w, fmt_wh,
+                  fmt_wh_limit, format_video_label, parse_video_label, pd_tier, pd_tier_table, powerbank_wh,
+                  resolution_class, today_kst, video_rating_covers)
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 _env = Environment(
@@ -183,6 +190,10 @@ EN_ONLY_TOOL_URLS: list[tuple[str, str, str]] = [
     ("/en/tools/usbc-epr-cable-checker", "0.9", "weekly"),
     ("/en/tools/gan-power-sharing-calculator", "0.9", "weekly"),
     ("/en/tools/macbook-dual-4k60-dock-checker", "0.9", "weekly"),
+    ("/en/tools/macbook-hub-power-loss", "0.9", "weekly"),
+    ("/en/tools/usbc-no-display-troubleshooter", "0.9", "weekly"),
+    ("/en/tools/powerbank-ccc-china-flight-checker", "0.9", "weekly"),
+    ("/en/tools/samsung-45w-pps-checker", "0.9", "weekly"),
 ]
 
 
@@ -2924,6 +2935,7 @@ def _cables_en(catalog: Catalog) -> list[dict[str, Any]]:
             "max_power_text": fmt_w(sp.get("max_power_w")) if sp.get("max_power_w") is not None else "not listed",
             "max_current_text": fmt_a(sp.get("max_current_a")) if sp.get("max_current_a") is not None else "not listed",
             "e_marker": em, "e_marker_text": "Yes" if em is True else ("No" if em is False else "Not listed"),
+            "data_rate_gbps": sp.get("data_rate_gbps"),
             "data_rate_text": fmt_gbps(sp.get("data_rate_gbps")) if sp.get("data_rate_gbps") is not None else "not listed",
             "video_text": format_video_label(vo) if vo else "not listed",
             "length_text": fmt_unit(sp.get("length_m"), "m") if sp.get("length_m") is not None else "not listed",
@@ -3456,4 +3468,774 @@ def tool_dock_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
         L += [f"### {f['q']}", f["a"], ""]
     L += ["## Related", "",
           f"- {b}/en/chain/macbook-air-m5-4k60-one-cable · {b}/en/solve · {b}/en/tools/usbc-epr-cable-checker · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ===========================================================================
+# Week 2 (v0.9.0) — English long-tail tools (2nd wave)
+#   1) /en/tools/macbook-hub-power-loss
+#   2) /en/tools/usbc-no-display-troubleshooter
+#   3) /en/tools/powerbank-ccc-china-flight-checker
+#   4) /en/tools/samsung-45w-pps-checker
+# ===========================================================================
+
+def _laptops_en(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    for p in catalog.by_category.get("laptop", []):
+        sp = p["specs"]
+        inch = sp.get("screen_inch")
+        name = f"{brand_en(p.get('brand'))} {p.get('model') or ''}".strip()
+        out.append({
+            "url_id": url_id(p),
+            "name_en": name + (f" ({inch:g}-inch)" if inch else ""),
+            "ports": sp.get("ports") or [],
+            "ports_text": ", ".join(sp.get("ports") or []) or "not listed",
+            "usb_pd": sp.get("usb_pd"),
+        })
+    return out
+
+
+def _monitors_en(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    for p in catalog.by_category.get("monitor", []):
+        sp = p["specs"]
+        try:
+            w, h = [int(x) for x in str(sp.get("resolution") or "0x0").lower().split("x")[:2]]
+        except ValueError:
+            w, h = 0, 0
+        hz = sp.get("refresh_hz") or 0
+        inch = sp.get("screen_inch") or 0
+        rc = resolution_class(w, h) if w and h else "—"
+        name = f"{brand_en(p.get('brand'))} {p.get('model') or ''} — {inch:g}-inch {rc} @ {hz:g} Hz"
+        usb_c = sp.get("usb_c")
+        if usb_c is True:
+            name += " · USB-C"
+        out.append({
+            "url_id": url_id(p), "name_en": name, "width": w, "height": h, "hz": hz,
+            "res_class": rc, "resolution": sp.get("resolution") or "not listed",
+            "usb_c": usb_c, "usb_c_pd_w": sp.get("usb_c_pd_w"),
+            "usb_c_pd_text": fmt_w(sp.get("usb_c_pd_w")) if sp.get("usb_c_pd_w") is not None else "not listed",
+            "hdmi_ports": sp.get("hdmi_ports"), "dp_ports": sp.get("dp_ports"),
+            "sale_price_krw": p["prices"]["sale_price_krw"],
+        })
+    out.sort(key=lambda x: (0 if x["usb_c"] is True else 1, -(x["width"] or 0), -(x["hz"] or 0), x["url_id"]))
+    return out
+
+
+def _hub_power_rows(catalog: Catalog) -> list[dict[str, Any]]:
+    rows = _hubs_en(catalog)
+    by_id = {url_id(p): p for p in catalog.by_category.get("hub", [])}
+    for r in rows:
+        sp = by_id[r["url_id"]]["specs"]
+        pm = sp.get("power_mode")
+        r["power_mode_en"] = HUB_POWER_MODE_EN.get(pm, pm) if pm else "not listed"
+    return rows
+
+
+def _hub_power_stats(catalog: Catalog) -> dict[str, Any]:
+    rows = _hub_power_rows(catalog)
+    with_pd = [r for r in rows if r["pd_input_w"] is not None]
+    return {
+        "total": len(rows), "pd_listed": len(with_pd),
+        "pd_values": ", ".join(sorted({fmt_w(r["pd_input_w"]) for r in with_pd})) or "not listed",
+        "pd_missing": len(rows) - len(with_pd),
+        "passthrough_listed": 0,
+        "bus_powered": sum(1 for r in rows if r["power_mode_en"].startswith("Bus-powered")),
+    }
+
+
+def _hub_power_scenarios(catalog: Catalog) -> list[dict[str, Any]]:
+    from charging import PROFILE_BY_ID
+    combos = [
+        ("charger-1236260", "hub-1371593", "macbook-air"),
+        ("charger-1287204", "hub-1371593", "macbook-air"),
+        ("charger-988497", "hub-1371593", "macbook-air"),
+        ("charger-1215877", "hub-1371593", "macbook-pro-14"),
+        ("charger-1403920", "hub-1371593", "macbook-air"),
+        ("charger-1244998", "hub-1371593", "macbook-air"),
+    ]
+    out = []
+    for cid, hid, lid in combos:
+        ch = catalog.find(cid)
+        hub = catalog.find(hid)
+        if not ch or not hub:
+            continue
+        sp = ch["specs"]
+        eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+        pd_in = hub["specs"].get("pd_input_w")
+        lap = PROFILE_BY_ID[lid]
+        ceiling = round(min(float(eff), float(pd_in)), 1) if eff is not None and pd_in is not None else None
+        if ceiling is None:
+            v = "unknown"
+        elif ceiling >= float(lap["max_w"]):
+            v = "zero-loss ceiling covers rated max"
+        elif ceiling >= float(lap["required_w"]):
+            v = "normal charge, not peak"
+        else:
+            v = "shortfall even at zero loss"
+        out.append({
+            "charger": en_product_label(ch),
+            "charger_w": fmt_w(eff) if eff is not None else "not listed",
+            "pd_note": (f"max {fmt_w(sp.get('max_output_w'))}" if sp.get("pd_output_w") is not None and sp.get("max_output_w") is not None and sp.get("pd_output_w") != sp.get("max_output_w") else ""),
+            "pd_input": fmt_w(pd_in) if pd_in is not None else "not listed",
+            "laptop": PROFILE_EN.get(lid, {}).get("name", lap["name_ko"]),
+            "laptop_req": fmt_w(lap["required_w"]), "laptop_max": fmt_w(lap["max_w"]),
+            "ceiling": fmt_w(ceiling) if ceiling is not None else "not listed", "verdict": v,
+        })
+    return out
+
+
+def _hub_power_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "MacBook USB-C hub power loss & PD passthrough calculator — AI Mall",
+         "url": f"{base}/en/tools/macbook-hub-power-loss", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Does a USB-C hub reduce MacBook charging wattage? Compare charger watts, the hub's seller-printed PD input rating and the laptop's required wattage; the zero-loss ceiling is min(charger, hub PD input) and the hub reserve stays unverified unless you enter it."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in HUB_POWER_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "MacBook USB-C hub power loss calculator", "item": f"{base}/en/tools/macbook-hub-power-loss"}]},
+    ]
+
+
+def render_tool_hub_power_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    from charging import PROFILE_BY_ID
+    profiles = _profiles_en()
+    laptops = [p for p in profiles if p["id"] in ("macbook-air", "macbook-pro-14", "ultrabook", "galaxybook", "gaming-laptop")]
+    hubs = _hub_power_rows(catalog)
+    chargers = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+        chargers.append({"url_id": url_id(p), "name_en": en_product_label(p), "ports_total": sp.get("ports_total"),
+                         "pd_output_text": fmt_w(sp.get("pd_output_w")) if sp.get("pd_output_w") is not None else "not listed",
+                         "max_output_text": fmt_w(sp.get("max_output_w")) if sp.get("max_output_w") is not None else "not listed",
+                         "effective_w": eff, "effective_text": fmt_w(eff) if eff is not None else "not listed",
+                         "pps": sp.get("pps"), "sale_price_krw": p["prices"]["sale_price_krw"]})
+    chargers.sort(key=lambda x: (-(x["effective_w"] or 0), x["url_id"]))
+    form = {"charger_id": str(params.get("charger_id") or ""), "charger_w": str(params.get("charger_w") or ""),
+            "hub_id": str(params.get("hub_id") or ""), "laptop": str(params.get("laptop") or "macbook-air"),
+            "reserve_w": str(params.get("reserve_w") or "")}
+    charger_obj = catalog.find(form["charger_id"]) if form["charger_id"] else None
+    if charger_obj is not None and (charger_obj["category"] != "charger" or charger_obj["specs"].get("device_type") != "충전기"):
+        charger_obj = None
+    hub_obj = catalog.find(form["hub_id"]) if form["hub_id"] else None
+    if hub_obj is not None and hub_obj["category"] != "hub":
+        hub_obj = None
+    laptop_obj = PROFILE_BY_ID.get(form["laptop"])
+    if laptop_obj is None:
+        form["laptop"] = "macbook-air"
+        laptop_obj = PROFILE_BY_ID["macbook-air"]
+    charger_w: float | None = None
+    if charger_obj is not None:
+        sp = charger_obj["specs"]
+        charger_w = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+    tool_error = None
+    if form["charger_w"].strip():
+        try:
+            charger_w = float(form["charger_w"].lower().replace("w", "").replace(",", "").strip())
+            if charger_w <= 0:
+                raise ValueError("non-positive")
+        except ValueError:
+            tool_error = "Enter the charger wattage as a number (e.g. 100 or 65)."
+    reserve_w: float | None = None
+    if form["reserve_w"].strip():
+        try:
+            reserve_w = float(form["reserve_w"].lower().replace("w", "").replace(",", "").strip())
+        except ValueError:
+            tool_error = tool_error or "Enter the hub reserve as a number (e.g. 15)."
+    result = None
+    if not tool_error and (charger_w is not None or hub_obj is not None):
+        lap_ctx = {"name": PROFILE_EN.get(laptop_obj["id"], {}).get("name", laptop_obj["name_ko"]),
+                   "required_w": laptop_obj["required_w"], "max_w": laptop_obj["max_w"]}
+        pd_in = hub_obj["specs"].get("pd_input_w") if hub_obj is not None else None
+        res = evaluate_hub_power(charger_w, pd_in, reserve_w, lap_ctx)
+        for ck in res["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        res["hub_name"] = en_product_label(hub_obj) if hub_obj is not None else "No hub selected"
+        res["hub_pd_text"] = fmt_w(pd_in) if pd_in is not None else "not listed"
+        res["charger_text"] = fmt_w(charger_w) if charger_w is not None else "not listed"
+        res["reserve_text"] = fmt_w(reserve_w) if reserve_w is not None else "not entered"
+        res["required_text"] = fmt_w(lap_ctx["required_w"])
+        res["max_text"] = fmt_w(lap_ctx["max_w"])
+        res["hub_mode"] = HUB_POWER_MODE_EN.get(hub_obj["specs"].get("power_mode"), hub_obj["specs"].get("power_mode")) if hub_obj is not None and hub_obj["specs"].get("power_mode") else "not listed"
+        res["charger_name"] = en_product_label(charger_obj) if charger_obj is not None else "Custom charger"
+        result = res
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/macbook-hub-power-loss", md_path="/en/tools/macbook-hub-power-loss.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/macbook-hub-power-loss"),
+                   title="MacBook USB-C hub power loss & PD passthrough calculator | AI Mall",
+                   description="Does a USB-C hub cut the charging wattage of a MacBook? Compare charger watts, the hub's seller-printed PD input rating (100 W) and the MacBook Air / Pro requirement: zero-loss ceiling = min(charger, hub input); the hub reserve is unverified unless you enter it.",
+                   jsonld=_hub_power_ld(base))
+    ctx.update({"form": form, "result": result, "tool_error": tool_error, "laptops": laptops, "profiles": profiles,
+                "hubs": hubs, "chargers": chargers, "selected_charger": form["charger_id"], "selected_hub": form["hub_id"],
+                "hub_stats": _hub_power_stats(catalog), "scenarios": _hub_power_scenarios(catalog),
+                "faq": HUB_POWER_FAQ_EN, "hub_power": HUB_POWER, "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_hub_power_en.html", **ctx), 200
+
+
+def tool_hub_power_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    from charging import PROFILE_BY_ID
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    hubs = _hub_power_rows(catalog)
+    stats = _hub_power_stats(catalog)
+    L = ["# MacBook USB-C hub power loss & PD passthrough calculator — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/macbook-hub-power-loss · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
+         "## How the check works", "",
+         "- " + HUB_POWER["note"],
+         "- " + HUB_POWER["cable_note"],
+         "- Zero-loss ceiling = min(charger W, hub PD input W). Delivered to laptop = ceiling − hub reserve (your assumption; seller pages do not print it).", "",
+         f"- Hubs measured: {stats['total']} · PD input listed: {stats['pd_listed']} ({stats['pd_values']}) · PD input not listed: {stats['pd_missing']} · pass-through wattage listed by any seller: {stats['passthrough_listed']} (unverified for every hub).", ""]
+    cid = str(params.get("charger_id") or "").strip()
+    cw_raw = str(params.get("charger_w") or "").strip()
+    hid = str(params.get("hub_id") or "").strip()
+    lid = str(params.get("laptop") or "macbook-air").strip()
+    rw_raw = str(params.get("reserve_w") or "").strip()
+    laptop_obj = PROFILE_BY_ID.get(lid) or PROFILE_BY_ID["macbook-air"]
+    charger_w: float | None = None
+    ch = catalog.find(cid) if cid else None
+    if ch is not None and ch["category"] == "charger" and ch["specs"].get("device_type") == "충전기":
+        sp = ch["specs"]
+        charger_w = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+    if cw_raw:
+        try:
+            charger_w = float(cw_raw.lower().replace("w", "").strip())
+        except ValueError:
+            pass
+    hub = catalog.find(hid) if hid else None
+    if hub is not None and hub["category"] != "hub":
+        hub = None
+    pd_in = hub["specs"].get("pd_input_w") if hub is not None else None
+    reserve_w: float | None = None
+    if rw_raw:
+        try:
+            reserve_w = float(rw_raw.lower().replace("w", "").strip())
+        except ValueError:
+            pass
+    if charger_w is not None or hub is not None:
+        lap_ctx = {"name": PROFILE_EN.get(laptop_obj["id"], {}).get("name", laptop_obj["name_ko"]),
+                   "required_w": laptop_obj["required_w"], "max_w": laptop_obj["max_w"]}
+        res = evaluate_hub_power(charger_w, pd_in, reserve_w, lap_ctx)
+        L += [f"## Result — {res['verdict']}", "",
+              f"- Charger: {fmt_w(charger_w) if charger_w is not None else 'not listed'} · Hub PD input: {fmt_w(pd_in) if pd_in is not None else 'not listed'} · Zero-loss ceiling: {res['ceiling_text']} · Hub reserve: {fmt_w(reserve_w) if reserve_w is not None else 'not entered'} · Delivered: {res['delivered_text']} · Laptop: {lap_ctx['name']} (min {fmt_w(lap_ctx['required_w'])} / max {fmt_w(lap_ctx['max_w'])})", "",
+              "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in res["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Hubs in the measured catalog", "",
+          "| url_id | hub | type | ports | HDMI | PD input (seller) | power mode | max video | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---:|---|---|---:|"]
+    for h in hubs:
+        L.append(f"| {h['url_id']} | {_md_escape(h['name_en'])} | {h['hub_type']} | {h['ports_total'] if h['ports_total'] is not None else 'not listed'} | {h['hdmi_ports'] if h['hdmi_ports'] is not None else 'not listed'} | {h['pd_input_text']} | {h['power_mode_en']} | {h['max_video_text']} | ₩{h['sale_price_krw']:,} |")
+    L += ["", "## Zero-loss ceiling scenarios (hub PD input 100 W)", "",
+          "| charger | charger W | hub PD input | laptop (min – max) | zero-loss ceiling | verdict |", "|---|---:|---:|---|---:|---|"]
+    for s in _hub_power_scenarios(catalog):
+        L.append(f"| {_md_escape(s['charger'])} | {s['charger_w']} | {s['pd_input']} | {_md_escape(s['laptop'])} ({s['laptop_req']} – {s['laptop_max']}) | {s['ceiling']} | {s['verdict']} |")
+    L += ["", "## FAQ", ""]
+    for f in HUB_POWER_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/gan-power-sharing-calculator · {b}/en/tools/usbc-no-display-troubleshooter · {b}/en/solve · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ---- 2) USB-C monitor / external display no-signal troubleshooter ----------
+
+NO_DISPLAY_OS = {"macos": "macOS", "windows": "Windows", "linux": "Linux"}
+NO_DISPLAY_CONNECTIONS = {
+    "direct": "Laptop USB-C → monitor (direct cable)",
+    "hub": "Laptop USB-C → hub → HDMI/DP → monitor",
+    "thunderbolt": "Thunderbolt / USB4 dock",
+}
+
+
+def _no_display_stats(catalog: Catalog) -> dict[str, Any]:
+    mons = _monitors_en(catalog)
+    cables = _cables_en(catalog)
+    laptops = _laptops_en(catalog)
+    return {
+        "monitors": len(mons), "monitors_usbc": sum(1 for m in mons if m["usb_c"] is True),
+        "monitors_usbc_pd": sum(1 for m in mons if m["usb_c_pd_w"] is not None),
+        "cables": len(cables), "cables_video": sum(1 for c in cables if c["video_text"] != "not listed"),
+        "cables_usb2": sum(1 for c in cables if isinstance(c["data_rate_gbps"], (int, float)) and c["data_rate_gbps"] <= 0.5),
+        "laptops": len(laptops), "laptops_ports_listed": sum(1 for l in laptops if l["ports"]),
+    }
+
+
+def _no_display_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "USB-C monitor no signal — external display not detected troubleshooter — AI Mall",
+         "url": f"{base}/en/tools/usbc-no-display-troubleshooter", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "USB-C monitor says no signal? Check the laptop USB-C port, monitor USB-C input, cable video rating (USB 2.0-class 0.48 Gbps cables cannot carry video), hub HDMI max video and DisplayPort MST on macOS from seller-printed specs, with an ordered troubleshooting checklist."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in NO_DISPLAY_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "USB-C monitor no-signal troubleshooter", "item": f"{base}/en/tools/usbc-no-display-troubleshooter"}]},
+    ]
+
+
+def render_tool_no_display_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    laptops = _laptops_en(catalog)
+    monitors = _monitors_en(catalog)
+    hubs = _hubs_en(catalog)
+    cables = _cables_en(catalog)
+    form = {"os": str(params.get("os") or "macos"), "laptop": str(params.get("laptop") or ""),
+            "monitor": str(params.get("monitor") or ""), "connection": str(params.get("connection") or "direct"),
+            "hub_id": str(params.get("hub_id") or ""), "cable_id": str(params.get("cable_id") or ""),
+            "displays": str(params.get("displays") or "1")}
+    if form["os"] not in NO_DISPLAY_OS:
+        form["os"] = "macos"
+    if form["connection"] not in NO_DISPLAY_CONNECTIONS:
+        form["connection"] = "direct"
+    if form["displays"] not in ("1", "2"):
+        form["displays"] = "1"
+    laptop_obj = catalog.find(form["laptop"]) if form["laptop"] else None
+    if laptop_obj is not None and laptop_obj["category"] != "laptop":
+        laptop_obj = None
+    monitor_obj = catalog.find(form["monitor"]) if form["monitor"] else None
+    if monitor_obj is not None and monitor_obj["category"] != "monitor":
+        monitor_obj = None
+    hub_obj = catalog.find(form["hub_id"]) if form["hub_id"] else None
+    if hub_obj is not None and hub_obj["category"] != "hub":
+        hub_obj = None
+    cable_obj = catalog.find(form["cable_id"]) if form["cable_id"] else None
+    if cable_obj is not None and cable_obj["category"] != "cable":
+        cable_obj = None
+    result = None
+    if laptop_obj is not None or monitor_obj is not None:
+        lap_ctx = None
+        if laptop_obj is not None:
+            sp = laptop_obj["specs"]
+            lap_ctx = {"name": f"{brand_en(laptop_obj.get('brand'))} {laptop_obj.get('model') or ''}".strip(),
+                       "ports": sp.get("ports") or None, "usb_pd": sp.get("usb_pd")}
+        mon_ctx = None
+        if monitor_obj is not None:
+            sp = monitor_obj["specs"]
+            try:
+                w, h = [int(x) for x in str(sp.get("resolution") or "0x0").lower().split("x")[:2]]
+            except ValueError:
+                w, h = 0, 0
+            mon_ctx = {"name": f"{brand_en(monitor_obj.get('brand'))} {monitor_obj.get('model') or ''}".strip(),
+                       "width": w, "height": h, "hz": sp.get("refresh_hz") or 0,
+                       "usb_c": sp.get("usb_c"), "usb_c_pd_w": sp.get("usb_c_pd_w"),
+                       "hdmi_ports": sp.get("hdmi_ports"), "dp_ports": sp.get("dp_ports")}
+        hub_ctx = None
+        if hub_obj is not None:
+            sp = hub_obj["specs"]
+            hub_ctx = {"name": en_product_label(hub_obj), "hdmi_ports": sp.get("hdmi_ports"),
+                       "max_video": sp.get("max_video"), "data_rate_gbps": sp.get("data_rate_gbps")}
+        cable_ctx = None
+        if cable_obj is not None:
+            sp = cable_obj["specs"]
+            cable_ctx = {"name": en_product_label(cable_obj), "data_rate_gbps": sp.get("data_rate_gbps"),
+                         "video_output": sp.get("video_output"), "max_current_a": sp.get("max_current_a"),
+                         "max_power_w": sp.get("max_power_w"), "e_marker": sp.get("e_marker")}
+        res = evaluate_no_display(form["os"], lap_ctx, mon_ctx, hub_ctx, cable_ctx,
+                                  connection=form["connection"], two_displays=(form["displays"] == "2"))
+        for ck in res["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        res["laptop_name"] = lap_ctx["name"] if lap_ctx else None
+        res["monitor_name"] = mon_ctx["name"] if mon_ctx else None
+        res["hub_name"] = hub_ctx["name"] if hub_ctx else None
+        res["cable_name"] = cable_ctx["name"] if cable_ctx else None
+        result = res
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/usbc-no-display-troubleshooter", md_path="/en/tools/usbc-no-display-troubleshooter.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/usbc-no-display-troubleshooter"),
+                   title="USB-C monitor no signal — external display not detected troubleshooter | AI Mall",
+                   description="USB-C monitor says no signal? Check the laptop's USB-C port, the monitor's USB-C input, the cable video rating (USB 2.0-class 0.48 Gbps cannot carry video), hub HDMI max video and macOS DisplayPort MST — from seller-printed specs, with an ordered checklist.",
+                   jsonld=_no_display_ld(base))
+    ctx.update({"form": form, "result": result, "os_options": NO_DISPLAY_OS, "connections": NO_DISPLAY_CONNECTIONS,
+                "laptops": laptops, "monitors": monitors, "hubs": hubs, "cables": cables,
+                "stats": _no_display_stats(catalog), "faq": NO_DISPLAY_FAQ_EN, "steps": DISPLAY_STEPS,
+                "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_no_display_en.html", **ctx), 200
+
+
+def tool_no_display_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    laptops = _laptops_en(catalog)
+    monitors = _monitors_en(catalog)
+    cables = _cables_en(catalog)
+    stats = _no_display_stats(catalog)
+    L = ["# USB-C monitor / external display no-signal troubleshooter — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/usbc-no-display-troubleshooter · Observed {updated} · source Compuzone · verification basis: seller-printed specs only", "",
+         "## Troubleshooting order", ""]
+    for i, st in enumerate(DISPLAY_STEPS, 1):
+        L.append(f"{i}. **{st['title']}** — {st['body']}")
+    L += ["", "## Measured catalog facts (seller-printed)", "",
+          f"- Monitors: {stats['monitors']} · with a USB-C input: {stats['monitors_usbc']} · USB-C PD output listed: {stats['monitors_usbc_pd']}.",
+          f"- Cables: {stats['cables']} · video rating listed: {stats['cables_video']} · USB 2.0-class (≤ 0.5 Gbps — cannot carry DisplayPort Alt Mode video): {stats['cables_usb2']}.",
+          f"- Laptops: {stats['laptops']} · port list printed by the seller: {stats['laptops_ports_listed']}.", ""]
+    os_name = str(params.get("os") or "macos")
+    lid = str(params.get("laptop") or "").strip()
+    mid = str(params.get("monitor") or "").strip()
+    conn = str(params.get("connection") or "direct")
+    hid = str(params.get("hub_id") or "").strip()
+    cid = str(params.get("cable_id") or "").strip()
+    two = str(params.get("displays") or "1") == "2"
+    lap = catalog.find(lid) if lid else None
+    mon = catalog.find(mid) if mid else None
+    hub = catalog.find(hid) if hid else None
+    cab = catalog.find(cid) if cid else None
+    if (lap is not None and lap["category"] == "laptop") or (mon is not None and mon["category"] == "monitor"):
+        lap_ctx = mon_ctx = hub_ctx = cable_ctx = None
+        if lap is not None and lap["category"] == "laptop":
+            sp = lap["specs"]
+            lap_ctx = {"name": f"{brand_en(lap.get('brand'))} {lap.get('model') or ''}".strip(),
+                       "ports": sp.get("ports") or None, "usb_pd": sp.get("usb_pd")}
+        if mon is not None and mon["category"] == "monitor":
+            sp = mon["specs"]
+            try:
+                w, h = [int(x) for x in str(sp.get("resolution") or "0x0").lower().split("x")[:2]]
+            except ValueError:
+                w, h = 0, 0
+            mon_ctx = {"name": f"{brand_en(mon.get('brand'))} {mon.get('model') or ''}".strip(),
+                       "width": w, "height": h, "hz": sp.get("refresh_hz") or 0,
+                       "usb_c": sp.get("usb_c"), "usb_c_pd_w": sp.get("usb_c_pd_w"),
+                       "hdmi_ports": sp.get("hdmi_ports"), "dp_ports": sp.get("dp_ports")}
+        if hub is not None and hub["category"] == "hub":
+            sp = hub["specs"]
+            hub_ctx = {"name": en_product_label(hub), "hdmi_ports": sp.get("hdmi_ports"),
+                       "max_video": sp.get("max_video"), "data_rate_gbps": sp.get("data_rate_gbps")}
+        if cab is not None and cab["category"] == "cable":
+            sp = cab["specs"]
+            cable_ctx = {"name": en_product_label(cab), "data_rate_gbps": sp.get("data_rate_gbps"),
+                         "video_output": sp.get("video_output"), "max_current_a": sp.get("max_current_a"),
+                         "max_power_w": sp.get("max_power_w"), "e_marker": sp.get("e_marker")}
+        res = evaluate_no_display(os_name, lap_ctx, mon_ctx, hub_ctx, cable_ctx, connection=conn, two_displays=two)
+        L += [f"## Result ({os_name} · {conn}) — {res['verdict']}", "", "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in res["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Monitors in the measured catalog (USB-C first)", "",
+          "| url_id | monitor | USB-C input | USB-C PD output | HDMI | DP | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---:|---:|"]
+    for m in monitors:
+        L.append(f"| {m['url_id']} | {_md_escape(m['name_en'])} | {'Yes' if m['usb_c'] is True else ('No' if m['usb_c'] is False else 'not listed')} | {m['usb_c_pd_text']} | {m['hdmi_ports'] if m['hdmi_ports'] is not None else 'not listed'} | {m['dp_ports'] if m['dp_ports'] is not None else 'not listed'} | ₩{m['sale_price_krw']:,} |")
+    L += ["", "## Cables — video rating and data rate", "",
+          "| url_id | cable | video rating | data rate | max power | E-Marker | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---|---:|"]
+    for c in cables:
+        L.append(f"| {c['url_id']} | {_md_escape(c['name_en'])} | {c['video_text']} | {c['data_rate_text']} | {c['max_power_text']} | {c['e_marker_text']} | ₩{c['sale_price_krw']:,} |")
+    L += ["", "## Laptops in the measured catalog (seller-printed ports)", "",
+          "| url_id | laptop | ports | USB PD |", "|---|---|---|---|"]
+    for l in laptops:
+        L.append(f"| {l['url_id']} | {_md_escape(l['name_en'])} | {l['ports_text']} | {'Yes' if l['usb_pd'] is True else 'not listed'} |")
+    L += ["", "## FAQ", ""]
+    for f in NO_DISPLAY_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/tools/macbook-dual-4k60-dock-checker · {b}/en/tools/macbook-hub-power-loss · {b}/en/solve · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ---- 3) Power bank CCC (3C) mark & China / international flight checker -----
+
+CCC_STATUS_OPTIONS = {"unknown": "Not sure / not printed", "yes": "Yes — clear CCC (3C) mark", "no": "No — no CCC (3C) mark"}
+CCC_RECALL_OPTIONS = {"no": "No / not recalled", "yes": "Yes — recalled model or batch", "unknown": "Not sure"}
+
+
+def _ccc_catalog_powerbanks(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    vlabel = {"allowed": "Allowed (no approval)", "airline_approval_required": "Airline approval required (until 31 Dec 2026)", "forbidden": "Forbidden"}
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "보조배터리":
+            continue
+        mah = sp.get("capacity_mah")
+        wh = powerbank_wh(mah, AIRLINE["default_voltage_v"]) if mah else None
+        out.append({
+            "url_id": url_id(p), "name_en": en_product_label(p), "capacity_mah": mah,
+            "capacity_text": fmt_mah(mah) if mah else "not listed",
+            "wh": wh, "wh_text": fmt_wh(wh) if wh is not None else "not listed",
+            "v2026": vlabel.get(airline_verdict(wh)) if wh is not None else "not listed",
+            "v2027": vlabel.get(airline_verdict(wh, post_2027=True)) if wh is not None else "not listed",
+            "ccc_text": "Not printed (unknown)",
+            "sale_price_krw": p["prices"]["sale_price_krw"],
+        })
+    out.sort(key=lambda x: (-(x["wh"] or 0), x["url_id"]))
+    return out
+
+
+def _ccc_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "Power bank CCC (3C) mark & China / international flight carry-on checker — AI Mall",
+         "url": f"{base}/en/tools/powerbank-ccc-china-flight-checker", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Check a power bank's Wh (100 Wh / 160 Wh), the China CAAC rule of 28 Jun 2025 requiring a clear 3C/CCC mark on domestic flights, the SAMR CCC requirement for power banks sold in China (from 1 Aug 2024) and the 2027 IATA DGR 68 change. Unconfirmed values stay unknown."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in CCC_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Power bank CCC & China flight checker", "item": f"{base}/en/tools/powerbank-ccc-china-flight-checker"}]},
+    ]
+
+
+def render_tool_ccc_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    ref = airline_reference()
+    form = {"capacity_mah": str(params.get("capacity_mah") or ""), "wh": str(params.get("wh") or ""),
+            "voltage": str(params.get("voltage") or AIRLINE["default_voltage_v"]),
+            "ccc": str(params.get("ccc") or "unknown"), "route": str(params.get("route") or "china_domestic"),
+            "count": str(params.get("count") or "1"), "recalled": str(params.get("recalled") or "no")}
+    if form["ccc"] not in CCC_STATUS_OPTIONS:
+        form["ccc"] = "unknown"
+    if form["route"] not in CCC_ROUTES:
+        form["route"] = "china_domestic"
+    if form["recalled"] not in CCC_RECALL_OPTIONS:
+        form["recalled"] = "no"
+    tool_error = None
+    wh: float | None = None
+    try:
+        count = int(float(form["count"] or "1"))
+        if count < 1:
+            count = 1
+    except ValueError:
+        count = 1
+        tool_error = "Enter the number of power banks as a whole number (1–5)."
+    if form["wh"].strip():
+        try:
+            wh = float(form["wh"].lower().replace("wh", "").replace(",", "").strip())
+            if wh <= 0:
+                raise ValueError("non-positive")
+        except ValueError:
+            tool_error = "Enter the rated energy as a number of Wh (e.g. 74)."
+    elif form["capacity_mah"].strip():
+        try:
+            mah = float(form["capacity_mah"].lower().replace("mah", "").replace(",", "").strip())
+            volt = float(form["voltage"])
+            if mah <= 0 or volt <= 0:
+                raise ValueError("non-positive")
+            wh = powerbank_wh(mah, volt)
+        except ValueError:
+            tool_error = tool_error or "Enter the capacity in mAh and voltage in V as numbers (e.g. 20000 and 3.7)."
+    result = None
+    if wh is not None and not tool_error:
+        res = evaluate_powerbank_ccc(wh, form["ccc"], form["route"], count=count, recalled=form["recalled"])
+        for ck in res["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        res["route_label"] = CCC_ROUTES[form["route"]]
+        result = res
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/powerbank-ccc-china-flight-checker", md_path="/en/tools/powerbank-ccc-china-flight-checker.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/powerbank-ccc-china-flight-checker"),
+                   title="Power bank CCC (3C) mark & China flight carry-on checker — 100 Wh / 160 Wh | AI Mall",
+                   description="China's CAAC has required a clear 3C (CCC) mark on power banks on domestic flights since 28 Jun 2025; SAMR has required CCC for power banks sold in China since 1 Aug 2024. Check Wh (100 Wh / 160 Wh), the CCC mark, recalls and the 2027 IATA change — unknown stays unknown.",
+                   jsonld=_ccc_ld(base))
+    ctx.update({"form": form, "result": result, "tool_error": tool_error, "ccc_options": CCC_STATUS_OPTIONS,
+                "recall_options": CCC_RECALL_OPTIONS, "routes": CCC_ROUTES, "rules": CCC_RULES, "airline": ref,
+                "powerbanks": _ccc_catalog_powerbanks(catalog), "faq": CCC_FAQ_EN,
+                "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_ccc_en.html", **ctx), 200
+
+
+def tool_ccc_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    ref = airline_reference()
+    L = ["# Power bank CCC (3C) mark & China / international flight checker — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/powerbank-ccc-china-flight-checker · Observed {updated} · source Compuzone · rule sources SAMR·CAAC public notices observed {CCC_RULES['observed_at']} KST · verification basis: seller-printed specs only", "",
+         "## Rules used (public sources)", "",
+         f"- SAMR {CCC_RULES['samr_announcement']}: CCC certification for lithium-ion batteries and power banks; applications from {CCC_RULES['ccc_application_from']}; from {CCC_RULES['ccc_enforced_from']} a power bank without a CCC certificate and mark may not be manufactured, sold, imported or used in business activities in China ({CCC_RULES['standards']}).",
+         f"- CAAC emergency notice, effective {CCC_RULES['caac_domestic_rule_from']}: passengers may not carry power banks without a 3C (CCC) mark, with an unclear mark, or of a recalled model/batch on domestic flights (境内航班).",
+         f"- Airline rule (shared SSOT): {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} no approval · {fmt_wh_limit(AIRLINE['no_approval_max_wh'])}–{fmt_wh_limit(AIRLINE['approval_max_wh'])} airline approval (until 31 Dec 2026) · above {fmt_wh_limit(AIRLINE['approval_max_wh'])} forbidden · max {AIRLINE['max_powerbanks_per_person']} per person (since 27 Mar 2026) · carry-on only · from {AIRLINE['iata_dgr68_effective']} (IATA DGR 68) power banks over {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} are forbidden (post-2027 verdict).",
+         f"- Wh = mAh ÷ 1000 × {fmt_v(AIRLINE['default_voltage_v'])} (default voltage). Certificate lookup is done on the official {CCC_RULES['verify_platform']} — this site cannot query it, so CCC status stays unknown unless you confirm the body mark.", ""]
+    wh: float | None = None
+    wraw = str(params.get("wh") or "").strip()
+    mraw = str(params.get("capacity_mah") or "").strip()
+    try:
+        if wraw:
+            wh = float(wraw.lower().replace("wh", "").replace(",", "").strip())
+        elif mraw:
+            wh = powerbank_wh(float(mraw.lower().replace("mah", "").replace(",", "").strip()), float(params.get("voltage") or AIRLINE["default_voltage_v"]))
+    except ValueError:
+        wh = None
+    if wh is not None:
+        try:
+            count = max(1, int(float(params.get("count") or "1")))
+        except ValueError:
+            count = 1
+        res = evaluate_powerbank_ccc(wh, str(params.get("ccc") or "unknown"), str(params.get("route") or "china_domestic"), count=count, recalled=str(params.get("recalled") or "no"))
+        L += [f"## Result — {res['verdict']} ({res['wh_text']}, route: {CCC_ROUTES.get(res['route'], res['route'])}, CCC: {res['ccc_status']}, recalled: {res['recalled']}, count: {res['count']})", "", "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in res["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Power banks in the measured catalog (CCC status not printed by the seller)", "",
+          "| url_id | power bank | capacity | computed Wh | 2026 airline rule | from 1 Jan 2027 | CCC mark | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---|---|---:|"]
+    for p in _ccc_catalog_powerbanks(catalog):
+        L.append(f"| {p['url_id']} | {_md_escape(p['name_en'])} | {p['capacity_text']} | {p['wh_text']} | {p['v2026']} | {p['v2027']} | {p['ccc_text']} | ₩{p['sale_price_krw']:,} |")
+    L += ["", "## FAQ", ""]
+    for f in CCC_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/tools/airline-battery-wh · {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/samsung-45w-pps-checker · {b}/llms.txt", ""]
+    return "\n".join(L)
+
+
+# ---- 4) Samsung 45 W / 25 W Super Fast Charging (PPS) checker ---------------
+
+def _samsung_chargers(catalog: Catalog) -> list[dict[str, Any]]:
+    out = []
+    for p in catalog.by_category.get("charger", []):
+        sp = p["specs"]
+        if sp.get("device_type") != "충전기":
+            continue
+        eff = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else sp.get("max_output_w")
+        out.append({"url_id": url_id(p), "name_en": en_product_label(p), "pps": sp.get("pps"),
+                    "ports_total": sp.get("ports_total"), "pd_version": sp.get("pd_version") or "not listed",
+                    "pd_output_w": sp.get("pd_output_w"), "max_output_w": sp.get("max_output_w"),
+                    "effective_w": eff, "effective_text": fmt_w(eff) if eff is not None else "not listed",
+                    "sale_price_krw": p["prices"]["sale_price_krw"]})
+    out.sort(key=lambda x: (-(x["effective_w"] or 0), x["url_id"]))
+    return out
+
+
+def _samsung_stats(catalog: Catalog) -> dict[str, Any]:
+    chs = _samsung_chargers(catalog)
+    return {"total": len(chs), "pps_yes": sum(1 for c in chs if c["pps"] is True),
+            "pps_no": sum(1 for c in chs if c["pps"] is False),
+            "pps_none": sum(1 for c in chs if c["pps"] is None),
+            "pps_45": sum(1 for c in chs if c["pps"] is True and (c["effective_w"] or 0) >= 45),
+            "ge_45": sum(1 for c in chs if (c["effective_w"] or 0) >= 45)}
+
+
+def _samsung_scenarios(catalog: Catalog) -> list[dict[str, Any]]:
+    combos = [
+        ("charger-1221060", "galaxy-45w-s25", "cable-1184476", 1),
+        ("charger-1221060", "galaxy-45w-prev", "cable-1389675", 1),
+        ("charger-1077669", "galaxy-25w", "cable-1184474", 1),
+        ("charger-1403920", "galaxy-45w-s25", "cable-1184476", 1),
+        ("charger-988497", "galaxy-45w-s25", "cable-1184476", 2),
+        ("charger-1244998", "galaxy-45w-s25", "cable-1184476", 1),
+        ("charger-1236260", "galaxy-25w", "cable-1184476", 1),
+    ]
+    out = []
+    for cid, did, cabid, ports in combos:
+        ch = catalog.find(cid)
+        cab = catalog.find(cabid)
+        if not ch or not cab:
+            continue
+        res = evaluate_samsung_pps(did, ch["specs"], cab["specs"], ports_in_use=ports)
+        out.append({"charger": en_product_label(ch), "device": SFC_DEVICE_BY_ID[did]["name"],
+                    "cable": en_product_label(cab), "ports": ports, "verdict": res["verdict"],
+                    "detail": " / ".join(f"{ck['check']}: {EN_STATUS_LABEL.get(ck['status'], ck['status'])}" for ck in res["checks"] if ck["status"] in ("fail", "warning", "unknown")) or "all checks pass"})
+    return out
+
+
+def _samsung_ld(base: str) -> list[dict[str, Any]]:
+    return [
+        {"@context": "https://schema.org", "@type": "WebApplication",
+         "name": "Samsung 45 W / 25 W Super Fast Charging (PPS) compatibility checker — AI Mall",
+         "url": f"{base}/en/tools/samsung-45w-pps-checker", "applicationCategory": "UtilitiesApplication",
+         "operatingSystem": "Any", "inLanguage": "en", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+         "description": "Check whether a USB-C PD PPS charger and cable enable Samsung 45 W Super Fast Charging 2.0 or 25 W Super Fast Charging: PPS flag, output tier, cable current (5 A / E-Marker vs 3 A in-box on Galaxy S25 and later) and multi-port PPS allocation — from seller-printed specs."},
+        {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in SAMSUNG_PPS_FAQ_EN]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
+            {"@type": "ListItem", "position": 2, "name": "Samsung 45 W / 25 W PPS charger checker", "item": f"{base}/en/tools/samsung-45w-pps-checker"}]},
+    ]
+
+
+def render_tool_samsung_pps_en(catalog: Catalog, base: str, params: dict[str, Any]) -> tuple[str, int]:
+    chargers = _samsung_chargers(catalog)
+    cables = _cables_en(catalog)
+    form = {"device": str(params.get("device") or "galaxy-45w-s25"), "charger_id": str(params.get("charger_id") or ""),
+            "cable_id": str(params.get("cable_id") or ""), "ports": str(params.get("ports") or "1")}
+    if form["device"] not in SFC_DEVICE_BY_ID:
+        form["device"] = "galaxy-45w-s25"
+    if form["ports"] not in ("1", "2"):
+        form["ports"] = "1"
+    charger_obj = catalog.find(form["charger_id"]) if form["charger_id"] else None
+    if charger_obj is not None and (charger_obj["category"] != "charger" or charger_obj["specs"].get("device_type") != "충전기"):
+        charger_obj = None
+    cable_obj = catalog.find(form["cable_id"]) if form["cable_id"] else None
+    if cable_obj is not None and cable_obj["category"] != "cable":
+        cable_obj = None
+    tool_error = None
+    result = None
+    if charger_obj is not None:
+        res = evaluate_samsung_pps(form["device"], charger_obj["specs"], cable_obj["specs"] if cable_obj is not None else None,
+                                   ports_in_use=int(form["ports"]))
+        for ck in res["checks"]:
+            ck["status_label"] = EN_STATUS_LABEL.get(ck["status"], ck["status"])
+        res["charger_name"] = en_product_label(charger_obj)
+        res["cable_name"] = en_product_label(cable_obj) if cable_obj is not None else None
+        res["charger_w_text"] = fmt_w(res["charger_w"]) if res["charger_w"] is not None else "not listed"
+        result = res
+    elif form["charger_id"]:
+        tool_error = "Pick a charger from the measured catalog list."
+    updated = data_updated_en(catalog)
+    ctx = base_ctx(catalog, base, path="/en/tools/samsung-45w-pps-checker", md_path="/en/tools/samsung-45w-pps-checker.md", lang="en",
+                   alternates=en_only_alternates(base, "/en/tools/samsung-45w-pps-checker"),
+                   title="Samsung 45 W / 25 W Super Fast Charging (PPS) charger & cable checker | AI Mall",
+                   description="Samsung 45 W Super Fast Charging 2.0 and 25 W Super Fast Charging need a USB-C PD PPS charger. Check the PPS flag, the output tier, the cable (5 A / E-Marker vs the 3 A in-box cable on Galaxy S25 and later) and multi-port PPS allocation from seller-printed specs.",
+                   jsonld=_samsung_ld(base))
+    ctx.update({"form": form, "result": result, "tool_error": tool_error, "devices": SFC_DEVICES,
+                "chargers": chargers, "cables": cables, "stats": _samsung_stats(catalog), "faq": SAMSUNG_PPS_FAQ_EN,
+                "source_note": SAMSUNG_PPS["source_note"], "observed_rule": SAMSUNG_PPS["observed_at"],
+                "scenarios": _samsung_scenarios(catalog), "checked_at": data_updated(catalog), "data_updated": updated})
+    return render("tool_samsung_pps_en.html", **ctx), 200
+
+
+def tool_samsung_pps_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
+    b = base.rstrip("/")
+    updated = data_updated_en(catalog)
+    params = params or {}
+    chargers = _samsung_chargers(catalog)
+    cables = _cables_en(catalog)
+    stats = _samsung_stats(catalog)
+    L = ["# Samsung 45 W / 25 W Super Fast Charging (PPS) compatibility checker — AI Mall (markdown mirror)", "",
+         f"> HTML: {b}/en/tools/samsung-45w-pps-checker · Observed {updated} · source Compuzone · rule source Samsung support (observed {SAMSUNG_PPS['observed_at']} KST) · verification basis: seller-printed specs only", "",
+         "## Rule used (Samsung support, observed 2026-12-27 KST)", "",
+         "- " + SAMSUNG_PPS["source_note"], "",
+         f"- Chargers in the measured catalog: {stats['total']} · PPS listed: {stats['pps_yes']} · no PPS: {stats['pps_no']} · PPS not listed: {stats['pps_none']} · PPS and ≥ 45 W: {stats['pps_45']} · ≥ 45 W: {stats['ge_45']}.",
+         "- Seller pages print only a PPS flag, not the PPS voltage/current range — the profile match stays unverified (never estimated).", ""]
+    did = str(params.get("device") or "galaxy-45w-s25")
+    cid = str(params.get("charger_id") or "").strip()
+    cabid = str(params.get("cable_id") or "").strip()
+    ports = int(str(params.get("ports") or "1")) if str(params.get("ports") or "1") in ("1", "2") else 1
+    ch = catalog.find(cid) if cid else None
+    cab = catalog.find(cabid) if cabid else None
+    if ch is not None and ch["category"] == "charger" and ch["specs"].get("device_type") == "충전기":
+        res = evaluate_samsung_pps(did if did in SFC_DEVICE_BY_ID else "galaxy-45w-s25", ch["specs"],
+                                   cab["specs"] if cab is not None and cab["category"] == "cable" else None, ports_in_use=ports)
+        L += [f"## Result — {res['verdict']} ({en_product_label(ch)} · {res['device']['name']} · ports in use {ports})", "", "| Check | Status | Detail |", "|---|---|---|"]
+        for ck in res["checks"]:
+            L.append(f"| {_md_escape(ck['check'])} | {EN_STATUS_LABEL.get(ck['status'], ck['status'])} | {_md_escape(ck['detail'])} |")
+        L.append("")
+    L += ["## Device tiers", "", "| id | device | max tier | cable rule |", "|---|---|---:|---|"]
+    for d in SFC_DEVICES:
+        L.append(f"| `{d['id']}` | {_md_escape(d['name'])} | {fmt_w(d['max_w'])} | {d['cable_rule']} — {_md_escape(d['note'])} |")
+    L += ["", "## Chargers in the measured catalog (PPS flag seller-printed)", "",
+          "| url_id | charger | PPS | PD output | max output | ports | PD version | price (KRW, VAT incl.) |", "|---|---|---|---:|---:|---:|---|---:|"]
+    for c in chargers:
+        L.append(f"| {c['url_id']} | {_md_escape(c['name_en'])} | {'Yes' if c['pps'] is True else ('No' if c['pps'] is False else 'not listed')} | {fmt_w(c['pd_output_w']) if c['pd_output_w'] is not None else 'not listed'} | {fmt_w(c['max_output_w']) if c['max_output_w'] is not None else 'not listed'} | {c['ports_total'] if c['ports_total'] is not None else 'not listed'} | {c['pd_version']} | ₩{c['sale_price_krw']:,} |")
+    L += ["", "## Cables in the measured catalog", "",
+          "| url_id | cable | max power | max current | E-Marker | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|"]
+    for c in cables:
+        L.append(f"| {c['url_id']} | {_md_escape(c['name_en'])} | {c['max_power_text']} | {c['max_current_text']} | {c['e_marker_text']} | ₩{c['sale_price_krw']:,} |")
+    L += ["", "## Scenario table — measured chargers × Galaxy tiers", "",
+          "| charger | device | cable | ports in use | verdict | notes |", "|---|---|---|---:|---|---|"]
+    for s in _samsung_scenarios(catalog):
+        L.append(f"| {_md_escape(s['charger'])} | {_md_escape(s['device'])} | {_md_escape(s['cable'])} | {s['ports']} | {s['verdict']} | {_md_escape(s['detail'])} |")
+    L += ["", "## FAQ", ""]
+    for f in SAMSUNG_PPS_FAQ_EN:
+        L += [f"### {f['q']}", f["a"], ""]
+    L += ["## Related", "",
+          f"- {b}/en/solve · {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/gan-power-sharing-calculator · {b}/llms.txt", ""]
     return "\n".join(L)

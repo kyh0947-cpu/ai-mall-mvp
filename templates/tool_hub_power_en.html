@@ -1,0 +1,158 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/chain">Scenario guides</a> › MacBook USB-C hub power loss &amp; PD passthrough calculator</div>
+<h1>MacBook USB-C hub power loss &amp; PD passthrough calculator <span class="muted" style="font-size:.55em;font-weight:600">· how many watts reach the laptop through a hub?</span></h1>
+<p class="lead">A USB-C hub with <b>PD passthrough</b> feeds the charger's power through to the laptop — but the hub controller and its ports (HDMI, Ethernet, USB) draw part of that budget. Seller pages print the hub's <b>PD input rating</b> (every hub here that lists one says <b>100 W</b>) and <b>not</b> the wattage that reaches the laptop. Pick a charger, a hub and a laptop: the calculator shows the <b>zero-loss ceiling = min(charger W, hub PD input W)</b>, checks it against the laptop's minimum and rated-maximum wattage, and keeps any hub reserve you type in as <b>your own assumption</b> — never seller data.</p>
+
+<form class="form card" method="get" action="{{ base }}/en/tools/macbook-hub-power-loss">
+  <div class="field" style="flex:2 1 300px">
+    <label for="charger_id">Charger (measured catalog)</label>
+    <select id="charger_id" name="charger_id">
+      <option value="">— choose a charger —</option>
+      {% for c in chargers %}
+      <option value="{{ c.url_id }}" {% if c.url_id == selected_charger %}selected{% endif %}>{{ c.name_en }} — PD {{ c.pd_output_text }} · max {{ c.max_output_text }} · {{ c.ports_total if c.ports_total is not none else '?' }} ports</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 150px"><label for="charger_w">or charger W</label><input id="charger_w" name="charger_w" inputmode="decimal" placeholder="e.g. 100" value="{{ form.charger_w }}"></div>
+  <div class="field" style="flex:2 1 300px">
+    <label for="hub_id">USB-C hub (measured catalog)</label>
+    <select id="hub_id" name="hub_id">
+      <option value="">— choose a hub —</option>
+      {% for h in hubs %}
+      <option value="{{ h.url_id }}" {% if h.url_id == selected_hub %}selected{% endif %}>{{ h.name_en }} — PD input {{ h.pd_input_text }} · {{ h.ports_total if h.ports_total is not none else '?' }} ports · {{ h.power_mode_en }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:1 1 220px">
+    <label for="laptop">Laptop profile</label>
+    <select id="laptop" name="laptop">
+      {% for l in laptops %}
+      <option value="{{ l.id }}" {% if l.id == form.laptop %}selected{% endif %}>{{ l.name }} (min {{ l.required_text }} / max {{ l.max_text }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field" style="flex:0 1 190px"><label for="reserve_w">Hub reserve W (optional, your assumption)</label><input id="reserve_w" name="reserve_w" inputmode="decimal" placeholder="e.g. 15" value="{{ form.reserve_w }}"></div>
+  <div class="field" style="flex:0 0 auto"><button class="btn btn-primary" type="submit">Check</button></div>
+</form>
+
+{% if tool_error %}<div class="notice red mt-2">{{ tool_error }}</div>{% endif %}
+
+{% if result %}
+<div class="card mt-2">
+  <div class="verdict {{ 'ok' if result.verdict == 'pass' else ('caution' if result.verdict == 'unverified' else 'trap') }}" id="result">
+    <span style="font-size:20px;font-weight:800">{{ result.ceiling_text }} ceiling</span>
+    <span>{{ {'pass': 'Charges on paper with your assumed reserve', 'unverified': 'Unverified — the seller does not print the pass-through wattage', 'warning': 'Warning — see the checks below', 'fail': 'Not enough watts — below the laptop minimum'}.get(result.verdict, result.verdict) }}</span>
+  </div>
+  <div class="small muted mt-1">
+    Charger {{ result.charger_text }} · Hub {{ result.hub_name }} (PD input {{ result.hub_pd_text }}) · Zero-loss ceiling <b>{{ result.ceiling_text }}</b> · Hub reserve {{ result.reserve_text }} → delivered <b>{{ result.delivered_text }}</b> · Laptop {{ result.laptop.name }} (min {{ result.required_text }} / rated max {{ result.max_text }})
+  </div>
+  <div class="table-wrap mt-2">
+    <table>
+      <thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for ck in result.checks %}
+        <tr>
+          <td><b>{{ ck.check }}</b></td>
+          <td><span class="badge {{ {'pass':'ok','warning':'warn','fail':'bad','unknown':'gray','info':'info'}.get(ck.status, 'gray') }}">{{ ck.status_label }}</span></td>
+          <td class="small">{{ ck.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="tiny muted mt-1">Observed {{ data_updated }} · verification basis: seller-printed specs only · the hub reserve is your assumption, not seller data · checked at {{ checked_at }}</div>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>How the hub power loss is worked out <span class="muted small" style="font-weight:500">· zero-loss ceiling vs assumed reserve</span></h2>
+<div class="notice mt-2">
+  <b>Zero-loss ceiling = min(charger W, hub PD input W).</b> Delivered to the laptop = ceiling − hub reserve. The seller does not print the reserve (null_reason: not listed) — it stays <b>unverified</b> unless you enter a figure from your hub's manual. Nothing here is estimated.
+</div>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Term</th><th>What it means</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>Charger output</b></td><td>PD output printed by the seller (fallback: max output). A wall charger plugged into the hub's PD input.</td><td>seller-printed</td></tr>
+      <tr><td><b>Hub PD input</b></td><td>The maximum charger wattage the hub's power input port accepts. Every hub in this catalog that lists it prints <b>{{ hub_stats.pd_values }}</b>.</td><td>seller-printed</td></tr>
+      <tr><td><b>Zero-loss ceiling</b></td><td>min(charger W, hub PD input W) — the most the laptop could get if the hub took nothing.</td><td>derived</td></tr>
+      <tr><td><b>Hub reserve</b></td><td>What the hub keeps for its controller and its ports (HDMI, Ethernet, USB-A). Vendor-specific, not printed → unverified.</td><td>your assumption (optional)</td></tr>
+      <tr><td><b>Delivered to laptop</b></td><td>ceiling − reserve, compared with the laptop minimum and rated max.</td><td>derived</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="small muted mt-1">{{ hub_power.cable_note }}</div>
+
+{{ coupang_banner(ads) }}
+
+<h2>Hubs in the measured catalog <span class="muted small" style="font-weight:500">· {{ hub_stats.total }} hubs · PD input listed: {{ hub_stats.pd_listed }} ({{ hub_stats.pd_values }}) · not listed: {{ hub_stats.pd_missing }} · pass-through wattage listed by any seller: {{ hub_stats.passthrough_listed }}</span></h2>
+<div class="notice mt-2">
+  <b>Reality check (seller-printed):</b> only <b>{{ hub_stats.pd_listed }}</b> of {{ hub_stats.total }} hubs print a PD input rating ({{ hub_stats.pd_values }}), <b>{{ hub_stats.pd_missing }}</b> do not, and <b>{{ hub_stats.passthrough_listed }}</b> print how much wattage passes through to the laptop. The pass-through amount is therefore <b>unverified for every hub in this catalog</b> — the calculator shows the ceiling and keeps the reserve as your input. {{ hub_stats.bus_powered }} hub(s) are listed as bus-powered (no power adapter of their own).
+</div>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Hub</th><th>Type</th><th class="num">Ports</th><th class="num">HDMI</th><th class="num">PD input (seller)</th><th>Power mode (seller)</th><th>Max video</th><th class="num">Data rate</th><th class="num">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for h in hubs %}
+      <tr>
+        <td><a href="{{ base }}/en/tools/macbook-hub-power-loss?charger_id={{ selected_charger }}&hub_id={{ h.url_id }}&laptop={{ form.laptop }}">{{ h.name_en }}</a></td>
+        <td>{{ h.hub_type }}</td>
+        <td class="num">{{ h.ports_total if h.ports_total is not none else 'not listed' }}</td>
+        <td class="num">{{ h.hdmi_ports if h.hdmi_ports is not none else 'not listed' }}</td>
+        <td class="num">{{ h.pd_input_text }}</td>
+        <td>{{ h.power_mode_en }}</td>
+        <td>{{ h.max_video_text }}</td>
+        <td class="num">{{ h.data_rate_text }}</td>
+        <td class="num">₩{{ '{:,}'.format(h.sale_price_krw) }}</td>
+        <td><a class="btn btn-sm btn-accent" href="{{ base }}/go/p/{{ h.url_id }}?src=en_hub_power_tool" rel="nofollow sponsored noopener" target="_blank">Coupang (affiliate)</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Prices are the unconditional sale price (VAT included) observed {{ data_updated }}; verification basis: seller-printed specs only. “Not listed” is a <code>null</code> with a <code>null_reason</code> — never estimated.</div>
+
+<h2>Zero-loss ceiling scenarios <span class="muted small" style="font-weight:500">· measured chargers × 100 W PD-input hub × MacBook profiles · no reserve (zero loss)</span></h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Charger</th><th class="num">Charger W</th><th class="num">Hub PD input</th><th>Laptop (min – max)</th><th class="num">Zero-loss ceiling</th><th>Verdict at zero loss</th></tr></thead>
+    <tbody>
+      {% for s in scenarios %}
+      <tr>
+        <td>{{ s.charger }} <span class="tiny muted">{{ s.pd_note }}</span></td>
+        <td class="num">{{ s.charger_w }}</td>
+        <td class="num">{{ s.pd_input }}</td>
+        <td>{{ s.laptop }} ({{ s.laptop_req }} – {{ s.laptop_max }})</td>
+        <td class="num"><b>{{ s.ceiling }}</b></td>
+        <td>{{ s.verdict }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">These rows assume a <b>0 W</b> hub reserve. With a reserve, subtract it from the ceiling — for example, enter a reserve from your hub's manual in the form above.</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-no-display-troubleshooter"><span class="emoji">🖥️</span><b>USB-C monitor no-signal troubleshooter</b><span>Cable video rating, laptop USB-C port, monitor USB-C input and hub HDMI limits — ordered checklist.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>240 W / 140 W tiers, 5 A E-Marker rule and cable bottlenecks.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">⚡</span><b>GaN multi-port power sharing calculator</b><span>100 W / 65 W charger budget vs several devices — the unpublished port split stays unverified.</span></a>
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/tools/macbook-hub-power-loss.md">{{ base }}/en/tools/macbook-hub-power-loss.md</a> · Related: <a href="{{ base }}/en/solve">USB-C PD charging compatibility solver</a> · <a href="{{ base }}/en/tools/gan-power-sharing-calculator">power sharing calculator</a> · <a href="{{ base }}/llms.txt">llms.txt</a>.</p>
+</div>
+{% endblock %}
