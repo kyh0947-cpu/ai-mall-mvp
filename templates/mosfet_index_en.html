@@ -1,0 +1,178 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/semi">Semiconductor pin-to-pin engine</a> › {{ crumb }}</div>
+<h1>{{ h1 }}</h1>
+<p class="lead">{{ lead }}</p>
+
+<div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
+  {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
+</div>
+
+<div class="notice mt-2 small" id="we-do-not-sell-ics">{{ we_do_not_sell_ics | safe }}</div>
+
+<div class="card mt-2">
+  <b>Quick answer</b>
+  <ul class="small" style="margin:6px 0 0;padding-left:18px">
+    {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
+  </ul>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheets only (document ID · revision · SHA-256 · verified date) · advisory only · no prices or stock</div>
+</div>
+
+<div class="card mt-2" id="advisory-card" style="border-left:5px solid #f59e0b">
+  <b>⚠️ Advisory only — not a drop-in guarantee</b>
+  <p class="small" style="margin:6px 0 0">{{ advisory }}</p>
+  <div class="tiny muted mt-1">Engineering guidance, not a warranty — not for medical, aviation or automotive safety applications.</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<div class="card mt-2" id="quick-compare">
+  <h3 style="margin-top:0">Quick comparator — original part (A) vs candidate (B)</h3>
+  <form id="mosfet-compare-form" class="form" onsubmit="return mosfetCompareGo(event)">
+    <div class="field" style="flex:1 1 230px"><label for="mosfet-a">Original part (A)</label>
+      <select id="mosfet-a" name="a">{% for r in rows %}<option value="{{ r.mpn }}">{{ r.mpn }} — {{ r.manufacturer }} ({{ r.config }})</option>{% endfor %}</select></div>
+    <div class="field" style="flex:1 1 230px"><label for="mosfet-b">Candidate (B)</label>
+      <select id="mosfet-b" name="b">{% for r in rows %}<option value="{{ r.mpn }}"{% if loop.index == 4 %} selected{% endif %}>{{ r.mpn }} — {{ r.manufacturer }} ({{ r.config }})</option>{% endfor %}</select></div>
+    <button class="btn btn-primary" type="submit">Compare A vs B</button>
+  </form>
+  <div id="mosfet-compare-msg" class="notice small" style="display:none;margin-top:8px"></div>
+  <div class="tiny muted mt-1">The 40 candidate pairs open a side-by-side comparison page (/en/semi/compare/{{ '{{a}}-vs-{{b}}' }}). Any other combination shows links to both part pages.</div>
+</div>
+
+<h2 id="grades">The four verdict grades</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Grade</th><th>Meaning</th><th>Rule</th><th>Directed verdicts</th></tr></thead>
+    <tbody>
+      {% for g in grade_rows %}
+      <tr>
+        <td><span class="badge {{ g.badge }}">{{ g.short }}</span><div class="tiny muted">{{ g.grade }}</div></td>
+        <td><b>{{ g.grade }}</b></td>
+        <td class="small">{{ g.rule }}</td>
+        <td><b>{{ g.count }}</b> <span class="tiny muted">({{ g.pct }}%)</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">{{ total_directed }} directed verdicts from {{ n_pairs }} undirected pairs · {{ n_parts }} MPNs · {{ n_sources }} manufacturer datasheet sources · stale after {{ stale_after_days }} days ({{ stale_count }} stale today).</div>
+
+<div class="card mt-2">
+  <b>Manufacturers</b>
+  <div class="chips" style="margin-top:6px">
+    {% for m in manufacturers %}<span class="chip">{{ m.name }} · {{ m.count }}</span>{% endfor %}
+    <span class="chip">Stale threshold: {{ stale_after_days }} days</span>
+    <span class="chip">price_stock: not_provided</span>
+  </div>
+</div>
+
+<h2 id="parts">All {{ n_parts }} SOIC-8 MOSFETs</h2>
+<div class="field mt-2" style="max-width:360px"><label for="mosfet-filter">Filter by MPN or manufacturer</label>
+  <input id="mosfet-filter" name="filter" placeholder="e.g. Si4410, AO4406, Infineon" oninput="mosfetFilter(this.value)"></div>
+<div class="table-wrap mt-2">
+  <table id="mosfet-parts-table">
+    <thead><tr><th>MPN</th><th>Manufacturer</th><th>Configuration</th><th>Ch</th><th>VDS</th><th>VGS max</th><th>ID (25 °C)</th><th>Rds(on) max @4.5 V</th><th>VGS(th)</th><th>Qg typ</th><th>RthJA</th><th>Candidates</th><th>Blocked</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr data-filter="{{ (r.mpn ~ ' ' ~ r.manufacturer ~ ' ' ~ r.config) | lower }}">
+        <td><a href="{{ base }}{{ r.path }}"><b>{{ r.mpn }}</b></a></td>
+        <td>{{ r.manufacturer }}</td>
+        <td>{{ r.config }}</td>
+        <td>{{ r.channel_type }}</td>
+        <td>{{ r.vds }}</td>
+        <td>{{ r.vgs }}</td>
+        <td>{{ r.id }}</td>
+        <td>{{ r.rds45 }}</td>
+        <td>{{ r.vgs_th }}</td>
+        <td>{{ r.qg }}</td>
+        <td>{{ r.rth }}</td>
+        <td><b>{{ r.n_candidates }}</b> <span class="tiny muted">of {{ r.n_total }}</span></td>
+        <td>{{ r.n_blocked }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Candidates = non-blocked verdicts for that part as the original (A) in the 40-pair dataset; Blocked = INCOMPATIBLE_BLOCKED. Values are manufacturer datasheet facts; “not listed” is unknown and never estimated. Dual parts show channel Q1 (see the part page for Q2 and for the full Rds(on) conditions).</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="compare">Representative comparisons ({{ compare_rows | length }})</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Pair</th><th>A → B</th><th>B → A</th><th>Basis</th><th>Compare page</th></tr></thead>
+    <tbody>
+      {% for c in compare_rows %}
+      <tr>
+        <td><b>{{ c.a }}</b> vs <b>{{ c.b }}</b> <span class="tiny muted">{{ c.pair_id }}</span></td>
+        <td><span class="badge {{ c.a_badge }}">{{ c.a_grade }}</span></td>
+        <td><span class="badge {{ c.b_badge }}">{{ c.b_grade }}</span></td>
+        <td class="tiny muted">{{ c.basis }}</td>
+        <td><a href="{{ base }}{{ c.path }}">{{ c.a }} vs {{ c.b }} →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 id="all-compares">All {{ all_compare_rows | length }} comparison pages</h2>
+<p class="small muted">Every candidate pair in the 40-pair dataset has its own comparison page — both verdict directions (A → B, B → A), side-by-side specs and per-metric datasheet evidence. The {{ compare_rows | length }} representative pairs above are also listed in the sitemap; all {{ all_compare_rows | length }} are linked here.</p>
+<div class="chips mt-2" id="all-compare-links">
+  {% for c in all_compare_rows %}<a class="chip-link" href="{{ base }}{{ c.path }}">{{ c.a }} vs {{ c.b }} →</a>{% endfor %}
+</div>
+
+<h2 id="bench-test">Bench-test kit</h2>
+<div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
+  <b>Wire up and test a SOIC-8 MOSFET swap — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>
+  {% if bench_links %}
+  <div class="btn-row mt-1">
+    {% for l in bench_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label | safe }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="tiny muted mt-1"><b>We do not sell ICs.</b> These are general-purpose test accessories only — not the chips — and AI Mall stores no distributor price or stock for the ICs. {{ ads.disclosure_ali }}</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/semi/mosfet.md">{{ base }}/en/semi/mosfet.md</a> · MCP tools: <code>find_pin_compatible_alternatives</code> · <code>verify_replacement</code> · <code>explain_replacement_differences</code> with <code>family="mosfet_soic8"</code> (or <code>"auto"</code>) · <a href="{{ base }}/llms.txt">llms.txt</a> · <a href="{{ base }}/.well-known/mcp.json">.well-known/mcp.json</a>. Every verdict carries <code>advisory_only: true</code>, the standard disclaimer, <code>price_stock: "not_provided"</code> and evidence with datasheet URLs and revisions.</p>
+  <div class="notice mt-2 small"><b>Advisory:</b> {{ advisory }}</div>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheets only</div>
+</div>
+
+<script>
+(function(){
+  var PAIRS = {{ pair_map_json | safe }};
+  var BASE = "{{ base }}";
+  window.mosfetCompareGo = function(ev){
+    ev.preventDefault();
+    var a = document.getElementById('mosfet-a').value, b = document.getElementById('mosfet-b').value;
+    var msg = document.getElementById('mosfet-compare-msg');
+    if (!a || !b) { return false; }
+    if (a === b) { msg.style.display = 'block'; msg.textContent = 'Pick two different parts.'; return false; }
+    var url = PAIRS[a + '|' + b];
+    if (url) { window.location.href = BASE + url; return false; }
+    msg.style.display = 'block';
+    msg.innerHTML = 'This pair is not in the 40 candidate pairs. Open the part pages instead: <a href="' + BASE + '/en/semi/' + a.replace(/\//g, '-') + '">' + a + '</a> · <a href="' + BASE + '/en/semi/' + b.replace(/\//g, '-') + '">' + b + '</a>';
+    return false;
+  };
+  window.mosfetFilter = function(q){
+    q = (q || '').trim().toLowerCase();
+    var rows = document.querySelectorAll('#mosfet-parts-table tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+      var f = rows[i].getAttribute('data-filter') || '';
+      rows[i].style.display = (!q || f.indexOf(q) !== -1) ? '' : 'none';
+    }
+  };
+})();
+</script>
+{% endblock %}

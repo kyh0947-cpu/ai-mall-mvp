@@ -372,32 +372,97 @@ def _with_stale_in_tool_result(result: dict[str, Any], today: _dt.date | None = 
     return result
 
 
+def _cross_family_verdict(mpn_a: str, mpn_b: str, fam_a: str, fam_b: str) -> dict[str, Any]:
+    """v0.15.0 — one op-amp and one MOSFET: never a replacement; returned as a blocked verdict."""
+    today = _dt.date.today().isoformat()
+    label = {FAMILY_OPAMP: "SOIC-8 dual op-amp", FAMILY_MOSFET: "SOIC-8 MOSFET"}
+    return {
+        "family": "cross_family",
+        "a": mpn_a, "b": mpn_b,
+        "verdict": "INCOMPATIBLE_BLOCKED",
+        "blocking": True,
+        "candidate_only": True,
+        "differences": [{"metric": "family", "label": "Device family", "a": fam_a, "b": fam_b, "direction": "incompatible",
+                         "note": f"{mpn_a} is a {label.get(fam_a, fam_a)}; {mpn_b} is a {label.get(fam_b, fam_b)} — different device families cannot replace each other"}],
+        "risk_codes": ["CROSS_FAMILY_MISMATCH"],
+        "evidence": [],
+        "diff_warnings": [],
+        "matched_vgs_v": None,
+        "null_reason": {},
+        "stale": {"a": {"verified_at": None, "age_days": None, "stale": False, "threshold_days": STALE_AFTER_DAYS},
+                  "b": {"verified_at": None, "age_days": None, "stale": False, "threshold_days": STALE_AFTER_DAYS},
+                  "any_stale": False, "warning": None},
+        "advisory_only": True,
+        "disclaimer": ADVISORY_TEXT,
+        "price_stock": "not_provided",
+        "evaluated_at": today,
+    }
+
+
+FAMILY_OPAMP = "opamp_soic8_dual"
+FAMILY_MOSFET = "mosfet_soic8"
+_FAMILIES = ("auto", FAMILY_OPAMP, FAMILY_MOSFET)
+
+
 def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> dict[str, Any]:
-    """Dispatch one of the three semi MCP tools. Raises ValueError on bad input."""
+    """Dispatch one of the three semi MCP tools. Raises ValueError on bad input.
+
+    v0.15.0 — family dispatch: ``family`` = "auto" (default) | "opamp_soic8_dual" | "mosfet_soic8".
+    Existing op-amp calls without ``family`` keep returning the same op-amp response (additive
+    ``family`` field only). A MOSFET MPN is routed to the MOSFET dataset; a mixed op-amp ↔ MOSFET
+    pair returns INCOMPATIBLE_BLOCKED with CROSS_FAMILY_MISMATCH instead of an error.
+    """
+    import semi_mosfet as mos
+
     canonical = SEMI_TOOL_ALIASES.get(name, name)
     a = dict(args or {})
     parts_list = parts()
     pairs_list = pairs()
     b = (base or "").rstrip("/")
+    family = str(a.get("family") or "auto").strip().lower()
+    if family not in _FAMILIES:
+        raise ValueError("'family' must be one of: auto, opamp_soic8_dual, mosfet_soic8.")
 
     def _need(key: str) -> str:
         v = a.get(key)
         if v is None or not str(v).strip():
-            raise ValueError(f"Missing required argument '{key}'. Example: LM358DR (see {b}/en/semi.md for the 50 MPNs).")
+            raise ValueError(f"Missing required argument '{key}'. Example: LM358DR (op-amp, see {b}/en/semi.md) or Si4410BDY (MOSFET, see {b}/en/semi/mosfet.md).")
         return str(v).strip()
 
     if canonical == "find_pin_compatible_alternatives":
         raw = _need("mpn")
-        mpn = resolve_mpn(raw) or raw
         include_blocked = bool(a.get("include_blocked", False))
         try:
             limit = int(a.get("limit", 10))
         except (TypeError, ValueError):
             raise ValueError("'limit' must be a whole number (1-50).")
         limit = max(1, min(limit, 50))
+        op_mpn = resolve_mpn(raw)
+        mo_mpn = mos.resolve_mpn(raw)
+        use_mos = (family == FAMILY_MOSFET) or (family == "auto" and not op_mpn and bool(mo_mpn))
+        if use_mos:
+            if not mo_mpn:
+                return {"ok": False, "error": "not_found", "mpn": raw, "family": FAMILY_MOSFET,
+                        "message": f"not found in the SOIC-8 MOSFET dataset: {raw}",
+                        "advisory_only": True, "price_stock": "not_provided"}
+            res = mos.find_alternatives(mo_mpn, include_blocked=include_blocked, limit=limit)
+            res["tool"] = canonical
+            res["dataset"] = "SOIC-8 MOSFETs (26 MPNs, 40 curated pairs)"
+            res["evidence_url"] = f"{b}{mos.part_path(mo_mpn)}"
+            res["index_url"] = f"{b}{mos.HUB_PATH}"
+            res["compare_url_template"] = f"{b}/en/semi/compare/{{a}}-vs-{{b}}"
+            urls = []
+            for v in res.get("results", []):
+                if isinstance(v, dict) and v.get("pair_slug"):
+                    v["compare_url"] = f"{b}/en/semi/compare/{v['pair_slug']}"
+                    urls.append(v["compare_url"])
+            res["page_urls"] = urls
+            return res
+        mpn = op_mpn or raw
         res = _tools.find_pin_compatible_alternatives(mpn, parts_list, pairs_list, include_blocked=include_blocked, limit=limit)
         res = _with_stale_in_tool_result(res)
         if res.get("ok"):
+            res["family"] = FAMILY_OPAMP
             res["tool"] = canonical
             res["dataset"] = "SOIC-8 dual operational amplifiers (50 MPNs, 100 curated pairs)"
             res["evidence_url"] = f"{b}/en/semi/{mpn_slug(mpn)}"
@@ -416,11 +481,83 @@ def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> 
 
     if canonical in ("verify_replacement", "explain_replacement_differences"):
         raw_a, raw_b = _need("mpn_a"), _need("mpn_b")
-        mpn_a = resolve_mpn(raw_a) or raw_a
-        mpn_b = resolve_mpn(raw_b) or raw_b
+        op_a, op_b = resolve_mpn(raw_a), resolve_mpn(raw_b)
+        mo_a, mo_b = mos.resolve_mpn(raw_a), mos.resolve_mpn(raw_b)
+
+        def _cross() -> dict[str, Any]:
+            fa = FAMILY_OPAMP if op_a else FAMILY_MOSFET
+            fb = FAMILY_OPAMP if op_b else FAMILY_MOSFET
+            vd = _cross_family_verdict(raw_a, raw_b, fa, fb)
+            out: dict[str, Any] = {"ok": True, "mpn_a": raw_a, "mpn_b": raw_b, "family": "cross_family", "verdict": vd,
+                                   "advisory_only": True, "disclaimer": ADVISORY_TEXT, "price_stock": "not_provided"}
+            if canonical == "explain_replacement_differences":
+                out["verdict"] = vd["verdict"]
+                out["explanation"] = (f"{raw_a} -> {raw_b}: INCOMPATIBLE_BLOCKED (CROSS_FAMILY_MISMATCH). "
+                                      f"{vd['differences'][0]['note']}.")
+                out["differences"] = vd["differences"]
+                out["risk_codes"] = vd["risk_codes"]
+                out["evidence"] = []
+                out["stale"] = vd["stale"]
+            return out
+
+        use_mos = False
+        if family == FAMILY_MOSFET:
+            if mo_a and mo_b:
+                use_mos = True
+            elif (op_a or op_b) and (mo_a or mo_b):
+                return _cross()
+            else:
+                return {"ok": False, "error": "not_found", "mpn": raw_a if not mo_a else raw_b,
+                        "message": f"part not found in the SOIC-8 MOSFET dataset: {raw_a if not mo_a else raw_b}",
+                        "advisory_only": True, "price_stock": "not_provided"}
+        elif family == FAMILY_OPAMP:
+            if op_a and op_b:
+                use_mos = False
+            elif (op_a or op_b) and (mo_a or mo_b):
+                return _cross()
+            else:
+                return {"ok": False, "error": "not_found", "mpn": raw_a if not op_a else raw_b,
+                        "message": f"part not found in the SOIC-8 dual op-amp dataset: {raw_a if not op_a else raw_b}",
+                        "advisory_only": True, "price_stock": "not_provided"}
+        else:  # auto
+            if op_a and op_b:
+                use_mos = False
+            elif mo_a and mo_b:
+                use_mos = True
+            elif (op_a and mo_b) or (mo_a and op_b):
+                return _cross()
+            elif not op_a and not op_b and not mo_a and not mo_b:
+                res = _tools.verify_replacement(raw_a, raw_b, parts_list)
+                res = _with_stale_in_tool_result(res)
+                return res
+            else:
+                # one side unknown: report whichever is missing (op-amp wording keeps v0.13 behaviour)
+                res = _tools.verify_replacement(raw_a if not op_a else raw_a, raw_b, parts_list)
+                res = _with_stale_in_tool_result(res)
+                if res.get("ok"):
+                    return res
+                return res
+
+        if use_mos:
+            fn = mos.verify if canonical == "verify_replacement" else mos.explain
+            res = fn(mo_a, mo_b)
+            if res.get("ok"):
+                res["tool"] = canonical
+                res["evidence_url"] = f"{b}{mos.part_path(mo_a)}"
+                pair = mos.find_pair(mo_a, mo_b)
+                if pair:
+                    res["compare_url"] = f"{b}{mos.pair_path(pair)}"
+                    res["pair_id"] = pair["pair_id"]
+                else:
+                    res["compare_url"] = None
+                    res["note"] = "This pair is not in the 40 precomputed MOSFET pairs; the verdict was computed live from the two part records."
+            return res
+
+        mpn_a, mpn_b = op_a or raw_a, op_b or raw_b
         fn = _tools.verify_replacement if canonical == "verify_replacement" else _tools.explain_replacement_differences
         res = _with_stale_in_tool_result(fn(mpn_a, mpn_b, parts_list))
         if res.get("ok"):
+            res["family"] = FAMILY_OPAMP
             res["tool"] = canonical
             res["evidence_url"] = f"{b}/en/semi/{mpn_slug(mpn_a)}"
             pair = find_pair(mpn_a, mpn_b)

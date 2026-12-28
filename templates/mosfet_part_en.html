@@ -1,0 +1,171 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/semi">Semiconductor pin-to-pin engine</a> › <a href="{{ base }}{{ index_path }}">SOIC-8 MOSFET</a> › {{ mpn }}</div>
+<h1>{{ h1 }}</h1>
+<p class="lead">{{ part_meta.manufacturer }} · {{ part_meta.family }} · {{ part_meta.description }}</p>
+
+<div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
+  {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
+</div>
+
+<div class="notice mt-2 small" id="we-do-not-sell-ics">{{ we_do_not_sell_ics | safe }}</div>
+
+<div class="card mt-2">
+  <b>Quick answer</b>
+  <ul class="small" style="margin:6px 0 0;padding-left:18px">
+    {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
+  </ul>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheet {{ part.provenance.document_id }} ({{ part.provenance.revision }}) · advisory only · price_stock: not_provided</div>
+</div>
+
+<div class="card mt-2" id="advisory-card" style="border-left:5px solid #f59e0b">
+  <b>⚠️ Advisory only — not a drop-in guarantee</b>
+  <p class="small" style="margin:6px 0 0">{{ advisory }}</p>
+  <div class="tiny muted mt-1">Engineering guidance, not a warranty — not for medical, aviation or automotive safety applications.</div>
+</div>
+
+{% if stale.stale %}
+<div class="notice mt-2 small"><b>Stale source:</b> the datasheet verification for {{ mpn }} is {{ stale.age_days }} days old (threshold {{ stale_after_days }} days). Re-verify against the current datasheet before use.</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="facts">{{ mpn }} — datasheet facts</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th style="width:34%">Field</th><th>Value</th></tr></thead>
+    <tbody>
+      {% for r in spec_rows %}<tr><td><b>{{ r.label }}</b></td><td>{{ r.value }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">“not listed” is a null — the manufacturer datasheet does not state the value, and the recorded null_reason is shown next to it. Values are never estimated, never 0. Rds(on) conditions list every VGS / ID / temperature point the datasheet states.</div>
+
+{% if null_rows %}
+<div class="notice mt-2 small" id="null-values"><b>Not listed (null) values on {{ mpn }}</b> — the datasheet does not state these; they are never estimated.
+  <ul style="margin:6px 0 0;padding-left:18px">{% for r in null_rows %}<li><b>{{ r.label }}</b> — {{ r.reason }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<h2 id="provenance">Provenance</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th style="width:24%">Field</th><th>Value</th></tr></thead>
+    <tbody>
+      {% for r in provenance_rows %}
+      <tr><td><b>{{ r.label }}</b></td><td>{% if r.label == 'Datasheet URL' %}<a href="{{ r.value }}" rel="noopener nofollow" target="_blank">{{ r.value }}</a>{% else %}{{ r.value }}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Verified {{ stale.verified_at }} ({{ stale.age_days }} days ago) · stale after {{ stale_after_days }} days · the PDF is not re-hosted; URL, revision, SHA-256 and evidence locator are recorded.</div>
+
+<h2 id="candidates">Replacement candidates for {{ mpn }} ({{ n_out }})</h2>
+<p class="small muted">Verdict direction: candidate (B) replaces {{ mpn }} (A). Sorted by grade, then least risk codes. Only the 40 candidate pairs in the MOSFET dataset are evaluated.</p>
+{% if candidates %}
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Candidate (B)</th><th>Grade</th><th>Risk codes</th><th>Key differences (A → B)</th><th>Compare</th></tr></thead>
+    <tbody>
+      {% for v in candidates %}
+      <tr>
+        <td><a href="{{ base }}{{ v.candidate_path }}"><b>{{ v.candidate }}</b></a><div class="tiny muted">{{ v.candidate_manufacturer }} · {{ v.candidate_config }}</div></td>
+        <td><span class="badge {{ v.badge }}">{{ v.grade_short }}</span><div class="tiny muted">{{ v.grade }}</div></td>
+        <td>{% if v.risks %}{% for r in v.risks %}<span class="chip" title="{{ r.code }}">{{ r.label }}</span> {% endfor %}{% else %}—{% endif %}</td>
+        <td class="small">{% if v.differences %}{% for d in v.differences[:5] %}<div>{{ d.label }}: {{ d.a }} → {{ d.b }} <span class="tiny muted">({{ d.direction_label }}{% if d.note %}; {{ d.note }}{% endif %})</span></div>{% endfor %}{% if v.differences | length > 5 %}<div class="tiny muted">+{{ (v.differences | length) - 5 }} more in the comparison page</div>{% endif %}{% else %}No difference beyond the ±10% equivalence band{% endif %}</td>
+        <td>{% if v.compare_path %}<a href="{{ base }}{{ v.compare_path }}">Compare →</a><div class="tiny muted">{{ v.pair_id }}</div>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="small">No candidate pairs include {{ mpn }} in the current 40-pair dataset.</p>
+{% endif %}
+<div class="tiny muted mt-1">Grade rule: <span class="badge ok">Exact drop-in</span> same pinout/config/polarity, ratings cover the original, every compared parameter within ±10% · <span class="badge ok">Upgrade</span> no check item and one rating ≥10% better · <span class="badge warn">Parametric near</span> Rds(on) &gt;+10%, Qg/Ciss &gt;+30%, RthJA &gt;+10%, VGS(th) shift &gt;0.5 V, condition mismatch or value unknown · <span class="badge bad">Blocked</span> package/pad/config/polarity/pinout/body diode differs, VDS/VGS too low, ID &gt;10% lower, logic-level drive fails or temperature range narrower.</div>
+
+{% if top %}
+<h2 id="evidence">Datasheet evidence — {{ mpn }} (A) vs {{ top.candidate }} (B)</h2>
+<p class="small muted">Verdict: <span class="badge {{ top.badge }}">{{ top.grade_short }}</span> ({{ top.grade }}). Every compared metric with its value on both sides, the datasheet URL and the revision on each side.</p>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Metric</th><th>A ({{ mpn }})</th><th>B ({{ top.candidate }})</th><th>Direction</th><th>Note</th><th>A datasheet</th><th>B datasheet</th></tr></thead>
+    <tbody>
+      {% for ev in top.evidence %}
+      <tr>
+        <td><b>{{ ev.label }}</b></td>
+        <td>{{ ev.a_value }}</td>
+        <td>{{ ev.b_value }}</td>
+        <td>{{ ev.direction_label }}</td>
+        <td class="tiny muted">{{ ev.note }}</td>
+        <td class="tiny"><a href="{{ ev.a_source }}" rel="noopener nofollow" target="_blank">{{ ev.a_revision or ev.a_source }}</a></td>
+        <td class="tiny"><a href="{{ ev.b_source }}" rel="noopener nofollow" target="_blank">{{ ev.b_revision or ev.b_source }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if top.diff_warnings %}
+<div class="notice mt-2 small"><b>Check items (diff_warnings)</b>
+  <ul style="margin:6px 0 0;padding-left:18px">{% for w in top.diff_warnings %}<li><b>{{ w.code }}</b> · {{ w.metric }}: A={{ w.target }} → B={{ w.candidate }} — {{ w.message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if top.stale_any %}<div class="notice mt-2 small">{{ top.stale_warning }}</div>{% endif %}
+{% endif %}
+
+{% if compare_rows %}
+<h2 id="compare-links">Comparison pages for {{ mpn }}</h2>
+<div class="chips mt-2">
+  {% for c in compare_rows %}<a class="chip-link" href="{{ base }}{{ c.path }}">{{ c.a }} vs {{ c.b }} · <span class="badge {{ c.badge }}">{{ c.grade_short }}</span></a>{% endfor %}
+</div>
+{% endif %}
+
+{% if reverse %}
+<h2 id="reverse">Where {{ mpn }} is the candidate (it replaces another part) — {{ n_in }}</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Original (A)</th><th>Grade</th><th>Risk codes</th><th>Compare</th></tr></thead>
+    <tbody>
+      {% for v in reverse %}
+      <tr>
+        <td><a href="{{ base }}{{ v.a_path }}"><b>{{ v.a }}</b></a></td>
+        <td><span class="badge {{ v.badge }}">{{ v.grade_short }}</span></td>
+        <td>{% if v.risks %}{% for r in v.risks %}<span class="chip">{{ r.label }}</span> {% endfor %}{% else %}—{% endif %}</td>
+        <td>{% if v.compare_path %}<a href="{{ base }}{{ v.compare_path }}">Compare →</a>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="bench-test">Bench-test kit</h2>
+<div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
+  <b>Wire up and test the {{ mpn }} swap — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>
+  {% if bench_links %}
+  <div class="btn-row mt-1">
+    {% for l in bench_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label | safe }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="tiny muted mt-1"><b>We do not sell ICs.</b> These are general-purpose test accessories only — not the chips — and AI Mall stores no distributor price or stock for the ICs. {{ ads.disclosure_ali }}</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}{{ index_path }}/{{ mpn | replace('/', '-') }}.md">{{ base }}{{ index_path }}/{{ mpn | replace('/', '-') }}.md</a> · Hub: <a href="{{ base }}{{ index_path }}">/en/semi/mosfet</a> · <a href="{{ base }}/llms.txt">llms.txt</a> · <a href="{{ base }}/.well-known/mcp.json">MCP manifest</a>. Call <code>verify_replacement</code> (mpn_a={{ mpn }}, family="mosfet_soic8") or <code>find_pin_compatible_alternatives</code> (mpn={{ mpn }}) over POST /mcp.</p>
+  <div class="notice mt-2 small"><b>Advisory:</b> {{ advisory }}</div>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheet only</div>
+</div>
+{% endblock %}

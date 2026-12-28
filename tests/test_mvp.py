@@ -1107,7 +1107,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 17 + 4 + 5 + 73 + 4)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons) · v0.14.0: +4 guides
+                         + 17 + 4 + 5 + 73 + 4 + 43)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons) · v0.14.0: +4 guides · v0.15.0: +43 (/en/semi/mosfet hub + 26 MPN + 16 curated comparisons)
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1128,7 +1128,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 14)
-        self.assertEqual(h["version"], "0.14.0")
+        self.assertEqual(h["version"], "0.15.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1625,7 +1625,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.14.0")
+        self.assertEqual(mf["server"]["version"], "0.15.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1670,7 +1670,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.14.0")
+        self.assertEqual(sj["version"], "0.15.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1781,7 +1781,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.14.0", llms)
+        self.assertIn("## Latest updates (v0.15.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2379,7 +2379,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.14.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.15.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3261,7 +3261,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 613)
+        self.assertEqual(health["sitemap_urls"], 656)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3689,7 +3689,7 @@ class V012GuidesAndSubidTests(unittest.TestCase):
         self.assertEqual(ep["cable_guide"], self.GUIDES[0])
         self.assertEqual(ep["dual_4k60_dock_guide"], self.GUIDES[1])
         self.assertEqual(ep["gan_charger_guide"], self.GUIDES[2])
-        self.assertEqual(health["sitemap_urls"], 613)
+        self.assertEqual(health["sitemap_urls"], 656)
 
     def test_guide_content_matches_catalog_and_ssot(self):
         import guide_pages
@@ -4382,9 +4382,9 @@ class V0131G36QualityTests(unittest.TestCase):
         self.assertIs(mf["semiconductor"]["we_do_not_sell_ics"], True)
         self.assertIn("verify_replacement", mf["capabilities"]["explain_replacement_differences"]["description"])
         sj = json.loads((ROOT / "registry_manifest" / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(sj["version"], "0.14.0")
+        self.assertEqual(sj["version"], "0.15.0")
         self.assertIn("no IC sales", sj["description"])
-        self.assertEqual(self.client.get("/health").json()["version"], "0.14.0")
+        self.assertEqual(self.client.get("/health").json()["version"], "0.15.0")
 
 
 class V0132GlamaTitleTests(unittest.TestCase):
@@ -4480,7 +4480,7 @@ class V0132GlamaTitleTests(unittest.TestCase):
         init = by_id[1]["result"]
         self.assertEqual(init["protocolVersion"], "2025-06-18")
         self.assertEqual(init["serverInfo"]["name"], "aimall")
-        self.assertEqual(init["serverInfo"]["version"], "0.14.0")
+        self.assertEqual(init["serverInfo"]["version"], "0.15.0")
         self.assertEqual(len(by_id[2]["result"]["tools"]), 14)
         call = by_id[3]["result"]
         self.assertFalse(call["isError"])
@@ -4636,7 +4636,7 @@ class V014ContentAndAirlineGuideTests(unittest.TestCase):
         health = self.client.get("/health").json()
         gi = self.client.get("/en/guides").text
         self.assertEqual(len(health["english_pages"]["guides"]), 12)
-        self.assertEqual(health["sitemap_urls"], 613)
+        self.assertEqual(health["sitemap_urls"], 656)
         titles = set()
         for path in self.NEW:
             self.assertIn(path, health["english_pages"]["guides"])
@@ -4779,7 +4779,7 @@ class V014ContentAndAirlineGuideTests(unittest.TestCase):
         self.assertIn("/en/guides/macbook-clamshell-dual-4k60-mst-displaylink", dock)
         # /health exposes the 12 guides and 4 new paths
         h = self.client.get("/health").json()
-        self.assertEqual(h["version"], "0.14.0")
+        self.assertEqual(h["version"], "0.15.0")
         for p in self.NEW:
             self.assertIn(p, h["english_pages"]["guides"])
         # llms-full / index.md include the guide and the new release
@@ -4787,6 +4787,423 @@ class V014ContentAndAirlineGuideTests(unittest.TestCase):
         self.assertIn("v0.14.0", full)
         self.assertIn(guide, full)
 
+
+
+class V015MosfetFamilyTests(unittest.TestCase):
+    """v0.15.0 — SOIC-8 MOSFET pin-to-pin family: dataset integrity, verdict engine boundaries, pages, MCP dispatch, sitemap."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+    DISC = "As an AliExpress Associate, we earn from qualifying purchases."
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        import semi_mosfet as mos
+        cls.mos = mos
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _hangul(self, text):
+        t = re.sub(r"<script.*?</script>", " ", text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        bad = set()
+        for run in self._HANGUL.findall(t):
+            if run not in self._ALLOWED_KO:
+                bad.add(run)
+        return bad
+
+    # ---- 1) dataset integrity & provenance
+    def test_mosfet_dataset_integrity(self):
+        mos = self.mos
+        self.assertEqual(len(mos.parts()), 26)
+        self.assertEqual(len(mos.pairs()), 40)
+        self.assertEqual(len(mos.sources()), 26)
+        self.assertEqual(sum(mos.grade_counts_directed().values()), 80)
+        self.assertEqual(len(mos.curated_compare_pairs()), 16)
+        self.assertEqual(len(mos.mosfet_sitemap_paths()), 43)
+        self.assertEqual(mos.validate_all(), [])
+
+        cfgs = {}
+        for p in mos.parts():
+            cfgs[(p["config"], p["channel_type"])] = cfgs.get((p["config"], p["channel_type"]), 0) + 1
+            self.assertEqual(p["price_stock"], "not_provided")
+            self.assertIs(p["advisory_only"], True)
+            self.assertIs(p["candidate_only"], True)
+            self.assertEqual(p["package"], {"name": "SOIC-8", "jedec_code": "MS-012", "exposed_pad": False,
+                                            "body_width_mm": 3.9, "overall_width_mm": 6.0, "length_mm": 4.9, "pitch_mm": 1.27})
+            prov = p["provenance"]
+            self.assertTrue(prov["datasheet_url"].startswith("https://"))
+            self.assertEqual(len(prov["sha256"]), 64)
+            self.assertEqual(prov["verified_at"], "2026-12-28")
+            self.assertEqual(prov["source_type"], "manufacturer_datasheet")
+            # every null leaf carries a null_reason
+            from semi_pin2pin import mosfet_rules as mr
+            paths = (mr._null_paths(p["channels"], "channels") + mr._null_paths(p["thermal"], "thermal")
+                     + mr._null_paths(p["qualification"], "qualification") + mr._null_paths(p["lifecycle"], "lifecycle"))
+            for path in paths:
+                self.assertTrue(mr._covered(path, p["null_reason"]), f"{p['mpn']} null {path} without reason")
+            # no distributor commercial keys anywhere
+            self.assertEqual(mr._find_forbidden(p), [])
+            # lifecycle status vocabulary
+            self.assertIn(p["lifecycle"]["status"], ("ACTIVE", "NRND", "LTB", "OBSOLETE", "UNKNOWN"))
+        self.assertEqual(cfgs[("single", "N")], 9)
+        self.assertEqual(cfgs[("single", "P")], 6)
+        self.assertEqual(cfgs[("dual_symmetric", "N")], 5)
+        self.assertEqual(cfgs[("dual_symmetric", "P")], 3)
+        self.assertEqual(cfgs[("complementary", "complementary_N_P")], 3)
+        # datasheet evidence: sha256 matched to the downloaded PDFs is recorded & sources carry the URL
+        for key, src in mos.sources().items():
+            self.assertTrue(src["datasheet_url"].startswith("https://"))
+            self.assertEqual(len(src["sha256"]), 64)
+            self.assertEqual(src["verified_at"], "2026-12-28")
+            self.assertGreater(src["pdf_pages"], 0)
+        # specific datasheet facts (spot check against the PDFs)
+        by = {p["mpn"]: p for p in mos.parts()}
+        self.assertEqual(by["Si4410BDY"]["channels"][0]["rds_on_conditions"][0]["max_mohm"], 14.0)
+        self.assertEqual(by["IRF7401TRPBF"]["channels"][0]["vgs_max_v"], 12)
+        self.assertEqual(by["IRF7425TRPBF"]["channels"][0]["id_cont_25c_a"], -15)
+        self.assertEqual(by["DMT3020LSD-13"]["channels"][0]["id_cont_25c_condition"], "TC")
+        self.assertEqual(by["AO4606"]["pinout_signature"], by["IRF7319TRPBF"]["pinout_signature"])
+        self.assertEqual(by["AO4606"]["pinout_signature"], by["Si4532ADY"]["pinout_signature"])
+        self.assertTrue(by["FDS6675BZ"]["channels"][0]["esd_protected_gate"])
+        self.assertIs(by["Si4420BDY"]["channels"][0]["ciss_pf"], None)
+        # original op-amp dataset untouched
+        import semi_mcp
+        self.assertEqual(len(semi_mcp.parts()), 50)
+        self.assertEqual(len(semi_mcp.pairs()), 100)
+        self.assertEqual(len(semi_mcp.sources()), 34)
+        self.assertEqual(len(semi_mcp.semi_sitemap_paths()), 73)
+
+    # ---- 2) verdict engine: tolerance boundaries, direction, fatal traps, logic-level, null, ID condition
+    def test_mosfet_verdict_engine_boundaries(self):
+        import copy
+        import datetime as _dt
+        from semi_pin2pin import mosfet_rules as mr
+        from semi_pin2pin.schema import ADVISORY_TEXT
+        by = {p["mpn"]: p for p in self.mos.parts()}
+        base = by["Si4410BDY"]
+
+        def scaled(p, factor, vgs=4.5):
+            q = copy.deepcopy(p)
+            for ch in q["channels"]:
+                for r in ch["rds_on_conditions"]:
+                    if abs(float(r["vgs_v"])) == vgs and r["temp_c"] in (25, 25.0):
+                        r["max_mohm"] = round(r["max_mohm"] * factor, 3)
+            return q
+
+        # (a) ±10% tolerance boundary on Rds(on) at the matched VGS (4.5 V)
+        v_ok = mr.evaluate_pair(base, scaled(base, 1.09))
+        self.assertEqual(v_ok["verdict"], "EXACT_DROP_IN_CANDIDATE", v_ok["risk_codes"])
+        self.assertEqual(v_ok["matched_vgs_v"], 4.5)
+        v_bad = mr.evaluate_pair(base, scaled(base, 1.11))
+        self.assertEqual(v_bad["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+        self.assertIn("RDS_ON_HIGHER", v_bad["risk_codes"])
+        self.assertTrue(any(w["code"] == "RDS_ON_HIGHER" for w in v_bad["diff_warnings"]))
+        v_up = mr.evaluate_pair(base, scaled(base, 0.85))
+        self.assertEqual(v_up["verdict"], "UPGRADE_CANDIDATE", v_up["risk_codes"])
+        self.assertTrue(any("rds_on_max_mohm" in m for m in v_up["improvements"]))
+
+        # (b) directional asymmetry
+        ab = mr.evaluate_pair(by["Si4410BDY"], by["AO4406A"])
+        ba = mr.evaluate_pair(by["AO4406A"], by["Si4410BDY"])
+        self.assertEqual(ab["verdict"], "UPGRADE_CANDIDATE")
+        self.assertEqual(ba["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("ID_INSUFFICIENT", ba["risk_codes"])
+
+        # (c) fatal traps: N vs P, single vs dual, exposed pad
+        np_ = mr.evaluate_pair(by["Si4410BDY"], by["Si4435DDY"])
+        self.assertEqual(np_["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("CHANNEL_POLARITY_MISMATCH", np_["risk_codes"])
+        self.assertIn("BODY_DIODE_MISMATCH", np_["risk_codes"])
+        sd = mr.evaluate_pair(by["Si4410BDY"], by["IRF7313TRPBF"])
+        self.assertEqual(sd["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("CONFIG_MISMATCH", sd["risk_codes"])
+        self.assertIn("PINOUT_MISMATCH", sd["risk_codes"])
+        ep = copy.deepcopy(base)
+        ep["package"]["name"] = "PowerPAK SO-8"
+        ep["package"]["exposed_pad"] = True
+        ev = mr.evaluate_pair(base, ep)
+        self.assertEqual(ev["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("PACKAGE_MISMATCH", ev["risk_codes"])
+        self.assertIn("EXPOSED_PAD_MISMATCH", ev["risk_codes"])
+        # complementary parts share the pinout → decided by ratings, not pinout
+        comp = mr.evaluate_pair(by["IRF7319TRPBF"], by["AO4606"])
+        self.assertNotIn("PINOUT_MISMATCH", comp["risk_codes"])
+
+        # (d) logic-level drive & gate rating
+        rds_irf = mr.evaluate_pair(by["Si4410BDY"], by["IRF7401TRPBF"])
+        self.assertEqual(rds_irf["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("VGS_RATING_INSUFFICIENT", rds_irf["risk_codes"])
+        self.assertIn("VDS_INSUFFICIENT", rds_irf["risk_codes"])
+        logic = mr.evaluate_pair(by["Si4410BDY"], by["FDS5670"])
+        self.assertEqual(logic["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("LOGIC_LEVEL_DRIVE_FAIL", logic["risk_codes"])
+        rev = mr.evaluate_pair(by["IRF7401TRPBF"], by["Si4410BDY"])
+        self.assertIn("LOGIC_LEVEL_DRIVE_FAIL", rev["risk_codes"])
+
+        # (e) null parameter → PARAM_UNKNOWN, never EXACT/UPGRADE
+        nl = mr.evaluate_pair(by["Si4410BDY"], by["Si4420BDY"])
+        self.assertIn("PARAM_UNKNOWN", nl["risk_codes"])
+        self.assertNotIn(nl["verdict"], ("EXACT_DROP_IN_CANDIDATE", "UPGRADE_CANDIDATE"))
+        self.assertIn("ciss_pf", nl["null_reason"])
+
+        # (f) ID condition mismatch (TA vs TC) → check item, not a block by itself
+        idc = mr.evaluate_pair(by["Si4932DY"], by["DMT3020LSD-13"])
+        self.assertIn("ID_CONDITION_MISMATCH", idc["risk_codes"])
+        self.assertNotIn("ID_INSUFFICIENT", idc["risk_codes"])
+        self.assertEqual(idc["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+
+        # every stored verdict validates and carries the advisory policy
+        for pr in self.mos.pairs():
+            for f in ("a_to_b", "b_to_a"):
+                vd = pr[f]
+                self.assertEqual(mr.validate_pair_verdict(vd), [])
+                self.assertIs(vd["advisory_only"], True)
+                self.assertEqual(vd["price_stock"], "not_provided")
+                self.assertEqual(vd["disclaimer"], ADVISORY_TEXT)
+
+        # (g) stale after 90 days
+        late = _dt.date(2027, 6, 1)
+        vs = mr.evaluate_pair(by["Si4410BDY"], by["AO4406A"], today=late)
+        self.assertTrue(vs["stale"]["any_stale"])
+        self.assertIn("STALE_SOURCE", vs["risk_codes"])
+
+    # ---- 3) pages: hub, 26 part pages, 40 compare pages, .md mirrors, titles, ads, JSON-LD
+    def test_mosfet_pages_and_mirrors(self):
+        mos = self.mos
+        r = self.client.get("/en/semi/mosfet")
+        self.assertEqual(r.status_code, 200)
+        hub = r.text
+        self.assertIn(self.AD_CLIENT, hub)
+        self.assertIn('id="we-do-not-sell-ics"', hub)
+        self.assertIn("We do not sell ICs", hub)
+        self.assertIn('id="advisory-card"', hub)
+        self.assertIn('id="mosfet-compare-form"', hub)
+        self.assertIn("price_stock", hub)
+        self.assertIn("not_provided", hub)
+        self.assertEqual(self._hangul(hub), set())
+        title = re.search(r"<title>(.*?)</title>", hub).group(1)
+        self.assertLessEqual(len(title), 60, title)
+        self.assertNotIn(" | AI Mall", title)
+        # JSON-LD parses (all ld+json blocks)
+        for js in re.findall(r'<script type="application/ld\+json">(.*?)</script>', hub, flags=re.S):
+            json.loads(js)
+        # hub links all 40 compare pages and all 26 part pages
+        html_no_md = hub.replace(".md", "")
+        for pr in mos.pairs():
+            self.assertIn(f"/en/semi/compare/{mos.pair_slug(pr)}", html_no_md)
+        for p in mos.parts():
+            self.assertIn(f"/en/semi/{mos.mpn_slug(p['mpn'])}", html_no_md)
+        self.assertIn(self.DISC, hub)
+
+        # .md mirror
+        md = self.client.get("/en/semi/mosfet.md")
+        self.assertEqual(md.status_code, 200)
+        self.assertTrue(md.headers["content-type"].startswith("text/markdown"))
+        self.assertNotIn(self.AD_CLIENT, md.text)
+        self.assertNotIn("<script", md.text)
+        self.assertEqual(self._hangul(md.text), set())
+        for p in mos.parts():
+            self.assertIn(p["mpn"], md.text)
+
+        # 26 part pages + mirrors
+        for p in mos.parts():
+            slug = mos.mpn_slug(p["mpn"])
+            rp = self.client.get(f"/en/semi/{slug}")
+            self.assertEqual(rp.status_code, 200, slug)
+            t = rp.text
+            self.assertEqual(self._hangul(t), set(), slug)
+            title = re.search(r"<title>(.*?)</title>", t).group(1)
+            self.assertLessEqual(len(title), 60, f"{slug}: {title}")
+            self.assertNotIn(" | AI Mall", title)
+            self.assertIn(self.AD_CLIENT, t)
+            self.assertIn('id="we-do-not-sell-ics"', t)
+            self.assertIn(p["provenance"]["datasheet_url"], t)
+            self.assertIn(p["provenance"]["document_id"], t)
+            self.assertIn("not_provided", t)
+            for js in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, flags=re.S):
+                json.loads(js)
+            mp = self.client.get(f"/en/semi/{slug}.md")
+            self.assertEqual(mp.status_code, 200, slug)
+            self.assertNotIn(self.AD_CLIENT, mp.text)
+            self.assertEqual(self._hangul(mp.text), set())
+            self.assertIn(p["mpn"], mp.text)
+            self.assertIn(p["provenance"]["datasheet_url"], mp.text)
+            # no missing-value leak: a null shows "not listed" in md
+            if p["null_reason"]:
+                self.assertIn("Not listed (null) values", mp.text)
+
+        # 40 compare pages + mirrors (16 curated in sitemap)
+        for pr in mos.pairs():
+            slug = mos.pair_slug(pr)
+            rc = self.client.get(f"/en/semi/compare/{slug}")
+            self.assertEqual(rc.status_code, 200, slug)
+            t = rc.text
+            self.assertEqual(self._hangul(t), set(), slug)
+            title = re.search(r"<title>(.*?)</title>", t).group(1)
+            self.assertLessEqual(len(title), 60, f"{slug}: {title}")
+            self.assertNotIn(" | AI Mall", title)
+            self.assertIn(self.AD_CLIENT, t)
+            self.assertIn('id="we-do-not-sell-ics"', t)
+            self.assertIn(pr["a_to_b"]["verdict"], t)
+            self.assertIn(pr["b_to_a"]["verdict"], t)
+            for js in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, flags=re.S):
+                json.loads(js)
+            mc = self.client.get(f"/en/semi/compare/{slug}.md")
+            self.assertEqual(mc.status_code, 200, slug)
+            self.assertNotIn(self.AD_CLIENT, mc.text)
+            self.assertEqual(self._hangul(mc.text), set())
+            self.assertIn(pr["a_to_b"]["verdict"], mc.text)
+
+        # the shared /en/semi op-amp routes still work
+        self.assertEqual(self.client.get("/en/semi/LM358DR").status_code, 200)
+        self.assertEqual(self.client.get("/en/semi/LM358DR.md").status_code, 200)
+        self.assertEqual(self.client.get("/en/semi/compare/LM358DR-vs-LM358ADR").status_code, 200)
+        # unit spacing: no number glued to a unit in the visible text of MOSFET pages
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        for path in ("/en/semi/mosfet", "/en/semi/mosfet.md", "/en/semi/Si4410BDY", "/en/semi/Si4410BDY.md",
+                     "/en/semi/compare/Si4410BDY-vs-FDS6680A", "/en/semi/compare/Si4410BDY-vs-FDS6680A.md",
+                     "/en/semi/AO4606.md", "/en/semi/DMT3020LSD-13.md"):
+            body = self.client.get(path).text
+            visible = re.sub(r"<script.*?</script>", " ", body, flags=re.S)
+            visible = re.sub(r"<style.*?</style>", " ", visible, flags=re.S)
+            visible = re.sub(r"<[^>]+>", " ", visible)
+            for _p in self.mos.parts():
+                visible = visible.replace(_p["mpn"], " MPN ")
+            self.assertEqual(unspaced.findall(visible), [], path)
+        # unknown parts 404 on both families
+        self.assertEqual(self.client.get("/en/semi/NOPE-999").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/compare/NOPE-vs-NOPE2").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/NOPE-999.md").status_code, 404)
+
+    # ---- 4) MCP family dispatch
+    def test_mosfet_mcp_dispatch(self):
+        res = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "si4410bdy", "limit": 5})["result"]["structuredContent"]
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["mpn"], "Si4410BDY")
+        self.assertEqual(res["family"], "mosfet_soic8")
+        self.assertEqual(res["price_stock"], "not_provided")
+        self.assertIs(res["advisory_only"], True)
+        self.assertIn("/en/semi/Si4410BDY", res["evidence_url"])
+        self.assertEqual(res["index_url"], "http://testserver/en/semi/mosfet")
+        self.assertTrue(any("/en/semi/compare/" in u for u in res["page_urls"]))
+        self.assertTrue(any(v["verdict"] == "UPGRADE_CANDIDATE" for v in res["results"]))
+        self.assertTrue(all(v["verdict"] != "INCOMPATIBLE_BLOCKED" for v in res["results"]))
+        self.assertTrue(res["rejected_traps"])  # blocked candidates surfaced separately
+
+        res_b = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "Si4410BDY", "include_blocked": True, "limit": 50})["result"]["structuredContent"]
+        self.assertTrue(any(v["verdict"] == "INCOMPATIBLE_BLOCKED" for v in res_b["results"]))
+
+        # explicit family filter: a MOSFET is not found in the op-amp family
+        nf = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "Si4410BDY", "family": "opamp_soic8_dual"})["result"]["structuredContent"]
+        self.assertFalse(nf["ok"])
+        self.assertEqual(nf["error"], "not_found")
+
+        ver = mcp_call(self.client, "verify_replacement", {"mpn_a": "Si4410BDY", "mpn_b": "FDS6680A"})["result"]["structuredContent"]
+        self.assertTrue(ver["ok"])
+        self.assertEqual(ver["family"], "mosfet_soic8")
+        self.assertEqual(ver["verdict"]["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+        self.assertIs(ver["verdict"]["advisory_only"], True)
+        self.assertEqual(ver["verdict"]["price_stock"], "not_provided")
+        self.assertTrue(ver["verdict"]["evidence"])
+        self.assertTrue(all(e["a_source"].startswith("https://") for e in ver["verdict"]["evidence"]))
+        self.assertIn("/en/semi/compare/Si4410BDY-vs-FDS6680A", ver["compare_url"])
+
+        # explicit family on verify
+        ver_f = mcp_call(self.client, "verify_replacement", {"mpn_a": "Si4410BDY", "mpn_b": "AO4406A", "family": "mosfet_soic8"})["result"]["structuredContent"]
+        self.assertEqual(ver_f["verdict"]["verdict"], "UPGRADE_CANDIDATE")
+
+        # live pair not in the 40 pairs still evaluates (blends into no crash)
+        # (Si4410BDY vs Si4532ADY is not in the 40 pair list)
+        live = mcp_call(self.client, "verify_replacement", {"mpn_a": "Si4410BDY", "mpn_b": "Si4532ADY"})["result"]["structuredContent"]
+        self.assertTrue(live["ok"])
+        self.assertEqual(live["verdict"]["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIsNone(live["compare_url"])
+
+        exp = mcp_call(self.client, "explain_replacement_differences", {"mpn_a": "Si4410BDY", "mpn_b": "AO4406A"})["result"]["structuredContent"]
+        self.assertTrue(exp["ok"])
+        self.assertEqual(exp["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIn("Si4410BDY -> AO4406A", exp["explanation"])
+
+        # cross-family: op-amp vs MOSFET → INCOMPATIBLE_BLOCKED / CROSS_FAMILY_MISMATCH (both tools)
+        cross = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM358DR", "mpn_b": "Si4410BDY"})["result"]["structuredContent"]
+        self.assertTrue(cross["ok"])
+        self.assertEqual(cross["verdict"]["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("CROSS_FAMILY_MISMATCH", cross["verdict"]["risk_codes"])
+        cross_e = mcp_call(self.client, "explain_replacement_differences", {"mpn_a": "Si4410BDY", "mpn_b": "LM358DR"})["result"]["structuredContent"]
+        self.assertTrue(cross_e["ok"])
+        self.assertEqual(cross_e["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("CROSS_FAMILY_MISMATCH", cross_e["explanation"])
+
+        # unknown MPN → not_found, not crash
+        unk = mcp_call(self.client, "verify_replacement", {"mpn_a": "Si4410BDY", "mpn_b": "ZZZ999"})["result"]["structuredContent"]
+        self.assertFalse(unk["ok"])
+
+        # op-amp default path unchanged (no family given)
+        op = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM358DR", "mpn_b": "LM358ADR"})["result"]["structuredContent"]
+        self.assertTrue(op["ok"])
+        self.assertEqual(op["family"], "opamp_soic8_dual")
+        self.assertEqual(op["verdict"]["verdict"], "UPGRADE_CANDIDATE")
+
+    # ---- 5) health, sitemap, llms, manifest
+    def test_mosfet_health_sitemap_llms(self):
+        h = self.client.get("/health").json()
+        self.assertEqual(h["version"], "0.15.0")
+        m = h["semiconductor_mosfet"]
+        self.assertEqual(m["family"], "mosfet_soic8")
+        self.assertEqual(m["parts"], 26)
+        self.assertEqual(m["pairs"], 40)
+        self.assertEqual(m["sources"], 26)
+        self.assertEqual(m["directed_verdicts"], 80)
+        self.assertEqual(sum(m["grade_counts_directed"].values()), 80)
+        self.assertEqual(m["curated_compare_pages"], 16)
+        self.assertEqual(m["price_stock"], "not_provided")
+        self.assertEqual(h["semiconductor"]["parts"], 50)  # op-amp health untouched
+        self.assertEqual(h["sitemap_urls"], 656)
+        self.assertEqual(h["english_pages"]["semiconductor_mosfet_hub"], "/en/semi/mosfet")
+        self.assertEqual(h["english_pages"]["semiconductor_mosfet_parts"], 26)
+
+        sm = self.client.get("/sitemap.xml").text
+        self.assertEqual(sm.count("<loc>"), 656)
+        self.assertIn("http://testserver/en/semi/mosfet</loc>", sm)
+        for p in self.mos.parts():
+            self.assertIn(f"http://testserver/en/semi/{self.mos.mpn_slug(p['mpn'])}</loc>", sm)
+        for pr in self.mos.curated_compare_pairs():
+            self.assertIn(f"http://testserver/en/semi/compare/{self.mos.pair_slug(pr)}</loc>", sm)
+        # non-curated MOSFET comparisons are intentionally not in sitemap
+        non_cur = [pr for pr in self.mos.pairs() if pr["pair_id"] not in self.mos.CURATED_COMPARE_IDS]
+        self.assertEqual(len(non_cur), 24)
+        for pr in non_cur[:3]:
+            self.assertNotIn(f"http://testserver/en/semi/compare/{self.mos.pair_slug(pr)}</loc>", sm)
+
+        llms = self.client.get("/llms.txt").text
+        full = self.client.get("/llms-full.txt").text
+        idx = self.client.get("/index.md").text
+        self.assertIn("/en/semi/mosfet", llms)
+        self.assertIn("v0.15.0", llms)
+        self.assertIn("SOIC-8 MOSFET", llms)
+        self.assertIn("mosfet_soic8", full)
+        self.assertIn("/en/semi/mosfet", full)
+        for p in self.mos.parts():
+            self.assertIn(p["mpn"], full)
+            self.assertIn(p["mpn"], idx)
+        self.assertIn("/en/semi/mosfet", idx)
+        self.assertLess(len(llms), 15000)
+
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertEqual(mf["server"]["version"], "0.15.0")
+        self.assertEqual(mf["semiconductor_mosfet"]["price_stock"], "not_provided")
+        self.assertEqual(mf["englishSurfaces"]["semiconductor_mosfet_hub"], "http://testserver/en/semi/mosfet")
+        fam_enum = [t for t in mf["tools"] if t["name"] == "verify_replacement"][0]["inputSchema"]["properties"]["family"]["enum"]
+        self.assertEqual(fam_enum, ["auto", "opamp_soic8_dual", "mosfet_soic8"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

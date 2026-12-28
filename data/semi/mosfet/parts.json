@@ -1,0 +1,3139 @@
+{
+ "dataset": "ai-mall-semi-mosfet",
+ "family": "mosfet_soic8",
+ "version": "0.1.0",
+ "built_at": "2026-12-28",
+ "category": "soic8_mosfet",
+ "count": 26,
+ "data_policy": {
+  "source": "manufacturer_datasheet_facts",
+  "catalog_commercial_data": "not_stored",
+  "price_stock": "not_provided",
+  "advisory_only": true,
+  "candidate_only": true,
+  "stale_after_days": 90
+ },
+ "parts": [
+  {
+   "mpn": "Si4410BDY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "N-channel 30 V logic-level MOSFET, SO-8 (Si4410DY successor)",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 9.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 10,
+       "typ_mohm": 11.5,
+       "max_mohm": 14.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 7,
+       "typ_mohm": 14.5,
+       "max_mohm": 17.5,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.2,
+     "vgs_th_typ_v": 1.8,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 15.4,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 846,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 85,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/72211/si4134bdy.pdf"
+   },
+   "notes": "ID 9.9 A at TA = 25 °C (10 s, 1 in x 1 in FR-4); TC = 25 °C rating 14 A. RthJA steady-state max 85 degC/W (datasheet note d). Replaces the discontinued Si4410DY (official Vishay comparison doc 72884).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4410bdy",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/72211/si4134bdy.pdf",
+    "document_id": "72211",
+    "revision": "Si4410BDY · Document 72211 · SPending-Rev. E, 13-Jul-2012",
+    "sha256": "8314ce5fdde24641f5632d81c1b10a72b8458010b8d52f51696c584cd436a408",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications (static, dynamic, body diode)"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "Si4420BDY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "N-channel 30 V low-Rds(on) MOSFET, SO-8 (Si4420DY successor)",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 13.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 13.5,
+       "typ_mohm": 7.0,
+       "max_mohm": 8.5,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 11,
+       "typ_mohm": 9.0,
+       "max_mohm": 11.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 31,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": null,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 90,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/73067/si4420bd.pdf"
+   },
+   "notes": "ID 13.5 A at TA = 25 °C (10 s). Qg = total gate charge Qgt at VGS = 10 V (31 nC typ / 50 nC max); 16/25 nC at 5 V. Ciss is shown only as a curve. Replaces the discontinued Si4420DY.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4420bdy",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/73067/si4420bd.pdf",
+    "document_id": "73067",
+    "revision": "Si4420BDY · Document 73067 · S09-0322-Rev. C, 02-Mar-2009",
+    "sha256": "1ce3e60ac4972d761eb554183fe05e4c14f73c38d4c66dd67d4f36c527db16b1",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].ciss_pf": "Datasheet gives Ciss only as a typical characteristic curve; no tabulated value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "IRF7413TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "N-channel 30 V HEXFET MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 13,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 7.3,
+       "typ_mohm": null,
+       "max_mohm": 11.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 3.7,
+       "typ_mohm": null,
+       "max_mohm": 18.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 52,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 1800,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "OBSOLETE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7413"
+   },
+   "notes": "Verified from the official Infineon IRF7413PbF-1 datasheet (same electrical table; IRF7413TRPBF is the tape-and-reel OPN). Rds(on) max only (typ not stated). Infineon product page lists IRF7413 as obsolete.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7413",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/irf7413pbf-1.pdf",
+    "document_id": "IRF7413PbF-1",
+    "revision": "IRF7413PbF-1 · Infineon/IR · November 19, 2013",
+    "sha256": "a2965d97072154cb4b55482347d6a6df1f2fc02da336d657de90753fcb650f77",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[0].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition."
+   }
+  },
+  {
+   "mpn": "IRF7401TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "N-channel 20 V HEXFET MOSFET, SO-8, +/-12 V gate",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 20,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": 8.7,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 4.5,
+       "id_a": 4.1,
+       "typ_mohm": null,
+       "max_mohm": 22.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 2.7,
+       "id_a": 3.5,
+       "typ_mohm": null,
+       "max_mohm": 30.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 0.7,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 48,
+     "qg_test_vgs_v": 4.5,
+     "ciss_pf": 1600,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/irf7401pbf-1.pdf"
+   },
+   "notes": "Verified from the official Infineon IRF7401PbF-1 datasheet. Gate-source rating is +/-12 V (lower than the +/-20 V of most SO-8 MOSFETs). Rds(on) guaranteed at 4.5 V and 2.7 V (2.5 V logic-level drive). Qg 48 nC typ at VGS = 4.5 V.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7401",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/non-assigned/49/irf7401pbf-1.pdf",
+    "document_id": "IRF7401PbF-1",
+    "revision": "IRF7401PbF-1 · PD-957 · November 18, 2013",
+    "sha256": "c5754ae31e7422052443bb1d4608cf5c815e9a52c5f0d31272e238c5e090b33d",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[0].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "FDS6680A",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "Single N-channel 30 V logic-level PowerTrench MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 12.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 12.5,
+       "typ_mohm": 7.8,
+       "max_mohm": 9.5,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 10.5,
+       "typ_mohm": 9.9,
+       "max_mohm": 13.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 12.5,
+       "typ_mohm": 11.0,
+       "max_mohm": 15.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": 2.0,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 16,
+     "qg_test_vgs_v": 5,
+     "ciss_pf": 1620,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6680a-d.pdf"
+   },
+   "notes": "Q1 at TA = 25 °C (Note 1a: 1 in^2 pad of 2 oz copper). Qg typ 16 nC / max 23 nC at VGS = 5 V.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds6680a",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6680a-d.pdf",
+    "document_id": "FDS6680A/D",
+    "revision": "FDS6680A/D · Rev. 6 · October 2017",
+    "sha256": "8110433df7755ce4f79144ba26c9303a12faa8d37adafd1be75a39d8367e64e9",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p2 absolute maximum ratings + pinout; p3 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "FDS6690A",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "Single N-channel 30 V logic-level PowerTrench MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 11,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 11,
+       "typ_mohm": 9.8,
+       "max_mohm": 12.5,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 10,
+       "typ_mohm": 12.0,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 11,
+       "typ_mohm": 13.7,
+       "max_mohm": 22.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": 1.9,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 12,
+     "qg_test_vgs_v": 5,
+     "ciss_pf": 1205,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6690a-d.pdf"
+   },
+   "notes": "Q1 at TA = 25 °C (Note 1a). Qg typ 12 nC / max 16 nC at VGS = 5 V.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds6690a",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6690a-d.pdf",
+    "document_id": "FDS6690A/D",
+    "revision": "FDS6690A/D · Rev. 5 · October 2017",
+    "sha256": "1ffd36c31e004245574ef44ddc48447f9e41bea54bf3744d0ae0070f598832ba",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p2 absolute maximum ratings + pinout; p3 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "AO4406A",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V N-channel MOSFET, SOIC-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 13,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 12,
+       "typ_mohm": 9.5,
+       "max_mohm": 11.5,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 10,
+       "typ_mohm": 12.5,
+       "max_mohm": 15.5,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 12,
+       "typ_mohm": 14.0,
+       "max_mohm": 17.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.5,
+     "vgs_th_typ_v": 1.9,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 14,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 760,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 75,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4406A.pdf"
+   },
+   "notes": "RthJA steady-state max 75 degC/W (typ 59); t <= 10 s max 40 degC/W. Qg(10 V) typ 14 nC (max 17 nC); Qg(4.5 V) typ 6.6 nC. Ciss typ 760 pF (max 910 pF).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4406a",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4406A.pdf",
+    "document_id": "AO4406A",
+    "revision": "AO4406A · Rev. 3.0 · February 2014",
+    "sha256": "6518a6b3c774a96c0c4c232fc7180f12887c450b75e6410b8f94f9caadc4699a",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "AO4468",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V N-channel MOSFET, SOIC-8, ESD-protected gate",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 10.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 10.5,
+       "typ_mohm": 14.0,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 9,
+       "typ_mohm": 18.0,
+       "max_mohm": 23.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 10.5,
+       "typ_mohm": 20.0,
+       "max_mohm": 24.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.2,
+     "vgs_th_typ_v": 1.8,
+     "vgs_th_max_v": 2.4,
+     "qg_total_nc": 15,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 740,
+     "esd_protected_gate": true,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 75,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4468.pdf"
+   },
+   "notes": "Datasheet summary states 'ESD Protected' (gate-source Zener diode shown in the pinout schematic). RthJA steady-state max 75 degC/W. Ciss typ 740 pF (max 888 pF).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4468",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4468.pdf",
+    "document_id": "AO4468",
+    "revision": "AO4468 · Rev. 7.1 · August 2023",
+    "sha256": "e61692ba2fd3b021ba54ad79b706a1ed59dcb92c2c128d22b4368152cbe50882",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "FDS5670",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "Single N-channel 60 V logic-level PowerTrench MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 60,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 10,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 10,
+       "typ_mohm": 12.0,
+       "max_mohm": 14.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 6,
+       "id_a": 9,
+       "typ_mohm": 14.0,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 10,
+       "typ_mohm": 19.0,
+       "max_mohm": 27.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 2.0,
+     "vgs_th_typ_v": 2.4,
+     "vgs_th_max_v": 4.0,
+     "qg_total_nc": 49,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 2900,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds5670-d.pdf"
+   },
+   "notes": "Rds(on) guaranteed at VGS = 10 V and 6 V (not at 4.5 V). Qg typ 49 nC / max 70 nC at VGS = 10 V. VGS(th) max 4.0 V.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds5670",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds5670-d.pdf",
+    "document_id": "FDS5670/D",
+    "revision": "FDS5670/D · Rev. 2 · October 2017",
+    "sha256": "791c5fa04cbeb0d263dd9f9b2223c1d17686e07c0a694b50586d70852ee87263",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p2 absolute maximum ratings + pinout; p3 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "Si4435DDY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "P-channel -30 V MOSFET, SO-8 (load switch)",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -8.1,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -9.1,
+       "typ_mohm": 19.5,
+       "max_mohm": 24.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -6.9,
+       "typ_mohm": 28.0,
+       "max_mohm": 35.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 32,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 1350,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 85,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/68841/si4435ddy.pdf"
+   },
+   "notes": "ID -8.1 A at TA = 25 °C (TC = 25 °C rating -11.4 A). Qg 32 nC typ / 50 nC max at VGS = -10 V (15/25 nC at -4.5 V). RthJA steady-state max 85 degC/W.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4435ddy",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/68841/si4435ddy.pdf",
+    "document_id": "68841",
+    "revision": "Si4435DDY · Document 68841 · S09-0863-Rev. C, 18-May-2009",
+    "sha256": "950daa5c16849eea112fdd3496c9e722f1c472b6b29ef5247f8129e7ac3461c6",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "IRF7416TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "P-channel -30 V HEXFET MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -10,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -5.6,
+       "typ_mohm": null,
+       "max_mohm": 20.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -2.8,
+       "typ_mohm": null,
+       "max_mohm": 35.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": -2.04,
+     "qg_total_nc": 61,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 1700,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "ACTIVE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7416"
+   },
+   "notes": "Rds(on) max only (typ not stated). Qg 61 nC typ / 92 nC max at VGS = -10 V. Infineon product page: Active.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7416",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7416-datasheet-en.pdf",
+    "document_id": "IRF7416PbF",
+    "revision": "IRF7416PbF · International Rectifier · 06/2011",
+    "sha256": "fe08c9171cc327869c3c561949687ed6d30249c7de512dc49bbed17b48449ef7",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 static/dynamic/diode electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[0].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition."
+   }
+  },
+  {
+   "mpn": "IRF7425TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "P-channel -20 V HEXFET MOSFET, SO-8, +/-12 V gate",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -20,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": -15,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -4.5,
+       "id_a": -15,
+       "typ_mohm": null,
+       "max_mohm": 8.2,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -2.5,
+       "id_a": -13,
+       "typ_mohm": null,
+       "max_mohm": 13.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -0.45,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": -1.2,
+     "qg_total_nc": 87,
+     "qg_test_vgs_v": -4.5,
+     "ciss_pf": 7980,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "OBSOLETE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7425"
+   },
+   "notes": "Gate-source rating +/-12 V. Rds(on) guaranteed at -4.5 V and -2.5 V. Qg 87 nC typ / 130 nC max at VGS = -4.5 V. Infineon product page: END OF LIFE / discontinued.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7425",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7425-datasheet-en.pdf",
+    "document_id": "IRF7425PbF",
+    "revision": "IRF7425PbF · October 29, 2013",
+    "sha256": "20d33929f9c020e83923a43e62ea80feecc1c7b4f271e7df7cf9864ccd6ca2bc",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[0].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition."
+   }
+  },
+  {
+   "mpn": "FDS6675BZ",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "P-Channel PowerTrench MOSFET -30 V, -11 A, 13 mOhm, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 25,
+     "id_cont_25c_a": -11,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -11,
+       "typ_mohm": 10.8,
+       "max_mohm": 13.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -9,
+       "typ_mohm": 17.4,
+       "max_mohm": 21.8,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -11,
+       "typ_mohm": 15.0,
+       "max_mohm": 18.8,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": -2.0,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 44,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 1855,
+     "esd_protected_gate": true,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "ACTIVE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6675bz-d.pdf"
+   },
+   "notes": "VGS rating +/-25 V. Gate ESD protection diode stated in datasheet Note 3. Qg typ 44 nC / max 62 nC at VGS = -10 V (25/35 nC at -5 V). Ciss typ 1855 pF / max 2470 pF. Datasheet status: Active.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds6675bz",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6675bz-d.pdf",
+    "document_id": "FDS6675BZ/D",
+    "revision": "FDS6675BZ/D · Rev. 5 · March 2025",
+    "sha256": "3b325f4c5cebbac1f67da0f7f1211758d36ec06d1c022e666b629ea30987e8d3",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 maximum ratings + pinout; p2 Table 1 electrical characteristics"
+   },
+   "null_reason": {}
+  },
+  {
+   "mpn": "AO4407A",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V P-channel MOSFET, SOIC-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 25,
+     "id_cont_25c_a": -12,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -20,
+       "id_a": -12,
+       "typ_mohm": 8.5,
+       "max_mohm": 11.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -12,
+       "typ_mohm": 10.0,
+       "max_mohm": 13.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -6,
+       "id_a": -10,
+       "typ_mohm": 12.7,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.7,
+     "vgs_th_typ_v": -2.3,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 30,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 2060,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 75,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4407A.pdf"
+   },
+   "notes": "VGS rating +/-25 V; Rds(on) guaranteed at -20 V, -10 V and -6 V. Qg typ 30 nC / max 39 nC at VGS = -10 V. Ciss typ 2060 pF (max 2600 pF).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4407a",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4407A.pdf",
+    "document_id": "AO4407A",
+    "revision": "AO4407A · Rev. 11.1 · March 2024",
+    "sha256": "ef4b3686383ca7264dad41bd466b750785a08c709d886a61d68ad39d21538bf8",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "FDS4435BZ",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "P-Channel PowerTrench MOSFET -30 V, -8.8 A, 20 mOhm, SO-8",
+   "category": "soic8_mosfet",
+   "config": "single",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "S",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:S|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 25,
+     "id_cont_25c_a": -8.8,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -8.8,
+       "typ_mohm": 16.0,
+       "max_mohm": 20.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -6.7,
+       "typ_mohm": 26.0,
+       "max_mohm": 35.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -8.8,
+       "typ_mohm": 22.0,
+       "max_mohm": 28.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": -2.1,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 28,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 1385,
+     "esd_protected_gate": true,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 50,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "ACTIVE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds4435bz-d.pdf"
+   },
+   "notes": "Current onsemi part included in place of NDS8435A (Fairchild legacy part whose official datasheet is no longer served). VGS rating +/-25 V. Gate ESD protection diode stated in Note 3. Qg typ 28 nC / max 40 nC at -10 V (16/23 nC at -5 V). Datasheet status: Active.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds4435bz",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds4435bz-d.pdf",
+    "document_id": "FDS4435BZ/D",
+    "revision": "FDS4435BZ/D · Rev. 5 · September 2024",
+    "sha256": "55dff79184cc0bb165fdfb16a743742559894c1652d731f4a3c6ac486347becc",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 maximum ratings + pinout; p2 Table 1 electrical characteristics"
+   },
+   "null_reason": {}
+  },
+  {
+   "mpn": "Si4932DY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "Dual N-channel 30 V MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 8,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 7,
+       "typ_mohm": 12.2,
+       "max_mohm": 15.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 5,
+       "typ_mohm": 13.8,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.2,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 32,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 1750,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 8,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 7,
+       "typ_mohm": 12.2,
+       "max_mohm": 15.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 5,
+       "typ_mohm": 13.8,
+       "max_mohm": 17.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.2,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 32,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 1750,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 110,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/69012/si4932dy.pdf"
+   },
+   "notes": "Symmetric dual: both channels have identical ratings (values repeated for Q1/Q2). ID 8 A package-limited at TA = 25 °C (10 s). Qg 32 nC typ / 48 nC max at 10 V; 14.7/22 nC at 4.5 V. Included in place of Si4944DY whose Vishay datasheet is no longer served.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4932dy",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/69012/si4932dy.pdf",
+    "document_id": "69012",
+    "revision": "Si4932DY · Document 69012 · S-83042-Rev. A, 22-Dec-2008",
+    "sha256": "d33641e15940e333f086b97bf631a810ea4d7bf58635eb28cda03581401d20c4",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "IRF7313TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "Dual N-channel 30 V HEXFET MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 5.8,
+       "typ_mohm": 23.0,
+       "max_mohm": 29.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 4.7,
+       "typ_mohm": 32.0,
+       "max_mohm": 46.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 22,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 650,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 5.8,
+       "typ_mohm": 23.0,
+       "max_mohm": 29.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 4.7,
+       "typ_mohm": 32.0,
+       "max_mohm": 46.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 22,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 650,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 62.5,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "ACTIVE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7313"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). VGS(th) min 1.0 V only (no max in datasheet). Qg 22 nC typ / 33 nC max at 10 V. Infineon product page: Active.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7313",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7313-datasheet-en.pdf",
+    "document_id": "PD-95039",
+    "revision": "IRF7313PbF · PD-95039 · November 14, 2013",
+    "sha256": "ff8bfac41623580ca34d626068332c823597f3c47322aa39b64a7c0c0939569a",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode."
+   }
+  },
+  {
+   "mpn": "FDS6912A",
+   "family": "mosfet_soic8",
+   "manufacturer": "onsemi",
+   "description": "Dual N-channel 30 V PowerTrench MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 19.0,
+       "max_mohm": 28.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 5,
+       "typ_mohm": 24.0,
+       "max_mohm": 35.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 27.0,
+       "max_mohm": 44.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": 1.9,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 5.8,
+     "qg_test_vgs_v": 5,
+     "ciss_pf": 575,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 19.0,
+       "max_mohm": 28.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 5,
+       "typ_mohm": 24.0,
+       "max_mohm": 35.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 27.0,
+       "max_mohm": 44.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": 1.9,
+     "vgs_th_max_v": 3.0,
+     "qg_total_nc": 5.8,
+     "qg_test_vgs_v": 5,
+     "ciss_pf": 575,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 78,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "LTB",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6912a-d.pdf"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). Qg typ 5.8 nC / max 8.1 nC at VGS = 5 V. Datasheet status: Last Shipments (LTB). RthJA 78 degC/W (Note 1a: 0.5 in^2 pad of 2 oz copper).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "onsemi_fds6912a",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/fds6912a-d.pdf",
+    "document_id": "FDS6912A/D",
+    "revision": "FDS6912A/D · Rev. 5 · January 2022",
+    "sha256": "5f3c1e6d022088b53980714050085fc78550c05d9404dce9b2bf47ffb1492055",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 maximum ratings + pin assignment; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode."
+   }
+  },
+  {
+   "mpn": "AO4800B",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V Dual N-channel MOSFET, SOIC-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": 6.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 6.9,
+       "typ_mohm": 17.8,
+       "max_mohm": 27.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 6,
+       "typ_mohm": 19.0,
+       "max_mohm": 32.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 2.5,
+       "id_a": 5,
+       "typ_mohm": 24.0,
+       "max_mohm": 50.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 6.9,
+       "typ_mohm": 28.0,
+       "max_mohm": 40.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 0.7,
+     "vgs_th_typ_v": 1.1,
+     "vgs_th_max_v": 1.5,
+     "qg_total_nc": 6,
+     "qg_test_vgs_v": 4.5,
+     "ciss_pf": 630,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": 6.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 6.9,
+       "typ_mohm": 17.8,
+       "max_mohm": 27.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 6,
+       "typ_mohm": 19.0,
+       "max_mohm": 32.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 2.5,
+       "id_a": 5,
+       "typ_mohm": 24.0,
+       "max_mohm": 50.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 6.9,
+       "typ_mohm": 28.0,
+       "max_mohm": 40.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 0.7,
+     "vgs_th_typ_v": 1.1,
+     "vgs_th_max_v": 1.5,
+     "qg_total_nc": 6,
+     "qg_test_vgs_v": 4.5,
+     "ciss_pf": 630,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 90,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4800B.pdf"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). VGS rating +/-12 V. Datasheet labels pins 1-2 as S2/G2 and pins 3-4 as S1/G1 — physically the same standard dual pinout. Qg 6 nC typ / 7 nC max at 4.5 V.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4800b",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4800B.pdf",
+    "document_id": "AO4800B",
+    "revision": "AO4800B · Rev. 4 · December 2011",
+    "sha256": "5e8862353fb1942e458e79ada0e979743be438b0151e2b155c376bbd14e812f9",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "DMT3020LSD-13",
+   "family": "mosfet_soic8",
+   "manufacturer": "Diodes Incorporated",
+   "description": "Dual N-channel 30 V enhancement mode MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "N",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 16,
+     "id_cont_25c_condition": "TC",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 9,
+       "typ_mohm": null,
+       "max_mohm": 20.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 7,
+       "typ_mohm": null,
+       "max_mohm": 32.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 7.0,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 393,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 16,
+     "id_cont_25c_condition": "TC",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 9,
+       "typ_mohm": null,
+       "max_mohm": 20.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 7,
+       "typ_mohm": null,
+       "max_mohm": 32.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": 2.5,
+     "qg_total_nc": 7.0,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 393,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 81,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.diodes.com/datasheet/download/DMT3020LSD.pdf"
+   },
+   "notes": "Orderable part number DMT3020LSD-13 (SO-8, tape and reel). ID 16 A is rated at TC = 25 degC (not TA); TA-based continuous current is not stated. Rds(on) max only (typ not stated). Qg 7.0 nC typ at 10 V (3.6 nC at 4.5 V). RthJA 81 degC/W on 1 in^2 copper (117 degC/W minimum pad, Note 5). Non-automotive base part; automotive variant is DMT3020LSDQ.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "diodes_dmt3020lsd",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.diodes.com/datasheet/download/DMT3020LSD.pdf",
+    "document_id": "DS40661",
+    "revision": "DMT3020LSD · DS40661 Rev. 3 - 2 · January 2021",
+    "sha256": "0f5fd1e644fab5957ceba4cac97d4d66e9c5fd8eaf922fed93a0d7e2d0eb3fb3",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 pinout + ordering; p2 maximum ratings, thermal and electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[0].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].rds_on_conditions[0].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[1].rds_on_conditions[1].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "Si4925BDY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "Dual P-channel -30 V MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -7.1,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -7.1,
+       "typ_mohm": 20.0,
+       "max_mohm": 25.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -5.5,
+       "typ_mohm": 33.0,
+       "max_mohm": 41.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 33,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": null,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -7.1,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -7.1,
+       "typ_mohm": 20.0,
+       "max_mohm": 25.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -5.5,
+       "typ_mohm": 33.0,
+       "max_mohm": 41.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": -3.0,
+     "qg_total_nc": 33,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": null,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 110,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/72001/si4925bd.pdf"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). Ciss shown only as a curve. Qg 33 nC typ / 50 nC max at -10 V. RthJA steady-state max 110 degC/W.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4925bdy",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/72001/si4925bd.pdf",
+    "document_id": "72001",
+    "revision": "Si4925BDY · Document 72001 · S09-0869-Rev. D, 18-May-2009",
+    "sha256": "fd96822d87641879928b06a6a79b230025bacf4c5ce0a8180167e1883b7ab8e4",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].ciss_pf": "Datasheet gives Ciss only as a typical characteristic curve; no tabulated value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].ciss_pf": "Datasheet gives Ciss only as a typical characteristic curve; no tabulated value in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "IRF7314TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "Dual P-channel -20 V HEXFET MOSFET, SO-8, +/-12 V gate",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -20,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": -5.3,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -4.5,
+       "id_a": -2.9,
+       "typ_mohm": 49.0,
+       "max_mohm": 58.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -2.7,
+       "id_a": -1.5,
+       "typ_mohm": 82.0,
+       "max_mohm": 98.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -0.7,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 19,
+     "qg_test_vgs_v": -4.5,
+     "ciss_pf": 780,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -20,
+     "vgs_max_v": 12,
+     "id_cont_25c_a": -5.3,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -4.5,
+       "id_a": -2.9,
+       "typ_mohm": 49.0,
+       "max_mohm": 58.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -2.7,
+       "id_a": -1.5,
+       "typ_mohm": 82.0,
+       "max_mohm": 98.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -0.7,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 19,
+     "qg_test_vgs_v": -4.5,
+     "ciss_pf": 780,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 62.5,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "OBSOLETE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7314"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). Gate-source rating +/-12 V; Rds(on) guaranteed at -4.5 V and -2.7 V. Qg 19 nC typ / 29 nC max at -4.5 V. VGS(th) min -0.70 V only. Infineon product page: END OF LIFE / discontinued.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7314",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7314-datasheet-en.pdf",
+    "document_id": "PD-95181",
+    "revision": "IRF7314PbF · PD-95181 · 10/07/2004",
+    "sha256": "66a54d57c97cfacdd9a28231e6dfd43d690af0985dcca63c54bf982bea9d082f",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode."
+   }
+  },
+  {
+   "mpn": "AO4805",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V Dual P-channel MOSFET, SOIC-8",
+   "category": "soic8_mosfet",
+   "config": "dual_symmetric",
+   "channel_type": "P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S",
+    "2": "G",
+    "3": "S",
+    "4": "G",
+    "5": "D",
+    "6": "D",
+    "7": "D",
+    "8": "D"
+   },
+   "pinout_signature": "1:S|2:G|3:S|4:G|5:D|6:D|7:D|8:D",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 25,
+     "id_cont_25c_a": -9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -20,
+       "id_a": -9,
+       "typ_mohm": 10.0,
+       "max_mohm": 15.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -8,
+       "typ_mohm": 12.0,
+       "max_mohm": 18.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -5,
+       "typ_mohm": null,
+       "max_mohm": 29.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.7,
+     "vgs_th_typ_v": -2.3,
+     "vgs_th_max_v": -2.8,
+     "qg_total_nc": 30,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 2060,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 25,
+     "id_cont_25c_a": -9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -20,
+       "id_a": -9,
+       "typ_mohm": 10.0,
+       "max_mohm": 15.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -8,
+       "typ_mohm": 12.0,
+       "max_mohm": 18.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -5,
+       "typ_mohm": null,
+       "max_mohm": 29.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.7,
+     "vgs_th_typ_v": -2.3,
+     "vgs_th_max_v": -2.8,
+     "qg_total_nc": 30,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 2060,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 90,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4805.pdf"
+   },
+   "notes": "Symmetric dual: both channels identical (values repeated for Q1/Q2). VGS rating +/-25 V. Qg 30 nC typ / 39 nC max at -10 V. Ciss typ 2060 pF (max 2600 pF).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4805",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4805.pdf",
+    "document_id": "AO4805",
+    "revision": "AO4805 · Rev. 7.1 · March 2024",
+    "sha256": "b7592fe0daec26e8e74483cf81c49e3ed593ddbe91949f2a1a70fd393e9c24bc",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[0].rds_on_conditions[2].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].rds_on_conditions[2].typ_mohm": "Datasheet states the maximum Rds(on) only; no typical value for this condition.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "IRF7319TRPBF",
+   "family": "mosfet_soic8",
+   "manufacturer": "Infineon (International Rectifier)",
+   "description": "Dual N- and P-channel HEXFET MOSFET (+30 V / -30 V), SO-8",
+   "category": "soic8_mosfet",
+   "config": "complementary",
+   "channel_type": "complementary_N_P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S(N)",
+    "2": "G(N)",
+    "3": "S(P)",
+    "4": "G(P)",
+    "5": "D(P)",
+    "6": "D(P)",
+    "7": "D(N)",
+    "8": "D(N)"
+   },
+   "pinout_signature": "1:S(N)|2:G(N)|3:S(P)|4:G(P)|5:D(P)|6:D(P)|7:D(N)|8:D(N)",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 5.8,
+       "typ_mohm": 23.0,
+       "max_mohm": 29.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 4.7,
+       "typ_mohm": 32.0,
+       "max_mohm": 46.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 22,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 650,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -4.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -4.9,
+       "typ_mohm": 42.0,
+       "max_mohm": 58.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -3.6,
+       "typ_mohm": 76.0,
+       "max_mohm": 98.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 23,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": 710,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 62.5,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "ACTIVE",
+    "verified_at": "2026-12-28",
+    "source_url": "https://www.infineon.com/part/IRF7319"
+   },
+   "notes": "Q1 = N-channel on pins 1(S), 2(G), 7-8(D); Q2 = P-channel on pins 3(S), 4(G), 5-6(D). Infineon product page: Active.",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "infineon_irf7319",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf7319-datasheet-en.pdf",
+    "document_id": "PD-95267",
+    "revision": "IRF7319PbF · PD-95267 · 08/17/2004",
+    "sha256": "1d72082cb92a2eac814ca6d0c34ce00ef3990214508a8fb98267211497b72f08",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode."
+   }
+  },
+  {
+   "mpn": "Si4532ADY",
+   "family": "mosfet_soic8",
+   "manufacturer": "Vishay Siliconix",
+   "description": "N- and P-channel 30 V / -30 V MOSFET, SO-8",
+   "category": "soic8_mosfet",
+   "config": "complementary",
+   "channel_type": "complementary_N_P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S(N)",
+    "2": "G(N)",
+    "3": "S(P)",
+    "4": "G(P)",
+    "5": "D(P)",
+    "6": "D(P)",
+    "7": "D(N)",
+    "8": "D(N)"
+   },
+   "pinout_signature": "1:S(N)|2:G(N)|3:S(P)|4:G(P)|5:D(P)|6:D(P)|7:D(N)|8:D(N)",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 4.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 4.9,
+       "typ_mohm": 44.0,
+       "max_mohm": 53.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 4.1,
+       "typ_mohm": 62.0,
+       "max_mohm": 75.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": 1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 8,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": null,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -3.9,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -3.9,
+       "typ_mohm": 62.0,
+       "max_mohm": 80.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -3,
+       "typ_mohm": 105.0,
+       "max_mohm": 135.0,
+       "temp_c": 25
+      }
+     ],
+     "vgs_th_min_v": -1.0,
+     "vgs_th_typ_v": null,
+     "vgs_th_max_v": null,
+     "qg_total_nc": 10,
+     "qg_test_vgs_v": -10,
+     "ciss_pf": null,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 110,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.vishay.com/docs/71133/si4532ady.pdf"
+   },
+   "notes": "Q1 = N-channel on pins 1(S), 2(G), 7-8(D); Q2 = P-channel on pins 3(S), 4(G), 5-6(D). VGS(th) min only (1 V / -1 V). Ciss only as curves. Qg N 8 nC typ / 16 nC max, P 10 nC typ / 20 nC max. RthJA steady-state max 110 degC/W (N) / 105 degC/W (P).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "vishay_si4532ady",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.vishay.com/docs/71133/si4532ady.pdf",
+    "document_id": "71133",
+    "revision": "Si4532ADY · Document 71133 · S11-1908-Rev. D · 26-Sep-2011",
+    "sha256": "a964b4bf46377580d2a14af13ef3d1b12523af782ccadefde90b33c843a84651",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 specifications"
+   },
+   "null_reason": {
+    "channels[0].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[0].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[0].ciss_pf": "Datasheet gives Ciss only as a typical characteristic curve; no tabulated value in the electrical characteristics table.",
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].vgs_th_typ_v": "Datasheet lists minimum and maximum VGS(th) only; no typical value in the electrical characteristics table.",
+    "channels[1].vgs_th_max_v": "Datasheet lists the minimum VGS(th) only; no maximum limit in the electrical characteristics table.",
+    "channels[1].ciss_pf": "Datasheet gives Ciss only as a typical characteristic curve; no tabulated value in the electrical characteristics table.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  },
+  {
+   "mpn": "AO4606",
+   "family": "mosfet_soic8",
+   "manufacturer": "Alpha & Omega Semiconductor (AOS)",
+   "description": "30 V Complementary (N + P) MOSFET, SOIC-8",
+   "category": "soic8_mosfet",
+   "config": "complementary",
+   "channel_type": "complementary_N_P",
+   "package": {
+    "name": "SOIC-8",
+    "jedec_code": "MS-012",
+    "exposed_pad": false,
+    "body_width_mm": 3.9,
+    "overall_width_mm": 6.0,
+    "length_mm": 4.9,
+    "pitch_mm": 1.27
+   },
+   "pinout": {
+    "1": "S(N)",
+    "2": "G(N)",
+    "3": "S(P)",
+    "4": "G(P)",
+    "5": "D(P)",
+    "6": "D(P)",
+    "7": "D(N)",
+    "8": "D(N)"
+   },
+   "pinout_signature": "1:S(N)|2:G(N)|3:S(P)|4:G(P)|5:D(P)|6:D(P)|7:D(N)|8:D(N)",
+   "channels": [
+    {
+     "unit": "Q1",
+     "polarity": "N",
+     "vds_max_v": 30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": 6,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 25.0,
+       "max_mohm": 30.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 4.5,
+       "id_a": 5,
+       "typ_mohm": 40.0,
+       "max_mohm": 48.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": 10,
+       "id_a": 6,
+       "typ_mohm": 33.5,
+       "max_mohm": 42.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": 1.2,
+     "vgs_th_typ_v": 1.8,
+     "vgs_th_max_v": 2.4,
+     "qg_total_nc": 5.2,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 200,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "S_to_D",
+      "integrated_schottky": false
+     }
+    },
+    {
+     "unit": "Q2",
+     "polarity": "P",
+     "vds_max_v": -30,
+     "vgs_max_v": 20,
+     "id_cont_25c_a": -6.5,
+     "id_cont_25c_condition": "TA",
+     "rds_on_conditions": [
+      {
+       "vgs_v": -10,
+       "id_a": -6.5,
+       "typ_mohm": 22.0,
+       "max_mohm": 28.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -4.5,
+       "id_a": -5,
+       "typ_mohm": 34.0,
+       "max_mohm": 44.0,
+       "temp_c": 25
+      },
+      {
+       "vgs_v": -10,
+       "id_a": -6.5,
+       "typ_mohm": 32.0,
+       "max_mohm": 40.0,
+       "temp_c": 125
+      }
+     ],
+     "vgs_th_min_v": -1.3,
+     "vgs_th_typ_v": -1.85,
+     "vgs_th_max_v": -2.4,
+     "qg_total_nc": 13.6,
+     "qg_test_vgs_v": 10,
+     "ciss_pf": 760,
+     "esd_protected_gate": null,
+     "body_diode": {
+      "polarity": "D_to_S",
+      "integrated_schottky": false
+     }
+    }
+   ],
+   "thermal": {
+    "rth_ja_steady_c_per_w": 90,
+    "tj_min_c": -55,
+    "tj_max_c": 150
+   },
+   "qualification": {
+    "aec_q100": false
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "verified_at": null,
+    "source_url": "https://www.aosmd.com/res/datasheets/AO4606.pdf"
+   },
+   "notes": "Pinout verified from the datasheet diagram: pin 1 S(N), 2 G(N), 3 S(P), 4 G(P), 5-6 D(P), 7-8 D(N) — the same topology as IRF7319TRPBF / Si4532ADY (datasheet labels channels S2/G2 for N and S1/G1 for P). N Qg(10 V) typ 5.2 nC (max 6); P Qg(10 V) typ 13.6 nC (max 16).",
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "provenance": {
+    "source_key": "aos_ao4606",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.aosmd.com/res/datasheets/AO4606.pdf",
+    "document_id": "AO4606",
+    "revision": "AO4606 · Rev. 10.1 · August 2023",
+    "sha256": "1813d70e1b5a3509bd906ec9a34e689940250798de352bcb240a32788b32242d",
+    "verified_at": "2026-12-28",
+    "verification_method": "Official manufacturer PDF downloaded (sha256 recorded); text extracted with PyMuPDF and the absolute maximum ratings, electrical characteristics tables and pinout diagram read directly (page images rendered where the PDF text layer was garbled). No value estimated.",
+    "evidence_locator": "p1 absolute maximum ratings + pinout; p2 N-channel electrical characteristics; p6 P-channel electrical characteristics"
+   },
+   "null_reason": {
+    "channels[0].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "channels[1].esd_protected_gate": "Datasheet does not state an integrated gate ESD protection diode.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-28.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-28."
+   }
+  }
+ ]
+}

@@ -7,7 +7,7 @@ over stdio (`mcp-proxy -- python stdio_server.py`), so this module speaks
 newline-delimited JSON-RPC 2.0 on stdin/stdout using the exact same
 `handle_jsonrpc` dispatcher as the HTTP endpoint.
 
-Runtime contract (v0.14.0, unchanged from v0.13.3):
+Runtime contract (v0.15.0, unchanged from v0.13.3):
   * stdout carries JSON-RPC messages only — one compact message per line, nothing
     else. The real stdout handle is captured before any project module is
     imported and `sys.stdout` is pointed at stderr for the rest of the process,

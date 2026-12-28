@@ -24,7 +24,7 @@ from semi_mcp import SEMI_TOOL_ALIASES, SEMI_TOOL_NAMES
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.14.0"
+SERVER_VERSION = "0.15.0"
 # v0.13.0 (G-35) — directory / MCP search title: technical nouns first
 SERVER_TITLE = "AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP"
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -47,10 +47,11 @@ SERVER_INSTRUCTIONS = (
     "optimize_gear_bundle for budget charger bundles, check_airline_powerbank for Wh and airline rules, list_chains for compatible gear chains + scenario guides (5), "
     "get_purchase_links for registered purchase links. "
     "Semiconductor pin-to-pin replacement (separate advisory dataset): find_pin_compatible_alternatives, verify_replacement (directed yes/no drop-in verdict), "
-    "explain_replacement_differences (metric-by-metric plain-language explanation) over 50 SOIC-8 dual op-amps from manufacturer datasheets — advisory_only: true, "
+    "explain_replacement_differences (metric-by-metric plain-language explanation) over 50 SOIC-8 dual op-amps and 26 SOIC-8 MOSFETs (single, dual and complementary N/P) "
+    "from manufacturer datasheets — pass family=\"auto\" (default), \"opamp_soic8_dual\" or \"mosfet_soic8\"; advisory_only: true, "
     "price_stock: not_provided, and AI Mall does not sell ICs. Keep this advisory dataset separate from the KRW commerce prices. "
     "English-first web surfaces: / (home), /en/chain/{slug} (5 scenario guides), /en/solve (USB-C PD solver), /en/tools/airline-battery-wh (100Wh calculator), "
-    "/en/guides (12 buying guides), /en/semi (semiconductor pin-to-pin replacement); Korean pages: /chain/{slug}, /for/{profile_id}, /vs/{id_a}-{id_b}. "
+    "/en/guides (12 buying guides), /en/semi (semiconductor pin-to-pin replacement; MOSFET hub /en/semi/mosfet); Korean pages: /chain/{slug}, /for/{profile_id}, /vs/{id_a}-{id_b}. "
     "purchase_url / purchase_links are click-logged /go/p/{url_id} links (302 to a registered Coupang Partners URL; category link if no item link is registered). "
     "When affiliate links are shown, include affiliate_disclosure. Always cite evidence URLs and observed timestamps (observed_at / price_observed_at) and do not invent values for unknowns."
 )
@@ -330,18 +331,20 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "find_pin_compatible_alternatives",
-        "title": "SOIC-8 dual op-amp pin-to-pin replacement candidates (4-grade verdicts)",
+        "title": "SOIC-8 MOSFET / dual op-amp pin-to-pin replacement candidates (4-grade verdicts)",
         "description": (
-            "Pin-to-pin replacement finder for SOIC-8 dual operational amplifiers "
-            "(50 MPNs: LM358, LM2904, LM258, NE5532, TL072, TL082, TLV2372, OPA2134, OPA2192, LMV358, MCP6002, TS272, BA4558, AD822 …). "
-            "Returns ranked candidate verdicts (EXACT_DROP_IN_CANDIDATE · UPGRADE_CANDIDATE · PARAMETRIC_NEAR_CHECK_REQUIRED · "
-            "INCOMPATIBLE_BLOCKED) with risk codes, differences and datasheet evidence. Advisory only (advisory_only: true); price_stock is not_provided — "
-            "no distributor prices, stock or lead times are stored. A datasheet verification older than 90 days is flagged stale."
+            "Call this when finding pin-to-pin replacement candidates for a single SOIC-8 dual op-amp (50 MPNs: LM358, NE5532, TL072, MCP6002 …) "
+            "or SOIC-8 MOSFET (26 MPNs: Si4410BDY, IRF7413TRPBF, FDS6680A, AO4406A, Si4435DDY, IRF7319TRPBF … — single, dual and complementary N/P) from official "
+            "manufacturer datasheets. Input {mpn, family?: \"auto\"|\"opamp_soic8_dual\"|\"mosfet_soic8\", include_blocked?, limit?}. "
+            "Returns ranked 4-grade verdicts (EXACT_DROP_IN_CANDIDATE · UPGRADE_CANDIDATE · PARAMETRIC_NEAR_CHECK_REQUIRED · INCOMPATIBLE_BLOCKED) with risk codes, "
+            "diff_warnings, rejected_traps, matched-VGS Rds(on), datasheet provenance, advisory_only: true, and price_stock: not_provided (we do not sell ICs). "
+            "A datasheet verification older than 90 days is flagged stale."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "mpn": {"type": "string", "description": "Manufacturer part number, e.g. LM358DR, NE5532DR, MCP6002-I/SN (slashes may be written as '-'). Index: /en/semi"},
+                "mpn": {"type": "string", "description": "Manufacturer part number, e.g. LM358DR, NE5532DR, MCP6002-I/SN or a MOSFET such as Si4410BDY, FDS6680A, IRF7319TRPBF (slashes may be written as '-'). Op-amp index: /en/semi · MOSFET hub: /en/semi/mosfet"},
+                "family": {"type": "string", "enum": ["auto", "opamp_soic8_dual", "mosfet_soic8"], "default": "auto", "description": "Device family. 'auto' resolves the MPN across both datasets (default)."},
                 "include_blocked": {"type": "boolean", "default": False, "description": "Include INCOMPATIBLE_BLOCKED candidates in the result"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "Max candidates returned"},
             },
@@ -354,16 +357,19 @@ TOOLS: list[dict[str, Any]] = [
         "name": "verify_replacement",
         "title": "Verify one pin-to-pin replacement (directed verdict + datasheet evidence)",
         "description": (
-            "Verify whether part B can replace part A in a SOIC-8 dual op-amp socket: returns the directed verdict grade, blocking flag, "
-            "differences (metric: A → B), risk codes, per-metric evidence with datasheet URLs and revisions, and the 90-day staleness block. "
-            "Use this for the yes/no drop-in decision (direction matters: run it both ways when unsure). For a plain-language 'what is different / why' "
-            "explanation, use explain_replacement_differences instead. Advisory only; price_stock is not_provided."
+            "Call this when checking a directional pass/block replacement decision from mpn_a to mpn_b ({mpn_a, mpn_b, family?: \"auto\"|\"opamp_soic8_dual\"|\"mosfet_soic8\"}) "
+            "across SOIC-8 dual op-amps or SOIC-8 MOSFETs (single, dual symmetric and complementary N/P). Returns the directed 4-grade verdict, blocking flag, "
+            "differences (metric: A → B), risk_codes, diff_warnings, per-metric evidence with datasheet URLs and revisions, and the 90-day staleness block. "
+            "Use this for the yes/no drop-in decision (direction matters: run it both ways when unsure). A mixed op-amp ↔ MOSFET pair returns "
+            "INCOMPATIBLE_BLOCKED with CROSS_FAMILY_MISMATCH. For a plain-language 'what is different / why' explanation, use explain_replacement_differences instead. "
+            "Advisory only; price_stock is not_provided (no IC sales)."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "mpn_a": {"type": "string", "description": "Original part (A) being replaced, e.g. LM358DR"},
-                "mpn_b": {"type": "string", "description": "Candidate replacement (B), e.g. LM358ADR"},
+                "mpn_a": {"type": "string", "description": "Original part (A) being replaced, e.g. LM358DR or Si4410BDY"},
+                "mpn_b": {"type": "string", "description": "Candidate replacement (B), e.g. LM358ADR or FDS6680A"},
+                "family": {"type": "string", "enum": ["auto", "opamp_soic8_dual", "mosfet_soic8"], "default": "auto", "description": "Device family filter; 'auto' detects each MPN across both datasets (default)."},
             },
             "required": ["mpn_a", "mpn_b"],
             "additionalProperties": False,
@@ -372,18 +378,19 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "explain_replacement_differences",
-        "title": "Explain the differences between two SOIC-8 op-amps in plain language",
+        "title": "Explain the differences between two SOIC-8 op-amps or MOSFETs in plain language",
         "description": (
-            "Explain, metric by metric, what changes when part B replaces part A in a SOIC-8 dual op-amp socket: a plain-language explanation plus "
-            "differences, risk codes and datasheet evidence. Use this for 'what is different?' / 'why was it flagged?' questions. "
-            "It explains the differences behind the verdict — for the directed yes/no drop-in decision call verify_replacement instead. "
-            "Advisory only; price_stock is not_provided."
+            "Call this when explaining metric-by-metric datasheet differences between two SOIC-8 dual op-amps or SOIC-8 MOSFETs ({mpn_a, mpn_b, family?: \"auto\"|\"opamp_soic8_dual\"|\"mosfet_soic8\"}) "
+            "— such as supply/VDS/VGS ratings, matched-VGS Rds(on), Qg, Ciss, GBW, slew rate, Vos, thermal resistance, and null_reason for omitted specs. "
+            "Returns a plain-language explanation plus differences, diff_warnings, risk codes and datasheet evidence. Use this for 'what is different?' / 'why was it flagged?' questions. "
+            "Call verify_replacement for the directed pass/block gating. Always returns advisory_only: true and price_stock: not_provided (no IC sales)."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "mpn_a": {"type": "string", "description": "Original part (A), e.g. LM358DR"},
-                "mpn_b": {"type": "string", "description": "Candidate replacement (B), e.g. LM2904DR"},
+                "mpn_a": {"type": "string", "description": "Original part (A), e.g. LM358DR or Si4410BDY"},
+                "mpn_b": {"type": "string", "description": "Candidate part (B), e.g. LM2904DR or AO4406A"},
+                "family": {"type": "string", "enum": ["auto", "opamp_soic8_dual", "mosfet_soic8"], "default": "auto", "description": "Device family filter; 'auto' detects each MPN across both datasets (default)."},
             },
             "required": ["mpn_a", "mpn_b"],
             "additionalProperties": False,
@@ -647,6 +654,8 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "semiconductor_index_md": f"{b}/en/semi.md",
             "semiconductor_part_template": f"{b}/en/semi/{{mpn}}",
             "semiconductor_compare_template": f"{b}/en/semi/compare/{{a}}-vs-{{b}}",
+            "semiconductor_mosfet_hub": f"{b}/en/semi/mosfet",
+            "semiconductor_mosfet_hub_md": f"{b}/en/semi/mosfet.md",
             "charging_solver": f"{b}/en/solve",
             "about": f"{b}/en/about",
             "korean_home": f"{b}/ko",
@@ -661,6 +670,19 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "price_stock": "not_provided",
             "index": f"{b}/en/semi",
             "tools": ["find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"],
+        },
+        "semiconductor_mosfet": {
+            "family": "mosfet_soic8",
+            "dataset": "SOIC-8 MOSFETs (single N/P, dual symmetric, complementary N+P): 26 MPNs, 40 candidate pairs (80 directed verdicts), 26 manufacturer datasheet sources",
+            "verified_at": "2026-12-28",
+            "stale_after_days": 90,
+            "grades": ["EXACT_DROP_IN_CANDIDATE", "UPGRADE_CANDIDATE", "PARAMETRIC_NEAR_CHECK_REQUIRED", "INCOMPATIBLE_BLOCKED"],
+            "advisor": "Advisory only — not a drop-in guarantee; not for medical, aviation or automotive safety applications.",
+            "we_do_not_sell_ics": True,
+            "price_stock": "not_provided",
+            "hub": f"{b}/en/semi/mosfet",
+            "tools": ["find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"],
+            "family_param": ["auto", "opamp_soic8_dual", "mosfet_soic8"],
         },
         "affiliate": {
             "program": "Coupang Partners (쿠팡파트너스)",
@@ -768,6 +790,14 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         VERDICT_GRADES = ()
         semi_counts, semi_verified, n_parts, n_pairs, n_sources = {}, "", 50, 100, 34
+    try:
+        import semi_mosfet as _semi_mos
+        mos_counts = _semi_mos.grade_counts_directed()
+        mos_verified = _semi_mos._verified_at() or ""
+        mos_n_parts, mos_n_pairs = len(_semi_mos.parts()), len(_semi_mos.pairs())
+        mos_n_sources = len(_semi_mos.sources())
+    except Exception:
+        mos_counts, mos_verified, mos_n_parts, mos_n_pairs, mos_n_sources = {}, "", 26, 40, 26
 
     lines: list[str] = []
     lines.append("# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (llms.txt)")
@@ -785,13 +815,14 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append("")
     lines.append(f"- **Commerce catalog** ({len(catalog.products)} products · Compuzone KR · KRW, VAT incl. · observed {obs} KST): seller-printed specs and prices, 14-day freshness; affiliate links are click-logged `/go/...` redirects to registered Coupang Partners / AliExpress Associate URLs (include the disclosure).")
     lines.append(f"- **Semiconductor pin-to-pin dataset** (`/en/semi` · {n_parts} SOIC-8 dual op-amps · {n_pairs} pairs = 200 directed verdicts · {n_sources} manufacturer datasheets · verified {semi_verified}): datasheet facts only. **We do not sell ICs** — no price, stock or lead time (`price_stock: \"not_provided\"`). Every verdict is `advisory_only: true` — not a drop-in guarantee; not for medical, aviation or automotive safety. Stale after 90 days. Keep separate from the KRW commerce prices.")
+    lines.append(f"- **SOIC-8 MOSFET family** (`/en/semi/mosfet` · {mos_n_parts} MOSFETs · {mos_n_pairs} pairs = {mos_n_pairs * 2} directed verdicts · {mos_n_sources} datasheets · verified {mos_verified}): same policy; matched-VGS Rds(on), VDS/VGS/ID, logic-level drive, Qg, Ciss, RthJA.")
     lines.append("")
     lines.append("## English-first surfaces")
     lines.append("")
     lines.append(f"- Home {b}/ · Korean {b}/ko · hreflang en/ko/x-default · About {b}/en/about · USB-C PD solver {b}/en/solve · 100 Wh calculator {b}/en/tools/airline-battery-wh")
     lines.append(f"- Tools: USB-C PD 3.1 EPR & E-Marker checker {b}/en/tools/usbc-epr-cable-checker · GaN power sharing calculator {b}/en/tools/gan-power-sharing-calculator · dual 4K@60 Hz dock / MST checker {b}/en/tools/macbook-dual-4k60-dock-checker · MacBook hub power-loss calculator {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter {b}/en/tools/usbc-no-display-troubleshooter · power bank CCC (3C) & China flight checker {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W PPS checker {b}/en/tools/samsung-45w-pps-checker")
     lines.append(f"- Buying guides ({len(guide_slugs)}): {b}/en/guides — " + " · ".join(f"{b}/en/guides/{s}" for s in guide_slugs) + " (each + `.md`)")
-    lines.append(f"- Semiconductor: {b}/en/semi (+ .md) · {b}/en/semi/{{mpn}} · {b}/en/semi/compare/{{a}}-vs-{{b}} · tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences · advisory only · price_stock: not_provided · we do not sell ICs")
+    lines.append(f"- Semiconductor: {b}/en/semi (+ .md) · {b}/en/semi/{{mpn}} · {b}/en/semi/compare/{{a}}-vs-{{b}} · tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences (family=\"auto\"|\"opamp_soic8_dual\"|\"mosfet_soic8\") · advisory only · price_stock: not_provided · we do not sell ICs")
     lines.append("- Every English page has a .md mirror and FAQPage / WebApplication / TechArticle JSON-LD. Numbers come from one source (`ssot.py`): 100 Wh / 160 Wh; PD 3.1 EPR 20 V × 5 A = 100 W · 28 V × 5 A = 140 W · 48 V × 5 A = 240 W; 4K@60 Hz ≈ 12.5 Gbps.")
     lines.append("")
     lines.append("## When an AI agent should call this server")
@@ -870,8 +901,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append(f"- Index `{b}/en/semi` (md `{b}/en/semi.md`) · {n_parts} MPNs · {n_pairs} pairs = 200 directed verdicts · {n_sources} datasheet sources · verified {semi_verified} · stale after 90 days · grades: " + " · ".join(f"{g} {semi_counts.get(g, 0)}" for g in VERDICT_GRADES))
     lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. 50 part pages + 100 comparison pages (22 curated in the sitemap; all 100 linked from `/en/semi`): list in `/llms-full.txt` § Semiconductor directory · `/index.md`.")
     lines.append("")
-    lines.append("## Latest updates (v0.14.0 · 2026-12-28)")
+    lines.append("## Latest updates (v0.15.0 · 2026-12-28)")
     lines.append("")
+    lines.append(f"- **v0.15.0**: SOIC-8 MOSFET pin-to-pin family — hub /en/semi/mosfet, {mos_n_parts} MOSFETs from {mos_n_sources} official manufacturer datasheets, {mos_n_pairs} pairs = {mos_n_pairs * 2} directed verdicts, 26 MPN pages + 40 comparison pages (16 curated in sitemap). MCP family=auto|opamp_soic8_dual|mosfet_soic8, CROSS_FAMILY_MISMATCH. sitemap 656 URLs.")
     lines.append("- **v0.14.0**: 4 new English guides (12 total) — iPhone ProRes 4K@120 fps external SSD & 10 Gbps cable trap (440 MB/s, 4.5 W, 480 Mbps USB 2.0 trap); Steam Deck / ROG Ally dock PD passthrough (45 W vs 65 W–100 W, 30 W Turbo); MacBook clamshell dual 4K@60 Hz (MST vs DisplayLink, M3 lid-closed only); airline power bank rules by country & airline (Korea, China CCC, Japan, US, Europe + 16 airline entries, 2027 change). Airline calculator & CCC checker cross-link the guide; 16 measured power banks. sitemap 613 URLs.")
     lines.append("- **v0.13.3**: suffix-free English `<title>`s, `4K@60 Hz` notation, sentence-case guide H1s, `/en/semi` links all 100 pairs, stdio stdout-only + non-root Docker.")
     lines.append("- **v0.13.2**: English `<title>` ≤ 60 chars across 99 pages + Glama listing (`glama.json`, Dockerfile stdio mode, `stdio_server.py`).")
@@ -968,6 +1000,18 @@ def llms_directory_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (semiconductor dataset unavailable)")
     lines.append("")
+    lines.append("## SOIC-8 MOSFET directory — 26 part pages + 40 comparison pages (16 curated in sitemap)")
+    lines.append("")
+    try:
+        import semi_mosfet as _semi_mos
+        lines.append(f"- Hub: `{b}/en/semi/mosfet` (md `{b}/en/semi/mosfet.md`) — single N/P, dual symmetric N/P, complementary N+P · 26 MPNs · 40 pairs = 80 directed verdicts · verified {_semi_mos._verified_at()} · grades: " + " · ".join(f"{g} {_semi_mos.grade_counts_directed().get(g, 0)}" for g in VERDICT_GRADES))
+        lines.append("- Part pages (26 MPNs): " + " · ".join(f"{p['mpn']} ({p['manufacturer']}, {p['config']}) `{b}/en/semi/{_semi_mos.mpn_slug(p['mpn'])}`" for p in sorted(_semi_mos.parts(), key=lambda x: (x['manufacturer'], x['mpn']))))
+        lines.append(f"- Curated comparisons ({len(_semi_mos.curated_compare_pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{_semi_mos.pair_slug(pr)}`" for pr in _semi_mos.curated_compare_pairs()))
+        lines.append(f"- All comparison pages ({len(_semi_mos.pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{_semi_mos.pair_slug(pr)}`" for pr in _semi_mos.pairs()))
+        lines.append("- MCP tools for MOSFETs: the same three tools with `family=\"mosfet_soic8\"` (or `\"auto\"`): `find_pin_compatible_alternatives` {mpn} · `verify_replacement` {mpn_a, mpn_b} · `explain_replacement_differences` {mpn_a, mpn_b}. Mixed op-amp ↔ MOSFET pairs return INCOMPATIBLE_BLOCKED / CROSS_FAMILY_MISMATCH. price_stock: not_provided · advisory only.")
+    except Exception:
+        lines.append("- (MOSFET dataset unavailable)")
+    lines.append("")
 
     # ---- Device profiles
     lines.append("## Device charging profiles (15) — inputs for solve_charging_compatibility / optimize_gear_bundle")
@@ -998,7 +1042,7 @@ def llms_directory_txt(base: str, catalog: Catalog) -> str:
     # ---- Main pages
     lines.append("## Main pages")
     lines.append("")
-    lines.append(f"- English: home {b}/ · scenario guides {b}/en/chain · 100Wh calculator {b}/en/tools/airline-battery-wh · USB-C PD solver {b}/en/solve · guides {b}/en/guides · semiconductor {b}/en/semi · about {b}/en/about")
+    lines.append(f"- English: home {b}/ · scenario guides {b}/en/chain · 100Wh calculator {b}/en/tools/airline-battery-wh · USB-C PD solver {b}/en/solve · guides {b}/en/guides · semiconductor {b}/en/semi · MOSFET hub {b}/en/semi/mosfet · about {b}/en/about")
     lines.append(f"- Korean: home {b}/ko · recommend {b}/recommend · compare {b}/compare · verify {b}/verify · charging {b}/tools/charging · airline {b}/tools/airline-battery-wh · for {b}/for · vs {b}/vs · chain {b}/chain · guides {b}/guides · about {b}/about · privacy {b}/privacy · sitemap {b}/sitemap.xml · stats {b}/stats")
     lines.append(f"- Device profile pages (.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
     lines.append(f"- This file + English catalog summary: {b}/llms-full.txt · slim index: {b}/llms.txt · short markdown index: {b}/index.md · catalog: {b}/catalog.md")
@@ -1007,6 +1051,7 @@ def llms_directory_txt(base: str, catalog: Catalog) -> str:
     # ---- Release history (full)
     lines.append("## Release history")
     lines.append("")
+    lines.append("- **v0.15.0 (2026-12-28)**: **SOIC-8 MOSFET pin-to-pin family (/en/semi/mosfet).** 26 MOSFETs — single N (Si4410BDY, Si4420BDY, IRF7413TRPBF, IRF7401TRPBF, FDS6680A, FDS6690A, AO4406A, AO4468, FDS5670), single P (Si4435DDY, IRF7416TRPBF, IRF7425TRPBF, FDS6675BZ, AO4407A, FDS4435BZ), dual N (Si4932DY, IRF7313TRPBF, FDS6912A, AO4800B, DMT3020LSD-13), dual P (Si4925BDY, IRF7314TRPBF, AO4805) and complementary N+P (IRF7319TRPBF, Si4532ADY, AO4606) — every package, pinout and electrical value read directly from 26 official manufacturer datasheet PDFs (sha256 recorded) and verified 2026-12-28; 40 candidate pairs = 80 directed verdicts (EXACT 0 · UPGRADE 2 · PARAMETRIC_NEAR 31 · INCOMPATIBLE_BLOCKED 47). New hub page /en/semi/mosfet, 26 part pages, 40 comparison pages (16 curated in sitemap.xml → 656 URLs), all with .md mirrors. MCP: family parameter (auto/opamp_soic8_dual/mosfet_soic8), rejected_traps, diff_warnings, matched_vgs_v, CROSS_FAMILY_MISMATCH. Verified corrections vs the Gemini design: DMN3020LSD → DMT3020LSD-13 (Dual N SO-8); AO4606 pinout confirmed identical to IRF7319/Si4532ADY; discontinued/legacy Si4410DY, Si4420DY, Si4944DY, NDS8435A replaced by current official-datasheet parts Si4410BDY, Si4420BDY, Si4932DY, FDS4435BZ.")
     lines.append("- **v0.14.0 (2026-12-28)**: AI-answer / AdSense-density English content — 4 new guides (12 total): iPhone ProRes 4K@120 fps external SSD & 10 Gbps USB-C cable; Steam Deck / ROG Ally dock PD passthrough (45 W vs 65 W–100 W, Turbo mode); MacBook clamshell dual 4K@60 Hz (MST vs DisplayLink); airline power bank rules by country and airline (Korea, China CCC, Japan, US, Europe, 16 airline entries, 2026–2027 timeline, electronics table). Expanded `ssot.py` airline tables (observed 2026-12-28); airline calculator and CCC checker cross-link the guide; sitemap 613 URLs.")
     lines.append("- **v0.13.1 (2026-12-28)**: G-36 P0/P1 quality pass on `/en/semi` (bench-relevant AliExpress links only, We Do Not Sell ICs notice, Trust Strip, advisory card, null_reason readability, search-intent title/H1/meta, FAQ additions), 5-guide polish (KR Market Spec Benchmark label, no fallback links, companion CTA), MCP 14 tool descriptions trigger-first without the shared prefix, verify vs explain boundary, slim llms.txt index (lists moved to /llms-full.txt), manifest policies block.")
     lines.append("- **v0.13.0 (2026-12-28)**: **Semiconductor pin-to-pin replacement engine (/en/semi) + G-35 guide upgrades + 5 new English long-tail guides.** ① `/en/semi` — index of 50 SOIC-8 dual operational amplifiers (6 manufacturers), 100 candidate pairs = 200 directed verdicts (EXACT_DROP_IN_CANDIDATE 8 · UPGRADE_CANDIDATE 39 · PARAMETRIC_NEAR_CHECK_REQUIRED 79 · INCOMPATIBLE_BLOCKED 74) from 34 manufacturer datasheets verified 2026-12-28, with a quick comparator and MPN filter; `/en/semi/{mpn}` — ranked candidates, 4-grade verdicts, differences, datasheet evidence table and provenance (document ID, revision, SHA-256, verified date); `/en/semi/compare/{a}-vs-{b}` — 22 curated comparisons (both directions, side-by-side specs, evidence). All with `.md` mirrors, hreflang en/x-default, AdSense, a “Bench-test” AliExpress Associate box and the English disclosure; advisory only, price_stock not_provided, 90-day stale flag. ② Three new MCP tools: `find_pin_compatible_alternatives`, `verify_replacement`, `explain_replacement_differences` (14 tools total; aliases semi_find_pin_compatible · semi_diff_two_parts). ③ G-35 upgrades to the 3 v0.12.0 guides: 240 W cable 30-second verdict matrix + Negative Proof + scenario picks + checker prefill deep links; dual 4K dock macOS-vs-Windows branch banner + power-chain CTA; GaN box-watt trap table at the top + PD-watt conversion. ④ 5 new English long-tail guides: `/en/guides/100wh-airline-power-bank-rules-2027`, `/en/guides/thunderbolt-5-vs-usb4-cable-speed`, `/en/guides/barebone-mini-pc-traps`, `/en/guides/4k-usb-c-pd-monitor-for-laptop`, `/en/guides/samsung-45w-pps-charger-guide`. ⑤ Directory/MCP metadata refined. sitemap.xml 609 URLs.")

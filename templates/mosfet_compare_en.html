@@ -1,0 +1,153 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot %}
+{% block content %}
+{% macro verdict_block(v, title, a_label, b_label) %}
+<div class="card mt-2">
+  <h3 style="margin-top:0">{{ title }}</h3>
+  <div class="verdict {{ 'ok' if v.grade in ('EXACT_DROP_IN_CANDIDATE', 'UPGRADE_CANDIDATE') else ('caution' if v.grade == 'PARAMETRIC_NEAR_CHECK_REQUIRED' else 'trap') }}">
+    <span class="badge {{ v.badge }}">{{ v.grade_short }}</span>
+    <span class="tiny">{{ v.grade }}</span>
+  </div>
+  <p class="small muted" style="margin:8px 0 0">{{ v.grade_rule }}</p>
+  <div class="chips" style="margin-top:6px">
+    {% if v.risks %}{% for r in v.risks %}<span class="chip" title="{{ r.code }}">{{ r.label }} <span class="tiny muted">{{ r.code }}</span></span>{% endfor %}{% else %}<span class="chip g">No risk codes</span>{% endif %}
+  </div>
+  {% if v.stale_any %}<div class="notice mt-2 small">{{ v.stale_warning }}</div>{% endif %}
+  <h4 style="margin:14px 0 4px">Differences ({{ a_label }} → {{ b_label }})</h4>
+  {% if v.differences %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>{{ a_label }}</th><th>{{ b_label }}</th><th>Direction</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for d in v.differences %}
+        <tr><td><b>{{ d.label }}</b></td><td>{{ d.a }}</td><td>{{ d.b }}</td><td>{{ d.direction_label }}</td><td class="tiny muted">{{ d.note }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small">No difference beyond the ±10% equivalence band.</p>
+  {% endif %}
+  {% if v.diff_warnings %}
+  <h4 style="margin:14px 0 4px">Check items (diff_warnings)</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Metric</th><th>{{ a_label }}</th><th>{{ b_label }}</th><th>Message</th></tr></thead>
+      <tbody>
+        {% for w in v.diff_warnings %}
+        <tr><td><b>{{ w.code }}</b></td><td>{{ w.metric }}</td><td>{{ w.target }}</td><td>{{ w.candidate }}</td><td class="tiny muted">{{ w.message }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <h4 style="margin:14px 0 4px">Datasheet evidence ({{ v.evidence | length }} metrics)</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>{{ a_label }}</th><th>{{ b_label }}</th><th>Direction</th><th>Note</th><th>{{ a_label }} datasheet</th><th>{{ b_label }} datasheet</th></tr></thead>
+      <tbody>
+        {% for ev in v.evidence %}
+        <tr>
+          <td><b>{{ ev.label }}</b></td>
+          <td>{{ ev.a_value }}</td>
+          <td>{{ ev.b_value }}</td>
+          <td>{{ ev.direction_label }}</td>
+          <td class="tiny muted">{{ ev.note }}</td>
+          <td class="tiny"><a href="{{ ev.a_source }}" rel="noopener nofollow" target="_blank">{{ ev.a_revision or ev.a_source }}</a></td>
+          <td class="tiny"><a href="{{ ev.b_source }}" rel="noopener nofollow" target="_blank">{{ ev.b_revision or ev.b_source }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/semi">Semiconductor pin-to-pin engine</a> › <a href="{{ base }}{{ index_path }}">SOIC-8 MOSFET</a> › {{ a.mpn }} vs {{ b.mpn }}</div>
+<h1>{{ h1 }}</h1>
+<p class="lead">SOIC-8 MOSFET · {{ a.mpn }} ({{ a.manufacturer }}) vs {{ b.mpn }} ({{ b.manufacturer }}) · pair {{ pair_id }} · basis {{ basis }}</p>
+
+<div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
+  {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
+</div>
+
+<div class="notice mt-2 small" id="we-do-not-sell-ics">{{ we_do_not_sell_ics | safe }}</div>
+
+<div class="card mt-2">
+  <b>Quick answer</b>
+  <ul class="small" style="margin:6px 0 0;padding-left:18px">
+    {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
+  </ul>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheets ({{ a_prov.document_id }} · {{ b_prov.document_id }}) · advisory only · price_stock: not_provided</div>
+</div>
+
+<div class="card mt-2" id="advisory-card" style="border-left:5px solid #f59e0b">
+  <b>⚠️ Advisory only — not a drop-in guarantee</b>
+  <p class="small" style="margin:6px 0 0">{{ advisory }}</p>
+  <div class="tiny muted mt-1">Engineering guidance, not a warranty — not for medical, aviation or automotive safety applications.</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="specs">Side-by-side specs</h2>
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr><th>Field</th><th><a href="{{ base }}{{ a_path }}">{{ a.mpn }}</a> (A)</th><th><a href="{{ base }}{{ b_path }}">{{ b.mpn }}</a> (B)</th></tr></thead>
+    <tbody>
+      {% for r in spec_rows %}
+      <tr><td><b>{{ r.label }}</b></td><td>{{ r.a }}</td><td>{{ r.b }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="tiny muted mt-1">Values are manufacturer datasheet facts; “not listed” is unknown and never estimated. Datasheet A: <a href="{{ a_prov.datasheet_url }}" rel="noopener nofollow" target="_blank">{{ a_prov.datasheet_url }}</a> · verified {{ stale_a.verified_at }} · Datasheet B: <a href="{{ b_prov.datasheet_url }}" rel="noopener nofollow" target="_blank">{{ b_prov.datasheet_url }}</a> · verified {{ stale_b.verified_at }}.</div>
+
+{% if null_rows_a or null_rows_b %}
+<div class="notice mt-2 small" id="null-values"><b>Not listed (null) values</b> — the datasheet does not state these; they are never estimated.
+  <ul style="margin:6px 0 0;padding-left:18px">
+    {% for r in null_rows_a %}<li><b>{{ a.mpn }}</b> · {{ r.label }} — {{ r.reason }}</li>{% endfor %}
+    {% for r in null_rows_b %}<li><b>{{ b.mpn }}</b> · {{ r.label }} — {{ r.reason }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{{ verdict_block(a_to_b, a.mpn ~ ' → ' ~ b.mpn ~ ' — candidate ' ~ b.mpn ~ ' replaces ' ~ a.mpn, a.mpn, b.mpn) }}
+
+{{ ad_slot(ads, en=True) }}
+
+{{ verdict_block(b_to_a, b.mpn ~ ' → ' ~ a.mpn ~ ' — reverse direction: candidate ' ~ a.mpn ~ ' replaces ' ~ b.mpn, b.mpn, a.mpn) }}
+
+<h2 id="bench-test">Bench-test kit</h2>
+<div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
+  <b>Wire up and test {{ a.mpn }} vs {{ b.mpn }} — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>
+  {% if bench_links %}
+  <div class="btn-row mt-1">
+    {% for l in bench_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label | safe }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
+  </div>
+  {% endif %}
+  <div class="tiny muted mt-1"><b>We do not sell ICs.</b> These are general-purpose test accessories only — not the chips — and AI Mall stores no distributor price or stock for the ICs. {{ ads.disclosure_ali }}</div>
+</div>
+
+{% if adjacent %}
+<h2 id="related">Related comparisons</h2>
+<div class="chips mt-2">
+  {% for c in adjacent %}<a class="chip-link" href="{{ base }}{{ c.path }}">{{ c.a }} vs {{ c.b }} · <span class="badge {{ 'ok' if c.grade in ('EXACT_DROP_IN_CANDIDATE', 'UPGRADE_CANDIDATE') else ('warn' if c.grade == 'PARAMETRIC_NEAR_CHECK_REQUIRED' else 'bad') }}">{{ c.grade_short }}</span></a>{% endfor %}
+</div>
+{% endif %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2 id="faq">Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}/en/semi/compare/{{ a.mpn | replace('/', '-') }}-vs-{{ b.mpn | replace('/', '-') }}.md">{{ base }}/en/semi/compare/{{ a.mpn | replace('/', '-') }}-vs-{{ b.mpn | replace('/', '-') }}.md</a> · Part pages: <a href="{{ base }}{{ a_path }}">{{ a.mpn }}</a> · <a href="{{ base }}{{ b_path }}">{{ b.mpn }}</a> · Hub: <a href="{{ base }}{{ index_path }}">/en/semi/mosfet</a> · <a href="{{ base }}/llms.txt">llms.txt</a>. Call <code>verify_replacement</code> with <code>mpn_a={{ a.mpn }}</code>, <code>mpn_b={{ b.mpn }}</code> over POST /mcp.</p>
+  <div class="notice mt-2 small"><b>Advisory:</b> {{ advisory }}</div>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheets only · pair {{ pair_id }}{% if curated %} · curated comparison{% endif %}</div>
+</div>
+{% endblock %}
