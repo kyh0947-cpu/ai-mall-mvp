@@ -250,9 +250,9 @@ EXTRA_EXACT: dict[str, str] = {
     "2.5G 인터넷 + Wi-Fi 7 공유기 + Cat6a 유선 체인": "2.5G internet + Wi-Fi 7 router + Cat6a wired chain",
     "2.5G 회선을 살리려면 공유기의 '유선 포트 2.5G' 표기부터. Wi-Fi 7 2.5G 공유기 최저가와 Cat6a·스위치 기준을 정리했습니다.":
         "To use a 2.5G line, start with a router that lists '2.5G wired port'. Cheapest Wi-Fi 7 2.5G router plus Cat6a and switch criteria.",
-    "맥북 에어 M5 4K 60Hz 원케이블 세팅": "MacBook Air M5 4K 60 Hz single-cable setup",
+    "맥북 에어 M5 4K 60Hz 원케이블 세팅": "MacBook Air M5 4K@60 Hz single-cable setup",
     "USB-C 케이블 1개로 4K 60Hz 영상·데이터. 충전은 모니터 PD 출력이 표기되지 않아 65W 충전기로 따로 보장합니다.":
-        "One USB-C cable for 4K 60 Hz video and data. The monitor's PD output isn't listed, so a 65 W charger covers charging separately.",
+        "One USB-C cable for 4K@60 Hz video and data. The monitor's PD output isn't listed, so a 65 W charger covers charging separately.",
     "맥북 + 갤럭시 S25 100W 출장·여행 1충전기 세팅": "MacBook + Galaxy S25 100 W travel one-charger setup",
     "PD 100W·PPS·4포트 충전기 하나 + 5A 100W 케이블 = 맥북 에어와 갤럭시 S25를 출장·여행지에서 같이 충전.":
         "One 100 W PD · PPS · 4-port charger + 5 A 100 W cable = charge a MacBook Air and Galaxy S25 together on business trips and travel.",
@@ -261,7 +261,7 @@ EXTRA_EXACT: dict[str, str] = {
         "20,000 mAh = about 74 Wh → carry-on allowed (under 100 Wh). 45 W PD charges a MacBook Air; 5 A cable included in the set.",
     "갤럭시탭 S11 DeX 4K 출력 허브·케이블 조합": "Galaxy Tab S11 DeX 4K output hub & cable set",
     "DeX 4K 60Hz는 4K@60Hz 표기 허브 + PD 패스스루 + 45W 충전기. 4K@30Hz 허브(14,000원)와 헷갈리지 마세요.":
-        "DeX 4K 60 Hz needs a hub rated 4K@60 Hz + PD passthrough + a 45 W charger. Don't confuse it with a 4K@30 Hz hub (₩14,000).",
+        "DeX 4K@60 Hz needs a hub rated 4K@60 Hz + PD passthrough + a 45 W charger. Don't confuse it with a 4K@30 Hz hub (₩14,000).",
 
     # -- 스펙 note·값 보충 -----------------------------------------------------
     "유선(케이블 전원)": "Wired (corded power)",
@@ -319,7 +319,7 @@ EXTRA_EXACT: dict[str, str] = {
 
 # 시나리오 keywords(검색어) 영문 — i18n_en.SCENARIO_EN 에 없는 항목이라 별도 표로 둔다
 KW_EN: dict[str, list[str]] = {
-    "macbook-air-m5-4k60-one-cable": ["MacBook Air 4K 60 Hz", "MacBook Air single cable", "Thunderbolt 4 cable 4K60",
+    "macbook-air-m5-4k60-one-cable": ["MacBook Air 4K@60 Hz", "MacBook Air single cable", "Thunderbolt 4 cable 4K@60 Hz",
                                      "USB-C 4K monitor", "MacBook Air external monitor"],
     "macbook-galaxy-s25-100w-travel": ["MacBook Galaxy 100 W charger", "one travel charger",
                                        "100 W PPS 4-port charger", "5 A cable 100 W", "Galaxy S25 fast charger"],
@@ -327,6 +327,6 @@ KW_EN: dict[str, list[str]] = {
                                         "2.5G internet router pick", "ipTIME BE5100 PLUS"],
     "flight-100wh-laptop-powerbank": ["carry-on power bank 100 Wh", "20000 mAh Wh", "laptop power bank airplane",
                                       "45 W power bank MacBook", "power bank airline rules"],
-    "galaxy-tab-s11-dex-4k-hub": ["Galaxy Tab S11 DeX", "DeX 4K 60 Hz hub", "Galaxy Tab hub pick",
+    "galaxy-tab-s11-dex-4k-hub": ["Galaxy Tab S11 DeX", "DeX 4K@60 Hz hub", "Galaxy Tab hub pick",
                                    "4K@60 Hz HDMI hub PD", "Galaxy Tab 45 W charger"],
 }

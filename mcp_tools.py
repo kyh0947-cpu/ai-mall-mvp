@@ -24,7 +24,7 @@ from semi_mcp import SEMI_TOOL_ALIASES, SEMI_TOOL_NAMES
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.13.2"
+SERVER_VERSION = "0.13.3"
 # v0.13.0 (G-35) — directory / MCP search title: technical nouns first
 SERVER_TITLE = "AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP"
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -32,7 +32,7 @@ DEFAULT_PROTOCOL = "2025-06-18"
 SERVER_INSTRUCTIONS = (
     "AI Mall — Compatibility, Option-Trap & Wh Verification Engine (not a general lowest-price shopping mall). "
     "Use this server to verify what big marketplaces (Amazon, Coupang) don't: "
-    "(1) COMPATIBILITY — USB-C PD/PPS charging, 4K60 single-cable, ports, cable current and hub passthrough; "
+    "(1) COMPATIBILITY — USB-C PD/PPS charging, 4K@60 Hz single-cable, ports, cable current and hub passthrough; "
     "(2) OPTION-TRAP & TRUE TOTAL COST — FreeDOS, barebone, add/replace options, conditional 'benefit' prices, shipping; "
     "(3) Wh VERIFICATION — power bank Wh = mAh ÷ 1000 × V and the 100Wh / 160Wh airline carry-on rules. "
     "Data: 252 measured consumer-electronics products in 12 categories (laptops, monitors, routers, mini PCs, keyboards, mice, "
@@ -313,7 +313,7 @@ TOOLS: list[dict[str, Any]] = [
             "for 15 device profiles. Each list item includes component true total costs, Coupang affiliate links (coupang_url), Negative Proof titles and the "
             "compatibility verdict; give a slug for the full detail (per-part purchase_links, affiliate disclosure, verdict evidence, Negative Proof, "
             "loss avoidance, FAQ). Use it first for questions like 'what do I need for a complete MacBook Air setup?'. Narrow with profile_id / type. "
-            "The scenarios field and slug lookup also cover the 5 scenario guides (4K60 single cable, MacBook + Galaxy 100W, 2.5G Wi-Fi 7, 100Wh flight power bank, "
+            "The scenarios field and slug lookup also cover the 5 scenario guides (4K@60 Hz single cable, MacBook + Galaxy 100W, 2.5G Wi-Fi 7, 100Wh flight power bank, "
             "Galaxy Tab DeX 4K hub); English pages are at /en/chain/{slug}."
         ),
         "inputSchema": {
@@ -558,11 +558,11 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "not_a": "general lowest-price shopping mall",
             "statement": (
                 "AI Mall is not another lowest-price shopping mall. It is a Compatibility, Option-Trap & Wh Verification Engine — "
-                "the verification that big marketplaces (Amazon, Coupang) don't do: what actually fits (USB-C PD/PPS, 4K60, ports), "
+                "the verification that big marketplaces (Amazon, Coupang) don't do: what actually fits (USB-C PD/PPS, 4K@60 Hz, ports), "
                 "what you actually pay (FreeDOS/barebone/option traps, shipping) and whether it can board a plane (Wh)."
             ),
             "differentiators": [
-                "Compatibility: 15 device charging profiles × measured charger PD/PPS/ports/cable/Wh; laptop × monitor USB-C PD & ports; 4K60 single-cable checks",
+                "Compatibility: 15 device charging profiles × measured charger PD/PPS/ports/cable/Wh; laptop × monitor USB-C PD & ports; 4K@60 Hz single-cable checks",
                 "Option-Trap & true total cost: FreeDOS, barebone, add vs replace options, conditional benefit price, shipping — recalculated to the cheapest satisfying configuration",
                 "Wh Verification: power bank Wh = mAh ÷ 1000 × V and 100Wh / 160Wh airline carry-on rules (ICAO/IATA general principle; from 1 Jan 2027 IATA DGR 68 forbids power banks over 100 Wh)",
                 "Semiconductor pin-to-pin replacement: 50 SOIC-8 dual op-amps, 100 candidate pairs, 4-grade verdicts from 34 manufacturer datasheets (advisory only, no prices or stock)",
@@ -592,7 +592,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
         },
         "keywords": [
             "compatibility verification", "option trap", "true total cost", "Wh verification", "USB-C PD", "PPS", "charging compatibility",
-            "4K60 single cable", "airline 100Wh", "power bank Wh", "FreeDOS", "barebone", "benefit price", "compatibility", "bundle optimizer",
+            "4K@60 Hz single cable", "airline 100Wh", "power bank Wh", "FreeDOS", "barebone", "benefit price", "compatibility", "bundle optimizer",
             "purchase links", "affiliate disclosure", "agentic commerce", "AI shopping engine", "korea", "KRW", "observed_at",
             "pin-to-pin replacement", "op-amp substitute", "SOIC-8", "LM358", "NE5532", "TL072", "semiconductor second source", "datasheet evidence",
             "가격 비교", "최저가", "실총액", "옵션 함정", "프리도스", "베어본", "혜택가", "호환성", "충전기 호환", "USB-C 케이블", "보조배터리", "기내 반입", "Wh 계산",
@@ -772,7 +772,7 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines: list[str] = []
     lines.append("# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (llms.txt)")
     lines.append("")
-    lines.append("> **AI Mall is not another lowest-price shopping mall.** A Compatibility, Option-Trap & Wh Verification Engine: what fits (USB-C PD/PPS, 4K60, ports), what you actually pay (FreeDOS/barebone/option traps, shipping) and what can board a plane (Wh).")
+    lines.append("> **AI Mall is not another lowest-price shopping mall.** A Compatibility, Option-Trap & Wh Verification Engine: what fits (USB-C PD/PPS, 4K@60 Hz, ports), what you actually pay (FreeDOS/barebone/option traps, shipping) and what can board a plane (Wh).")
     lines.append("> Agents use this slim index + the .md mirrors + the remote MCP server (POST /mcp). Full directory lists (chains, comparisons, 39 item links, 50 MPN + 22 pages, profiles, release history): `/llms-full.txt` · `/index.md` · `/catalog.md`.")
     lines.append("")
     lines.append(f"- Catalog: **{len(catalog.products)} measured products** / {len(CATEGORY_ORDER)} categories / observed {obs} KST / Compuzone public product pages (KRW, VAT incl.)")
@@ -868,10 +868,11 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append(f"## Semiconductor pin-to-pin replacement (/en/semi) — {n_parts} SOIC-8 dual op-amps · advisory only · price_stock not_provided")
     lines.append("")
     lines.append(f"- Index `{b}/en/semi` (md `{b}/en/semi.md`) · {n_parts} MPNs · {n_pairs} pairs = 200 directed verdicts · {n_sources} datasheet sources · verified {semi_verified} · stale after 90 days · grades: " + " · ".join(f"{g} {semi_counts.get(g, 0)}" for g in VERDICT_GRADES))
-    lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. 50 part pages + 22 curated comparisons: list in `/llms-full.txt` § Semiconductor directory · `/index.md`.")
+    lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. 50 part pages + 100 comparison pages (22 curated in the sitemap; all 100 linked from `/en/semi`): list in `/llms-full.txt` § Semiconductor directory · `/index.md`.")
     lines.append("")
-    lines.append("## Latest updates (v0.13.2 · 2026-12-28)")
+    lines.append("## Latest updates (v0.13.3 · 2026-12-28)")
     lines.append("")
+    lines.append("- **v0.13.3**: G-38 P1/P2 polish — the ` | AI Mall` suffix is removed from the 97 English `<title>` tags (home `/` and `/en/about` keep the brand), restoring keywords (Pin-to-Pin, Replacement, 40 Gbps, 240 W) inside the 60-char gate; display notation unified to `4K@60 Hz`; guide H1s normalized to sentence case; the `/en/semi` index now links all 100 comparison pairs (22 curated + 78 more) in HTML and `.md`; `stdio_server.py` writes JSON-RPC to stdout only (logs on stderr, stdlib-only — `python3 -S` OK); `Dockerfile` runs as non-root `appuser` with exec-form CMD → `docker-entrypoint.sh`; `requirements-stdio.txt`.")
     lines.append("- **v0.13.2**: English page `<title>` ≤ 60 chars across all 99 English pages (`/`, `/en/*`, `/en/semi` index·parts·compares, guides, tools) + SEO title-length test gate. Glama listing: `glama.json` (maintainers), repo `Dockerfile` with `MCP_TRANSPORT=stdio` mode, and `stdio_server.py` — the same 14 MCP tools over newline-delimited JSON-RPC (initialize · tools/list · tools/call) for Glama's sandbox introspection.")
     lines.append("- **v0.13.1**: G-36 P0/P1 — `/en/semi`: bench-only AliExpress links in the Bench-test box, \"We do not sell ICs\" notice, Trust Strip, advisory card, readable `null_reason`, search-intent title/H1/meta, FAQ (direction, ROHM SOP8 vs SOP-J8, price_stock, null). 5 guides: KR Market Spec Benchmark label, no fallback links, companion CTA for monitor / mini-PC. MCP: shared prefix removed (every tool description starts with its \"Call this when …\" trigger), verify_replacement vs explain_replacement_differences boundary, slim llms.txt, commerce vs semiconductor policies separated.")
     lines.append("- **v0.13.0**: `/en/semi` pin-to-pin engine (50 MPNs, 100 pairs, 3 MCP tools → 14 tools), G-35 guide upgrades, 5 new English guides. Earlier releases (v0.12.0 → v0.2.0): `/llms-full.txt` § Release history.")
@@ -954,12 +955,13 @@ def llms_directory_txt(base: str, catalog: Catalog) -> str:
     lines.append("")
 
     # ---- Semiconductor directory
-    lines.append("## Semiconductor directory — 50 SOIC-8 dual op-amp part pages + 22 curated comparisons")
+    lines.append("## Semiconductor directory — 50 SOIC-8 dual op-amp part pages + 100 comparison pages (22 curated in sitemap)")
     lines.append("")
     try:
         import semi_mcp
         lines.append(f"- Part pages (50 MPNs): " + " · ".join(f"{p['mpn']} ({p['manufacturer']}) `{b}/en/semi/{semi_mcp.mpn_slug(p['mpn'])}`" for p in sorted(semi_mcp.parts(), key=lambda x: (x['manufacturer'], x['mpn']))))
         lines.append(f"- Curated comparisons (22): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{semi_mcp.pair_slug(pr)}`" for pr in semi_mcp.curated_compare_pairs()))
+        lines.append(f"- All comparison pages ({len(semi_mcp.pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{semi_mcp.pair_slug(pr)}`" for pr in semi_mcp.pairs()))
         lines.append("- MCP tools: `find_pin_compatible_alternatives` {mpn, include_blocked?, limit?} · `verify_replacement` {mpn_a, mpn_b} · `explain_replacement_differences` {mpn_a, mpn_b} (aliases: semi_find_pin_compatible · semi_diff_two_parts)")
         lines.append("- We do not sell ICs · price_stock: not_provided · advisory only · stale after 90 days · stale after 90 days")
     except Exception:

@@ -1285,9 +1285,9 @@ ALIEXPRESS_KEYWORD_LABELS: dict[str, str] = {
     "gan-65w-charger": "GaN 65 W charger",
     "samsung-45w-pps-charger": "Samsung 45 W PPS charger",
     "powerbank-100w": "100 W power bank (under 100 Wh)",
-    "usb-c-4k60-hub": "USB-C 4K60 hub / dock",
-    "usb-c-4k60-cable": "USB-C 4K60 video cable",
-    "usb-c-hdmi-4k60": "USB-C to HDMI 4K60 adapter",
+    "usb-c-4k60-hub": "USB-C 4K@60 Hz hub / dock",
+    "usb-c-4k60-cable": "USB-C 4K@60 Hz video cable",
+    "usb-c-hdmi-4k60": "USB-C to HDMI 4K@60 Hz adapter",
     "powerbank": "Power bank (under 100 Wh)",
 }
 ALIEXPRESS_KEYWORD_LABELS_KO: dict[str, str] = {

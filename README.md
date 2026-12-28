@@ -1,9 +1,16 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.2)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.3)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.2
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.3
+>
+> **G-38 P1/P2 다듬기 + Glama 재검증 (2026-12-28, v0.13.3)**:
+> - **영문 97페이지 ` | AI Mall` 접미사 제거** — 홈(`/`)과 `/en/about`만 브랜드를 남기고, 나머지 97개 영문 `<title>`에서 10자를 걷어내 60자 안에서 핵심 키워드를 복원했습니다 (`Pin-Compatible`, `Pin-to-Pin Replacement Verdict`, `40/80/120 Gbps, 240 W`, `100 Wh / 160 Wh rules`, `DisplayPort MST`, `PD passthrough` 등). 홈은 `AI Mall — USB-C PD, 4K@60 Hz & 100 Wh Verification Engine`(57자).
+> - **표기 규약 통일** — 영문 사람용 HTML·시나리오·가이드·MCP 영문 문구의 `4K60`·`4K 60 Hz`를 `4K@60 Hz`로 통일하고, Title Case였던 가이드 H1 5편을 Sentence case로 정리했습니다. 가이드 인덱스의 "Three long-tail buying guides"·상품 수 표기도 8편·252종 기준으로 갱신.
+> - **`/en/semi` 100쌍 비교 페이지 내부 링크 보강 (P2)** — `/en/semi` 인덱스에 **All 100 comparison pages** 디렉터리를 추가(대표 22쌍 + 나머지 78쌍, HTML·`.md` 모두)하고, 비교 페이지의 Related comparisons도 curated 우선 최대 8개(전체 쌍 공유 기준)로 확장. sitemap은 curated 22쌍 유지(609 URL).
+> - **`stdio_server.py`·`Dockerfile` 보강** — stdio는 실제 stdout 핸들을 먼저 잡고 `sys.stdout=sys.stderr`로 돌려 **stdout에는 JSON-RPC 2.0 한 줄 메시지만** 내보내며 로그는 `[ai-mall stdio] …` stderr로만 출력(`python3 -S`로도 동작 = stdlib 전용, `requirements-stdio.txt`). `Dockerfile`은 비루트 `appuser`(uid 10001)·exec-form `CMD ["/app/docker-entrypoint.sh"]`(스크립트가 `exec uvicorn server:app --port ${PORT:-8000}` / `MCP_TRANSPORT=stdio`면 `exec python stdio_server.py`) — Render HTTP 배포 호환 유지.
+> - 테스트 **165/165** (G-38 게이트: 접미사 제거·4K@60 Hz 표기·가이드 H1 Sentence case·100쌍 링크·stdio stdout/stderr 분리·Dockerfile 비루트/exec CMD).
 >
 > **Glama 검색 노출(Dockerfile·stdio) + 영문 title 60자 (2026-12-28, v0.13.2)**:
 > - **Glama 소유권·검색 노출** — `glama.json`(maintainers `kyh0947-cpu`, schema `https://glama.ai/mcp/schemas/server.json`) 추가, 저장소 `Dockerfile` 을 HTTP(Render 기본 `uvicorn server:app`) + `MCP_TRANSPORT=stdio` 이중 모드로 갱신, `.dockerignore` 정리. 새 **`stdio_server.py`** 는 `POST /mcp` 와 같은 `handle_jsonrpc` 로 14개 툴을 newline-delimited JSON-RPC 2.0(`initialize`·`tools/list`·`tools/call`)으로 제공 — Glama 샌드박스가 `mcp-proxy -- .venv/bin/python stdio_server.py` 로 introspect 한다. Glama admin 빌드 스펙·로컬 확인법은 [`GLAMA.md`](GLAMA.md).

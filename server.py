@@ -115,7 +115,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.13.2"
+APP_VERSION = "0.13.3"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -784,7 +784,8 @@ def home_md(request: Request):
               "", f"## Semiconductor pin-to-pin replacement (/en/semi) — {len(semi_mcp.parts())} SOIC-8 dual op-amps · advisory only · price_stock not_provided"]
     for sp in sorted(semi_mcp.parts(), key=lambda x: (x["manufacturer"], x["mpn"])):
         lines.append(f"- {sp['mpn']} ({sp['manufacturer']}): {b}{semi_mcp.part_path(sp['mpn'])} (md: {b}{semi_mcp.part_path(sp['mpn'])}.md)")
-    lines.append(f"- Curated comparisons: " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mcp.pair_path(pr)}" for pr in semi_mcp.curated_compare_pairs()))
+    lines.append(f"- Curated comparisons ({len(semi_mcp.curated_compare_pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mcp.pair_path(pr)}" for pr in semi_mcp.curated_compare_pairs()))
+    lines.append(f"- All comparison pages ({len(semi_mcp.pairs())}, linked from /en/semi): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mcp.pair_path(pr)}" for pr in semi_mcp.pairs()))
     lines += ["", f"## Categories ({len(CATEGORY_ORDER)}) — Korean HTML + md mirror"]
     for c in CATEGORY_ORDER:
         lines.append(f"- {CATEGORIES[c]['name_ko']} ({c}): {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))} items)")

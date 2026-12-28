@@ -483,6 +483,21 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
             "basis": pr.get("candidate_basis") or "",
         })
 
+    # v0.13.3 (G-38 P2): every one of the 100 pairs gets a link from the /en/semi index
+    # (22 representative/curated + the remaining 78), so the comparison pages are crawlable
+    # in one hop from the section index as well as from the part pages.
+    all_compare_rows = []
+    for pr in sm.pairs():
+        a, b = pr["a"], pr["b"]
+        all_compare_rows.append({
+            "pair_id": pr["pair_id"], "a": a, "b": b, "path": sm.pair_path(pr),
+            "a_grade": pr["a_to_b"]["verdict"], "a_badge": sm.GRADE_INFO[pr["a_to_b"]["verdict"]]["badge"],
+            "a_short": sm.GRADE_INFO[pr["a_to_b"]["verdict"]]["short"],
+            "b_grade": pr["b_to_a"]["verdict"], "b_badge": sm.GRADE_INFO[pr["b_to_a"]["verdict"]]["badge"],
+            "b_short": sm.GRADE_INFO[pr["b_to_a"]["verdict"]]["short"],
+            "curated": pr["pair_id"] in sm.CURATED_COMPARE_IDS,
+        })
+
     pair_map = {}
     for pr in sm.pairs():
         pair_map[f"{pr['a']}|{pr['b']}"] = sm.pair_path(pr)
@@ -509,13 +524,13 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
                       "url": f"{base}{r['path']}"} for r in out_rows]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": "SOIC-8 dual op-amp pin-to-pin replacement comparisons",
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{r['a']} vs {r['b']}",
-                              "url": f"{base}{r['path']}"} for i, r in enumerate(compare_rows)]},
+                              "url": f"{base}{r['path']}"} for i, r in enumerate(all_compare_rows)]},
         _crumb_ld(base, [("Home", "/"), ("Semiconductor pin-to-pin engine", SEMI_INDEX_PATH)]),
         _faq_ld(faq),
     ]
     ctx = base_ctx(catalog, base, path=SEMI_INDEX_PATH, md_path=SEMI_INDEX_PATH + ".md", lang="en",
                    alternates=en_only_alternates(base, SEMI_INDEX_PATH),
-                   title="SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder | AI Mall",
+                   title="SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder",
                    description=("Find a pin-to-pin replacement for 50 SOIC-8 dual operational amplifiers — LM358, LM2904, NE5532, TL072, TL082, "
                                 "OPA2134, MCP6002 and more. 100 candidate pairs, 4-grade verdicts (exact drop-in, upgrade, parametric near, "
                                 "incompatible) with manufacturer datasheet evidence. Advisory only; no prices or stock."),
@@ -530,6 +545,7 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
         "key_points": key_points, "grade_rows": grade_rows, "counts": counts, "total_directed": total_directed,
         "n_parts": len(parts), "n_pairs": len(sm.pairs()), "n_sources": len(sm.sources()),
         "manufacturers": manufacturers, "rows": out_rows, "compare_rows": compare_rows,
+        "all_compare_rows": all_compare_rows,
         "pair_map_json": json.dumps(pair_map, ensure_ascii=False),
         "faq": faq, "advisory": ADVISORY_TEXT, "verified_at": verified_at,
         "stale_after_days": STALE_AFTER_DAYS, "stale_count": sm.stale_count(today),
@@ -573,6 +589,11 @@ def semi_index_md(catalog: Any, base: str) -> str:
                  f"{_fmt_temp(p)} | {nb} | {nk} | {b}{sm.part_path(p['mpn'])} |")
     L += ["", "## Representative comparisons", "", "| Pair | A → B | B → A | Compare page |", "|---|---|---|---|"]
     for pr in sm.curated_compare_pairs():
+        L.append(f"| {pr['pair_id']} {pr['a']} vs {pr['b']} | {pr['a_to_b']['verdict']} | {pr['b_to_a']['verdict']} | {b}{sm.pair_path(pr)} |")
+    L += ["", f"## All {len(sm.pairs())} comparison pages", "",
+          "Every candidate pair in the dataset has a side-by-side comparison page (A → B and B → A verdicts, specs, datasheet evidence).", "",
+          "| Pair | A → B | B → A | Compare page |", "|---|---|---|---|"]
+    for pr in sm.pairs():
         L.append(f"| {pr['pair_id']} {pr['a']} vs {pr['b']} | {pr['a_to_b']['verdict']} | {pr['b_to_a']['verdict']} | {b}{sm.pair_path(pr)} |")
     L += ["", "## Bench-test kit (AliExpress Associate links, Tracking ID ai_mall)", ""]
     for key, label in BENCH_KEYS:
@@ -683,7 +704,7 @@ def render_semi_part_en(catalog: Any, base: str, mpn_slug: str) -> tuple[str | N
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{mpn} Replacement — SOIC-8 Dual Op-Amp | AI Mall",
+                   title=f"{mpn} Replacement — Pin-Compatible SOIC-8 Dual Op-Amp",
                    description=description, jsonld=ld)
     ctx.update({
         "crumb": f"{mpn} replacement", "h1": h1, "mpn": mpn, "part": p,
@@ -805,6 +826,18 @@ def _compare_faq(pair: dict[str, Any], av: dict[str, Any], bv: dict[str, Any]) -
     ]
 
 
+def _compare_title(a_mpn: str, b_mpn: str) -> str:
+    """v0.13.3 — <title> for a comparison page (no ' | AI Mall' suffix; ≤ 60 chars).
+
+    Restores the "Replacement" keyword that the old 60-char cut had pushed out; for the
+    few longest MPN pairs (28-char "A vs B"), falls back to the shorter form to stay ≤ 60.
+    """
+    full = f"{a_mpn} vs {b_mpn} — Pin-to-Pin Replacement Verdict"
+    if len(full) <= 60:
+        return full
+    return f"{a_mpn} vs {b_mpn} — Pin-to-Pin Replacement"
+
+
 def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str | None, int]:
     from render import base_ctx, data_updated_en, en_only_alternates, render
 
@@ -846,7 +879,7 @@ def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{a['mpn']} vs {b['mpn']} — Pin-to-Pin Verdict | AI Mall",
+                   title=_compare_title(a['mpn'], b['mpn']),
                    description=description, jsonld=ld)
     ctx.update({
         "crumb": f"{a['mpn']} vs {b['mpn']}", "h1": h1, "a": a, "b": b,
@@ -867,20 +900,22 @@ def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str
     return render("semi_compare_en.html", **ctx), 200
 
 
-def _adjacent_compares(pair_id: str, base: str) -> list[dict[str, str]]:
-    """Neighbouring curated comparisons that share a part (max 4)."""
+def _adjacent_compares(pair_id: str, base: str, limit: int = 8) -> list[dict[str, str]]:
+    """Neighbouring comparisons that share a part — curated pairs first, then all remaining pairs (v0.13.3)."""
     cur = sm.pair_by_id(pair_id)
     if not cur:
         return []
     mine = {cur["a"], cur["b"]}
+    curated = {pr["pair_id"] for pr in sm.curated_compare_pairs()}
+    ordered = list(sm.curated_compare_pairs()) + [pr for pr in sm.pairs() if pr["pair_id"] not in curated]
     out = []
-    for pr in sm.curated_compare_pairs():
+    for pr in ordered:
         if pr["pair_id"] == pair_id:
             continue
         if mine & {pr["a"], pr["b"]}:
-            out.append({"a": pr["a"], "b": pr["b"], "path": pr["path"] if "path" in pr else sm.pair_path(pr),
+            out.append({"a": pr["a"], "b": pr["b"], "path": sm.pair_path(pr),
                         "grade": pr["a_to_b"]["verdict"], "grade_short": sm.GRADE_INFO[pr["a_to_b"]["verdict"]]["short"]})
-        if len(out) >= 4:
+        if len(out) >= limit:
             break
     return out
 

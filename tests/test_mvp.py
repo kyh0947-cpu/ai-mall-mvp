@@ -1128,7 +1128,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 14)
-        self.assertEqual(h["version"], "0.13.2")
+        self.assertEqual(h["version"], "0.13.3")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1625,7 +1625,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.13.2")
+        self.assertEqual(mf["server"]["version"], "0.13.3")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1670,7 +1670,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.13.2")
+        self.assertEqual(sj["version"], "0.13.3")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1781,7 +1781,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.13.2", llms)
+        self.assertIn("## Latest updates (v0.13.3", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2379,7 +2379,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.2")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.3")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -4108,7 +4108,7 @@ class V013SemiAndGuidesTests(unittest.TestCase):
         self.assertIn("/en/semi", llms)
         self.assertIn("/en/semi/LM358DR", full)  # v0.13.1: 50 MPN list moved to llms-full.txt
         self.assertIn("### Tools (14)", llms)
-        self.assertIn("v0.13.2", llms)
+        self.assertIn("v0.13.3", llms)
 
     # ---- 4) G-35 upgrades to the 3 existing guides
     def test_g35_guide_upgrades(self):
@@ -4294,7 +4294,7 @@ class V0131G36QualityTests(unittest.TestCase):
             self.assertNotIn(gone, bench, gone)
             self.assertNotIn(gone, t, gone)
         # title/H1/meta templates (index)
-        self.assertIn("<title>SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder | AI Mall</title>", t)
+        self.assertIn("<title>SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder</title>", t)
         self.assertIn("SOIC-8 Dual Op-Amp Replacement Finder — LM358, NE5532, TL072, TL082 Pin-to-Pin Alternatives</h1>", t)
         # FAQ additions: direction, ROHM SOP8, price_stock, null
         faq = next(ld for ld in self._jsonld(t) if ld.get("@type") == "FAQPage")
@@ -4305,7 +4305,7 @@ class V0131G36QualityTests(unittest.TestCase):
 
         # part page: title/H1 template + FAQ direction + null_reason readability
         pt = self.client.get("/en/semi/LM358DR").text
-        self.assertIn("<title>LM358DR Replacement — SOIC-8 Dual Op-Amp | AI Mall</title>", pt)
+        self.assertIn("<title>LM358DR Replacement — Pin-Compatible SOIC-8 Dual Op-Amp</title>", pt)
         self.assertIn("LM358DR Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives</h1>", pt)
         self.assertIn("We do not sell ICs", pt)
         self.assertIn("Does the replacement direction matter for LM358DR?", pt)
@@ -4320,7 +4320,7 @@ class V0131G36QualityTests(unittest.TestCase):
         # compare page: title/H1 template
         ct = self.client.get("/en/semi/compare/LM358DR-vs-LM358ADR").text
         self.assertIn("LM358DR vs LM358ADR: Pin-to-Pin Replacement Verdict (SOIC-8 Dual Op-Amp)</h1>", ct)
-        self.assertIn("LM358DR vs LM358ADR — Pin-to-Pin Verdict | AI Mall", ct)
+        self.assertIn("LM358DR vs LM358ADR — Pin-to-Pin Replacement Verdict", ct)
         # md mirrors carry the notice and the null reasons too
         md = self.client.get("/en/semi/LM358DR2G.md").text
         self.assertIn("We do not sell ICs", md)
@@ -4345,9 +4345,9 @@ class V0131G36QualityTests(unittest.TestCase):
             self.assertIn(phrase, t, path)
             self.assertNotIn("region=global", t, path)
         # refined titles/H1
-        self.assertIn("<title>Thunderbolt 5 vs USB4 cable speed — 80/120 Gbps | AI Mall</title>",
+        self.assertIn("<title>Thunderbolt 5 vs USB4 cable speed — 40/80/120 Gbps, 240 W</title>",
                       self.client.get("/en/guides/thunderbolt-5-vs-usb4-cable-speed").text)
-        self.assertIn("4K USB-C PD Monitor for a Laptop: 15 W vs 65 W vs 90 W", self.client.get("/en/guides/4k-usb-c-pd-monitor-for-laptop").text)
+        self.assertIn("4K USB-C PD monitor for a laptop: 15 W vs 65 W vs 90 W — does the monitor charge the laptop?", self.client.get("/en/guides/4k-usb-c-pd-monitor-for-laptop").text)
 
     # ---- 3) MCP descriptions trigger-first (no shared prefix), verify/explain boundary, slim llms.txt, manifest policies
     def test_mcp_descriptions_and_llms_slim(self):
@@ -4382,9 +4382,9 @@ class V0131G36QualityTests(unittest.TestCase):
         self.assertIs(mf["semiconductor"]["we_do_not_sell_ics"], True)
         self.assertIn("verify_replacement", mf["capabilities"]["explain_replacement_differences"]["description"])
         sj = json.loads((ROOT / "registry_manifest" / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(sj["version"], "0.13.2")
+        self.assertEqual(sj["version"], "0.13.3")
         self.assertIn("no IC sales", sj["description"])
-        self.assertEqual(self.client.get("/health").json()["version"], "0.13.2")
+        self.assertEqual(self.client.get("/health").json()["version"], "0.13.3")
 
 
 class V0132GlamaTitleTests(unittest.TestCase):
@@ -4420,25 +4420,33 @@ class V0132GlamaTitleTests(unittest.TestCase):
             seen.add(path)
         # 대표 페이지는 새 축약 title 로 정확히 렌더된다
         for path, expected in (
-            ("/en/semi", "SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder | AI Mall"),
-            ("/en/semi/LM358DR", "LM358DR Replacement — SOIC-8 Dual Op-Amp | AI Mall"),
-            ("/en/semi/compare/LM358DR-vs-LM358ADR", "LM358DR vs LM358ADR — Pin-to-Pin Verdict | AI Mall"),
-            ("/en/guides/thunderbolt-5-vs-usb4-cable-speed", "Thunderbolt 5 vs USB4 cable speed — 80/120 Gbps | AI Mall"),
-            ("/en/guides/4k-usb-c-pd-monitor-for-laptop", "4K USB-C PD monitor for a laptop — 15/65/90 W PD | AI Mall"),
+            ("/en/semi", "SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder"),
+            ("/en/semi/LM358DR", "LM358DR Replacement — Pin-Compatible SOIC-8 Dual Op-Amp"),
+            ("/en/semi/compare/LM358DR-vs-LM358ADR", "LM358DR vs LM358ADR — Pin-to-Pin Replacement Verdict"),
+            ("/en/guides/thunderbolt-5-vs-usb4-cable-speed", "Thunderbolt 5 vs USB4 cable speed — 40/80/120 Gbps, 240 W"),
+            ("/en/guides/4k-usb-c-pd-monitor-for-laptop", "4K USB-C PD monitor for a laptop — 15 vs 65 vs 90 W"),
         ):
             m = re.search(r"<title>(.*?)</title>", self.client.get(path).text, flags=re.S)
             self.assertEqual(html.unescape(m.group(1).strip()), expected, path)
         self.assertGreaterEqual(len(seen), 99)
 
     def test_glama_listing_files(self):
-        """Glama 소유권 인증(glama.json) + Dockerfile(HTTP 기본 / stdio 분기) + .dockerignore."""
+        """Glama 소유권 인증(glama.json) + Dockerfile(비루트·exec CMD) + entrypoint(HTTP/stdio 분기) + .dockerignore."""
         glama = json.loads((ROOT / "glama.json").read_text(encoding="utf-8"))
         self.assertEqual(glama["$schema"], "https://glama.ai/mcp/schemas/server.json")
         self.assertEqual(glama["maintainers"], ["kyh0947-cpu"])
         df = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-        self.assertIn("uvicorn server:app", df)            # Render 기본 HTTP 유지
-        self.assertIn("MCP_TRANSPORT", df)                  # stdio 분기
-        self.assertIn("stdio_server.py", df)
+        self.assertIn("USER appuser", df)                                  # 비루트 사용자 (v0.13.3, G-38 P1)
+        self.assertIn("useradd", df)
+        self.assertIn("chown -R appuser:appuser /app", df)
+        self.assertIn('CMD ["/app/docker-entrypoint.sh"]', df)             # exec-form CMD
+        self.assertNotIn('CMD ["sh"', df)
+        ep = (ROOT / "docker-entrypoint.sh").read_text(encoding="utf-8")
+        self.assertIn("exec uvicorn server:app", ep)                       # Render HTTP 호환 유지
+        self.assertIn('--port "${PORT:-8000}"', ep)
+        self.assertIn("MCP_TRANSPORT", ep)                                 # stdio 분기
+        self.assertIn("exec python stdio_server.py", ep)
+        self.assertTrue((ROOT / "requirements-stdio.txt").exists())
         self.assertTrue((ROOT / ".dockerignore").exists())
         ignored = (ROOT / ".dockerignore").read_text(encoding="utf-8")
         for needle in (".scratch/", ".git/", "tests/"):
@@ -4472,7 +4480,7 @@ class V0132GlamaTitleTests(unittest.TestCase):
         init = by_id[1]["result"]
         self.assertEqual(init["protocolVersion"], "2025-06-18")
         self.assertEqual(init["serverInfo"]["name"], "aimall")
-        self.assertEqual(init["serverInfo"]["version"], "0.13.2")
+        self.assertEqual(init["serverInfo"]["version"], "0.13.3")
         self.assertEqual(len(by_id[2]["result"]["tools"]), 14)
         call = by_id[3]["result"]
         self.assertFalse(call["isError"])
@@ -4482,6 +4490,110 @@ class V0132GlamaTitleTests(unittest.TestCase):
         semi = by_id[4]["result"]
         self.assertFalse(semi["isError"])
         self.assertIn("verdict", json.dumps(semi["structuredContent"]).lower())
+
+
+class V0133GG38PolishTests(unittest.TestCase):
+    """v0.13.3 — G-38 P1/P2: suffix-free English titles, 4K@60 Hz notation, sentence-case guide H1s,
+    /en/semi links to all 100 comparison pairs, stdio stdout-only JSON-RPC + Dockerfile non-root exec CMD."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        cat = server.get_catalog()
+        cls.en_urls = [p for p, _, _ in server.sitemap_urls(cat) if p == "/" or p.startswith("/en")]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _title(self, path: str) -> str:
+        m = re.search(r"<title>(.*?)</title>", self.client.get(path).text, flags=re.S)
+        assert m, path
+        return html.unescape(m.group(1).strip())
+
+    def test_no_brand_suffix_except_home_and_about(self):
+        """97 영문 페이지(홈·/en/about 제외)는 ` | AI Mall` 접미사를 쓰지 않고 ≤60자 안에서 핵심어를 복원한다 — G-38 P1."""
+        suffixed = [p for p in self.en_urls if p not in ("/", "/en/about") and " | AI Mall" in self._title(p)]
+        self.assertEqual(suffixed, [])
+        self.assertIn("AI Mall", self._title("/"))
+        self.assertIn("AI Mall", self._title("/en/about"))
+        self.assertIn("40/80/120 Gbps, 240 W", self._title("/en/guides/thunderbolt-5-vs-usb4-cable-speed"))
+        self.assertIn("Pin-Compatible", self._title("/en/semi/LM358DR"))
+        self.assertIn("Pin-to-Pin Replacement Verdict", self._title("/en/semi/compare/LM358DR-vs-LM358ADR"))
+        self.assertIn("4K@60 Hz", self._title("/"))
+        self.assertIn("4K@60 Hz", self._title("/en/guides"))
+        self.assertEqual(self._title("/en/guides/thunderbolt-5-vs-usb4-cable-speed"),
+                         "Thunderbolt 5 vs USB4 cable speed — 40/80/120 Gbps, 240 W")
+
+    def test_english_pages_use_4k60hz_notation(self):
+        """영문 사람용 HTML에 `4K60`·`4K 60 Hz` 표기가 남지 않는다 — G-38 P1 표기 규약."""
+        bad = [p for p in self.en_urls
+               if ("4K60" in self.client.get(p).text or "4K 60 Hz" in self.client.get(p).text)]
+        self.assertEqual(bad, [])
+
+    def test_guide_h1s_sentence_case(self):
+        """가이드 H1 Title/Sentence case 불일치 정리 — 8편 전부 Sentence case."""
+        for path, expected in (
+            ("/en/guides/best-240w-usb-c-cable-epr-vs-100w", "240 W USB-C cable vs 100 W: PD 3.1 EPR, E-Marker and data-rate buying guide"),
+            ("/en/guides/dual-4k-60hz-usb-c-dock-for-laptop", "Dual 4K@60 Hz USB-C dock for a laptop: what to check before you buy"),
+            ("/en/guides/multi-port-gan-charger-140w-300w-guide", "Multi-port GaN charger 140 W / 200 W / 300 W / 500 W guide: read the PD output, not the box number"),
+            ("/en/guides/100wh-airline-power-bank-rules-2027", "100 Wh airline power bank rules (2027): IATA DGR 68, mAh to Wh and carry-on limits"),
+            ("/en/guides/thunderbolt-5-vs-usb4-cable-speed", "Thunderbolt 5 vs USB4 vs USB4 2.0: cable speed (40 / 80 / 120 Gbps) and 240 W EPR"),
+            ("/en/guides/barebone-mini-pc-traps", "Barebone mini PC traps: RAM, SSD and Windows are not in the price"),
+            ("/en/guides/4k-usb-c-pd-monitor-for-laptop", "4K USB-C PD monitor for a laptop: 15 W vs 65 W vs 90 W — does the monitor charge the laptop?"),
+            ("/en/guides/samsung-45w-pps-charger-guide", "Samsung 45 W Super Fast Charging (PPS) charger guide: wattage, cable and port rules"),
+        ):
+            m = re.search(r"<h1[^>]*>(.*?)</h1>", self.client.get(path).text, flags=re.S)
+            self.assertIsNotNone(m, path)
+            self.assertEqual(html.unescape(m.group(1).strip()), expected, path)
+
+    def test_semi_index_links_all_100_compare_pairs(self):
+        """`/en/semi` 인덱스(HTML+md)가 100쌍 비교 페이지 전부로 링크한다 — 나머지 78쌍 포함(G-38 P2)."""
+        import semi_mcp as sm
+        pairs = sm.pairs()
+        self.assertEqual(len(pairs), 100)
+        curated = {sm.pair_path(pr) for pr in sm.curated_compare_pairs()}
+        self.assertEqual(len(curated), 22)
+        paths = [sm.pair_path(pr) for pr in pairs]
+        t = self.client.get("/en/semi").text
+        md = self.client.get("/en/semi.md").text
+        linked = set(re.findall(r'href="(?:https?://[^"]+)?(/en/semi/compare/[^"#?]+)"', t))
+        self.assertEqual(set(paths) - linked, set())
+        for p in paths:
+            self.assertIn(p, md, p)
+        remaining = [p for p in paths if p not in curated]
+        self.assertEqual(len(remaining), 78)
+        for p in remaining[:5] + remaining[-3:]:
+            self.assertEqual(self.client.get(p).status_code, 200, p)
+
+    def test_stdio_stdout_jsonrpc_only_and_stderr_logs(self):
+        """stdio: stdout은 JSON-RPC만, 로그는 stderr로만, stdlib만으로(-S) 동작 — G-38 P1."""
+        msgs = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        ]
+        inp = "\n".join(json.dumps(m) for m in msgs) + "\n" + "not-json\n"
+        for extra_args in ([], ["-S"]):
+            proc = subprocess.Popen(
+                [sys.executable, *extra_args, str(ROOT / "stdio_server.py")],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", cwd=str(ROOT),
+            )
+            out, err = proc.communicate(inp, timeout=90)
+            self.assertEqual(proc.returncode, 0, err[-500:])
+            # stdout의 모든 줄이 JSON-RPC 2.0 메시지 — 그 외 출력 없음(잘못된 줄은 -32700 응답)
+            lines = [json.loads(l) for l in out.splitlines() if l.strip()]
+            self.assertEqual(len(lines), 3, out[:300])
+            for m in lines:
+                self.assertEqual(m.get("jsonrpc"), "2.0")
+                self.assertTrue("result" in m or "error" in m)
+            self.assertEqual({m["id"] for m in lines if m.get("id") is not None}, {1, 2})
+            self.assertEqual(lines[-1]["error"]["code"], -32700)
+            self.assertIn("[ai-mall stdio] ready:", err)
+            self.assertNotIn("ready:", out)
 
 
 if __name__ == "__main__":

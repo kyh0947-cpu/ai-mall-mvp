@@ -116,6 +116,12 @@
   </table>
 </div>
 
+<h2 id="all-compares">All {{ all_compare_rows | length }} comparison pages</h2>
+<p class="small muted">Every candidate pair in the 100-pair dataset has its own comparison page — both verdict directions (A → B, B → A), side-by-side specs and per-metric datasheet evidence. The {{ compare_rows | length }} representative pairs above are also listed in the sitemap; all {{ all_compare_rows | length }} are linked here (the {{ all_compare_rows | length - compare_rows | length }} remaining pairs included).</p>
+<div class="chips mt-2" id="all-compare-links">
+  {% for c in all_compare_rows %}<a class="chip-link" href="{{ base }}{{ c.path }}">{{ c.a }} vs {{ c.b }} →</a>{% endfor %}
+</div>
+
 <h2 id="bench-test">Bench-test kit</h2>
 <div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
   <b>Wire up and test a SOIC-8 op-amp swap — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>

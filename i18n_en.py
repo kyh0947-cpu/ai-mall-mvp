@@ -28,7 +28,7 @@ SITE_EN = {
     "positioning": (
         "AI Mall is not another lowest-price shopping mall. It is a Compatibility, Option-Trap & Wh "
         "Verification Engine — the verification that big marketplaces (Amazon, Coupang) don't do for you: "
-        "what actually fits (USB-C PD/PPS, 4K60, ports), what you actually pay (FreeDOS/barebone/option "
+        "what actually fits (USB-C PD/PPS, 4K@60 Hz, ports), what you actually pay (FreeDOS/barebone/option "
         "traps, shipping) and whether it can board a plane (Wh)."
     ),
     "description": (
@@ -128,7 +128,7 @@ HOME_FAQ_EN = [
     {"q": "Which country do the prices and products come from?",
      "a": "The catalog contains 252 real products listed on Compuzone (a Korean electronics retailer). Prices are in KRW, "
           "VAT included, observed at a recorded time. Spec-driven tools (USB-C PD/PPS charging compatibility, the 100 Wh "
-          "airline power bank calculator, 4K60 single-cable checks) work for any country because they use standard specs."},
+          "airline power bank calculator, 4K@60 Hz single-cable checks) work for any country because they use standard specs."},
     {"q": "How is the true total cost calculated?",
      "a": "True total cost = unconditional sale price (VAT included) + shipping + the cheapest option that satisfies your "
           "requirements (for example the RAM/SSD/Windows upgrade on a FreeDOS laptop). Conditional 'benefit' prices such "
@@ -264,7 +264,7 @@ _BW_4K60 = display_bandwidth_gbps(3840, 2160, 60)          # 12.5 Gbps
 _BW_DUAL_4K60 = display_bandwidth_gbps(3840 * 2, 2160, 60)  # 25.1 Gbps
 
 DOCK_FAQ_EN = [
-    {"q": "Can a MacBook drive two 4K 60 Hz monitors from one USB-C port?",
+    {"q": "Can a MacBook drive two 4K@60 Hz monitors from one USB-C port?",
      "a": "It depends on the dock technology. A Thunderbolt 3/4/5 or USB4 dock carries two separate DisplayPort tunnels and supports two "
           "independent displays on Macs whose chip supports two external displays (check Apple's spec for your model). A plain USB-C dock that "
           "splits one DisplayPort Alt Mode link with MST does not work for extended desktops on macOS — both monitors mirror the same image. "
@@ -328,7 +328,7 @@ NO_DISPLAY_FAQ_EN = [
     {"q": "Why do two monitors on one USB-C dock mirror each other on a MacBook?",
      "a": "macOS does not support DisplayPort MST for two independent extended displays over one USB-C DP Alt Mode link — they mirror. Use a Thunderbolt 3/4/5 or USB4 "
           "dock (two separate DisplayPort tunnels) or a DisplayLink dock (needs the DisplayLink Manager driver)."},
-    {"q": "How much bandwidth does a 4K 60 Hz or 4K 120 Hz monitor need?",
+    {"q": "How much bandwidth does a 4K@60 Hz or 4K 120 Hz monitor need?",
      "a": f"4K@60 Hz at 8-bit 4:4:4 needs about {fmt_gbps(display_bandwidth_gbps(3840, 2160, 60))} of video data — inside DisplayPort 1.4 HBR3 "
           f"({fmt_gbps(DP_LINKS['dp14_hbr3']['data_gbps'])}). 4K@120 Hz needs about {fmt_gbps(display_bandwidth_gbps(3840, 2160, 120))} and exceeds one HBR3 link, "
           f"so it needs DSC (Display Stream Compression) or a lower refresh rate. A cable or hub rated 4K@30 Hz will not show a 4K@60 Hz mode."},
@@ -499,7 +499,7 @@ PRODUCT_EN: dict[str, dict[str, Any]] = {
         "chips": ["10,000 mAh", "≈37.0 Wh", "PD up to 25 W", "Carry-on allowed (no airline approval)"],
     },
     "hub-1224164": {
-        "name": "Ugreen U-35999 6-in-1 4K 60 Hz USB-C hub (2× USB-C, 2× USB-A)",
+        "name": "Ugreen U-35999 6-in-1 4K@60 Hz USB-C hub (2× USB-C, 2× USB-A)",
         "chips": ["6 ports", "HDMI ×1", "No Ethernet", "PD 100 W", "4K@60 Hz", "10 Gbps"],
     },
     "charger-1221060": {
@@ -937,15 +937,15 @@ def en_tool_line(name: str) -> str:
 SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S1
     "macbook-air-m5-4k60-one-cable": {
-        "name": "MacBook Air M5 4K 60 Hz single-cable setup",
-        "title": "MacBook Air M5 4K60 single-cable setup — TB4, 65 W | AI Mall",
-        "meta_description": "Connect a MacBook Air (M5) to a 4K 60 Hz monitor with one USB-C cable: an 8K@60 Hz 240 W Thunderbolt 4 "
+        "name": "MacBook Air M5 4K@60 Hz single-cable setup",
+        "title": "MacBook Air M5 4K@60 Hz single-cable setup — TB4, 65 W",
+        "meta_description": "Connect a MacBook Air (M5) to a 4K@60 Hz monitor with one USB-C cable: an 8K@60 Hz 240 W Thunderbolt 4 "
                             "cable, a USB-C 4K monitor and a 65 W PD charger, verified with measured specs and true total cost.",
-        "hook": "One USB-C cable for 4K 60 Hz video and data. The monitor's USB-C PD output isn't listed, so a separate 65 W "
+        "hook": "One USB-C cable for 4K@60 Hz video and data. The monitor's USB-C PD output isn't listed, so a separate 65 W "
                 "charger guarantees laptop charging.",
         "profile_note": "MacBook Air profile (reference): 35 W min · 70 W rated max · USB-C PD · PPS not required.",
         "answer": [
-            "To connect a MacBook Air to a 4K 60 Hz monitor with a single cable you need ① a USB-C cable rated for 4K@60 Hz "
+            "To connect a MacBook Air to a 4K@60 Hz monitor with a single cable you need ① a USB-C cable rated for 4K@60 Hz "
             "(DisplayPort Alt Mode) and ② a 4K monitor with a USB-C input. This setup pairs an 8K@60 Hz · 40 Gbps · 240 W "
             "Thunderbolt 4 cable (₩11,400) with the 27-inch 4K 100 Hz USB-C monitor Dell P2725QE (₩579,000).",
             "The monitor's USB-C PD output (W) is not listed on its product page, so it is marked 'unverified'. Rather than "
@@ -959,7 +959,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
         ],
         "components": {
             "cable-1087760": {
-                "role": "4K60 single cable",
+                "role": "4K@60 Hz single cable",
                 "why": "USB-C cable rated Thunderbolt 4 · 240 W · 40 Gbps · 8K@60 Hz. Carries video (DP Alt Mode), 240 W power and "
                        "40 Gbps data over one cable.",
             },
@@ -974,7 +974,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
                        "charger guarantees laptop power.",
             },
         },
-        "checks_summary": "Cable video output, monitor 4K 60 Hz, USB-C port and charger output all pass. Note the 0.4 m cable "
+        "checks_summary": "Cable video output, monitor 4K@60 Hz, USB-C port and charger output all pass. Note the 0.4 m cable "
                           "length and the unlisted monitor USB-C PD output.",
         "checks_overall_label": "Compatible with caveats",
         "checks": [
@@ -982,7 +982,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
              "detail": "Cable rated 8K@60 Hz · 40 Gbps (Thunderbolt 4) — enough for 4K@60 Hz. (USB 2.0 charge-only cables may "
                        "not carry video.)"},
             {"check": "Monitor resolution & refresh rate",
-             "detail": "3840×2160 (4K UHD) · 100 Hz · IPS — a panel capable of 4K 60 Hz output."},
+             "detail": "3840×2160 (4K UHD) · 100 Hz · IPS — a panel capable of 4K@60 Hz output."},
             {"check": "Monitor USB-C port",
              "detail": "USB-C port present · built-in USB hub — video and data over one USB-C cable."},
             {"check": "Monitor USB-C PD output",
@@ -999,10 +999,10 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             {"check": "Cable", "detail": "Cable rating (240 W) supports the charger output (65 W)."},
         ],
         "negative_proofs": [
-            {"title": "Charge-only C-to-C (USB 2.0) cables may not do 4K 60 Hz",
+            {"title": "Charge-only C-to-C (USB 2.0) cables may not do 4K@60 Hz",
              "detail": "0.48 Gbps-class charge cables often don't support DisplayPort Alt Mode video. Choose a cable rated "
                        "10 Gbps+ data with video output (4K@60 Hz / 8K@60 Hz)."},
-            {"title": "A 4K 60 Hz monitor without USB-C can't do single-cable",
+            {"title": "A 4K@60 Hz monitor without USB-C can't do single-cable",
              "detail": "Samsung ViewFinity S7 S27H710 4K (₩329,000) has only HDMI/DP, so one USB-C cable won't work. Monitors "
                        "without USB-C need an HDMI cable or hub as well."},
             {"title": "0.4 m cable may be too short for your desk",
@@ -1027,13 +1027,13 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             "0.4 m (₩11,400) is the cheapest, but some desk layouts need 1.5 m (₩12,900) — check your desk first.",
         ],
         "faq": [
-            {"q": "Can a MacBook Air M5 connect to a 4K 60 Hz monitor with one cable?",
+            {"q": "Can a MacBook Air M5 connect to a 4K@60 Hz monitor with one cable?",
              "a": "Yes, provided ① the monitor has a USB-C (DP Alt Mode) input and ② the cable is rated for 4K@60 Hz video. "
                   "This setup pairs an 8K@60 Hz · 40 Gbps Thunderbolt 4 cable with a USB-C 4K monitor."},
             {"q": "Does that one cable also charge the MacBook?",
              "a": "The monitor's USB-C PD output (W) is not listed on the product page, so it is marked unverified. To be "
                   "certain, connect the 65 W PD charger in this set as well; it meets the MacBook Air's 35 W minimum."},
-            {"q": "What causes 4K 60 Hz to drop to 30 Hz?",
+            {"q": "What causes 4K@60 Hz to drop to 30 Hz?",
              "a": "The usual causes are ① a hub limited to 4K@30 Hz, ② a charge-only cable that doesn't carry video, or ③ a "
                   "monitor HDMI port at 1.4 (4K@30 Hz). Match the cable's video rating (4K@60 Hz / 8K@60 Hz) and the hub's "
                   "max_video to 4K@60 Hz."},
@@ -1043,7 +1043,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
         ],
         "alternatives": {
             "cable-1371940": "If you need 1.5 m — 240 W · 40 Gbps · 8K@60 Hz, ₩12,900",
-            "monitor-1364783": "Cheapest 4K 60 Hz without USB-C (₩329,000) — HDMI/DP only, so a hub or HDMI cable is needed",
+            "monitor-1364783": "Cheapest 4K@60 Hz without USB-C (₩329,000) — HDMI/DP only, so a hub or HDMI cable is needed",
             "charger-1215877": "65 W 3-port with USB-C cable included, ₩15,190 — value pick (verify the bundled cable rating)",
             "cable-1228561": "Thunderbolt 5 0.8 m, 240 W · 120 Gbps · 8K@120 Hz, ₩52,400 — next-gen premium cable",
         },
@@ -1059,7 +1059,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S2
     "macbook-galaxy-s25-100w-travel": {
         "name": "One-charger travel setup: MacBook + Galaxy S25 at 100 W",
-        "title": "MacBook + Galaxy S25 — 100 W travel charger kit | AI Mall",
+        "title": "MacBook + Galaxy S25 — 100 W PPS travel charger kit",
         "meta_description": "Charge a MacBook Air (35–70 W) and a Galaxy S25 (25–45 W PPS) with one charger on a trip: a PD 100 W "
                             "PPS 4-port charger and a 5 A E-Marker 100 W USB-C cable, verified against measured specs.",
         "hook": "One PD 100 W · PPS · 4-port charger + a 5 A 100 W cable = charge a MacBook Air and a Galaxy S25 together while "
@@ -1178,7 +1178,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S3
     "2-5g-internet-wifi7-cat6a-chain": {
         "name": "2.5 Gbps internet + Wi-Fi 7 router + Cat6a wired chain",
-        "title": "2.5 Gbps internet + Wi-Fi 7 + Cat6a wired chain | AI Mall",
+        "title": "2.5 Gbps internet + Wi-Fi 7 router + Cat6a wired chain",
         "meta_description": "Get the most from a 2.5 Gbps internet line: a Wi-Fi 7 router with 2.5 Gbps wired ports, Cat6a LAN "
                             "cable and 2.5 Gbps wired devices. Compare measured router prices, port speeds and band differences.",
         "hook": "To use a 2.5 Gbps line, start with the router's '2.5 Gbps wired port' rating. Cheapest Wi-Fi 7 2.5 Gbps router, plus "
@@ -1298,7 +1298,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S4
     "flight-100wh-laptop-powerbank": {
         "name": "Airline-legal sub-100 Wh laptop power bank + cable set",
-        "title": "Sub-100 Wh airline laptop power bank + cable set | AI Mall",
+        "title": "Sub-100 Wh airline laptop power bank + PD 45 W cable set",
         "meta_description": "A power bank to charge a laptop on a plane: 20,000 mAh ≈ 74 Wh (allowed in carry-on without "
                             "approval), 45 W PD output and a 5 A E-Marker cable, verified with the Wh formula.",
         "hook": "20,000 mAh = about 74 Wh → carry-on allowed without airline approval. PD 45 W charges a MacBook Air; 5 A cable "
@@ -1415,14 +1415,14 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S5
     "galaxy-tab-s11-dex-4k-hub": {
         "name": "Galaxy Tab S11 DeX 4K output hub + cable set",
-        "title": "Galaxy Tab S11 DeX 4K hub + cable set — 45 W | AI Mall",
+        "title": "Galaxy Tab S11 DeX 4K@60 Hz hub + cable set — 45 W",
         "meta_description": "Use a Galaxy Tab S11 in DeX desktop mode with a 4K monitor: a 4K@60 Hz HDMI hub with PD "
                             "passthrough, a 45 W PD charger and a 5 A cable, verified with measured specs.",
-        "hook": "DeX 4K 60 Hz needs a 4K@60 Hz-rated hub + PD passthrough + a 45 W charger. Don't confuse it with a 4K@30 Hz hub "
+        "hook": "DeX 4K@60 Hz needs a 4K@60 Hz-rated hub + PD passthrough + a 45 W charger. Don't confuse it with a 4K@30 Hz hub "
                 "(₩14,000).",
         "profile_note": "Tablet profile (reference): Galaxy Tab S10/S11 requires 45 W min · 45 W max · USB-C PD.",
         "answer": [
-            "To put a Galaxy Tab S11 into DeX desktop mode on a 4K 60 Hz monitor you need ① a USB-C hub rated HDMI 4K@60 Hz "
+            "To put a Galaxy Tab S11 into DeX desktop mode on a 4K@60 Hz monitor you need ① a USB-C hub rated HDMI 4K@60 Hz "
             "and ② PD passthrough (charger plugged into the hub). This setup uses a 4K@60 Hz · PD input 100 W · USB 3.2 "
             "10 Gbps hub (Ugreen U-35999 6-in-1, ₩39,900), a 45 W PD charger meeting the Tab's 45 W requirement (₩29,880) and "
             "a 5 A · 100 W cable (₩10,510) — ₩80,290 total.",
@@ -1438,7 +1438,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             "hub-1224164": {
                 "role": "4K@60 Hz HDMI hub",
                 "why": "Ugreen U-35999 6-in-1 hub — 1× HDMI (4K@60 Hz) · PD input 100 W · USB 3.2 10 Gbps · 2× USB-C + 2× USB-A. "
-                       "Outputs DeX at 4K 60 Hz while charging.",
+                       "Outputs DeX at 4K@60 Hz while charging.",
             },
             "charger-1221060": {
                 "role": "45 W PD charger",
@@ -1456,7 +1456,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
         "checks_overall_label": "Compatible — enough to charge",
         "checks": [
             {"check": "Hub video output (HDMI)",
-             "detail": "1× HDMI · rated 4K@60 Hz — capable of outputting DeX desktop mode to a 4K 60 Hz monitor."},
+             "detail": "1× HDMI · rated 4K@60 Hz — capable of outputting DeX desktop mode to a 4K@60 Hz monitor."},
             {"check": "Hub PD passthrough input",
              "detail": "PD input 100 W — plug the 45 W charger into the hub to charge and output HDMI at once. The watts "
                        "actually delivered to the tablet are not listed and are not estimated."},
@@ -1489,7 +1489,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             {"title": "Galaxy Tab S11 charges at 45 W — a 25 W charger gives about half",
              "detail": "The tablet profile (reference) requires 45 W · max 45 W. A 25 W charger charges normally but not at "
                        "top speed."},
-            {"title": "For 4K 60 Hz, the monitor also needs 4K 60 Hz+ · HDMI 2.0",
+            {"title": "For 4K@60 Hz, the monitor also needs 4K@60 Hz+ · HDMI 2.0",
              "detail": "Even with a 4K@60 Hz hub, a monitor with HDMI 1.4 (4K@30 Hz) drops to 30 Hz. Check the monitor's max "
                        "refresh rate."},
             {"title": "Hub, charger and cable only (tablet excluded)",
@@ -1502,7 +1502,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             "Without the 5 A cable (₩10,510), the 45 W charger and hub PD input 100 W can bottleneck.",
         ],
         "faq": [
-            {"q": "Can a Galaxy Tab S11 connect to a 4K 60 Hz monitor in DeX?",
+            {"q": "Can a Galaxy Tab S11 connect to a 4K@60 Hz monitor in DeX?",
              "a": "It works when the hub is rated HDMI 4K@60 Hz and the tablet supports USB-C DisplayPort Alt Mode output. "
                   "This set uses a 4K@60 Hz · PD input 100 W hub. Resolution and refresh rate can vary with the tablet and "
                   "monitor combination."},
@@ -1521,7 +1521,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
             "hub-1385864": "NEXI NX-UC71MH 7-in-1 — dual 4K@60 Hz · Ethernet, ₩32,800 (no PD input rating)",
             "hub-1389187": "NEXI NX-6IN1DOCK — 4K@120 Hz · PD 100 W · Ethernet, ₩42,800",
             "hub-1154048": "NEXTU DockZone 2297TCH-8K — 10 ports · 8K@30 Hz · Ethernet, ₩40,600",
-            "hub-1192601": "CableMate CM-C5IN1 5-in-1 — 4K@30 Hz · PD 100 W, ₩14,000 (not suitable for DeX 4K 60 Hz)",
+            "hub-1192601": "CableMate CM-C5IN1 5-in-1 — 4K@30 Hz · PD 100 W, ₩14,000 (not suitable for DeX 4K@60 Hz)",
         },
         "not_in_catalog": [],
         "related": {

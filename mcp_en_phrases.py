@@ -188,7 +188,7 @@ EXACT: dict[str, str] = {
     "45W PD 충전기": "45 W PD charger",
     "65W PD 충전기": "65 W PD charger",
     "4K USB-C 모니터": "4K USB-C monitor",
-    "4K60 원케이블": "4K60 single cable",
+    "4K60 원케이블": "4K@60 Hz single cable",
     "4K@60Hz HDMI 허브": "4K@60 Hz HDMI hub",
     "5A 100W 케이블": "5 A 100 W cable",
     "USB-C 유선 허브": "Wired USB-C hub",

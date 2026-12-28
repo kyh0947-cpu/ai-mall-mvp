@@ -4,7 +4,7 @@
 <section class="hero">
   <div class="tiny" style="letter-spacing:.08em;font-weight:800;color:#bfcaff;margin-bottom:6px">COMPATIBILITY · OPTION-TRAP · WH VERIFICATION ENGINE</div>
   <h1>Compatibility, Option-Trap &amp; Wh Verification Engine</h1>
-  <p>Not another lowest-price mall. Big marketplaces tell you what is in stock; AI Mall verifies <b>what actually fits</b> (USB-C PD/PPS, 4K60, ports), <b>what you actually pay</b> (FreeDOS/barebone/option traps, shipping) and <b>whether it can board a plane</b> (Wh) — with evidence and observed timestamps. People use these pages; AI agents (ChatGPT, Claude, Perplexity, Gemini, Cursor) call the same engine through <a href="{{ base }}/llms.txt" style="color:#fff;text-decoration:underline">llms.txt</a> and the <b>remote MCP server (POST /mcp)</b>.</p>
+  <p>Not another lowest-price mall. Big marketplaces tell you what is in stock; AI Mall verifies <b>what actually fits</b> (USB-C PD/PPS, 4K@60 Hz, ports), <b>what you actually pay</b> (FreeDOS/barebone/option traps, shipping) and <b>whether it can board a plane</b> (Wh) — with evidence and observed timestamps. People use these pages; AI agents (ChatGPT, Claude, Perplexity, Gemini, Cursor) call the same engine through <a href="{{ base }}/llms.txt" style="color:#fff;text-decoration:underline">llms.txt</a> and the <b>remote MCP server (POST /mcp)</b>.</p>
   <form class="hero-search" action="{{ base }}/en/solve" method="get" role="search">
     <input type="search" name="device" list="deviceList" placeholder="Try a device id: macbook-air, galaxy-s, steam-deck…" aria-label="Device profile id">
     <datalist id="deviceList">{% for d in profiles %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</datalist>
@@ -12,7 +12,7 @@
   </form>
   <div class="hero-chips">
     <a href="{{ base }}/en/chain/flight-100wh-laptop-powerbank">100 Wh power bank for flights</a>
-    <a href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable">4K 60 Hz with one USB-C cable</a>
+    <a href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable">4K@60 Hz with one USB-C cable</a>
     <a href="{{ base }}/en/chain/macbook-galaxy-s25-100w-travel">One 100 W travel charger</a>
     <a href="{{ base }}/en/tools/airline-battery-wh">Wh calculator</a>
     <a href="{{ base }}/en/tools/usbc-epr-cable-checker">240 W / 140 W E-Marker</a>
@@ -153,7 +153,7 @@
 <div class="grid grid-3">
   <a class="cat-card" href="{{ base }}/en/solve"><span class="emoji">🔌</span><b>Charging compatibility</b><span>Required watts vs charger PD/PPS output, port sharing (flagged unverified), 5 A / E-Marker cable bottleneck, power bank Wh.</span></a>
   <a class="cat-card" href="{{ base }}/en/tools/airline-battery-wh"><span class="emoji">✈️</span><b>Airline carry-on rules</b><span>Wh from mAh at 3.7 V, 100 Wh carry-on limit, 100–160 Wh airline approval, 160 Wh forbidden, checked-bag ban.</span></a>
-  <a class="cat-card" href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable"><span class="emoji">🖥️</span><b>4K 60 Hz over one USB-C cable</b><span>DP Alt Mode cable rating, USB-C monitor input, monitor PD output unknown ≠ assumed, desk cable length.</span></a>
+  <a class="cat-card" href="{{ base }}/en/chain/macbook-air-m5-4k60-one-cable"><span class="emoji">🖥️</span><b>4K@60 Hz over one USB-C cable</b><span>DP Alt Mode cable rating, USB-C monitor input, monitor PD output unknown ≠ assumed, desk cable length.</span></a>
   <a class="cat-card" href="{{ base }}/p/laptop-1327342"><span class="emoji">💰</span><b>True total cost &amp; option traps</b><span>FreeDOS / barebone, add vs replace options, conditional benefit prices and shipping — calculated for all {{ total_products }} products (Korean pages).</span></a>
   <a class="cat-card" href="{{ base }}/recommend"><span class="emoji">🎯</span><b>Constraint recommendation</b><span>Budget, weight, RAM, OS included, ports, Wi-Fi standard → ranked candidates with rejection reasons (Korean).</span></a>
   <a class="cat-card" href="{{ base }}/chain"><span class="emoji">🔗</span><b>Compatible gear chains</b><span>{{ chain_count }} essential / complete / premium gear chains with totals, verdicts and Negative Proof warnings (Korean).</span></a>

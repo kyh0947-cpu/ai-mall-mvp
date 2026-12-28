@@ -1,0 +1,6 @@
+# stdio MCP entrypoint (stdio_server.py) — zero third-party dependencies.
+# It imports only the Python standard library plus stdlib-only project modules
+# (mcp_tools -> engine/schema/taxonomy/semi_mcp). FastAPI, uvicorn, Jinja2,
+# requests, BeautifulSoup, lxml and httpx are only needed by the HTTP site and
+# the data collector (requirements.txt). Leave this file empty on purpose;
+# `uv pip install -r requirements-stdio.txt` is a valid no-op.

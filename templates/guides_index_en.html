@@ -3,7 +3,7 @@
 {% block content %}
 <div class="crumbs"><a href="{{ base }}/">Home</a> › English buying guides</div>
 <h1>English buying guides <span class="muted" style="font-size:.55em;font-weight:600">· measured catalog · seller-printed specs only</span></h1>
-<p class="lead">Three long-tail buying guides built from the {{ guides|length }}-product measured catalog: USB-C cables from 100 W to 240 W EPR, dual 4K@60 Hz docks for laptops, and multi-port GaN chargers from 140 W to 500 W. Every count and pick is computed from the catalog at render time; unlisted values stay unknown.</p>
+<p class="lead">{{ guides|length }} long-tail buying guides built from the {{ total_products }}-product measured catalog: USB-C cables from 100 W to 240 W EPR, dual 4K@60 Hz docks for laptops, multi-port GaN chargers from 140 W to 500 W, 100 Wh airline power bank rules, Thunderbolt 5 vs USB4 cable speed, barebone mini PCs, 4K USB-C PD monitors and Samsung 45 W PPS chargers. Every count and pick is computed from the catalog at render time; unlisted values stay unknown.</p>
 
 {{ ad_slot(ads, en=True) }}
 
