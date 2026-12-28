@@ -116,6 +116,8 @@ def path_group(path: str) -> str:
         return "en_about"
     if p.startswith("/en/guides"):
         return "en_guides_md" if p.endswith(".md") else "en_guides_html"
+    if p.startswith("/en/semi"):
+        return "en_semi_md" if p.endswith(".md") else "en_semi_html"
     if p.startswith("/en/"):
         return "en_other"
     if p.startswith("/p/"):

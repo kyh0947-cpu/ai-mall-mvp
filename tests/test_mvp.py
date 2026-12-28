@@ -1056,7 +1056,7 @@ class ServerTests(unittest.TestCase):
             self.assertNotIn(bad, llms)
         mf = self._get("/.well-known/mcp.json").json()
         self.assertEqual(len(mf["tools"]), len(TOOL_NAMES))
-        self.assertEqual(len(mf["tools"]), 11)
+        self.assertEqual(len(mf["tools"]), 14)
         self.assertEqual({t["name"] for t in mf["tools"]}, set(TOOL_NAMES))
         self.assertEqual(mf["transport"]["endpoint"], "http://testserver/mcp")
         self.assertEqual(mf["productCount"], 252)
@@ -1105,7 +1105,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 17 + 4)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about · Week 1: 3 English-only tools · Week 2: 4 English-only tools · v0.12.0: /en/guides + 3 guides
+                         + 17 + 4 + 5 + 73)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons)
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1125,8 +1125,8 @@ class ServerTests(unittest.TestCase):
         h = self._get("/health").json()
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
-        self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.12.0")
+        self.assertEqual(len(h["mcp_tools"]), 14)
+        self.assertEqual(h["version"], "0.13.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1622,14 +1622,17 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.12.0")
+        self.assertEqual(mf["server"]["version"], "0.13.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
         self.assertIn("호환성", mf["keywords"])
         # Day 6: English-first positioning + conventions + freshness
-        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["title"])
-        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["server"]["title"])
+        # v0.13.0 (G-35): directory/search title — technical nouns first
+        self.assertIn("USB-C PD 3.1", mf["title"])
+        self.assertIn("Verification MCP", mf["title"])
+        self.assertIn("USB-C PD 3.1", mf["server"]["title"])
+        self.assertEqual(mf["server"]["title"], mf["title"])
         self.assertIn("not another lowest-price shopping mall", mf["positioning"]["statement"])
         self.assertEqual(mf["conventions"]["null_policy"][:21], "Values not printed on")
         for u in ("W", "V", "A", "Wh", "Gbps", "Hz", "kg"):
@@ -1662,13 +1665,14 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.12.0")
+        self.assertEqual(sj["version"], "0.13.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
         self.assertLessEqual(len(sj["description"]), 100, len(sj["description"]))
-        self.assertIn("Compatibility, Option-Trap & Wh", sj["description"])
+        self.assertIn("USB-C PD 3.1", sj["description"])
         self.assertIn("Korea electronics", sj["description"])
+        self.assertIn("Verification MCP", sj["title"])
         mf = self.client.get("/.well-known/mcp.json").json()
         self.assertEqual(mf["server"]["version"], sj["version"])
 
@@ -1772,7 +1776,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.12.0", llms)
+        self.assertIn("## Latest updates (v0.13.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2354,7 +2358,8 @@ class Day6EnglishFirstTests(unittest.TestCase):
         for bad in ("adsbygoogle", "<script", "googlesyndication"):
             self.assertNotIn(bad, full)
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", mf["description"])
+        self.assertIn("USB-C PD 3.1 EPR", mf["description"])
+        self.assertIn("SOIC-8", mf["description"])
         self.assertIn("not another lowest-price shopping mall", mf["positioning"]["statement"])
         self.assertEqual(mf["conventions"]["currency"][:3], "KRW")
         self.assertTrue(mf["freshness"]["verification_basis"])
@@ -2366,7 +2371,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.12.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3248,7 +3253,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 531)
+        self.assertEqual(health["sitemap_urls"], 609)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3671,11 +3676,12 @@ class V012GuidesAndSubidTests(unittest.TestCase):
         self.assertEqual(self.client.get("/en/guides/does-not-exist.md").status_code, 404)
         ep = health["english_pages"]
         self.assertEqual(ep["guides_index"], "/en/guides")
-        self.assertEqual(ep["guides"], self.GUIDES)
+        self.assertEqual(ep["guides"][:3], self.GUIDES)
+        self.assertEqual(len(ep["guides"]), 8)
         self.assertEqual(ep["cable_guide"], self.GUIDES[0])
         self.assertEqual(ep["dual_4k60_dock_guide"], self.GUIDES[1])
         self.assertEqual(ep["gan_charger_guide"], self.GUIDES[2])
-        self.assertEqual(health["sitemap_urls"], 531)
+        self.assertEqual(health["sitemap_urls"], 609)
 
     def test_guide_content_matches_catalog_and_ssot(self):
         import guide_pages
@@ -3810,6 +3816,429 @@ class V012GuidesAndSubidTests(unittest.TestCase):
             r = self.client.get(f"/go/p/{uid}?region=global", follow_redirects=False)
             self.assertEqual(r.status_code, 302)
             self.assertTrue(r.headers["location"].endswith(f"/p/{uid}"), uid)
+
+
+class V013SemiAndGuidesTests(unittest.TestCase):
+    """v0.13.0 — Semiconductor pin-to-pin engine (/en/semi) + G-35 guide upgrades + 5 new long-tail guides + metadata."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    DISC = "As an AliExpress Associate, we earn from qualifying purchases."
+    NEW_GUIDES = [
+        "/en/guides/100wh-airline-power-bank-rules-2027",
+        "/en/guides/thunderbolt-5-vs-usb4-cable-speed",
+        "/en/guides/barebone-mini-pc-traps",
+        "/en/guides/4k-usb-c-pd-monitor-for-laptop",
+        "/en/guides/samsung-45w-pps-charger-guide",
+    ]
+    ALL_GUIDES = [
+        "/en/guides/best-240w-usb-c-cable-epr-vs-100w",
+        "/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
+        "/en/guides/multi-port-gan-charger-140w-300w-guide",
+    ] + NEW_GUIDES
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _strip(self, html_text: str) -> str:
+        t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        return re.sub(r"\s+", " ", t)
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        return [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S)]
+
+    # ---- 1) semiconductor dataset integrity (stage-1 engine + data integrated)
+    def test_semi_dataset_integrity_and_policy(self):
+        import semi_mcp
+        from semi_pin2pin import loading, schema
+        errors = loading.validate_dataset(semi_mcp.parts(), semi_mcp.sources(), semi_mcp.pairs())
+        self.assertEqual(errors, [])
+        self.assertEqual(len(semi_mcp.parts()), 50)
+        self.assertEqual(len(semi_mcp.pairs()), 100)
+        self.assertEqual(len(semi_mcp.sources()), 34)
+        self.assertEqual(semi_mcp.grade_counts_directed(),
+                         {"EXACT_DROP_IN_CANDIDATE": 8, "UPGRADE_CANDIDATE": 39,
+                          "PARAMETRIC_NEAR_CHECK_REQUIRED": 79, "INCOMPATIBLE_BLOCKED": 74})
+        # every part: price_stock not_provided; no forbidden distributor commercial fields
+        for p in semi_mcp.parts():
+            self.assertEqual(p["price_stock"], "not_provided", p["mpn"])
+            self.assertEqual(schema.find_forbidden_fields(p), [], p["mpn"])
+        self.assertEqual(schema.find_forbidden_fields(semi_mcp.pairs()), [])
+        # every directed verdict: advisory_only true + standard disclaimer + price_stock not_provided
+        from semi_pin2pin.schema import ADVISORY_TEXT
+        for pr in semi_mcp.pairs():
+            for f in ("a_to_b", "b_to_a"):
+                vd = pr[f]
+                self.assertIs(vd["advisory_only"], True)
+                self.assertEqual(vd["disclaimer"], ADVISORY_TEXT)
+                self.assertEqual(vd["price_stock"], "not_provided")
+        # 90-day staleness: fresh today (2026-12-28) and stale after 90 days; dynamic flag adds STALE_SOURCE
+        import datetime as _dt
+        self.assertEqual(semi_mcp.stale_count(_dt.date(2026, 12, 28)), 0)
+        self.assertEqual(semi_mcp.stale_count(_dt.date(2027, 3, 29)), 50)
+        vd = semi_mcp.pair_by_id("P001")["a_to_b"]
+        stale_vd = semi_mcp.with_dynamic_stale(dict(vd), today=_dt.date(2027, 3, 29))
+        self.assertTrue(stale_vd["stale"]["any_stale"])
+        self.assertIn("STALE_SOURCE", stale_vd["risk_codes"])
+        self.assertEqual(stale_vd["verdict"], vd["verdict"])  # staleness is a warning, never changes the grade
+        # slug / lookup helpers: MPNs with a slash resolve from the URL slug
+        self.assertEqual(semi_mcp.mpn_slug("MCP6002-I/SN"), "MCP6002-I-SN")
+        self.assertEqual(semi_mcp.resolve_mpn("mcp6002-i-sn"), "MCP6002-I/SN")
+        self.assertEqual(semi_mcp.resolve_mpn("lm358dr"), "LM358DR")
+        pr = semi_mcp.find_pair("MCP6002-I-SN", "MCP6002-E-SN")
+        self.assertEqual(pr["pair_id"], "P033")
+        self.assertEqual(semi_mcp.semi_health()["parts"], 50)
+        self.assertEqual(len(semi_mcp.semi_sitemap_paths()), 73)
+
+    # ---- 2) /en/semi index + part + compare pages (HTML + .md, SEO, ads, bench-test, gates)
+    def test_semi_index_part_compare_pages(self):
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        home = self.client.get("/").text
+        health = self.client.get("/health").json()
+        semi = health["semiconductor"]
+        self.assertEqual(semi["parts"], 50)
+        self.assertEqual(semi["pairs"], 100)
+        self.assertEqual(semi["sources"], 34)
+        self.assertEqual(semi["directed_verdicts"], 200)
+        self.assertEqual(semi["grade_counts_directed"]["EXACT_DROP_IN_CANDIDATE"], 8)
+        self.assertEqual(semi["stale_after_days"], 90)
+        self.assertEqual(semi["price_stock"], "not_provided")
+        self.assertIs(semi["advisory_only"], True)
+        self.assertEqual(semi["curated_compare_pages"], 22)
+        self.assertEqual(health["english_pages"]["semiconductor_index"], "/en/semi")
+        self.assertEqual(health["english_pages"]["semiconductor_parts"], 50)
+
+        import semi_mcp
+        paths = ["/en/semi", "/en/semi/LM358DR", "/en/semi/MCP6002-I-SN",
+                 "/en/semi/compare/LM358DR-vs-LM358ADR", "/en/semi/compare/MCP6002-I-SN-vs-MCP6002-E-SN"]
+        for path in paths:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            t = r.text
+            self.assertIn('<html lang="en">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="en" href="http://testserver{path}">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="x-default" href="http://testserver{path}">', t)
+            self.assertNotIn('hreflang="ko"', t)
+            self.assertIn(f'<link rel="canonical" href="http://testserver{path}">', t)
+            self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.AD_CLIENT, t)
+            self.assertIn('class="ad-slot"', t)
+            self.assertIn("Bench-test", t, path)
+            self.assertRegex(t, r'btn-accent[^>]+href="[^"]*/go/ali/', path)
+            self.assertIn(self.DISC, t, path)
+            self.assertIn("advisory", t.lower(), path)
+            self.assertIn("price_stock: not_provided", t, path)
+            lds = self._jsonld(t)
+            types = [ld.get("@type") for ld in lds]
+            self.assertIn("BreadcrumbList", types, path)
+            self.assertTrue(any(x in types for x in ("CollectionPage", "TechArticle")), path)
+            stripped = re.sub(r"[A-Z][A-Z0-9]*(?:[-/][A-Z0-9]+)+", " ", t)
+            stripped = re.sub(r"[A-Z]{2,}[0-9]+[A-Z0-9]*", " ", stripped)  # MPN tokens such as LM358A / NE5532A
+            self.assertEqual(unspaced.findall(stripped), [], path)
+            ko = [w for w in self._HANGUL.findall(self._strip(t)) if w not in self._ALLOWED_KO]
+            self.assertEqual(ko, [], f"{path}: {ko[:10]}")
+            md = self.client.get(path + ".md")
+            self.assertEqual(md.status_code, 200, path + ".md")
+            self.assertIn("text/markdown", md.headers["content-type"])
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, path + ".md")
+            self.assertIn("advisory only", md.text.lower(), path + ".md")
+            self.assertIn("not_provided", md.text, path + ".md")
+            self.assertIn(f"http://testserver{path}</loc>", sm, path)
+            self.assertIn(path, idx, path)
+            if path in ("/en/semi", "/en/semi/LM358DR", "/en/semi/compare/LM358DR-vs-LM358ADR"):
+                self.assertIn(path, llms, path)
+            if path == "/en/semi":
+                self.assertIn(path, home, path)
+
+        # index: all 50 MPNs linked, quick comparator + filter, all curated compares linked
+        t = self.client.get("/en/semi").text
+        for p in semi_mcp.parts():
+            self.assertIn(semi_mcp.part_path(p["mpn"]), t, p["mpn"])
+        for pr in semi_mcp.curated_compare_pairs():
+            self.assertIn(semi_mcp.pair_path(pr), t, pr["pair_id"])
+        self.assertIn('id="semi-compare-form"', t)
+        self.assertIn("Quick comparator", t)
+        self.assertIn("EXACT_DROP_IN_CANDIDATE", t)
+        self.assertIn(semi_mcp.ADVISORY_TEXT, t)
+        self.assertIn("ca-pub-4753942266685279", t)
+        types = {ld.get("@type") for ld in self._jsonld(t)}
+        for need in ("CollectionPage", "ItemList", "BreadcrumbList", "FAQPage"):
+            self.assertIn(need, types)
+        # every part + curated compare is in the sitemap (73 semi URLs: 1 + 50 + 22)
+        semi_locs = [pr for pr in semi_mcp.semi_sitemap_paths()]
+        for path, _prio, _freq in semi_locs:
+            self.assertIn(f"http://testserver{path}</loc>", sm, path)
+
+        # part page: candidates + grades + evidence + provenance
+        t = self.client.get("/en/semi/LM358DR").text
+        for cand in ("LM358ADR", "LM358BIDR", "LM358DT", "LM358DR2G", "LM2904DR"):
+            self.assertIn(cand, t, cand)
+        self.assertIn("UPGRADE_CANDIDATE", t)
+        self.assertIn("INCOMPATIBLE_BLOCKED", t)
+        self.assertIn("https://www.ti.com/lit/ds/symlink/lm358.pdf", t)
+        self.assertIn("SLOS068AB", t)
+        self.assertIn("Gain-bandwidth product", t)
+        self.assertIn("Pin-to-pin function map", t)
+        self.assertIn("Datasheet evidence", t)
+        self.assertIn("Observed 2026-", t)
+        # compare page: both directions, side-by-side specs, evidence, disclaimer
+        t = self.client.get("/en/semi/compare/LM358DR-vs-LM358ADR").text
+        self.assertIn("LM358DR → LM358ADR", t)
+        self.assertIn("LM358ADR → LM358DR", t)
+        self.assertIn("UPGRADE_CANDIDATE", t)
+        self.assertIn("PARAMETRIC_NEAR_CHECK_REQUIRED", t)
+        self.assertIn("Side-by-side specs", t)
+        self.assertIn("Datasheet evidence", t)
+        self.assertIn(semi_mcp.ADVISORY_TEXT, t)
+        self.assertIn("Input offset voltage (max)", t)
+        self.assertIn("Related comparisons", t)
+        # 404s for unknown MPN / unknown pair (English 404 page)
+        self.assertEqual(self.client.get("/en/semi/NOT_A_PART").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/NOT_A_PART.md").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/compare/NOT_A_PART-vs-LM358DR").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/compare/NOT_A_PART-vs-LM358DR.md").status_code, 404)
+        # non-curated pair in the 100-pair dataset still resolves (not in sitemap, canonical page 200)
+        self.assertEqual(self.client.get("/en/semi/compare/LM358BAIDR-vs-LM2904BIDR").status_code, 200)
+        # every one of the 50 part pages and the 100 pair pages renders (HTML + .md)
+        for sp in semi_mcp.parts():
+            self.assertEqual(self.client.get(semi_mcp.part_path(sp["mpn"])).status_code, 200, sp["mpn"])
+        for pr in semi_mcp.pairs():
+            self.assertEqual(self.client.get(semi_mcp.pair_path(pr)).status_code, 200, pr["pair_id"])
+            self.assertEqual(self.client.get(semi_mcp.pair_path(pr) + ".md").status_code, 200, pr["pair_id"])
+        # /go/ali bench-test link still redirects to AliExpress (existing ai_mall keyword links)
+        r = self.client.get("/go/ali/usb-c-100w-cable?src=en_semi", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("s.click.aliexpress.com", r.headers["location"])
+
+    # ---- 3) MCP: 3 semi tools + aliases + trigger-first descriptions + manifest
+    def test_mcp_semi_tools(self):
+        r = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+        tools = r["result"]["tools"]
+        names = [t["name"] for t in tools]
+        self.assertEqual(len(tools), 14)
+        for n in ("find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"):
+            self.assertIn(n, names)
+        for t in tools:
+            self.assertTrue(t["description"].startswith("AI Mall — Compatibility, Option-Trap & Wh Verification Engine"), t["name"])
+            self.assertIn("Call this when", t["description"], t["name"])
+            self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
+
+        res = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "lm358dr", "limit": 3})["result"]["structuredContent"]
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["count"], 3)
+        self.assertEqual(res["mpn"], "LM358DR")
+        self.assertEqual(res["results"][0]["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIs(res["advisory_only"], True)
+        self.assertEqual(res["price_stock"], "not_provided")
+        self.assertIn("disclaimer", res)
+        self.assertIn("/en/semi/LM358DR", res["evidence_url"])
+        self.assertTrue(any("/en/semi/compare/" in u for u in res["page_urls"]))
+        self.assertEqual(res["results"][0]["pair_id"], "P001")
+        # include_blocked adds blocked candidates; unknown part returns not_found
+        res_b = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "LM358DR", "include_blocked": True, "limit": 50})["result"]["structuredContent"]
+        self.assertTrue(any(v["verdict"] == "INCOMPATIBLE_BLOCKED" for v in res_b["results"]))
+        nf = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "NOPE-123"})["result"]["structuredContent"]
+        self.assertFalse(nf["ok"])
+        self.assertEqual(nf["error"], "not_found")
+
+        ver = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM358DR", "mpn_b": "LM358ADR"})["result"]["structuredContent"]
+        self.assertTrue(ver["ok"])
+        self.assertEqual(ver["verdict"]["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIs(ver["verdict"]["advisory_only"], True)
+        self.assertEqual(ver["verdict"]["price_stock"], "not_provided")
+        self.assertTrue(ver["verdict"]["evidence"])
+        self.assertIn("/en/semi/compare/LM358DR-vs-LM358ADR", ver["compare_url"])
+        # slash MPN via slug works
+        ver2 = mcp_call(self.client, "verify_replacement", {"mpn_a": "MCP6002-I-SN", "mpn_b": "MCP6002-E-SN"})["result"]["structuredContent"]
+        self.assertTrue(ver2["ok"])
+        self.assertEqual(ver2["verdict"]["a"], "MCP6002-I/SN")
+
+        exp = mcp_call(self.client, "explain_replacement_differences", {"mpn_a": "NE5532DR", "mpn_b": "NE5532ADR"})["result"]["structuredContent"]
+        self.assertTrue(exp["ok"])
+        self.assertEqual(exp["verdict"], "EXACT_DROP_IN_CANDIDATE")
+        self.assertIn("NE5532DR -> NE5532ADR", exp["explanation"])
+        self.assertEqual(exp["price_stock"], "not_provided")
+        # Gemini aliases
+        alias = mcp_call(self.client, "semi_diff_two_parts", {"mpn_a": "TL072CDR", "mpn_b": "TL082CDR"})["result"]["structuredContent"]
+        self.assertTrue(alias["ok"])
+        self.assertEqual(alias["verdict"], "EXACT_DROP_IN_CANDIDATE")
+        alias2 = mcp_call(self.client, "semi_find_pin_compatible", {"mpn": "LM358DR"})["result"]["structuredContent"]
+        self.assertTrue(alias2["ok"])
+        # missing argument → tool error (isError true), not a server crash
+        bad = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM358DR"})["result"]
+        self.assertTrue(bad["isError"])
+        # semi responses are English-only: no *_en mirror duplication
+        self.assertNotIn("disclaimer_en", json.dumps(ver))
+
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertIn("pin_to_pin_replacement", mf["capabilities"])
+        self.assertIn("verify_replacement", mf["capabilities"])
+        self.assertEqual(mf["englishSurfaces"]["semiconductor_index"], "http://testserver/en/semi")
+        self.assertEqual(mf["semiconductor"]["price_stock"], "not_provided")
+        self.assertIn("find_pin_compatible_alternatives", mf["semiconductor"]["tools"])
+        self.assertEqual(len(mf["tools"]), 14)
+        llms = self.client.get("/llms.txt").text
+        for n in ("find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"):
+            self.assertIn(n, llms)
+        self.assertIn("/en/semi/LM358DR", llms)
+        self.assertIn("### Tools (14)", llms)
+        self.assertIn("v0.13.0", llms)
+
+    # ---- 4) G-35 upgrades to the 3 existing guides
+    def test_g35_guide_upgrades(self):
+        # 240 W cable guide: verdict matrix, Negative Proof, scenario picks, checker prefill links
+        t = self.client.get("/en/guides/best-240w-usb-c-cable-epr-vs-100w").text
+        self.assertIn("30-second verdict matrix", t)
+        self.assertIn("Negative Proof", t)
+        self.assertIn("Three scenario picks", t)
+        self.assertIn("epr-cable-checker?watts=240", t)
+        self.assertIn("epr-cable-checker?watts=100&amp;device=macbook-pro-14", t)
+        self.assertIn("cable_id=cable-1390832", t)  # prefilled 240 W 40 Gbps E-Marker pick
+        self.assertIn("cable_id=cable-1380928", t)  # prefilled 120 Gbps pick
+        self.assertIn("Not data speed.", t)
+        self.assertLess(t.find("30-second verdict matrix"), t.find("PD 3.1 EPR tiers and the E-Marker rule"))
+        md = self.client.get("/en/guides/best-240w-usb-c-cable-epr-vs-100w.md").text
+        self.assertIn("## 30-second verdict matrix", md)
+        self.assertIn("## Negative Proof", md)
+        self.assertIn("## Three scenario picks", md)
+
+        # dual 4K dock guide: OS branch banner at top + power-chain prefilled CTA
+        t = self.client.get("/en/guides/dual-4k-60hz-usb-c-dock-for-laptop").text
+        self.assertIn("Pick your branch first", t)
+        self.assertIn("platform=macos&amp;connection=thunderbolt", t)
+        self.assertIn("platform=windows&amp;connection=usb-c-dp-alt", t)
+        self.assertIn("hub_id=hub-1406966", t)
+        self.assertIn("macbook-hub-power-loss?charger_id=charger-1321128", t)
+        self.assertLess(t.find("Pick your branch first"), t.find("Why dual 4K@60 Hz is hard"))
+
+        # GaN charger guide: box-watt trap table at the very top + PD share + prefilled links
+        t = self.client.get("/en/guides/multi-port-gan-charger-140w-300w-guide").text
+        self.assertIn("Box-watt trap table", t)
+        self.assertIn("PD share of box", t)
+        self.assertLess(t.find("Box-watt trap table"), t.find("Value picks by seller-printed PD output"))
+        self.assertIn("gan-power-sharing-calculator?charger_id=charger-1312149", t)
+        self.assertIn("usbc-epr-cable-checker?watts=140", t)
+        md = self.client.get("/en/guides/multi-port-gan-charger-140w-300w-guide.md").text
+        self.assertIn("## Box-watt trap table", md)
+
+    # ---- 5) 5 new English long-tail guides
+    def test_new_v013_guides_content_and_gates(self):
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        home = self.client.get("/").text
+        health = self.client.get("/health").json()
+        for path in self.NEW_GUIDES:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            t = r.text
+            self.assertIn('<html lang="en">', t)
+            self.assertIn(f'<link rel="canonical" href="http://testserver{path}">', t)
+            self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.AD_CLIENT, t)
+            self.assertIn('class="ad-slot"', t)
+            self.assertIn(self.DISC, t, path)
+            self.assertRegex(t, r'btn-accent[^>]+href="[^"]*(?:/go/ali/|region=global)', path)
+            self.assertIn("/go/ali/", t, path)
+            by_type = {ld.get("@type"): ld for ld in self._jsonld(t)}
+            for need in ("TechArticle", "FAQPage", "BreadcrumbList"):
+                self.assertIn(need, by_type, path)
+            self.assertEqual(by_type["FAQPage"].get("inLanguage"), "en")
+            self.assertGreaterEqual(len(by_type["FAQPage"]["mainEntity"]), 5, path)
+            self.assertIn("Observed 2026-", t, path)
+            self.assertIn("verification basis: seller-printed specs only", t, path)
+            self.assertNotIn("KST KST", t, path)
+            stripped = re.sub(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", " ", t)
+            self.assertEqual(unspaced.findall(stripped), [], path)
+            ko = [w for w in self._HANGUL.findall(self._strip(t)) if w not in self._ALLOWED_KO]
+            self.assertEqual(ko, [], f"{path}: {ko[:10]}")
+            md = self.client.get(path + ".md")
+            self.assertEqual(md.status_code, 200, path + ".md")
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, path + ".md")
+            self.assertIn(f"http://testserver{path}</loc>", sm, path)
+            self.assertIn(path, llms, path)
+            self.assertIn(path, idx, path)
+            self.assertIn(path, home, path)
+        self.assertEqual(len(health["english_pages"]["guides"]), 8)
+        for path in self.NEW_GUIDES:
+            self.assertIn(path, health["english_pages"]["guides"])
+        # index page lists all 8
+        gi = self.client.get("/en/guides").text
+        for path in self.ALL_GUIDES:
+            self.assertIn(path, gi, path)
+
+        # content facts
+        t = self.client.get(self.NEW_GUIDES[0]).text
+        self.assertIn("1 January 2027", t)
+        self.assertIn("27,027 mAh", t)
+        self.assertIn("43,243 mAh", t)
+        self.assertIn("99.9 Wh", t)
+        self.assertIn("111.0 Wh", t)
+        self.assertIn("16", t)
+        self.assertIn("airline-battery-wh?capacity_mah=20000", t)
+        self.assertIn("charger-1233878", t)  # 25,000 mAh power bank listed
+        t = self.client.get(self.NEW_GUIDES[1]).text
+        self.assertIn("120 Gbps Bandwidth Boost", t)
+        self.assertIn("80 Gbps", t)
+        self.assertIn("40 Gbps", t)
+        for cid in ("cable-1228561", "cable-1380928", "cable-1347563", "cable-1224579", "cable-1268037", "cable-1359141"):
+            self.assertIn(cid, t, cid)
+        self.assertIn("usbc-epr-cable-checker?watts=240&amp;cable_id=cable-1380928", t)
+        self.assertIn("of 30 measured cables", t)
+        t = self.client.get(self.NEW_GUIDES[2]).text
+        self.assertIn("18 of 23 measured mini PCs are barebone", self._strip(t))
+        self.assertIn("mini-pc-1333200", t)
+        self.assertIn("mini-pc-1378211", t)
+        self.assertIn("FreeDOS", t)
+        self.assertIn("Complete models", t)
+        t = self.client.get(self.NEW_GUIDES[3]).text
+        self.assertIn("12 measured 4K monitors", self._strip(t))
+        self.assertIn("monitor-1251494", t)
+        self.assertIn("monitor-1288112", t)
+        self.assertIn("90 W", t)
+        self.assertIn("65 W", t)
+        self.assertIn("15 W", t)
+        self.assertIn("usbc-no-display-troubleshooter", t)
+        t = self.client.get(self.NEW_GUIDES[4]).text
+        self.assertIn("26 of 28 measured wall chargers", self._strip(t))
+        self.assertIn("charger-1215877", t)
+        self.assertIn("charger-1403920", t)
+        self.assertIn("Galaxy S25", t)
+        self.assertIn("5 A", t)
+        self.assertIn("3 A", t)
+        self.assertIn("samsung-45w-pps-checker?device=galaxy-45w-s25&amp;charger_id=charger-1215877", t)
+
+    # ---- 6) prefilled checker deep links actually prefill the forms
+    def test_checker_prefill_deep_links(self):
+        cases = [
+            ("/en/tools/usbc-epr-cable-checker?watts=240&cable_id=cable-1390832", ['value="240"', "cable-1390832"]),
+            ("/en/tools/macbook-dual-4k60-dock-checker?platform=windows&connection=usb-c-dp-alt&d1=4k60&d2=4k60&hub_id=hub-1406966", ["hub-1406966"]),
+            ("/en/tools/macbook-hub-power-loss?charger_id=charger-1321128&hub_id=hub-1406966&laptop=macbook-pro-14", ["charger-1321128", "hub-1406966", "macbook-pro-14"]),
+            ("/en/tools/gan-power-sharing-calculator?charger_id=charger-1312149&dev1=macbook-pro-14&dev2=galaxy-s", ["charger-1312149", "macbook-pro-14", "galaxy-s"]),
+            ("/en/tools/samsung-45w-pps-checker?device=galaxy-45w-s25&charger_id=charger-1215877&cable_id=cable-1184474", ["charger-1215877", "cable-1184474"]),
+            ("/en/tools/airline-battery-wh?capacity_mah=20000", ['value="20000"']),
+        ]
+        for path, needles in cases:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            for n in needles:
+                self.assertIn(n, r.text, f"{path} → {n}")
+            self.assertIn('id="result"', r.text, path)
 
 
 if __name__ == "__main__":

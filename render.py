@@ -2231,8 +2231,10 @@ def render_home_en(catalog: Catalog, base: str) -> str:
         jsonld=ld,
     )
     from guide_pages import GUIDE_EN_PAGES
+    from semi_pages import semi_cards
     guide_list = [{"path": g["path"], "emoji": g["emoji"], "card_title": g["card_title"], "card_desc": g["card_desc"]} for g in GUIDE_EN_PAGES]
     ctx.update({"categories": cats, "scenarios": scenarios, "profiles": profiles, "ai_tools": ai_tools, "guides_en": guide_list,
+                "semi_cards": semi_cards(base),
                 "faq": HOME_FAQ_EN, "total_products": len(catalog.products), "category_count": len(cats),
                 "chain_count": _chain_count(catalog), "scenario_count": len(scenarios), "tool_count": len(ai_tools),
                 "data_updated": updated,

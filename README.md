@@ -1,9 +1,15 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.12.0)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.0)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.12.0
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.0
+>
+> **반도체 핀투핀 대체 엔진 `/en/semi` + G-35 가이드 고도화 + 영문 롱테일 5종 (2026-12-28, v0.13.0)**:
+> - **반도체 `/en/semi` 서브경로 통합** — SOIC-8 듀얼 연산증폭기 **50 MPN · 후보 100쌍(=방향별 200판정) · 제조사 데이터시트 34종**(2026-12-28 확인)을 `semi_pin2pin/` 패키지(`schema.py`·`verdict.py`·`loading.py`·`tools_api.py`) + `data/semi/`로 통합. `/en/semi` 인덱스(빠른 비교기·MPN 필터), `/en/semi/{mpn}` 부품 페이지(후보 순위·4등급 판정·차이·데이터시트 근거표·provenance), `/en/semi/compare/{a}-vs-{b}` 대표 쌍 22쌍 비교(양방향) + 각 `.md` 미러. 등급 분포(방향별): EXACT_DROP_IN_CANDIDATE 8 · UPGRADE_CANDIDATE 39 · PARAMETRIC_NEAR_CHECK_REQUIRED 79 · INCOMPATIBLE_BLOCKED 74. 모든 레코드 `price_stock: "not_provided"`, 모든 판정 `advisory_only: true` + 표준 면책, 90일 stale 동적 판정. 모든 HTML에 AdSense + 하단 **Bench-test** AliExpress Associate 박스(기존 `ai_mall` 키워드 링크) + 영문 대가성 고지. **MCP 툴 3종 추가**: `find_pin_compatible_alternatives` · `verify_replacement` · `explain_replacement_differences` (별칭 `semi_find_pin_compatible` · `semi_diff_two_parts`).
+> - **G-35 기존 가이드 3종 개선** — 240 W 케이블: **30초 판정 매트릭스** · **Negative Proof** · 시나리오 3픽 · 체커 프리필 딥링크. 듀얼 4K 독: **macOS vs Windows 분기 배너** 최상단 · 전원 체인 CTA(프리필 체커). GaN 충전기: **박스 와트 함정표 최상단**(PD share of box) · PD W 환산 · 프리필 딥링크.
+> - **신규 영문 롱테일 가이드 5종** — `/en/guides/100wh-airline-power-bank-rules-2027`(100 Wh 항공 규정·2027 IATA DGR 68·측정 보조배터리 16종) · `/en/guides/thunderbolt-5-vs-usb4-cable-speed`(TB5/USB4 2.0/USB4·80/120 Gbps·측정 케이블 30종) · `/en/guides/barebone-mini-pc-traps`(베어본 18/23·FreeDOS 19/23) · `/en/guides/4k-usb-c-pd-monitor-for-laptop`(4K 12종 중 USB-C 6·PD 표기 4종: 15/65/65/90 W) · `/en/guides/samsung-45w-pps-charger-guide`(PPS 26/28·45 W+ 23·5 A vs 3 A 케이블).
+> - **디렉토리·MCP 메타 영문 정제** — 제목 `AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP`, 설명·툴 설명 트리거 우선(“Call this when …”), llms.txt 라우팅. sitemap **609 URL**, 테스트 154/154.
 >
 > **Week 3 English long-tail buying guides + 제휴 subId (2026-12-28, v0.12.0)**: 영문 구매 가이드 **3종 + 인덱스** `/en/guides/best-240w-usb-c-cable-epr-vs-100w`(240 W vs 100 W 케이블·PD 3.1 EPR 티어·E-Marker·40/80/120 Gbps 데이터 등급, 측정 240 W 케이블 19종)·`/en/guides/dual-4k-60hz-usb-c-dock-for-laptop`(듀얼 4K@60 Hz 독·25.1 Gbps 대역폭·macOS MST 한계·Dual 4K@60 Hz 표기 허브 3/31·PD 100 W 입력 16/31)·`/en/guides/multi-port-gan-charger-140w-300w-guide`(140~500 W 멀티포트 GaN 충전기: 박스 출력 vs 표기 PD 출력, PD 140 W+ 9/28, ₩/PD W), `/en/guides` 인덱스, `.md` 미러, sitemap 531 URL, llms.txt·index.md·홈 링크, TechArticle+FAQPage+BreadcrumbList+ItemList JSON-LD. **쿠팡파트너스 리다이렉트에 `subId=aimall`**을 덧붙여(AI 몰 vs K-SpecHub 구분, `COUPANG_SUBID` 환경변수, 빈 값이면 끔) — `link.coupang.com/a/...` 간편 링크는 원본 그대로 두고 query만 추가하며 정상 해석됨을 실측(2026-12-28). AliExpress 글로벌 매핑은 72종 신규 상품의 **표기 PD 출력** 기준으로 보정.
 >
@@ -30,7 +36,7 @@
 
 ## 주요 기능
 
-### 판단·검증 엔진 (MCP 툴 11개)
+### 판단·검증 엔진 (MCP 툴 14개)
 | 툴 | 하는 일 |
 |---|---|
 | `recommend_by_constraints` | 예산·용도·무게·RAM·OS 포함·단자 등 하드 제약 → 통과/탈락 사유, **옵션 충족 실총액 재계산**, 용도별 점수 breakdown |
@@ -44,6 +50,9 @@
 | `get_purchase_links` | **등록된** 쿠팡파트너스 링크(`https://link.coupang.com/...`만)로 302하는 **`/go/p/{url_id}` 클릭 로거 링크** + 판매처 출처 URL + 공정위 고지 + `evidence`(상품·비교 페이지 URL). 미등록이면 임의 링크 생성 안 함 |
 | `list_categories` | 카테고리·용도·제약조건 목록 |
 | `list_chains` | 기기 프로파일별 **호환 조합 체인**(최소 필수·완전체·최고 사양): 구성품 실총액·실측 스펙·호환성 판정·Negative Proof 경고·**부품별 쿠팡 제휴 구매 링크**(공정위 고지 포함). `slug` 를 주면 상세(FAQ 포함) |
+| `find_pin_compatible_alternatives` | SOIC-8 듀얼 연산증폭기 50 MPN 핀투핀 대체 후보 — 4등급 판정·위험코드·차이·데이터시트 근거. `advisory_only: true`, `price_stock: not_provided`, 90일 stale 경고 |
+| `verify_replacement` | 방향성 판정(`mpn_a` → `mpn_b`): 등급·차이·근거(데이터시트 URL·리비전)·stale 블록 |
+| `explain_replacement_differences` | 두 SOIC-8 연산증폭기 차이를 지표별 쉬운 문장으로 설명 + 근거 |
 
 ### 사람용 페이지
 - `/` 홈, `/c/{category}` 카테고리(필터·정렬), `/p/{category}-{product_no}` 상품(가격·스펙·옵션·함정·호환성)
@@ -61,7 +70,8 @@
 - `GET /c/{category}.md`, `/p/{category}-{product_no}.md`, `/guides/{slug}.md`, **`/for/{device_profile}.md`, `/vs/{id_a}-{id_b}.md`, `/chain.md`, `/chain/{slug}.md`** — `/for` ↔ `/vs` ↔ `/chain` 상호 링크 포함
 - 내부 링크: `/for/{profile}` → 이 조합 부품의 1:1 비교(`/vs/...`)·조합 체인(`/chain/...`), `/vs/{slug}` → 이 상품이 포함된 호환 조합 체인(`/chain/...`), `/chain/{slug}` → 이 조합 부품의 1:1 비교(`/vs/...`), `/for`·`/vs`·`/chain` 인덱스 상호 링크
 - head 메타: `description`·`canonical`·`og:type/title/description/url/site_name/locale`·`twitter:card/title/description`·`theme-color`·`sitemap` 링크·`llms.txt` alternate·Markdown 미러 alternate·웹마스터 소유확인 3종
-- `GET /.well-known/mcp.json` (서버 카드·툴 11개 스키마)
+- **`/en/semi`·`/en/semi/{mpn}`·`/en/semi/compare/{a}-vs-{b}` (v0.13.0)** — 반도체 핀투핀 대체 엔진(SOIC-8 듀얼 연산증폭기 50 MPN·100쌍·4등급·데이터시트 근거), 각 `.md` 미러, 빠른 비교기·MPN 필터, 하단 Bench-test AliExpress 박스
+- **`GET /.well-known/mcp.json` (서버 카드·툴 14개 스키마)**
 - `GET /{indexnow_key}.txt` — IndexNow 소유확인 키 파일(기본 `dc2a1df61f8d15b6aad21091c6f205f8.txt`, `INDEXNOW_KEY` 환경변수로 덮어쓰기 가능)
 - **`POST /mcp`** JSON-RPC 2.0 (Streamable HTTP, 무인증·읽기 전용, CORS 허용)
 - 행위: `initialize` → `tools/list` → `tools/call` (`content[text]` + `structuredContent` + `isError`), 알림 202, 배치 지원

@@ -1,13 +1,13 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kyh0947-cpu/ai-mall-mvp",
-  "title": "AI Mall — Compatibility, Option-Trap & Wh Verification Engine (Korea electronics)",
-  "description": "Compatibility, Option-Trap & Wh verification MCP for Korea electronics (252 products)",
+  "title": "AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP",
+  "description": "USB-C PD 3.1, 4K dock, GaN trap, 100 Wh & op-amp pin-swap MCP · Korea electronics",
   "repository": {
     "url": "https://github.com/kyh0947-cpu/ai-mall-mvp",
     "source": "github"
   },
-  "version": "0.12.0",
+  "version": "0.13.0",
   "websiteUrl": "https://ai-mall-mvp.onrender.com",
   "remotes": [
     {

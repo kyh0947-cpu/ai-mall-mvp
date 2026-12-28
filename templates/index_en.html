@@ -26,6 +26,12 @@
     <a href="{{ base }}/en/guides/best-240w-usb-c-cable-epr-vs-100w">240 W vs 100 W USB-C cable</a>
     <a href="{{ base }}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop">Dual 4K@60 Hz dock</a>
     <a href="{{ base }}/en/guides/multi-port-gan-charger-140w-300w-guide">140–300 W GaN charger</a>
+    <a href="{{ base }}/en/guides/100wh-airline-power-bank-rules-2027">100 Wh airline rules 2027</a>
+    <a href="{{ base }}/en/guides/thunderbolt-5-vs-usb4-cable-speed">Thunderbolt 5 vs USB4</a>
+    <a href="{{ base }}/en/guides/barebone-mini-pc-traps">Barebone mini PC traps</a>
+    <a href="{{ base }}/en/guides/4k-usb-c-pd-monitor-for-laptop">4K USB-C PD monitor</a>
+    <a href="{{ base }}/en/guides/samsung-45w-pps-charger-guide">Samsung 45 W PPS</a>
+    <a href="{{ base }}/en/semi">Semiconductor pin-to-pin (50 SOIC-8 op-amps)</a>
   </div>
 </section>
 
@@ -37,6 +43,14 @@
 
 <h2>Global-standard guides and tools <span class="muted small" style="font-weight:500">· country-independent specs</span></h2>
 <div class="grid grid-3">
+  {% for s in semi_cards %}
+  <a class="cat-card" href="{{ s.url }}">
+    <span class="emoji">{{ s.emoji }}</span>
+    <b>{{ s.title }}</b>
+    <span>{{ s.desc }}</span>
+    <div class="meta">50 MPNs · 100 pairs · 34 datasheets · advisory only · no prices</div>
+  </a>
+  {% endfor %}
   {% for g in guides_en %}
   <a class="cat-card" href="{{ base }}{{ g.path }}">
     <span class="emoji">{{ g.emoji }}</span>

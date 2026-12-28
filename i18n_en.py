@@ -391,6 +391,9 @@ TOOL_SHORT_EN: dict[str, str] = {
     "check_airline_powerbank": "Power bank Wh calculation and 100 Wh / 160 Wh carry-on rules",
     "list_chains": "Compatible gear chains (charger, cable, hub, power bank) + affiliate links + negative proofs",
     "list_categories": "Categories, use cases, constraints and page URLs",
+    "find_pin_compatible_alternatives": "SOIC-8 dual op-amp pin-to-pin replacement candidates · 4-grade verdicts + datasheet evidence",
+    "verify_replacement": "Directed replacement verdict (mpn_a → mpn_b) with differences, risk codes and evidence",
+    "explain_replacement_differences": "Plain-language metric-by-metric differences between two SOIC-8 op-amps",
 }
 
 

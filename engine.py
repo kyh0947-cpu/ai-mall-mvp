@@ -2454,6 +2454,10 @@ TOOL_FUNCS: dict[str, Any] = {
 
 
 def run_tool(name: str, args: dict[str, Any], catalog: Catalog, base: str = "") -> dict[str, Any]:
+    # v0.13.0 — 반도체 핀투핀 대체 엔진 툴 3종 (SOIC-8 듀얼 연산증폭기 · advisory_only · price_stock not_provided)
+    if name in ("find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"):
+        from semi_mcp import semi_tool
+        return semi_tool(name, args or {}, base=base)
     # 충전·확장 호환성 허브(G-17) 툴 3종
     if name == "solve_charging_compatibility":
         from charging import solve_charging_compatibility

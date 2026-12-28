@@ -106,12 +106,15 @@ from comparisons import curated_pairs
 from chains import list_chains
 from guide_pages import (GUIDE_EN_PAGES, GUIDE_EN_PATHS, GUIDE_INDEX_PATH, guide_cards, guide_en_md,
                          guides_index_en_md, render_guide_en, render_guides_index_en)
+import semi_mcp
+from semi_pages import (SEMI_INDEX_PATH, render_semi_compare_en, render_semi_index_en, render_semi_part_en,
+                        semi_compare_md, semi_index_md, semi_part_md)
 from charging import list_device_profiles
 from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.12.0"
+APP_VERSION = "0.13.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -523,6 +526,49 @@ def en_guide_page(slug: str, request: Request):
     return _html(html, status)
 
 
+# v0.13.0 — Semiconductor pin-to-pin replacement (/en/semi, /en/semi/{mpn}, /en/semi/compare/{a}-vs-{b}) + .md mirrors
+@app.get(SEMI_INDEX_PATH, response_class=HTMLResponse)
+def en_semi_index_page(request: Request):
+    return _html(render_semi_index_en(get_catalog(), base_url(request)))
+
+
+@app.get(SEMI_INDEX_PATH + ".md")
+def en_semi_index_markdown(request: Request):
+    return _md(semi_index_md(get_catalog(), base_url(request)))
+
+
+@app.get("/en/semi/compare/{pair_slug}.md")
+def en_semi_compare_markdown(pair_slug: str, request: Request):
+    body = semi_compare_md(get_catalog(), base_url(request), pair_slug)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/en/semi/compare/{pair_slug}", response_class=HTMLResponse)
+def en_semi_compare_page(pair_slug: str, request: Request):
+    page, status = render_semi_compare_en(get_catalog(), base_url(request), pair_slug)
+    if status == 404:
+        return _html(render_not_found_en(get_catalog(), base_url(request)), 404)
+    return _html(page, status)
+
+
+@app.get("/en/semi/{mpn}.md")
+def en_semi_part_markdown(mpn: str, request: Request):
+    body = semi_part_md(get_catalog(), base_url(request), mpn)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/en/semi/{mpn}", response_class=HTMLResponse)
+def en_semi_part_page(mpn: str, request: Request):
+    page, status = render_semi_part_en(get_catalog(), base_url(request), mpn)
+    if status == 404:
+        return _html(render_not_found_en(get_catalog(), base_url(request)), 404)
+    return _html(page, status)
+
+
 @app.get("/en/solve", response_class=HTMLResponse)
 def en_solve_page(request: Request):
     html, status = render_solve_en(get_catalog(), base_url(request), request.query_params)
@@ -721,6 +767,7 @@ def home_md(request: Request):
         f"- Week 1 long-tail tools: USB-C PD 3.1 EPR & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & MST checker: {b}/en/tools/macbook-dual-4k60-dock-checker",
         f"- Week 2 long-tail tools: MacBook USB-C hub power loss & PD passthrough calculator: {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter: {b}/en/tools/usbc-no-display-troubleshooter · Power bank CCC (3C) mark & China flight checker: {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W / 25 W Super Fast Charging (PPS) checker: {b}/en/tools/samsung-45w-pps-checker",
         f"- Week 3 English buying guides ({len(GUIDE_EN_PAGES)}): index {b}/en/guides · " + " · ".join(f"{g['card_title']}: {b}{g['path']} (md: {b}{g['path']}.md)" for g in GUIDE_EN_PAGES),
+        f"- Semiconductor pin-to-pin replacement engine: index {b}/en/semi (md: {b}/en/semi.md) · part pages {b}/en/semi/{{mpn}} (+ .md) · comparisons {b}/en/semi/compare/{{a}}-vs-{{b}} (+ .md) · MCP tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences",
         "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool and guide pages: en + x-default).",
         "",
         f"## Scenario guides (5) — /en/chain/{{slug}}",
@@ -728,10 +775,15 @@ def home_md(request: Request):
     for sc in scs:
         en = SCENARIO_EN.get(sc["slug"], {})
         lines.append(f"- {en.get('name') or sc['name']}: {b}/en/chain/{sc['slug']} (md: {b}/en/chain/{sc['slug']}.md) — ₩{sc['total_krw']:,} · Korean: {b}/chain/{sc['slug']} (md: {b}/chain/{sc['slug']}.md)")
-    lines += ["", "## Core MCP tools (11)", 
+    lines += ["", "## Core MCP tools (14)", 
               "- recommend_by_constraints · verify_option_trap · check_compatibility · compare_products · search_products",
               "- get_purchase_links · list_categories · solve_charging_compatibility · optimize_gear_bundle · check_airline_powerbank · list_chains",
-              "", f"## Categories ({len(CATEGORY_ORDER)}) — Korean HTML + md mirror"]
+              "- find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences (SOIC-8 dual op-amp pin-to-pin engine, /en/semi)",
+              "", f"## Semiconductor pin-to-pin replacement (/en/semi) — {len(semi_mcp.parts())} SOIC-8 dual op-amps · advisory only · price_stock not_provided"]
+    for sp in sorted(semi_mcp.parts(), key=lambda x: (x["manufacturer"], x["mpn"])):
+        lines.append(f"- {sp['mpn']} ({sp['manufacturer']}): {b}{semi_mcp.part_path(sp['mpn'])} (md: {b}{semi_mcp.part_path(sp['mpn'])}.md)")
+    lines.append(f"- Curated comparisons: " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mcp.pair_path(pr)}" for pr in semi_mcp.curated_compare_pairs()))
+    lines += ["", f"## Categories ({len(CATEGORY_ORDER)}) — Korean HTML + md mirror"]
     for c in CATEGORY_ORDER:
         lines.append(f"- {CATEGORIES[c]['name_ko']} ({c}): {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))} items)")
     lines += ["", "## Purchase confirmation links (/go click logger)",
@@ -930,6 +982,8 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
     # v0.12.0: English long-tail buying guides (/en/guides, /en/guides/{slug})
     urls.append((GUIDE_INDEX_PATH, "0.9", "weekly"))
     urls.extend((p, "0.9", "weekly") for p in GUIDE_EN_PATHS)
+    # v0.13.0: Semiconductor pin-to-pin replacement (/en/semi, 50 MPN pages, 22 curated comparisons)
+    urls.extend(semi_mcp.semi_sitemap_paths())
     urls.append(("/en/solve", "0.9", "weekly"))
     urls.append(("/en/about", "0.4", "monthly"))
     return urls
@@ -986,8 +1040,12 @@ def health():
             "cable_guide": "/en/guides/best-240w-usb-c-cable-epr-vs-100w",
             "dual_4k60_dock_guide": "/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
             "gan_charger_guide": "/en/guides/multi-port-gan-charger-140w-300w-guide",
+            "semiconductor_index": SEMI_INDEX_PATH,
+            "semiconductor_parts": len(semi_mcp.parts()),
+            "semiconductor_compare_pages": len(semi_mcp.curated_compare_pairs()),
             "charging_solver": "/en/solve", "about": "/en/about",
         },
+        "semiconductor": semi_mcp.semi_health(),
         "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],
         "unknown_policy": "null + null_reasons (status unknown / Unverified) — never estimated",
     })
