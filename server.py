@@ -23,7 +23,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config import COUPANG_DISCLOSURE_HTML, INDEXNOW_CONFIG_PATH, PRODUCTS_PATH, settings
-from engine import (_brief, affiliate_target_for_category, affiliate_target_for_product, purchase_links_for, tool_verify_option_trap,
+from engine import (_brief, affiliate_target_for_category, affiliate_target_for_product, purchase_links_for, tool_verify_option_trap, with_coupang_subid,
                     aliexpress_global_links, aliexpress_keyword_for_product, aliexpress_link_for)
 from guides import GUIDE_BY_SLUG, GUIDES
 from mcp_tools import (
@@ -104,12 +104,14 @@ from render import (
 )
 from comparisons import curated_pairs
 from chains import list_chains
+from guide_pages import (GUIDE_EN_PAGES, GUIDE_EN_PATHS, GUIDE_INDEX_PATH, guide_cards, guide_en_md,
+                         guides_index_en_md, render_guide_en, render_guides_index_en)
 from charging import list_device_profiles
 from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.11.0"
+APP_VERSION = "0.12.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -494,6 +496,33 @@ def en_tool_samsung_pps_markdown(request: Request):
     return _md(tool_samsung_pps_en_md(get_catalog(), base_url(request), request.query_params))
 
 
+# v0.12.0 — English long-tail buying guides (/en/guides, /en/guides/{slug}) + .md mirrors
+@app.get(GUIDE_INDEX_PATH, response_class=HTMLResponse)
+def en_guides_index_page(request: Request):
+    return _html(render_guides_index_en(get_catalog(), base_url(request)))
+
+
+@app.get(GUIDE_INDEX_PATH + ".md")
+def en_guides_index_markdown(request: Request):
+    return _md(guides_index_en_md(get_catalog(), base_url(request)))
+
+
+@app.get("/en/guides/{slug}.md")
+def en_guide_markdown(slug: str, request: Request):
+    body = guide_en_md(get_catalog(), base_url(request), slug)
+    if body is None:
+        return PlainTextResponse("# Not found\n", status_code=404)
+    return _md(body)
+
+
+@app.get("/en/guides/{slug}", response_class=HTMLResponse)
+def en_guide_page(slug: str, request: Request):
+    html, status = render_guide_en(get_catalog(), base_url(request), slug)
+    if status == 404:
+        return _html(render_not_found_en(get_catalog(), base_url(request)), 404)
+    return _html(html, status)
+
+
 @app.get("/en/solve", response_class=HTMLResponse)
 def en_solve_page(request: Request):
     html, status = render_solve_en(get_catalog(), base_url(request), request.query_params)
@@ -567,7 +596,7 @@ def _go_product(key: str, request: Request) -> Response:
         return _go_redirect(f"{base_url(request)}/p/{url_id(p)}")
     _record_go_click(request, target=f"p:{url_id(p)}", target_type="product", scope=target["scope"],
                      category=target.get("category_key") or p["category"], has_product_link=target["scope"] == "product")
-    return _go_redirect(target["url"])
+    return _go_redirect(with_coupang_subid(target["url"]))
 
 
 def _go_category(category: str, request: Request) -> Response:
@@ -578,7 +607,7 @@ def _go_category(category: str, request: Request) -> Response:
                             status_code=404, headers={"Cache-Control": "no-store"})
     _record_go_click(request, target=f"c:{category}", target_type="category", scope="category",
                      category=category, has_product_link=False)
-    return _go_redirect(target)
+    return _go_redirect(with_coupang_subid(target))
 
 
 def _go_product_global(key: str, request: Request) -> Response:
@@ -691,7 +720,8 @@ def home_md(request: Request):
         f"- Home: {b}/ · Scenario guides: {b}/en/chain · 100Wh calculator: {b}/en/tools/airline-battery-wh · USB-C PD solver: {b}/en/solve · About: {b}/en/about",
         f"- Week 1 long-tail tools: USB-C PD 3.1 EPR & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & MST checker: {b}/en/tools/macbook-dual-4k60-dock-checker",
         f"- Week 2 long-tail tools: MacBook USB-C hub power loss & PD passthrough calculator: {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter: {b}/en/tools/usbc-no-display-troubleshooter · Power bank CCC (3C) mark & China flight checker: {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W / 25 W Super Fast Charging (PPS) checker: {b}/en/tools/samsung-45w-pps-checker",
-        "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool pages: en + x-default).",
+        f"- Week 3 English buying guides ({len(GUIDE_EN_PAGES)}): index {b}/en/guides · " + " · ".join(f"{g['card_title']}: {b}{g['path']} (md: {b}{g['path']}.md)" for g in GUIDE_EN_PAGES),
+        "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool and guide pages: en + x-default).",
         "",
         f"## Scenario guides (5) — /en/chain/{{slug}}",
     ]
@@ -897,6 +927,9 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
         urls.append((f"/en/chain/{sc['slug']}", "0.9", "weekly"))
     urls.append(("/en/tools/airline-battery-wh", "0.9", "weekly"))
     urls.extend((p, pr, fr) for p, pr, fr in EN_ONLY_TOOL_URLS)
+    # v0.12.0: English long-tail buying guides (/en/guides, /en/guides/{slug})
+    urls.append((GUIDE_INDEX_PATH, "0.9", "weekly"))
+    urls.extend((p, "0.9", "weekly") for p in GUIDE_EN_PATHS)
     urls.append(("/en/solve", "0.9", "weekly"))
     urls.append(("/en/about", "0.4", "monthly"))
     return urls
@@ -925,6 +958,7 @@ def health():
         "protocol_version": DEFAULT_PROTOCOL, "server_name": SERVER_NAME, "server_version": SERVER_VERSION,
         "adsense_enabled": ads_ctx()["enabled"], "coupang_partners_id": settings.coupang_partners_id,
         "coupang_banner_html_configured": bool(settings.coupang_banner_html),
+        "coupang_subid": settings.coupang_subid or None,
         "affiliate_links_registered": {"items": len(settings.affiliate_links["items"]), "categories": len(settings.affiliate_links["categories"])},
         "go_redirect": {"product": "/go/p/{url_id}", "category": "/go/c/{category}",
                         "note": "302 → 등록된 쿠팡파트너스 URL. 개별 상품 링크가 등록되면 자동 직행, 없으면 카테고리 링크. 클릭은 /data/stats.json 의 affiliate_clicks로 집계"},
@@ -947,6 +981,11 @@ def health():
             "usbc_no_display_troubleshooter": "/en/tools/usbc-no-display-troubleshooter",
             "powerbank_ccc_china_flight_checker": "/en/tools/powerbank-ccc-china-flight-checker",
             "samsung_45w_pps_checker": "/en/tools/samsung-45w-pps-checker",
+            "guides_index": GUIDE_INDEX_PATH,
+            "guides": [f"/en/guides/{g['slug']}" for g in GUIDE_EN_PAGES],
+            "cable_guide": "/en/guides/best-240w-usb-c-cable-epr-vs-100w",
+            "dual_4k60_dock_guide": "/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
+            "gan_charger_guide": "/en/guides/multi-port-gan-charger-140w-300w-guide",
             "charging_solver": "/en/solve", "about": "/en/about",
         },
         "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],

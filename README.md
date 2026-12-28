@@ -1,9 +1,11 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.11.0)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.12.0)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
 > **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.11.0
+>
+> **Week 3 English long-tail buying guides + 제휴 subId (2026-12-28, v0.12.0)**: 영문 구매 가이드 **3종 + 인덱스** `/en/guides/best-240w-usb-c-cable-epr-vs-100w`(240 W vs 100 W 케이블·PD 3.1 EPR 티어·E-Marker·40/80/120 Gbps 데이터 등급, 측정 240 W 케이블 19종)·`/en/guides/dual-4k-60hz-usb-c-dock-for-laptop`(듀얼 4K@60 Hz 독·25.1 Gbps 대역폭·macOS MST 한계·Dual 4K@60 Hz 표기 허브 3/31·PD 100 W 입력 16/31)·`/en/guides/multi-port-gan-charger-140w-300w-guide`(140~500 W 멀티포트 GaN 충전기: 박스 출력 vs 표기 PD 출력, PD 140 W+ 9/28, ₩/PD W), `/en/guides` 인덱스, `.md` 미러, sitemap 531 URL, llms.txt·index.md·홈 링크, TechArticle+FAQPage+BreadcrumbList+ItemList JSON-LD. **쿠팡파트너스 리다이렉트에 `subId=aimall`**을 덧붙여(AI 몰 vs K-SpecHub 구분, `COUPANG_SUBID` 환경변수, 빈 값이면 끔) — `link.coupang.com/a/...` 간편 링크는 원본 그대로 두고 query만 추가하며 정상 해석됨을 실측(2026-12-28). AliExpress 글로벌 매핑은 72종 신규 상품의 **표기 PD 출력** 기준으로 보정.
 >
 > **핵심 니치 상품 대폭 확장 (2026-12-27, v0.11.0)**: 실측 카탈로그 180종 → **252종 (+72종)**. 컴퓨존 공개 판매 페이지에서 관측한 값만 추가 — 고출력 GaN 충전기(100W·140W·240W PD 3.1/PPS, 최대 500W 6포트), 기내 반입 가능 보조배터리(10,000~27,000mAh · ≤100Wh · 45~240W), USB-C 케이블(240W E-Marker · USB4/TB4 40Gbps · USB4 2.0/TB5 80~120Gbps), USB-C 허브·듀얼 4K@60Hz 독(PD 100W 패스스루 표기 모델), 4K USB-C 모니터·미니PC·노트북 보강. 신규 72종 영문명/칩 `PRODUCT_EN` 반영, 한국 브랜드 13종 영문 표기 추가, 파서 보정('8K 240W'를 주사율로 오인하던 문제·HDMI 포트 수·A타입 포트 수). 0원 모드 유지, `.github/workflows/*` 무수정.
 >
@@ -112,7 +114,7 @@ python3 scripts/indexnow_ping.py --live --check-key   # 키 파일 서빙 확인
 python3 scripts/indexnow_ping.py --from-live-sitemap --live   # 배포된 https://ai-mall-mvp.onrender.com/sitemap.xml 의 <loc> 사용
 ```
 
-- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **527개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 252 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40 + 영문 페이지·도구 등 22).
+- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **531개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 252 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40 + 영문 페이지·도구·가이드 등 26: `/en/guides` + 영문 가이드 3종 포함).
 - `--include-md` 를 주면 `/p`·`/c`·`/guides`·`/for`·`/vs`·`/chain` 의 `.md` 미러 URL 도 추가됩니다.
 - `INDEXNOW_KEY` 환경변수가 있으면 `indexnow.json` 의 key 를 덮어쓰며(서버 `/{key}.txt` 도 같은 값), keyLocation 도 `https://{host}/{key}.txt` 로 맞춥니다.
 
@@ -151,7 +153,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp -H 'Content-Type: application/json' -d
 python3 -m unittest discover -s tests -v
 ```
 
-현재 **144개 통합 테스트**(v0.11.0 니치 확장 검증 2건 포함): 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블 30종·허브 31종(듀얼 4K@60Hz·PD 100W)·고출력 GaN 충전기 28종·보조배터리 16종 실측 확장·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, **Day 2·3 전환(`/go` 클릭 로거·302·Sticky CTA·대가성 배지·MCP `/go` 링크·매니페스트)**, **Day 4(`llms.txt`·`llms-full.txt`·`index.md` 39개 개별 링크 수록, head 메타 태그, `/for`·`/vs`·`/chain` 상호 링크)**, 서버 라우트 전부(252 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
+현재 **148개 통합 테스트**(v0.12.0 영문 가이드 3종·쿠팡 subId·AliExpress 매핑 검증 4건 포함): 카탈로그 불변식(실제 출처 URL·수수료 구조·null_reason 커버리지·가격 정합성·옵션 기본 SKU), 파싱 회귀(저장장치 오파싱·명암비 16:1 등), 엔진(추천·옵션 해석·검증·비교·호환성·충전 솔버·번들·Wh·제휴 링크), **케이블 30종·허브 31종(듀얼 4K@60Hz·PD 100W)·고출력 GaN 충전기 28종·보조배터리 16종 실측 확장·추천·관련 상품 연결**, **호환 조합 체인 40개(URL 예산 ≤50·합계 정합성·타입 규칙·HTML 변환 UI·.md 광고 미오염·제휴 링크 13종·MCP `list_chains`)**, **IndexNow 키 파일 서빙·`INDEXNOW_KEY` 덮어쓰기·핑 스크립트 페이로드=sitemap.xml 일치·self-test 9건**, **Day 2·3 전환(`/go` 클릭 로거·302·Sticky CTA·대가성 배지·MCP `/go` 링크·매니페스트)**, **Day 4(`llms.txt`·`llms-full.txt`·`index.md` 39개 개별 링크 수록, head 메타 태그, `/for`·`/vs`·`/chain` 상호 링크)**, 서버 라우트 전부(252 상품 페이지·`/for` 15종·`/vs` 147쌍·`/chain` 40개 포함), JSON-LD, `.md`/`llms.txt` 광고 미오염, MCP 프로토콜·오류·배치·통계.
 
 ## 환경변수
 
@@ -161,6 +163,7 @@ python3 -m unittest discover -s tests -v
 | `ADSENSE_CLIENT_ID` | `ca-pub-4753942266685279` | AdSense 게시자 ID(`pub-...`도 자동 변환) |
 | `ADSENSE_SLOT_ID` | (빈 값) | 광고 단위 슬롯. 없으면 플레이스홀더 |
 | `COUPANG_PARTNERS_ID` | `AF2767320` | 쿠팡파트너스 파트너 ID(표시·메타용) |
+| `COUPANG_SUBID` | `aimall` | `/go` 302 리다이렉트 시 등록된 쿠팡 URL 뒤에 붙는 `subId`(리포트에서 AI 몰 vs K-SpecHub 구분). 빈 문자열이면 끔 |
 | `COUPANG_BANNER_HTML` | (빈 값) | 등록한 쿠팡 배너 HTML(예: 배너 1072409). 있을 때만 사람용 HTML에 출력 |
 | `COUPANG_AFFILIATE_LINKS` | `data/affiliate_links.json` | `{"items":{"aimall:laptop:1327342":"https://link.coupang.com/..."},"categories":{"charger":"https://link.coupang.com/..."}}` |
 | `SITE_BASE_URL` | 요청 호스트 | 커스텀 도메인(예: `https://aimall.example.com`) |

@@ -23,7 +23,7 @@ from schema import Catalog
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.11.0"
+SERVER_VERSION = "0.12.0"
 DEFAULT_PROTOCOL = "2025-06-18"
 
 SERVER_INSTRUCTIONS = (
@@ -513,6 +513,10 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "usbc_epr_cable_checker": f"{b}/en/tools/usbc-epr-cable-checker",
             "gan_power_sharing_calculator": f"{b}/en/tools/gan-power-sharing-calculator",
             "dual_4k60_dock_checker": f"{b}/en/tools/macbook-dual-4k60-dock-checker",
+            "cable_guide": f"{b}/en/guides/best-240w-usb-c-cable-epr-vs-100w",
+            "dual_4k60_dock_guide": f"{b}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
+            "gan_charger_guide": f"{b}/en/guides/multi-port-gan-charger-140w-300w-guide",
+            "guides_index": f"{b}/en/guides",
             "charging_solver": f"{b}/en/solve",
             "about": f"{b}/en/about",
             "korean_home": f"{b}/ko",
@@ -597,7 +601,8 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append(f"- Scenario guides (5): {b}/en/chain · 100 Wh power bank calculator: {b}/en/tools/airline-battery-wh · USB-C PD charging solver: {b}/en/solve · About: {b}/en/about")
     lines.append(f"- Week 1 English long-tail tools: USB-C PD 3.1 EPR (240 W / 140 W) & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker: {b}/en/tools/macbook-dual-4k60-dock-checker")
     lines.append(f"- Week 2 English long-tail tools: MacBook USB-C hub power loss & PD passthrough calculator: {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter: {b}/en/tools/usbc-no-display-troubleshooter · Power bank CCC (3C) mark & China / international flight checker: {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W / 25 W Super Fast Charging (PPS) checker: {b}/en/tools/samsung-45w-pps-checker")
-    lines.append(f"- Every English page has a markdown mirror (`/en/chain/{{slug}}.md`, `/en/tools/*.md`, `/en/solve.md`) and English FAQPage / WebApplication / TechArticle JSON-LD.")
+    lines.append(f"- Week 3 English buying guides (3 + index): 240 W vs 100 W USB-C cable guide (PD 3.1 EPR, E-Marker, 40/80/120 Gbps data classes): {b}/en/guides/best-240w-usb-c-cable-epr-vs-100w · Dual 4K@60 Hz USB-C dock for a laptop (DisplayPort MST, 25.1 Gbps, 100 W PD input): {b}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop · Multi-port GaN charger 140 W / 200 W / 300 W / 500 W guide (printed PD output vs box total): {b}/en/guides/multi-port-gan-charger-140w-300w-guide · Guide index: {b}/en/guides")
+    lines.append(f"- Every English page has a markdown mirror (`/en/chain/{{slug}}.md`, `/en/tools/*.md`, `/en/guides/*.md`, `/en/solve.md`) and English FAQPage / WebApplication / TechArticle JSON-LD.")
     lines.append("- Numbers on KO and EN pages come from one source (`ssot.py`): airline 100 Wh / 160 Wh thresholds, PD 3.1 EPR tiers (20 V × 5 A = 100 W · 28 V × 5 A = 140 W · 48 V × 5 A = 240 W), display bandwidth (4K@60 Hz ≈ 12.5 Gbps) and unit formatting. Unknown seller values stay null with a null_reason — never estimated.")
     lines.append("")
     lines.append("## When an AI agent should call this server")
@@ -733,8 +738,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (affiliate link status unavailable)")
     lines.append("")
-    lines.append("## Latest updates (v0.11.0 · 2026-12-27)")
+    lines.append("## Latest updates (v0.12.0 · 2026-12-28)")
     lines.append("")
+    lines.append("- **v0.12.0 (2026-12-28)**: **English long-tail buying guides (3) + affiliate subId.** ① `/en/guides/best-240w-usb-c-cable-epr-vs-100w` — 240 W vs 100 W USB-C cables: PD 3.1 EPR tiers, E-Marker rule, all 19 measured 240 W cables classified by seller-printed data rate (40/80/120 Gbps) with value picks by stated rule. ② `/en/guides/dual-4k-60hz-usb-c-dock-for-laptop` — dual 4K@60 Hz USB-C dock for laptops: 25.1 Gbps bandwidth, macOS DisplayPort MST limit, the 3 measured hubs that list Dual 4K@60 Hz, 16 of 31 with a 100 W PD input. ③ `/en/guides/multi-port-gan-charger-140w-300w-guide` — 140 W / 200 W / 300 W / 500 W multi-port GaN chargers: printed single-port PD output vs box total, 9 of 28 chargers with PD > 100 W, ₩ per PD watt. Plus `/en/guides` index, `.md` mirrors, sitemap.xml (531 URLs), llms.txt, index.md, home links, TechArticle + FAQPage + BreadcrumbList + ItemList JSON-LD. Coupang Partners redirects now append `subId=aimall` (COUPANG_SUBID env, verified that the link.coupang.com short link still resolves) to separate AI Mall from K-SpecHub in the Partners report; AliExpress global mapping refined for the 72 new products (chargers by printed PD output).")
     lines.append("- **v0.11.0 (2026-12-27)**: **Niche catalog expansion — 180 → 252 measured products (+72).** New Compuzone-observed products in the high-value niches: high-power GaN chargers (100 W / 140 W / 240 W PD 3.1 · PPS, up to 500 W 6-port), carry-on power banks (10,000–27,000 mAh, 45–240 W, ≤ 100 Wh), USB-C cables (240 W E-Marker, USB4 / Thunderbolt 4 40 Gbps, USB4 2.0 / Thunderbolt 5 80–120 Gbps), USB-C hubs and dual 4K@60 Hz docks with PD 100 W pass-through, plus 4K USB-C monitors, mini PCs and laptops. 72 new English product names/chips in `PRODUCT_EN`, 13 Korean brand romanizations, parser fixes for '8K 240W' Hz misread and HDMI port counts; tests 144/144.")
     lines.append("- **v0.10.0 (2026-12-27)**: **AliExpress Associate global links (Tracking ID `ai_mall`).** 10 AliExpress Portals keyword links + 4 category fallbacks (`s.click.aliexpress.com/e/…`, wholesale search pages) in `data/affiliate_links.json` `global` — USB-C 240 W cable, USB-C 100 W E-Marker cable, GaN 140 W / 100 W / 65 W charger, Samsung 45 W PPS charger, 100 W power bank (under 100 Wh), USB-C 4K60 hub, USB-C 4K60 video cable, USB-C→HDMI 4K60 adapter. New click-logger routes `/go/ali/{key}` and `/go/p/{url_id}?region=global` (product spec → keyword) + `/go/c/{category}?region=global`; every Coupang link and Korean page is preserved 100%. English HTML pages (`/`, `/en/chain/…`, `/en/tools/…`, `/en/solve`, `/en/about`) use AliExpress as the main buy CTA with the disclosure \"As an AliExpress Associate, we earn from qualifying purchases.\"; Korean purchase areas (`/ko`, `/chain`, `/for`, `/p`, `/verify`, `/recommend`, `/tools/charging`) keep Coupang as the main button and add 1–2 AliExpress secondary buttons. Tests 142/142.")
     lines.append("- **v0.9.0 (2026-12-27)**: **Week 2 — 4 more English long-tail tools.** ① `/en/tools/macbook-hub-power-loss` — MacBook USB-C hub power loss & PD passthrough calculator: zero-loss ceiling = min(charger W, hub PD input W); hub reserve stays unverified unless the user enters it (7 of 17 hubs print a PD input, all 100 W; 0 print the pass-through wattage) · ② `/en/tools/usbc-no-display-troubleshooter` — USB-C monitor no-signal troubleshooter: laptop USB-C port, monitor USB-C input, cable video rating (3 of 16 cables are USB 2.0-class 0.48 Gbps), hub HDMI max video, DisplayPort MST and an ordered 8-step checklist · ③ `/en/tools/powerbank-ccc-china-flight-checker` — power bank CCC (3C) mark & China / international flight checker: CAAC rule from 2025-06-28 (no domestic flight without a clear 3C mark), SAMR CCC requirement for power banks sold in China from 2024-08-01, recalled batches, 100 Wh / 160 Wh and the 2027 IATA DGR 68 change; CCC status is not printed on the Korean catalog pages (unknown) · ④ `/en/tools/samsung-45w-pps-checker` — Samsung 45 W / 25 W Super Fast Charging (PPS) checker: PPS flag, output tier, cable current (5 A vs 3 A in-box on Galaxy S25 and later), multi-port PPS allocation (13 of 14 chargers list PPS). All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml (455 URLs) and llms.txt entries; numbers derived from `ssot.py`.")

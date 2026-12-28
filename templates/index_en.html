@@ -23,6 +23,9 @@
     <a href="{{ base }}/en/tools/powerbank-ccc-china-flight-checker">CCC China flight</a>
     <a href="{{ base }}/en/tools/samsung-45w-pps-checker">Samsung 45 W PPS</a>
     <a href="{{ base }}/en/solve">USB-C PD solver</a>
+    <a href="{{ base }}/en/guides/best-240w-usb-c-cable-epr-vs-100w">240 W vs 100 W USB-C cable</a>
+    <a href="{{ base }}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop">Dual 4K@60 Hz dock</a>
+    <a href="{{ base }}/en/guides/multi-port-gan-charger-140w-300w-guide">140–300 W GaN charger</a>
   </div>
 </section>
 
@@ -34,6 +37,14 @@
 
 <h2>Global-standard guides and tools <span class="muted small" style="font-weight:500">· country-independent specs</span></h2>
 <div class="grid grid-3">
+  {% for g in guides_en %}
+  <a class="cat-card" href="{{ base }}{{ g.path }}">
+    <span class="emoji">{{ g.emoji }}</span>
+    <b>{{ g.card_title }}</b>
+    <span>{{ g.card_desc }}</span>
+    <div class="meta">Measured catalog · seller-printed specs only · .md mirror</div>
+  </a>
+  {% endfor %}
   {% for sc in scenarios %}
   <a class="cat-card" href="{{ base }}/en/chain/{{ sc.slug }}">
     <span class="emoji">{{ sc.emoji }}</span>

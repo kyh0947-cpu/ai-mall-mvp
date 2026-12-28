@@ -1105,7 +1105,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 17)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about · Week 1: 3 English-only tools · Week 2: 4 English-only tools
+                         + 17 + 4)  # Day 6: /ko, /en/chain, 5×/en/chain/{slug}, /en/tools/airline-battery-wh, /en/solve, /en/about · Week 1: 3 English-only tools · Week 2: 4 English-only tools · v0.12.0: /en/guides + 3 guides
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1126,7 +1126,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 11)
-        self.assertEqual(h["version"], "0.11.0")
+        self.assertEqual(h["version"], "0.12.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1365,9 +1365,9 @@ class ChainTests(unittest.TestCase):
         # /go 리다이렉트는 실제 쿠팡파트너스 실링크(302 Location)로 간다
         r = self.client.get("/go/c/laptop", follow_redirects=False)
         self.assertEqual(r.status_code, 302)
-        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G?subId=aimall")
         self.assertEqual(self.client.get("/go/c/tablet", follow_redirects=False).headers["location"],
-                         "https://link.coupang.com/a/jL201Qgf6q")
+                         "https://link.coupang.com/a/jL201Qgf6q?subId=aimall")
         # 등록된 13개 카테고리 링크는 모두 link.coupang.com 실링크다
         reg = settings.affiliate_links["categories"]
         self.assertEqual(len(reg), 13)
@@ -1375,7 +1375,7 @@ class ChainTests(unittest.TestCase):
             self.assertTrue(url.startswith("https://link.coupang.com/"), slug)
             gr = self.client.get(f"/go/c/{slug}", follow_redirects=False)
             self.assertEqual(gr.status_code, 302, slug)
-            self.assertEqual(gr.headers["location"], url, slug)
+            self.assertEqual(gr.headers["location"], url + "?subId=aimall", slug)
             self.assertIn("noindex", gr.headers.get("x-robots-tag", ""), slug)
 
     def test_chain_404(self):
@@ -1453,25 +1453,25 @@ class Day23ConversionTests(unittest.TestCase):
         r = self.client.get("/go/p/laptop-1327342?src=test_src", headers={"user-agent": "Mozilla/5.0 Chrome/120"}, follow_redirects=False)
         self.assertEqual(r.status_code, 302)
         # M-53: 상위 39개 상품은 개별(items) 링크로 직행
-        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOYFfekt0m")
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOYFfekt0m?subId=aimall")
         self.assertIn("no-store", r.headers.get("cache-control", ""))
         self.assertIn("noindex", r.headers.get("x-robots-tag", ""))
         # 보조배터리는 powerbank 전용 링크로
         r2 = self.client.get("/go/p/charger-1346438", follow_redirects=False)
         self.assertEqual(r2.status_code, 302)
-        self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jLYzEEae4a")
+        self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jLYzEEae4a?subId=aimall")
         # 개별 링크가 없는 상품은 카테고리 링크로 폴백
         r2b = self.client.get("/go/p/laptop-1346483", follow_redirects=False)
         self.assertEqual(r2b.status_code, 302)
-        self.assertEqual(r2b.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        self.assertEqual(r2b.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G?subId=aimall")
         # 카테고리
         r3 = self.client.get("/go/c/charger", follow_redirects=False)
         self.assertEqual(r3.status_code, 302)
-        self.assertEqual(r3.headers["location"], "https://link.coupang.com/a/jLYyWfQqdg")
+        self.assertEqual(r3.headers["location"], "https://link.coupang.com/a/jLYyWfQqdg?subId=aimall")
         # 짧은 형식(/go/{category})도 카테고리로 해석
         r4 = self.client.get("/go/cable", follow_redirects=False)
         self.assertEqual(r4.status_code, 302)
-        self.assertEqual(r4.headers["location"], "https://link.coupang.com/a/jLYAoVvrc4")
+        self.assertEqual(r4.headers["location"], "https://link.coupang.com/a/jLYAoVvrc4?subId=aimall")
         after = self.client.get("/data/stats.json").json()
         self.assertGreaterEqual(after["affiliate_clicks"], before["affiliate_clicks"] + 4)
         self.assertGreaterEqual(after["affiliate_clicks_by_target"].get("p:laptop-1327342", 0), 1)
@@ -1513,11 +1513,11 @@ class Day23ConversionTests(unittest.TestCase):
             before_product = before_json.get("affiliate_clicks_by_scope", {}).get("product", 0)
             r = self.client.get("/go/p/laptop-1327342?src=item_test", follow_redirects=False)
             self.assertEqual(r.status_code, 302)
-            self.assertEqual(r.headers["location"], "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123")
+            self.assertEqual(r.headers["location"], "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=123&subId=aimall")
             # 링크가 없는 노트북은 카테고리 링크로 폴백
             r2 = self.client.get("/go/p/laptop-1362198", follow_redirects=False)
             self.assertEqual(r2.status_code, 302)
-            self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+            self.assertEqual(r2.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G?subId=aimall")
             after = self.client.get("/data/stats.json").json()
             self.assertEqual(after["affiliate_clicks"], before + 2)
             self.assertEqual(after["affiliate_clicks_by_scope"].get("product", 0), before_product + 1)
@@ -1578,7 +1578,7 @@ class Day23ConversionTests(unittest.TestCase):
         g = self.client.get(cp["url"].replace(base, ""), follow_redirects=False)
         self.assertEqual(g.status_code, 302)
         # M-53 개별 상품(items) 링크로 직행
-        self.assertEqual(g.headers["location"], "https://link.coupang.com/a/jOYFfekt0m")
+        self.assertEqual(g.headers["location"], "https://link.coupang.com/a/jOYFfekt0m?subId=aimall")
         after = self.client.get("/data/stats.json").json()
         self.assertEqual(after["affiliate_clicks"], before + 1)
         self.assertGreaterEqual(after["affiliate_clicks_by_source"].get("mcp_links", 0), 1)
@@ -1622,7 +1622,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.11.0")
+        self.assertEqual(mf["server"]["version"], "0.12.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1662,7 +1662,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.11.0")
+        self.assertEqual(sj["version"], "0.12.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1772,7 +1772,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.11.0", llms)
+        self.assertIn("## Latest updates (v0.12.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -1942,7 +1942,7 @@ class Day5ScenarioTests(unittest.TestCase):
         # 등록되지 않은 상품(모니터)은 카테고리 링크로 302
         r3 = self.client.get("/go/p/monitor-1223883?src=test_scenario", follow_redirects=False)
         self.assertEqual(r3.status_code, 302)
-        self.assertEqual(r3.headers["location"], settings.affiliate_links["categories"]["monitor"])
+        self.assertEqual(r3.headers["location"], settings.affiliate_links["categories"]["monitor"] + "?subId=aimall")
 
     def test_scenarios_in_sitemap_llms_chain_index(self):
         sm = self.client.get("/sitemap.xml").text
@@ -2366,7 +2366,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.11.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.12.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3248,7 +3248,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 527)
+        self.assertEqual(health["sitemap_urls"], 531)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3525,7 +3525,7 @@ class AliExpressTests(unittest.TestCase):
         self.assertTrue(r.headers["location"].endswith("/p/laptop-1327342"))
         # 기존 쿠팡 경로는 그대로
         r = self.client.get("/go/p/cable-1184476", follow_redirects=False)
-        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOY5iHX9z2")
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOY5iHX9z2?subId=aimall")
         r = self.client.get("/go/c/cable?region=global", follow_redirects=False)
         self.assertEqual(r.headers["location"], g["categories"]["cable"])
         # 클릭 로거: AliExpress 클릭도 집계된다
@@ -3540,6 +3540,8 @@ class AliExpressTests(unittest.TestCase):
                  "/en/tools/gan-power-sharing-calculator", "/en/tools/macbook-dual-4k60-dock-checker",
                  "/en/tools/macbook-hub-power-loss", "/en/tools/usbc-no-display-troubleshooter",
                  "/en/tools/powerbank-ccc-china-flight-checker", "/en/tools/samsung-45w-pps-checker",
+                 "/en/guides/best-240w-usb-c-cable-epr-vs-100w", "/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
+                 "/en/guides/multi-port-gan-charger-140w-300w-guide",
                  "/en/solve", "/en/solve?device=macbook-air&charger_id=charger-1345295&cable=5", "/en/about"]
         for p in pages:
             r = self.client.get(p)
@@ -3570,6 +3572,244 @@ class AliExpressTests(unittest.TestCase):
         n_chain = len(re.findall(r'href="[^"]*/go/ali/', self.client.get("/chain/macbook-galaxy-s25-100w-travel").text))
         self.assertGreaterEqual(n_chain, 1)
         self.assertLessEqual(n_chain, 2)
+
+
+
+class V012GuidesAndSubidTests(unittest.TestCase):
+    """v0.12.0 — 3 English buying guides (+ index) + Coupang subId + AliExpress mapping for the 72 new products."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    GUIDES = ["/en/guides/best-240w-usb-c-cable-epr-vs-100w",
+              "/en/guides/dual-4k-60hz-usb-c-dock-for-laptop",
+              "/en/guides/multi-port-gan-charger-140w-300w-guide"]
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+    DISC = "As an AliExpress Associate, we earn from qualifying purchases."
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _strip(self, html_text: str) -> str:
+        t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        return re.sub(r"\s+", " ", t)
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        return [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S)]
+
+    def test_guide_pages_html_md_seo_ads_links(self):
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        home = self.client.get("/").text
+        health = self.client.get("/health").json()
+        for path in self.GUIDES:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            t = r.text
+            self.assertIn('<html lang="en">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="en" href="http://testserver{path}">', t)
+            self.assertIn(f'<link rel="alternate" hreflang="x-default" href="http://testserver{path}">', t)
+            self.assertNotIn('hreflang="ko"', t)
+            self.assertIn(f'<link rel="canonical" href="http://testserver{path}">', t)
+            self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.AD_CLIENT, t)
+            self.assertIn(f'name="google-adsense-account" content="{self.AD_CLIENT}"', t)
+            self.assertIn('class="ad-slot"', t)
+            self.assertIn(self.DISC, t, path)
+            self.assertRegex(t, r'btn-accent[^>]+href="[^"]*(?:/go/ali/|region=global)', path)
+            self.assertIn('/go/ali/', t, path)
+            lds = self._jsonld(t)
+            by_type = {ld.get("@type"): ld for ld in lds}
+            for need in ("TechArticle", "FAQPage", "BreadcrumbList", "ItemList"):
+                self.assertIn(need, by_type, path)
+            self.assertEqual(by_type["FAQPage"].get("inLanguage"), "en")
+            self.assertEqual(by_type["TechArticle"].get("inLanguage"), "en")
+            self.assertGreaterEqual(len(by_type["FAQPage"]["mainEntity"]), 5, path)
+            self.assertIn("Observed 2026-", t, path)
+            self.assertIn("verification basis: seller-printed specs only", t, path)
+            self.assertNotIn("KST KST", t, path)
+            stripped = re.sub(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", " ", t)
+            self.assertEqual(unspaced.findall(stripped), [], path)
+            ko = [w for w in self._HANGUL.findall(self._strip(t)) if w not in self._ALLOWED_KO]
+            self.assertEqual(ko, [], f"{path}: {ko[:10]}")
+            md = self.client.get(path + ".md")
+            self.assertEqual(md.status_code, 200, path + ".md")
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn(f"http://testserver{path}", md.text)
+            self.assertIn("Observed 2026-", md.text)
+            self.assertIn("verification basis: seller-printed specs only", md.text)
+            self.assertIn("KST", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, path + ".md")
+            self.assertIn(f"http://testserver{path}</loc>", sm, path)
+            self.assertIn(path, llms, path)
+            self.assertIn(path, idx, path)
+            self.assertIn(path, home, path)
+        # index page
+        r = self.client.get("/en/guides")
+        self.assertEqual(r.status_code, 200)
+        for path in self.GUIDES:
+            self.assertIn(path, r.text)
+        self.assertIn('class="ad-slot"', r.text)
+        self.assertIn(f"http://testserver/en/guides</loc>", sm)
+        self.assertIn("/en/guides", llms)
+        self.assertIn("/en/guides", home)
+        lid = {ld.get("@type"): ld for ld in self._jsonld(r.text)}
+        self.assertIn("CollectionPage", lid)
+        self.assertEqual(self.client.get("/en/guides.md").status_code, 200)
+        self.assertEqual(self.client.get("/en/guides/does-not-exist").status_code, 404)
+        self.assertEqual(self.client.get("/en/guides/does-not-exist.md").status_code, 404)
+        ep = health["english_pages"]
+        self.assertEqual(ep["guides_index"], "/en/guides")
+        self.assertEqual(ep["guides"], self.GUIDES)
+        self.assertEqual(ep["cable_guide"], self.GUIDES[0])
+        self.assertEqual(ep["dual_4k60_dock_guide"], self.GUIDES[1])
+        self.assertEqual(ep["gan_charger_guide"], self.GUIDES[2])
+        self.assertEqual(health["sitemap_urls"], 531)
+
+    def test_guide_content_matches_catalog_and_ssot(self):
+        import guide_pages
+        import ssot
+        from render import _epr_facts
+        from schema import load_catalog
+        cat = load_catalog()
+        # --- cable guide
+        t = self.client.get("/en/guides/best-240w-usb-c-cable-epr-vs-100w").text
+        ts = self._strip(t)
+        facts = guide_pages._cable_facts(cat)
+        self.assertEqual(facts["n240"], 19)
+        self.assertEqual(facts["n100"], 10)
+        for tier in ssot.pd_tier_table():
+            self.assertIn(tier["label"], t, tier["label"])
+        self.assertIn(f"{facts['n240']} rated 240 W", ts)
+        self.assertIn(f"{facts['n100']} rated 100 W", ts)
+        self.assertIn("48 V × 5 A", t)
+        self.assertIn("E-Marker", t)
+        self.assertIn("Thunderbolt 5 / USB4 2.0", t)
+        # picks are the computed cheapest by the stated rule
+        self.assertEqual(facts["picks"]["240_40_em"]["url_id"], "cable-1390832")
+        self.assertIn("cable-1390832", t)
+        self.assertIn(f"₩{facts['picks']['240_40_em']['sale_price_krw']:,}", t)
+        self.assertEqual(facts["picks"]["240_120"]["url_id"], "cable-1380928")
+        self.assertIn("cable-1380928", t)
+        # all 240 W cables listed
+        for c in facts["w240"]:
+            self.assertIn(f"/p/{c['url_id']}", t, c["url_id"])
+        # --- dock guide
+        t = self.client.get("/en/guides/dual-4k-60hz-usb-c-dock-for-laptop").text
+        ts = self._strip(t)
+        d = guide_pages._dock_facts(cat)
+        self.assertEqual(d["dual_n"], 3)
+        self.assertEqual(d["total"], 31)
+        self.assertEqual(d["pd_listed"], 16)
+        self.assertIn("3 of 31 measured hubs", ts)
+        self.assertIn("16 of 31 hubs", ts)
+        self.assertIn("25.1 Gbps", t)
+        self.assertIn("25.92 Gbps", t)
+        self.assertIn("17.28 Gbps", t)
+        self.assertIn("macOS does not extend two displays over DisplayPort MST", t)
+        for h in d["dual"]:
+            self.assertIn(h["url_id"], t)
+        # --- charger guide
+        t = self.client.get("/en/guides/multi-port-gan-charger-140w-300w-guide").text
+        ts = self._strip(t)
+        f = guide_pages._charger_facts(cat)
+        self.assertEqual(f["total"], 28)
+        self.assertEqual(f["pd_ge140_n"], 9)
+        self.assertIn("9 of 28 measured wall chargers", ts)
+        self.assertIn("240 W", t)
+        self.assertIn("500 W", t)
+        self.assertIn(f["picks"]["cheap_pd140"]["url_id"], t)
+        self.assertEqual(f["picks"]["cheap_pd140"]["url_id"], "charger-1236496")
+        self.assertEqual(f["picks"]["cheap_pd240"]["url_id"], "charger-1321128")
+        self.assertIn(f["picks"]["cheap_pd240"]["url_id"], t)
+        self.assertIn(f"₩{f['picks']['cheap_pd140']['sale_price_krw']:,}", t)
+        for r in f["pd_ge140"]:
+            self.assertIn(f"/p/{r['url_id']}", t, r["url_id"])
+        # --- md mirrors carry the same tables
+        md = self.client.get("/en/guides/best-240w-usb-c-cable-epr-vs-100w.md").text
+        self.assertIn("| url_id | cable | data class |", md)
+        self.assertIn("cable-1390832", md)
+        md = self.client.get("/en/guides/dual-4k-60hz-usb-c-dock-for-laptop.md").text
+        self.assertIn("| url_id | dock / hub | max video |", md)
+        self.assertIn("hub-1406966", md)
+        md = self.client.get("/en/guides/multi-port-gan-charger-140w-300w-guide.md").text
+        self.assertIn("| url_id | charger | total output | PD output |", md)
+        self.assertIn("charger-1236496", md)
+
+    def test_coupang_subid_applied(self):
+        # default subId=aimall on every Coupang redirect (product item link, category link, category fallback)
+        r = self.client.get("/go/c/laptop", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G?subId=aimall")
+        r = self.client.get("/go/p/cable-1184476", follow_redirects=False)
+        self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jOY5iHX9z2?subId=aimall")
+        r = self.client.get("/go/p/monitor-1223883", follow_redirects=False)
+        self.assertEqual(r.headers["location"], settings.affiliate_links["categories"]["monitor"] + "?subId=aimall")
+        # env override + disable switch do not break the registered link itself
+        with mock.patch.dict(os.environ, {"COUPANG_SUBID": "aimall-test"}):
+            r = self.client.get("/go/c/laptop", follow_redirects=False)
+            self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G?subId=aimall-test")
+        with mock.patch.dict(os.environ, {"COUPANG_SUBID": ""}):
+            r = self.client.get("/go/c/laptop", follow_redirects=False)
+            self.assertEqual(r.headers["location"], "https://link.coupang.com/a/jL2WycoQ8G")
+        # helper keeps existing query params and never touches an existing subId or non-Coupang URLs
+        self.assertEqual(engine.with_coupang_subid("https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=1"),
+                         "https://link.coupang.com/re/AFFSDP?lptag=AF2767320&pageKey=1&subId=aimall")
+        self.assertEqual(engine.with_coupang_subid("https://link.coupang.com/a/x?subId=custom"),
+                         "https://link.coupang.com/a/x?subId=custom")
+        self.assertEqual(engine.with_coupang_subid("https://s.click.aliexpress.com/e/_c3XpSHX6"),
+                         "https://s.click.aliexpress.com/e/_c3XpSHX6")
+        self.assertEqual(engine.with_coupang_subid("not a url"), "not a url")
+        self.assertEqual(self.client.get("/health").json()["coupang_subid"], "aimall")
+
+    def test_aliexpress_global_mapping_for_new_72(self):
+        g = settings.affiliate_links["global"]
+        # chargers are mapped by the printed USB-C PD output, not the box total
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1312149")), "gan-140w-charger")  # 500 W box / 240 W PD
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1252101")), "gan-140w-charger")  # 300 W / 140 W PD
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1138920")), "gan-140w-charger")  # 200 W / 140 W PD
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1060279")), "gan-100w-charger")  # 200 W / 100 W PD
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1145800")), "gan-100w-charger")  # 140 W / 100 W PD
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1321128")), "gan-140w-charger")  # 240 W / 240 W
+        # a 200 W box whose PD output is printed as 20 W is not sent to a GaN 65 W+ keyword (falls back to the product page)
+        self.assertIsNone(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1244998")))
+        r = self.client.get("/go/p/charger-1244998?region=global", follow_redirects=False)
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["location"].endswith("/p/charger-1244998"))
+        # power banks: high-power models → powerbank-100w keyword, low-power ones → powerbank category link
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1382157")), "powerbank-100w")
+        self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find("charger-1321919")), "powerbank")
+        # cables / hubs: Thunderbolt 5, USB4 2.0 and dual 4K@60 Hz docks hit the 240 W cable and 4K60 hub keywords
+        for uid, key in (("cable-1380928", "usb-c-240w-cable"), ("cable-1347563", "usb-c-240w-cable"),
+                         ("cable-1390832", "usb-c-240w-cable"), ("hub-1406966", "usb-c-4k60-hub"),
+                         ("hub-1385864", "usb-c-4k60-hub"), ("hub-1213958", "usb-c-4k60-hub")):
+            self.assertEqual(engine.aliexpress_keyword_for_product(CATALOG.find(uid)), key, uid)
+        # /go/p/{url_id}?region=global lands on the spec keyword link (not the product page)
+        for uid, key in (("charger-1312149", "gan-140w-charger"), ("charger-1060279", "gan-100w-charger"),
+                         ("cable-1380928", "usb-c-240w-cable"), ("hub-1406966", "usb-c-4k60-hub")):
+            r = self.client.get(f"/go/p/{uid}?region=global", follow_redirects=False)
+            self.assertEqual(r.status_code, 302, uid)
+            self.assertEqual(r.headers["location"], g["keywords"][key], uid)
+        # low-power power bank uses the registered AliExpress powerbank category link
+        r = self.client.get("/go/p/charger-1321919?region=global", follow_redirects=False)
+        self.assertEqual(r.headers["location"], g["categories"]["powerbank"])
+        # laptops / monitors / mini PCs have no registered AliExpress keyword link → the route falls back to the product page
+        for uid in ("laptop-1328496", "monitor-1251494", "mini-pc-1187282"):
+            self.assertIsNone(engine.aliexpress_keyword_for_product(CATALOG.find(uid)), uid)
+            r = self.client.get(f"/go/p/{uid}?region=global", follow_redirects=False)
+            self.assertEqual(r.status_code, 302)
+            self.assertTrue(r.headers["location"].endswith(f"/p/{uid}"), uid)
 
 
 if __name__ == "__main__":

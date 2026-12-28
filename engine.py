@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlsplit
 
 from config import COUPANG_DISCLOSURE_AI, is_coupang_affiliate_url, is_aliexpress_affiliate_url, settings
 from normalizer import format_spec_value, resolution_tier
@@ -1288,6 +1288,7 @@ ALIEXPRESS_KEYWORD_LABELS: dict[str, str] = {
     "usb-c-4k60-hub": "USB-C 4K60 hub / dock",
     "usb-c-4k60-cable": "USB-C 4K60 video cable",
     "usb-c-hdmi-4k60": "USB-C to HDMI 4K60 adapter",
+    "powerbank": "Power bank (under 100 Wh)",
 }
 ALIEXPRESS_KEYWORD_LABELS_KO: dict[str, str] = {
     "usb-c-240w-cable": "USB-C 240W 케이블",
@@ -1300,6 +1301,7 @@ ALIEXPRESS_KEYWORD_LABELS_KO: dict[str, str] = {
     "usb-c-4k60-hub": "USB-C 4K60 허브·독",
     "usb-c-4k60-cable": "USB-C 4K60 영상 케이블",
     "usb-c-hdmi-4k60": "USB-C→HDMI 4K60 어댑터",
+    "powerbank": "보조배터리(100Wh 미만)",
 }
 
 
@@ -1347,9 +1349,14 @@ def aliexpress_keyword_for_product(p: dict[str, Any]) -> str | None:
             key = "usb-c-100w-cable"
     elif cat == "charger":
         if sp.get("device_type") == "보조배터리":
-            key = "powerbank-100w"
+            # v0.12.0: 고출력(60 W+) 보조배터리만 100 W 보조배터리 키워드로, 저출력은 powerbank 카테고리 링크로.
+            pbw = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else (sp.get("max_output_w") or 0)
+            key = "powerbank-100w" if (pbw or 0) >= 60 else "powerbank"
         else:
-            w = sp.get("max_output_w") or 0
+            # v0.12.0: 박스 최대 출력(max_output_w)이 아니라 판매자가 표기한 USB-C PD 출력(pd_output_w) 기준.
+            # 예: 200 W·PD 20 W 모델이 "GaN 65 W" 링크로 잘못 매핑되던 문제 수정. PD 표기가 없을 때만 max_output_w 사용.
+            w = sp.get("pd_output_w") if sp.get("pd_output_w") is not None else (sp.get("max_output_w") or 0)
+            w = w or 0
             if w >= 140:
                 key = "gan-140w-charger"
             elif w >= 100:
@@ -1422,6 +1429,29 @@ def affiliate_target_for_product(p: dict[str, Any]) -> dict[str, Any]:
 def affiliate_target_for_category(category: str) -> str | None:
     u = settings.affiliate_links["categories"].get(category)
     return u if u and is_coupang_affiliate_url(u) else None
+
+
+def with_coupang_subid(url: str | None, subid: str | None = None) -> str | None:
+    """등록된 쿠팡파트너스 URL 뒤에 subId(기본 aimall)를 붙인다 — v0.12.0.
+
+    - link.coupang.com/a/... 간편 링크에 query 를 1개 덧붙일 뿐 원본 URL 은 바꾸지 않는다.
+      (실측 2026-12-28: `?subId=aimall` 을 붙여도 링크가 정상 해석되고 랜딩 URL 에 subid=aimall 이 전달됨)
+    - 이미 subId/subid 파라미터가 있으면 그대로 둔다. 쿠팡 URL 이 아니면 손대지 않는다.
+    - COUPANG_SUBID="" 로 끌 수 있다.
+    """
+    if not url or not is_coupang_affiliate_url(url):
+        return url
+    sid = settings.coupang_subid if subid is None else subid
+    if not sid:
+        return url
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return url
+    if any(k.lower() == "subid" for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
+        return url
+    sep = "&" if parts.query else "?"
+    return f"{url}{sep}subId={quote(sid, safe='-_.~')}"
 
 
 def purchase_links_for(p: dict[str, Any], catalog: Catalog | None = None, *, base: str = "", src: str | None = None) -> dict[str, Any]:

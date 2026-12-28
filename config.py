@@ -24,6 +24,9 @@ ADSENSE_CLIENT_ID_DEFAULT = "ca-pub-4753942266685279"
 
 # 운영자 쿠팡파트너스 파트너 ID (M-26: AF2767320).
 COUPANG_PARTNERS_ID_DEFAULT = "AF2767320"
+# v0.12.0: 쿠팡파트너스 리포트에서 AI 몰 유입을 K-SpecHub과 구분하는 subId (URL 뒤 ?subId=aimall).
+# link.coupang.com/a/... 간편 링크에 query 1개만 덧붙이며 기존 링크 자체는 저장소에서 바꾸지 않는다.
+COUPANG_SUBID_DEFAULT = "aimall"
 COUPANG_LINK_HOST = "link.coupang.com"
 COUPANG_DISCLOSURE_HTML = (
     "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
@@ -166,6 +169,14 @@ class Settings:
     @property
     def aliexpress_tracking_id(self) -> str:
         return os.environ.get("ALIEXPRESS_TRACKING_ID", ALIEXPRESS_TRACKING_ID_DEFAULT).strip()
+
+    @property
+    def coupang_subid(self) -> str:
+        """쿠팡파트너스 추적용 subId. 기본 `aimall`, `COUPANG_SUBID=""` 로 끌 수 있다."""
+        v = os.environ.get("COUPANG_SUBID")
+        if v is None:
+            return COUPANG_SUBID_DEFAULT
+        return v.strip()
 
     @property
     def coupang_banner_html(self) -> str:

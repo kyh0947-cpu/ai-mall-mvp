@@ -1,0 +1,34 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › English buying guides</div>
+<h1>English buying guides <span class="muted" style="font-size:.55em;font-weight:600">· measured catalog · seller-printed specs only</span></h1>
+<p class="lead">Three long-tail buying guides built from the {{ guides|length }}-product measured catalog: USB-C cables from 100 W to 240 W EPR, dual 4K@60 Hz docks for laptops, and multi-port GaN chargers from 140 W to 500 W. Every count and pick is computed from the catalog at render time; unlisted values stay unknown.</p>
+
+{{ ad_slot(ads, en=True) }}
+
+<div class="grid grid-3 mt-2">
+  {% for g in guides %}
+  <a class="cat-card" href="{{ base }}{{ g.path }}">
+    <span class="emoji">{{ g.emoji }}</span>
+    <b>{{ g.card_title }}</b>
+    <span>{{ g.card_desc }}</span>
+    <div class="meta">{{ g.h1 }} · .md mirror</div>
+  </a>
+  {% endfor %}
+</div>
+
+<h2>More English tools</h2>
+<div class="grid grid-3">
+  <a class="cat-card" href="{{ base }}/en/tools/usbc-epr-cable-checker"><span class="emoji">🔌</span><b>USB-C PD 3.1 EPR &amp; E-Marker checker</b><span>60–240 W tier, E-Marker and cable bottleneck over 30 measured cables.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker"><span class="emoji">🖥️</span><b>Dual 4K@60 Hz dock &amp; MST checker</b><span>macOS MST limit, bandwidth and hub ratings over 31 measured hubs.</span></a>
+  <a class="cat-card" href="{{ base }}/en/tools/gan-power-sharing-calculator"><span class="emoji">🔋</span><b>GaN multi-port power sharing calculator</b><span>Charger total budget vs up to three devices.</span></a>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown index: <a href="{{ base }}/en/guides.md">{{ base }}/en/guides.md</a> · <a href="{{ base }}/llms.txt">llms.txt</a> · <a href="{{ base }}/index.md">index.md</a> · MCP manifest <a href="{{ base }}/.well-known/mcp.json">{{ base }}/.well-known/mcp.json</a>. Observed {{ observed }} · verification basis: seller-printed specs only.</p>
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 {
   "schema": "ai-mall-stats-seed/1",
-  "as_of": "2026-12-27T23:10:40+09:00",
+  "as_of": "2026-12-28T10:06:48+09:00",
   "basis": "Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포·재시작 시 logs/requests.jsonl 이 초기화됩니다. 이 파일은 초기화 전에 마지막으로 확인된 누적 스냅샷을 보관해 /stats·/data/stats.json 의 '누적 기준(시드 + 이번 세션)'을 이어가기 위한 시드입니다. 재배포 사이 유실된 구간은 포함하지 않습니다. 갱신: python3 scripts/metrics_snapshot.py --update-seed",
   "sources": [
     {
@@ -27,62 +27,67 @@
     {
       "at": "2026-12-27T23:10:40+09:00",
       "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
+    },
+    {
+      "at": "2026-12-28T10:06:48+09:00",
+      "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
     }
   ],
   "cumulative": {
-    "total_requests": 22163,
-    "mcp_calls": 38,
+    "total_requests": 22846,
+    "mcp_calls": 39,
     "mcp_errors": 20,
-    "affiliate_clicks": 54,
+    "affiliate_clicks": 55,
     "by_group": {
-      "health": 18502,
-      "mcp": 1314,
-      "engine_ui": 716,
+      "health": 18934,
+      "mcp": 1379,
+      "engine_ui": 750,
       "other": 371,
       "for_vs_html": 334,
-      "product_html": 189,
+      "product_html": 253,
       "product_md": 181,
-      "machine_files": 88,
+      "machine_files": 93,
       "chain_html": 85,
       "chain_md": 82,
-      "home": 67,
+      "en_other": 76,
+      "home": 73,
       "guides": 57,
-      "static_pages": 25,
-      "en_other": 23,
+      "static_pages": 26,
+      "en_dock_checker": 26,
       "category_html": 18,
       "category_md": 15,
       "llms": 15,
-      "en_epr_checker": 13,
-      "go_redirect": 12,
-      "en_power_sharing": 11,
-      "en_dock_checker": 9,
+      "en_epr_checker": 15,
+      "go_redirect": 13,
+      "en_power_sharing": 12,
       "en_airline_wh": 9,
       "en_chain_html": 9,
       "en_about": 8,
-      "home_ko": 5,
+      "home_ko": 7,
       "en_solve": 4,
       "en_chain_md": 1
     },
     "by_agent": {
-      "other": 19601,
+      "other": 20076,
       "GPTBot": 1637,
-      "MCP-client": 407,
-      "curl": 112,
-      "Chrome": 90,
+      "MCP-client": 420,
+      "Chrome": 162,
+      "curl": 126,
+      "bingbot": 108,
       "ClaudeBot": 84,
-      "node": 67,
-      "python-httpx": 66,
+      "python-httpx": 72,
+      "node": 70,
       "Googlebot": 37,
       "Gemini": 31,
-      "bingbot": 14,
-      "Safari": 7,
-      "Firefox": 4,
+      "Safari": 11,
+      "Firefox": 6,
       "OAI-SearchBot": 3,
       "PerplexityBot": 3
     },
     "by_day": {
       "2026-12-26": 14392,
-      "2026-12-27": 7771
+      "2026-12-27": 7771,
+      "2026-12-28": 683
     },
     "mcp_tools": {
       "search_products": 3,
@@ -90,7 +95,7 @@
       "recommend_by_constraints": 4,
       "verify_option_trap": 3,
       "check_compatibility": 3,
-      "list_categories": 6,
+      "list_categories": 7,
       "solve_charging_compatibility": 3,
       "optimize_gear_bundle": 3,
       "check_airline_powerbank": 5,
@@ -98,9 +103,9 @@
       "get_purchase_links": 2
     },
     "affiliate_clicks_by_target": {
+      "ali:usb-c-240w-cable": 2,
       "p:hub-1385864": 1,
       "p:charger-1221060": 1,
-      "ali:usb-c-240w-cable": 1,
       "ali:gan-100w-charger": 1,
       "ali:cable": 1,
       "ali_p:cable-1184476": 1,
@@ -112,26 +117,29 @@
     "affiliate_clicks_by_source": {
       "en_dock_tool": 1,
       "en_samsung_pps_tool": 1,
-      "direct": 8
+      "direct": 8,
+      "ko_home": 1
     },
     "affiliate_clicks_by_scope": {
       "category": 1,
       "product": 2,
-      "aliexpress": 7
+      "aliexpress": 8
     },
     "affiliate_clicks_by_category": {
       "hub": 2,
       "charger": 3,
-      "usb-c-240w-cable": 1,
+      "usb-c-240w-cable": 2,
       "gan-100w-charger": 1,
       "cable": 3
     },
     "affiliate_clicks_by_agent": {
       "bingbot": 2,
-      "Chrome": 8
+      "Chrome": 8,
+      "Safari": 1
     },
     "affiliate_clicks_by_day": {
-      "2026-12-27": 10
+      "2026-12-27": 10,
+      "2026-12-28": 1
     }
   }
 }

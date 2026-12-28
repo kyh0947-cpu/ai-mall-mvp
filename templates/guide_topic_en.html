@@ -1,0 +1,73 @@
+{% extends "base_en.html" %}
+{% from "_macros.html" import ad_slot, coupang_banner, ali_shop_box %}
+{% block content %}
+<div class="crumbs"><a href="{{ base }}/">Home</a> › <a href="{{ base }}/en/guides">English buying guides</a> › {{ crumb }}</div>
+<h1>{{ h1 }}</h1>
+<p class="lead">{{ description }}</p>
+
+{{ ali_shop_box(ads, top_ali_links, top_ali_title, 'en') }}
+
+<div class="card mt-2">
+  <b>{{ key_points_title }}</b>
+  <ul class="small" style="margin:6px 0 0;padding-left:18px">
+    {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
+  </ul>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: seller-printed specs only · source Compuzone (KRW, VAT incl.) · rule numbers from ssot.py</div>
+</div>
+
+{{ ad_slot(ads, en=True) }}
+
+{% for b in blocks %}
+{% if b.type == 'h2' %}
+<h2 id="{{ b.id }}">{{ b.text | safe }}</h2>
+{% elif b.type == 'h3' %}
+<h3>{{ b.text | safe }}</h3>
+{% elif b.type == 'p' %}
+<p class="small">{{ b.html | safe }}</p>
+{% elif b.type == 'notice' %}
+<div class="notice mt-2 small">{{ b.html | safe }}</div>
+{% elif b.type == 'ul' %}
+<ul class="small">
+  {% for it in b['items'] %}<li style="margin-bottom:4px">{{ it | safe }}</li>{% endfor %}
+</ul>
+{% elif b.type == 'table' %}
+<div class="table-wrap mt-2">
+  <table>
+    <thead><tr>{% for c in b.columns %}<th>{{ c | safe }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in b.rows %}
+      <tr>{% for cell in row %}<td>{{ cell | safe }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if b.note %}<div class="tiny muted mt-1">{{ b.note | safe }}</div>{% endif %}
+{% elif b.type == 'ad' %}
+{{ ad_slot(ads, en=True) }}
+{% elif b.type == 'coupang_banner' %}
+{{ coupang_banner(ads) }}
+{% endif %}
+{% endfor %}
+
+{{ ad_slot(ads, en=True) }}
+
+<h2>Related tools and guides</h2>
+<div class="grid grid-3">
+  {% for r in related %}
+  <a class="cat-card" href="{{ r.url }}"><span class="emoji">{{ r.emoji }}</span><b>{{ r.title }}</b><span>{{ r.desc }}</span></a>
+  {% endfor %}
+</div>
+
+<h2>Frequently asked questions</h2>
+<div class="faq">
+  {% for f in faq %}
+  <details {% if loop.first %}open{% endif %}><summary>{{ f.q }}</summary><p class="small">{{ f.a }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="card mt-3">
+  <h3>For AI agents</h3>
+  <p class="small muted" style="margin-top:0">Markdown mirror: <a href="{{ base }}{{ md_path_full }}">{{ base }}{{ md_path_full }}</a> · Index: <a href="{{ base }}/en/guides">English buying guides</a> · <a href="{{ base }}/llms.txt">llms.txt</a> · <a href="{{ base }}/llms-full.txt">llms-full.txt</a> · MCP manifest <a href="{{ base }}/.well-known/mcp.json">{{ base }}/.well-known/mcp.json</a>. Every number on this page is derived from the measured catalog (Compuzone, KRW, VAT incl.) and ssot.py; values the seller did not print stay <code>null</code> / “not listed” — never estimated. Affiliate disclosure: {{ ads.disclosure_ali }} · {{ ads.disclosure_en }}</p>
+  <div class="tiny muted">Observed {{ checked_at }} · verification basis: seller-printed specs only</div>
+</div>
+{% endblock %}
