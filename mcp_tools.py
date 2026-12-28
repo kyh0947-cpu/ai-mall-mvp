@@ -24,7 +24,7 @@ from semi_mcp import SEMI_TOOL_ALIASES, SEMI_TOOL_NAMES
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.13.0"
+SERVER_VERSION = "0.13.1"
 # v0.13.0 (G-35) — directory / MCP search title: technical nouns first
 SERVER_TITLE = "AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP"
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -46,7 +46,11 @@ SERVER_INSTRUCTIONS = (
     "compare_products for side-by-side specs, solve_charging_compatibility for device profiles (15) × measured chargers (PD, PPS, ports, 5A cable, Wh), "
     "optimize_gear_bundle for budget charger bundles, check_airline_powerbank for Wh and airline rules, list_chains for compatible gear chains + scenario guides (5), "
     "get_purchase_links for registered purchase links. "
-    "English-first web surfaces: / (home), /en/chain/{slug} (5 scenario guides), /en/solve (USB-C PD solver), /en/tools/airline-battery-wh (100Wh calculator); Korean pages: /chain/{slug}, /for/{profile_id}, /vs/{id_a}-{id_b}. "
+    "Semiconductor pin-to-pin replacement (separate advisory dataset): find_pin_compatible_alternatives, verify_replacement (directed yes/no drop-in verdict), "
+    "explain_replacement_differences (metric-by-metric plain-language explanation) over 50 SOIC-8 dual op-amps from manufacturer datasheets — advisory_only: true, "
+    "price_stock: not_provided, and AI Mall does not sell ICs. Keep this advisory dataset separate from the KRW commerce prices. "
+    "English-first web surfaces: / (home), /en/chain/{slug} (5 scenario guides), /en/solve (USB-C PD solver), /en/tools/airline-battery-wh (100Wh calculator), "
+    "/en/guides (8 buying guides), /en/semi (semiconductor pin-to-pin replacement); Korean pages: /chain/{slug}, /for/{profile_id}, /vs/{id_a}-{id_b}. "
     "purchase_url / purchase_links are click-logged /go/p/{url_id} links (302 to a registered Coupang Partners URL; category link if no item link is registered). "
     "When affiliate links are shown, include affiliate_disclosure. Always cite evidence URLs and observed timestamps (observed_at / price_observed_at) and do not invent values for unknowns."
 )
@@ -328,10 +332,9 @@ TOOLS: list[dict[str, Any]] = [
         "name": "find_pin_compatible_alternatives",
         "title": "SOIC-8 dual op-amp pin-to-pin replacement candidates (4-grade verdicts)",
         "description": (
-            "AI Mall — Compatibility, Option-Trap & Wh Verification Engine. Pin-to-pin replacement finder for SOIC-8 dual operational amplifiers "
+            "Pin-to-pin replacement finder for SOIC-8 dual operational amplifiers "
             "(50 MPNs: LM358, LM2904, LM258, NE5532, TL072, TL082, TLV2372, OPA2134, OPA2192, LMV358, MCP6002, TS272, BA4558, AD822 …). "
-            "Call this when a user asks 'what can replace LM358DR?', 'pin-compatible alternative to NE5532DR', 'second source for TL072CDR' or "
-            "'drop-in op-amp substitute'. Returns ranked candidate verdicts (EXACT_DROP_IN_CANDIDATE · UPGRADE_CANDIDATE · PARAMETRIC_NEAR_CHECK_REQUIRED · "
+            "Returns ranked candidate verdicts (EXACT_DROP_IN_CANDIDATE · UPGRADE_CANDIDATE · PARAMETRIC_NEAR_CHECK_REQUIRED · "
             "INCOMPATIBLE_BLOCKED) with risk codes, differences and datasheet evidence. Advisory only (advisory_only: true); price_stock is not_provided — "
             "no distributor prices, stock or lead times are stored. A datasheet verification older than 90 days is flagged stale."
         ),
@@ -351,10 +354,10 @@ TOOLS: list[dict[str, Any]] = [
         "name": "verify_replacement",
         "title": "Verify one pin-to-pin replacement (directed verdict + datasheet evidence)",
         "description": (
-            "AI Mall — Compatibility, Option-Trap & Wh Verification Engine. Verify whether part B can replace part A in a SOIC-8 dual op-amp socket: "
-            "returns the directed verdict grade, blocking flag, differences (metric: A → B), risk codes, per-metric evidence with datasheet URLs and revisions, "
-            "and the 90-day staleness block. Call this when a user asks 'can I replace LM358DR with LM358BIDR?', 'is NE5532ADR a drop-in for NE5532DR?', "
-            "or 'check this substitute'. Direction matters: run it both ways when unsure. Advisory only; price_stock is not_provided."
+            "Verify whether part B can replace part A in a SOIC-8 dual op-amp socket: returns the directed verdict grade, blocking flag, "
+            "differences (metric: A → B), risk codes, per-metric evidence with datasheet URLs and revisions, and the 90-day staleness block. "
+            "Use this for the yes/no drop-in decision (direction matters: run it both ways when unsure). For a plain-language 'what is different / why' "
+            "explanation, use explain_replacement_differences instead. Advisory only; price_stock is not_provided."
         ),
         "inputSchema": {
             "type": "object",
@@ -371,9 +374,9 @@ TOOLS: list[dict[str, Any]] = [
         "name": "explain_replacement_differences",
         "title": "Explain the differences between two SOIC-8 op-amps in plain language",
         "description": (
-            "AI Mall — Compatibility, Option-Trap & Wh Verification Engine. Explain, metric by metric, what changes when part B replaces part A in a "
-            "SOIC-8 dual op-amp socket: a plain-language explanation plus differences, risk codes and datasheet evidence. Call this when a user asks "
-            "'what is different between LM358DR and LM2904DR?', 'why is NE5532DR → TL072CDR flagged?', or wants the reasoning behind a verdict. "
+            "Explain, metric by metric, what changes when part B replaces part A in a SOIC-8 dual op-amp socket: a plain-language explanation plus "
+            "differences, risk codes and datasheet evidence. Use this for 'what is different?' / 'why was it flagged?' questions. "
+            "It explains the differences behind the verdict — for the directed yes/no drop-in decision call verify_replacement instead. "
             "Advisory only; price_stock is not_provided."
         ),
         "inputSchema": {
@@ -392,7 +395,9 @@ TOOLS: list[dict[str, Any]] = [
 TOOL_NAMES = [t["name"] for t in TOOLS]
 
 # v0.13.0 (G-35) — trigger-first English phrasing for tool & directory search.
-# Every description still opens with the positioning prefix (tested).
+# v0.13.1 (G-36 P1) — the shared positioning prefix is removed from every tool description (it lives
+# in SERVER_INSTRUCTIONS and the manifest's positioning block); each description starts with its
+# "Call this when …" trigger so directory / search snippets lead with the user question.
 _TOOL_TRIGGERS: dict[str, str] = {
     "search_products": "Call this when a user asks to find, search or shortlist products by keyword, category, brand, budget or flags (e.g. '4K monitor under ₩400,000', 'FreeDOS laptop', 'Wi-Fi 7 router').",
     "compare_products": "Call this when a user asks 'A or B — which is better?', 'compare these two monitors/laptops/chargers', or needs a side-by-side spec and total-cost table.",
@@ -405,19 +410,19 @@ _TOOL_TRIGGERS: dict[str, str] = {
     "optimize_gear_bundle": "Call this when a user asks for a charger bundle under a budget for several devices, or the cheapest / balanced / highest-output charging plan.",
     "check_airline_powerbank": "Call this when a user asks 'can I take this 20,000 mAh power bank on a plane?', 'how many Wh is it?', or about the 100 Wh / 160 Wh carry-on rule and the 2027 IATA change.",
     "list_chains": "Call this when a user asks 'what do I need for a complete MacBook Air / Galaxy / iPad setup?', wants a compatible gear chain or one of the 5 scenario guides.",
-    "find_pin_compatible_alternatives": "Call this when a user asks 'what can replace LM358DR?', 'pin-compatible alternative / second source for NE5532DR or TL072CDR'.",
-    "verify_replacement": "Call this when a user asks 'can I replace A with B?', 'is B a drop-in for A?' or wants a directed pin-to-pin replacement verdict with evidence.",
-    "explain_replacement_differences": "Call this when a user asks 'what is different between A and B?' for two SOIC-8 op-amps, or wants the reasoning behind a replacement verdict.",
+    "find_pin_compatible_alternatives": "Call this when a user asks 'what can replace LM358DR?', 'pin-compatible alternative / second source for NE5532DR or TL072CDR', or 'drop-in op-amp substitute'.",
+    "verify_replacement": "Call this when a user asks a yes/no replacement question — 'can I replace LM358DR with LM358BIDR?', 'is NE5532ADR a drop-in for NE5532DR?', 'check this substitute' — or needs the directed pin-to-pin replacement verdict with datasheet evidence.",
+    "explain_replacement_differences": "Call this when a user asks 'what is different between LM358DR and LM2904DR?', 'why is NE5532DR → TL072CDR flagged?', or wants the metric-by-metric reasoning behind a replacement decision.",
 }
 _POSITIONING_PREFIX = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 for _tool in TOOLS:
+    _desc = _tool["description"]
+    if _desc.startswith(_POSITIONING_PREFIX + ". "):
+        _desc = _desc[len(_POSITIONING_PREFIX) + 2:]
     _trigger = _TOOL_TRIGGERS.get(_tool["name"])
-    if _trigger and _trigger not in _tool["description"]:
-        _desc = _tool["description"]
-        if _desc.startswith(_POSITIONING_PREFIX + ". "):
-            _tool["description"] = _POSITIONING_PREFIX + ". " + _trigger + " " + _desc[len(_POSITIONING_PREFIX) + 2:]
-        else:
-            _tool["description"] = _POSITIONING_PREFIX + ". " + _trigger + " " + _desc
+    if _trigger and not _desc.startswith("Call this when"):
+        _desc = _trigger + " " + _desc
+    _tool["description"] = _desc
 
 
 # ---------------------------------------------------------------------------
@@ -568,8 +573,23 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "not lowest-price listings. 252 measured products in 12 categories with normalized specs, prices and options, plus 50 SOIC-8 dual "
             "operational amplifiers with datasheet evidence. 14 MCP tools for constraint recommendations, option-trap / true-total-cost "
             "verification, compatibility, charging compatibility & bundle optimization, 100 Wh power bank checks, gear chains, purchase links "
-            "(/go/...) and pin-to-pin replacement verdicts. Values not printed by the seller stay null with a null_reason — never estimated."
+            "(/go/...) and pin-to-pin replacement verdicts. Values not printed by the seller stay null with a null_reason — never estimated. "
+            "Commerce prices (KRW) and the semiconductor advisory dataset (datasheet facts only; we do not sell ICs; price_stock not_provided) are separate policies."
         ),
+        "policies": {
+            "commerce_catalog": (
+                f"{len(catalog.products)} measured Compuzone products (KRW, VAT incl., observed {obs} KST; 14-day freshness). Seller-printed specs only; "
+                "unknown values are null with a null_reason. Affiliate links are click-logged /go/... redirects to registered Coupang Partners / "
+                "AliExpress Associate URLs; rankings, scores and verdicts are independent of ads and commissions. Ads appear on human HTML pages only."
+            ),
+            "semiconductor_advisory": (
+                "SOIC-8 dual op-amp pin-to-pin dataset (50 MPNs, 100 pairs, 34 manufacturer datasheets, verified 2026-12-28). Datasheet facts only — "
+                "**we do not sell ICs**: no distributor price, stock or lead time is stored (price_stock: not_provided on every record). Every verdict "
+                "is advisory_only: true — not a drop-in guarantee; not for medical, aviation or automotive safety applications. Stale after 90 days. "
+                "Keep this dataset separate from the KRW commerce prices."
+            ),
+            "llms_index": "Slim index (~10–15 KB) at /llms.txt; full directory lists (chains, comparisons, 39 affiliate item links, 50 MPN + 22 comparison pages, profiles, release history) at /llms-full.txt and /index.md.",
+        },
         "keywords": [
             "compatibility verification", "option trap", "true total cost", "Wh verification", "USB-C PD", "PPS", "charging compatibility",
             "4K60 single cable", "airline 100Wh", "power bank Wh", "FreeDOS", "barebone", "benefit price", "compatibility", "bundle optimizer",
@@ -592,8 +612,8 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
                                "click_logging": True},
             "evidence_urls": {"description": "Every tool response carries evidence URLs (comparison, recommendation, charging calculator, product pages) — cite them with answers"},
             "pin_to_pin_replacement": {"tool": "find_pin_compatible_alternatives", "description": "SOIC-8 dual op-amp (50 MPNs) pin-to-pin replacement candidates — 4 grades + datasheet evidence; advisory only, no prices or stock"},
-            "verify_replacement": {"tool": "verify_replacement", "description": "Directed replacement verdict (mpn_a → mpn_b) with differences, risk codes, datasheet evidence and 90-day stale flag"},
-            "explain_replacement_differences": {"tool": "explain_replacement_differences", "description": "Plain-language metric-by-metric differences between two SOIC-8 op-amps"},
+            "verify_replacement": {"tool": "verify_replacement", "description": "Directed yes/no drop-in verdict (mpn_a → mpn_b): grade, blocking flag, risk codes, differences, datasheet evidence, 90-day stale flag"},
+            "explain_replacement_differences": {"tool": "explain_replacement_differences", "description": "Metric-by-metric plain-language explanation of what changes when B replaces A — the reasoning behind a verdict; use verify_replacement for the directed yes/no decision"},
         },
         "conventions": {
             "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],
@@ -637,6 +657,7 @@ def mcp_well_known(base: str, catalog: Catalog) -> dict[str, Any]:
             "stale_after_days": 90,
             "grades": ["EXACT_DROP_IN_CANDIDATE", "UPGRADE_CANDIDATE", "PARAMETRIC_NEAR_CHECK_REQUIRED", "INCOMPATIBLE_BLOCKED"],
             "advisor": "Advisory only — not a drop-in guarantee; not for medical, aviation or automotive safety applications.",
+            "we_do_not_sell_ics": True,
             "price_stock": "not_provided",
             "index": f"{b}/en/semi",
             "tools": ["find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"],
@@ -699,170 +720,189 @@ def _device_profile_ids() -> list[dict[str, Any]]:
         return []
 
 
+_TOOL_ONELINERS: dict[str, str] = {
+    "search_products": "Find products by keyword, category, brand, price or flags (FreeDOS, barebone, options).",
+    "compare_products": "Side-by-side normalized specs, true total cost and use-case scores for 2–5 products.",
+    "recommend_by_constraints": "Ranked picks under budget, use case and hard constraints, with rejection reasons.",
+    "verify_option_trap": "FreeDOS / barebone / options / conditional benefit price / shipping → true total cost.",
+    "check_compatibility": "Laptop × monitor USB-C PD & ports, charger output, router line speed and LAN ports.",
+    "get_purchase_links": "Registered /go purchase links with affiliate disclosure + evidence URLs.",
+    "list_categories": "Categories, use cases, constraint keys and page URLs.",
+    "solve_charging_compatibility": "15 device profiles × charger PD / PPS / ports / cable / Wh.",
+    "optimize_gear_bundle": "Charging bundle plans within a budget (cheapest / balanced / highest output).",
+    "check_airline_powerbank": "Power bank Wh and the 100 Wh / 160 Wh airline rules (2027 IATA DGR 68).",
+    "list_chains": "40 compatible gear chains + 5 scenario guides.",
+    "find_pin_compatible_alternatives": "SOIC-8 dual op-amp pin-to-pin candidates (50 MPNs, 4 grades, datasheet evidence; advisory only).",
+    "verify_replacement": "Directed yes/no drop-in verdict (A → B): grade, blocking flag, risk codes, evidence — use for the yes/no decision.",
+    "explain_replacement_differences": "Metric-by-metric plain-language explanation of what changes — the reasoning behind a verdict.",
+}
+
+
+def _tool_trigger_line(t: dict[str, Any]) -> str:
+    """One line per tool for the slim llms.txt index (full descriptions: .well-known/mcp.json)."""
+    one = _TOOL_ONELINERS.get(t["name"]) or _TOOL_TRIGGERS.get(t["name"]) or t.get("title") or ""
+    return f"- **`{t['name']}`** — {one}"
+
+
 def llms_txt(base: str, catalog: Catalog) -> str:
+    """v0.13.1 (G-36 P1) — slim llms.txt index (target 10–15 KB).
+
+    The long directory lists (40 chains, 147 comparisons, 39 affiliate item links, 50 MPN + 22
+    pair pages, 15 device profiles, use-case reference, release history) live in llms-full.txt
+    (`llms_directory_txt`) and `/index.md` — they are not repeated here.
+    """
     b = base.rstrip("/")
     obs = catalog.retrieved_at or catalog.generated_at
+    try:
+        from guide_pages import GUIDE_EN_PAGES
+        guide_slugs = [g["slug"] for g in GUIDE_EN_PAGES]
+    except Exception:
+        guide_slugs = []
+    try:
+        import semi_mcp
+        from semi_pin2pin.schema import VERDICT_GRADES
+        semi_counts = semi_mcp.grade_counts_directed()
+        semi_verified = semi_mcp._verified_at() or ""
+        n_parts, n_pairs = len(semi_mcp.parts()), len(semi_mcp.pairs())
+        n_sources = len(semi_mcp.sources())
+    except Exception:
+        VERDICT_GRADES = ()
+        semi_counts, semi_verified, n_parts, n_pairs, n_sources = {}, "", 50, 100, 34
+
     lines: list[str] = []
     lines.append("# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (llms.txt)")
     lines.append("")
-    lines.append("> **AI Mall is not another lowest-price shopping mall.** It is a Compatibility, Option-Trap & Wh Verification Engine — the checks big marketplaces (Amazon, Coupang) don't do for you: what actually fits (USB-C PD/PPS, 4K60, ports), what you actually pay (FreeDOS/barebone/option traps, shipping) and whether it can board a plane (Wh).")
-    lines.append("> People read the HTML; AI agents (ChatGPT · Claude · Perplexity · Gemini · Cursor) use this file + markdown mirrors (.md) + the remote MCP server (POST /mcp) over the same measured data.")
+    lines.append("> **AI Mall is not another lowest-price shopping mall.** A Compatibility, Option-Trap & Wh Verification Engine: what fits (USB-C PD/PPS, 4K60, ports), what you actually pay (FreeDOS/barebone/option traps, shipping) and what can board a plane (Wh).")
+    lines.append("> Agents use this slim index + the .md mirrors + the remote MCP server (POST /mcp). Full directory lists (chains, comparisons, 39 item links, 50 MPN + 22 pages, profiles, release history): `/llms-full.txt` · `/index.md` · `/catalog.md`.")
     lines.append("")
-    lines.append(f"- Catalog: **{len(catalog.products)} measured products** / {len(CATEGORY_ORDER)} categories / observed {obs} KST / source Compuzone public product pages")
-    lines.append("- Prices: KRW, VAT included, unconditional sale price. 'Benefit' prices (member coupon, card, app) are conditional and stored separately.")
-    lines.append("- True total cost = sale price + shipping + cheapest option that satisfies the requirement (e.g. RAM/SSD/Windows upgrade on a FreeDOS laptop).")
-    lines.append("- Values not printed by the seller are `null` with a `null_reasons` entry (status `unknown` = Unverified). Never estimated, never 0.")
-    lines.append("- Units: **W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m** — a space between number and unit in text (`65 W`, `74.0 Wh`, `2.5 Gbps`); in JSON the unit is in the field name (`pd_output_w`, `capacity_mah`, `wh`, `wireless_speed_mbps`).")
-    lines.append("- Funding: ads (Google AdSense) on human-facing HTML pages and Coupang Partners affiliate links. **Rankings, scores and verdicts are independent of ads and commissions.** .md mirrors, llms.txt and MCP responses contain no ad scripts.")
+    lines.append(f"- Catalog: **{len(catalog.products)} measured products** / {len(CATEGORY_ORDER)} categories / observed {obs} KST / Compuzone public product pages (KRW, VAT incl.)")
+    lines.append("- True total cost = sale price + shipping + cheapest option that satisfies the requirement. 'Benefit' prices are conditional and stored separately.")
+    lines.append("- Values not printed by the seller are `null` with `null_reasons` (unknown = Unverified). Never estimated, never 0.")
+    lines.append("- Units: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m — space in text (`65 W`, `74.0 Wh`), unit in the JSON field name (`pd_output_w`, `capacity_mah`, `wh`).")
+    lines.append("- Funding: AdSense on human HTML + Coupang Partners / AliExpress Associate links; rankings, scores and verdicts are independent of ads and commissions. No ad scripts in .md, llms.txt or MCP.")
+    lines.append("")
+    lines.append("## Two data policies — commerce catalog vs semiconductor advisory")
+    lines.append("")
+    lines.append(f"- **Commerce catalog** ({len(catalog.products)} products · Compuzone KR · KRW, VAT incl. · observed {obs} KST): seller-printed specs and prices, 14-day freshness; affiliate links are click-logged `/go/...` redirects to registered Coupang Partners / AliExpress Associate URLs (include the disclosure).")
+    lines.append(f"- **Semiconductor pin-to-pin dataset** (`/en/semi` · {n_parts} SOIC-8 dual op-amps · {n_pairs} pairs = 200 directed verdicts · {n_sources} manufacturer datasheets · verified {semi_verified}): datasheet facts only. **We do not sell ICs** — no price, stock or lead time (`price_stock: \"not_provided\"`). Every verdict is `advisory_only: true` — not a drop-in guarantee; not for medical, aviation or automotive safety. Stale after 90 days. Keep separate from the KRW commerce prices.")
     lines.append("")
     lines.append("## English-first surfaces")
     lines.append("")
-    lines.append(f"- Home (English-first): {b}/ · Korean home: {b}/ko · hreflang en/ko/x-default on every English page")
-    lines.append(f"- Scenario guides (5): {b}/en/chain · 100 Wh power bank calculator: {b}/en/tools/airline-battery-wh · USB-C PD charging solver: {b}/en/solve · About: {b}/en/about")
-    lines.append(f"- Week 1 English long-tail tools: USB-C PD 3.1 EPR (240 W / 140 W) & E-Marker cable checker: {b}/en/tools/usbc-epr-cable-checker · GaN multi-port power sharing calculator: {b}/en/tools/gan-power-sharing-calculator · MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker: {b}/en/tools/macbook-dual-4k60-dock-checker")
-    lines.append(f"- Week 2 English long-tail tools: MacBook USB-C hub power loss & PD passthrough calculator: {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter: {b}/en/tools/usbc-no-display-troubleshooter · Power bank CCC (3C) mark & China / international flight checker: {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W / 25 W Super Fast Charging (PPS) checker: {b}/en/tools/samsung-45w-pps-checker")
-    try:
-        from guide_pages import GUIDE_EN_PAGES
-        lines.append(f"- English buying guides ({len(GUIDE_EN_PAGES)} + index): " + " · ".join(f"{g['card_title']}: {b}{g['path']}" for g in GUIDE_EN_PAGES) + f" · Guide index: {b}/en/guides")
-    except Exception:
-        lines.append(f"- English buying guides: {b}/en/guides")
-    lines.append(f"- Semiconductor pin-to-pin replacement (SOIC-8 dual op-amps, 50 MPNs, 100 pairs, 4 grades, datasheet evidence, advisory only, no prices): {b}/en/semi · part pages {b}/en/semi/{{mpn}} (+ .md) · comparisons {b}/en/semi/compare/{{a}}-vs-{{b}} (+ .md) · MCP tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences")
-    lines.append(f"- Every English page has a markdown mirror (`/en/chain/{{slug}}.md`, `/en/tools/*.md`, `/en/guides/*.md`, `/en/solve.md`) and English FAQPage / WebApplication / TechArticle JSON-LD.")
-    lines.append("- Numbers on KO and EN pages come from one source (`ssot.py`): airline 100 Wh / 160 Wh thresholds, PD 3.1 EPR tiers (20 V × 5 A = 100 W · 28 V × 5 A = 140 W · 48 V × 5 A = 240 W), display bandwidth (4K@60 Hz ≈ 12.5 Gbps) and unit formatting. Unknown seller values stay null with a null_reason — never estimated.")
+    lines.append(f"- Home {b}/ · Korean {b}/ko · hreflang en/ko/x-default · About {b}/en/about · USB-C PD solver {b}/en/solve · 100 Wh calculator {b}/en/tools/airline-battery-wh")
+    lines.append(f"- Tools: USB-C PD 3.1 EPR & E-Marker checker {b}/en/tools/usbc-epr-cable-checker · GaN power sharing calculator {b}/en/tools/gan-power-sharing-calculator · dual 4K@60 Hz dock / MST checker {b}/en/tools/macbook-dual-4k60-dock-checker · MacBook hub power-loss calculator {b}/en/tools/macbook-hub-power-loss · USB-C monitor no-signal troubleshooter {b}/en/tools/usbc-no-display-troubleshooter · power bank CCC (3C) & China flight checker {b}/en/tools/powerbank-ccc-china-flight-checker · Samsung 45 W PPS checker {b}/en/tools/samsung-45w-pps-checker")
+    lines.append(f"- Buying guides (8): {b}/en/guides — " + " · ".join(f"{b}/en/guides/{s}" for s in guide_slugs) + " (each + `.md`)")
+    lines.append(f"- Semiconductor: {b}/en/semi (+ .md) · {b}/en/semi/{{mpn}} · {b}/en/semi/compare/{{a}}-vs-{{b}} · tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences · advisory only · price_stock: not_provided · we do not sell ICs")
+    lines.append("- Every English page has a .md mirror and FAQPage / WebApplication / TechArticle JSON-LD. Numbers come from one source (`ssot.py`): 100 Wh / 160 Wh; PD 3.1 EPR 20 V × 5 A = 100 W · 28 V × 5 A = 140 W · 48 V × 5 A = 240 W; 4K@60 Hz ≈ 12.5 Gbps.")
     lines.append("")
     lines.append("## When an AI agent should call this server")
     lines.append("")
-    lines.append("1. **Option-trap & true total cost**: 'Does this laptop price include Windows and SSD?' → `verify_option_trap`")
-    lines.append("2. **Constraint recommendation**: 'Under ₩1.2M, 1.5 kg or less, 16GB RAM, Windows included laptop' → `recommend_by_constraints`")
-    lines.append("3. **Compatibility**: 'Can this laptop charge from this USB-C monitor? Do they share a port?' → `check_compatibility`")
-    lines.append("4. **Charging compatibility**: 'Will a 65 W charger charge a MacBook Air and a Galaxy S25 together? Is my cable a bottleneck?' → `solve_charging_compatibility` / `optimize_gear_bundle`")
-    lines.append("5. **Wh verification**: 'Can a 20,000 mAh power bank go on a plane?' → `check_airline_powerbank`")
-    lines.append("6. **Comparison**: 'Galaxy Book 6 vs Gram Book 15' → `compare_products` · **candidate search**: `search_products`")
-    lines.append("7. **Gear chains & purchase links**: `list_chains` (40 chains + 5 scenario guides) · `get_purchase_links` · `list_categories`")
-    lines.append("8. **Semiconductor pin-to-pin replacement**: 'What can replace LM358DR?', 'Is NE5532ADR a drop-in for NE5532DR?', 'What differs between TL072CDR and TL082CDR?' → `find_pin_compatible_alternatives` · `verify_replacement` · `explain_replacement_differences` (SOIC-8 dual op-amps, 50 MPNs, advisory only, price_stock not_provided)")
+    lines.append("1. Option trap / true total cost — 'Does this laptop price include Windows and SSD?' → `verify_option_trap`")
+    lines.append("2. Constraint recommendation — 'Laptop under ₩1.2M, 1.5 kg, 16 GB RAM, Windows' → `recommend_by_constraints`")
+    lines.append("3. Compatibility — 'Can this laptop charge from this USB-C monitor?' → `check_compatibility`")
+    lines.append("4. Charging — 'Will a 65 W charger charge a MacBook Air and a Galaxy S25?' → `solve_charging_compatibility` / `optimize_gear_bundle`")
+    lines.append("5. Wh / airline — 'Can a 20,000 mAh power bank go on a plane?' → `check_airline_powerbank`")
+    lines.append("6. Compare / search — `compare_products` · `search_products`")
+    lines.append("7. Chains & purchase links — `list_chains` (40 chains + 5 scenario guides) · `get_purchase_links` · `list_categories`")
+    lines.append("8. Semiconductor pin-to-pin — 'What can replace LM358DR?', 'Is NE5532ADR a drop-in for NE5532DR?', 'What differs between TL072CDR and TL082CDR?' → `find_pin_compatible_alternatives` · `verify_replacement` · `explain_replacement_differences`")
     lines.append("")
     lines.append("## Remote MCP")
     lines.append("")
-    lines.append(f"- Endpoint: `POST {b}/mcp` (JSON-RPC 2.0, Streamable HTTP, no authentication, read-only)")
-    lines.append(f"- Manifest: `{b}/.well-known/mcp.json` (includes positioning, conventions, freshness, tools)")
-    lines.append("- Method: `initialize` → `tools/list` → `tools/call`")
+    lines.append(f"- Endpoint `POST {b}/mcp` (JSON-RPC 2.0, Streamable HTTP, no auth, read-only) · manifest `{b}/.well-known/mcp.json` (positioning, policies, conventions, 14 tools with full schemas) · `initialize` → `tools/list` → `tools/call`")
     lines.append("")
     lines.append(f"### Tools ({len(TOOLS)})")
     lines.append("")
     for t in TOOLS:
-        lines.append(f"#### `{t['name']}` — {t['title']}")
-        lines.append(t["description"])
-        props = t["inputSchema"].get("properties", {})
-        req = t["inputSchema"].get("required", [])
-        params = ", ".join(f"`{k}`" + ("*" if k in req else "") for k in props) or "(none)"
-        lines.append(f"- Parameters: {params}")
-        lines.append("")
-    lines.append("### Example calls")
+        lines.append(_tool_trigger_line(t))
     lines.append("")
-    lines.append("```json")
-    lines.append(json.dumps({
-        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-        "params": {"name": "recommend_by_constraints", "arguments": {
-            "category": "laptop", "use_case": "office_study", "budget_krw": 1200000,
-            "constraints": {"max_weight_kg": 1.5, "min_ram_gb": 16, "min_storage_gb": 512, "require_os": "windows"}}}
-    }, ensure_ascii=False))
-    lines.append("```")
-    lines.append("")
-    lines.append("```json")
-    lines.append(json.dumps({
-        "jsonrpc": "2.0", "id": 2, "method": "tools/call",
-        "params": {"name": "solve_charging_compatibility", "arguments": {"devices": ["macbook-air", "galaxy-s"], "charger_id": "charger-1236260", "cable_max_a": 5}}
-    }, ensure_ascii=False))
-    lines.append("```")
-    lines.append("")
-    lines.append("```json")
-    lines.append(json.dumps({
-        "jsonrpc": "2.0", "id": 3, "method": "tools/call",
-        "params": {"name": "check_airline_powerbank", "arguments": {"capacity_mah": 20000}}
-    }, ensure_ascii=False))
-    lines.append("```")
-    lines.append("")
-    lines.append("```json")
-    lines.append(json.dumps({
-        "jsonrpc": "2.0", "id": 4, "method": "tools/call",
-        "params": {"name": "verify_replacement", "arguments": {"mpn_a": "LM358DR", "mpn_b": "LM358ADR"}}
-    }, ensure_ascii=False))
-    lines.append("```")
+    lines.append("Example call (`tools/call`): `{\"name\": \"verify_replacement\", \"arguments\": {\"mpn_a\": \"LM358DR\", \"mpn_b\": \"LM358ADR\"}}` or `recommend_by_constraints` with `{\"category\": \"laptop\", \"use_case\": \"office_study\", \"budget_krw\": 1200000, \"constraints\": {\"max_weight_kg\": 1.5, \"min_ram_gb\": 16, \"require_os\": \"windows\"}}`.")
     lines.append("")
     lines.append("## Data conventions — units, null_reason, observed_at")
     lines.append("")
-    lines.append("- **Units**: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m — number and unit separated by a space in text; the unit is part of the JSON field name (`pd_output_w`, `voltage_v`, `cable_max_a`, `capacity_mah`, `wh`, `data_rate_gbps`, `wireless_speed_mbps`, `refresh_hz`, `weight_kg`).")
-    lines.append("- **null / null_reason**: a spec the seller did not print is `null` with a reason in `null_reasons`; a verdict about it is `unknown` (displayed as 'Unverified'). Never fill it with a guess or a review.")
-    lines.append("- **observed_at**: every product carries `source.retrieved_at` / `price_observed_at` (KST); every verdict/result and every web page shows the observation time and verification basis (seller-printed specs only).")
-    lines.append("- **Freshness**: observations older than 14 days are stale — confirm price and stock at the seller page. Re-verification runs through `scripts/metrics_snapshot.py --update-seed` and the periodic price/stock re-observation pipeline.")
-    lines.append("- **true total cost**: unconditional sale price (VAT incl.) + shipping + cheapest satisfying option. Conditional benefit prices are excluded from the default total.")
+    lines.append("- **Units**: W, V, A, Wh, mAh, Gbps, Mbps, Hz, kg, m — number and unit separated by a space in text; the unit is part of the JSON field name (`pd_output_w`, `cable_max_a`, `capacity_mah`, `wh`, `data_rate_gbps`, `refresh_hz`, `weight_kg`).")
+    lines.append("- **null / null_reason**: a spec the seller did not print is `null` with a reason in `null_reasons` (semiconductor `null_reason` is shown next to the value); a verdict about it is `unknown` (Unverified). Never a guess, never 0.")
+    lines.append("- **observed_at**: products carry `source.retrieved_at` / `price_observed_at` (KST); results and pages show the observation time and verification basis (seller-printed specs; semiconductor: datasheet ID, revision, SHA-256, verified date).")
+    lines.append("- **Freshness**: commerce observations older than 14 days are stale — confirm at the seller page; semiconductor datasheet verifications older than 90 days are flagged stale. Re-verification: `scripts/metrics_snapshot.py --update-seed` and the periodic re-observation pipeline.")
     lines.append("")
-    lines.append("## Categories · markdown mirrors (Korean pages)")
+    lines.append(f"## Categories ({len(CATEGORY_ORDER)}) — each `/c/{{slug}}` + `/c/{{slug}}.md`; counts & price ranges: `{b}/catalog.md`")
     lines.append("")
-    for c in CATEGORY_ORDER:
-        cnt = len(catalog.by_category.get(c, []))
-        lines.append(f"- [{CATEGORIES[c]['name_ko']}]({b}/c/{c}) — {CATEGORIES[c]['tagline']} · {cnt} items · markdown: `{b}/c/{c}.md`")
+    lines.append("- " + " · ".join(f"`{c}`" for c in CATEGORY_ORDER))
     lines.append("")
     lines.append("## Product page rules")
     lines.append("")
-    lines.append(f"- Product: `{b}/p/{{category}}-{{product_no}}` / markdown `{b}/p/{{category}}-{{product_no}}.md`")
-    lines.append("- Each product page embeds Schema.org `Product`·`Offer` JSON-LD with `additionalProperty` (normalized specs) and the observed timestamp.")
-    lines.append(f"- Full catalog JSON: `{b}/data/products.json` · category summary markdown: `{b}/catalog.md`")
+    lines.append(f"- Product: `{b}/p/{{category}}-{{product_no}}` / `.md` — Schema.org `Product`·`Offer` JSON-LD with `additionalProperty` and the observed timestamp · full catalog `{b}/data/products.json` · `{b}/catalog.md`")
     lines.append("")
     lines.append("## Citation & price rules")
     lines.append("")
-    lines.append("- When answering with a price, always state the observation time (`price_observed_at`) and the source (Compuzone).")
-    lines.append("- 'Benefit' prices are conditional (membership, coupon, card) and not available to everyone. The default calculation uses the sale price.")
-    lines.append("- FreeDOS (no OS) and barebone (no RAM/SSD/OS) mean the displayed price does not include those parts — say so.")
-    lines.append("- When showing Coupang Partners affiliate links, include the supplied affiliate disclosure.")
-    lines.append(f"- Purchase links are `{b}/go/p/{{url_id}}` click-logger redirects (category: `{b}/go/c/{{category}}`). Registered item links redirect straight to the product; otherwise a category link is used (302).")
-    lines.append("- Present the MCP response's purchase_url / purchase_links (/go/...) together with the evidence URLs (comparison, recommendation, charging calculator, product pages).")
-    lines.append("- Data error / correction reports: see the About page contact.")
+    lines.append("- When answering with a price, state the observation time (`price_observed_at`) and the source (Compuzone). KRW prices are a **KR Market Spec Benchmark** observation, not an AliExpress price.")
+    lines.append("- 'Benefit' prices are conditional; the default calculation uses the sale price. FreeDOS / barebone mean those parts are not in the displayed price — say so.")
+    lines.append("- When showing Coupang Partners or AliExpress Associate links, include the supplied affiliate disclosure; present purchase_url / purchase_links (`/go/...`) together with the evidence URLs.")
+    lines.append(f"- Purchase links: `{b}/go/p/{{url_id}}` · `{b}/go/c/{{category}}` · `{b}/go/ali/{{key}}` — click-logged 302 redirects to registered affiliate URLs only (never invented). Data corrections: About page contact.")
     lines.append("")
-    lines.append("## Device charging profiles (15) — inputs for solve_charging_compatibility / optimize_gear_bundle")
-    lines.append("")
-    try:
-        from charging import DEVICE_PROFILES
-        from i18n_en import PROFILE_EN
-        for d in DEVICE_PROFILES:
-            extra = []
-            if d.get("pps"):
-                extra.append("PPS")
-            if not d.get("pd"):
-                extra.append("PD not required")
-            en = PROFILE_EN.get(d["id"], {})
-            lines.append(f"- `{d['id']}` — {en.get('name', d['name_ko'])} ({d['name_ko']}) · min {d['required_w']} W / max {d['max_w']} W" + (f" ({', '.join(extra)})" if extra else ""))
-        lines.append("- Profiles are reference values compiled from manufacturer-published specs and common practice. Check the device manual for exact values.")
-    except Exception:
-        lines.append("- (profile list unavailable)")
-    lines.append("")
-    lines.append("## Use-case (use_case) quick reference")
-    lines.append("")
-    for c in CATEGORY_ORDER:
-        lines.append(f"- **{c}**: " + ", ".join(f"`{k}`({v['label']})" for k, v in USE_CASES[c].items()))
-    lines.append("")
-    lines.append("## Main pages")
-    lines.append("")
-    lines.append(f"- English: home {b}/ · scenario guides {b}/en/chain · 100Wh calculator {b}/en/tools/airline-battery-wh · USB-C PD solver {b}/en/solve · about {b}/en/about")
-    lines.append(f"- Korean: home {b}/ko · recommend {b}/recommend · compare {b}/compare · verify {b}/verify · charging {b}/tools/charging · airline {b}/tools/airline-battery-wh · for {b}/for · vs {b}/vs · chain {b}/chain · guides {b}/guides · about {b}/about · privacy {b}/privacy · sitemap {b}/sitemap.xml · stats {b}/stats")
-    lines.append(f"- Device profile pages (.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
-    lines.append(f"- This file + English catalog summary: {b}/llms-full.txt · short markdown index: {b}/index.md · catalog: {b}/catalog.md")
-    lines.append("")
-    lines.append("## Registered affiliate links — individual products 39 · categories 13 (/go click logger)")
+    lines.append("## Registered affiliate links — counts & schemes (full list in /llms-full.txt · /index.md)")
     lines.append("")
     try:
         aff = settings.affiliate_links
         item_keys = sorted(aff.get("items", {}).keys())
         cat_keys = [c for c in CATEGORY_ORDER if aff.get("categories", {}).get(c)]
-        lines.append(f"- Individual product links (items): **{len(item_keys)}** — `/go/p/{{url_id}}` for these url_ids 302-redirects straight to that product's real Coupang Partners link; unregistered items 302 to the category link.")
+        lines.append(f"- Individual product links (items): **{len(item_keys)}** — `/go/p/{{url_id}}` redirects straight to that product's registered Coupang Partners link; unregistered items 302 to the category link.")
         lines.append(f"- Category links (categories): **{len(cat_keys)}** — " + ", ".join(f"`{c}`→`{b}/go/c/{c}`" for c in cat_keys))
-        lines.append("- `get_purchase_links` returns these `/go` links as `purchase_url` / `purchase_links`; clicks are counted without personal identifiers.")
         g = aff.get("global") or {}
         gk = sorted((g.get("keywords") or {}).keys())
         gc = sorted((g.get("categories") or {}).keys())
         if gk or gc:
-            lines.append(f"- **Global (AliExpress Associate, Tracking ID `{settings.aliexpress_tracking_id}`)**: {len(gk)} keyword links + {len(gc)} category links. `/go/ali/{{key}}` (and `/go/p/{{url_id}}?region=global`) 302-redirect to the registered `s.click.aliexpress.com` search links. Main buy CTA on English HTML pages; Korean pages keep Coupang as the main link plus 1–2 AliExpress secondary buttons. Disclosure: \"As an AliExpress Associate, we earn from qualifying purchases.\"")
-            lines.append("  - AliExpress keywords: " + ", ".join(f"`{k}`→`{b}/go/ali/{k}`" for k in gk))
+            lines.append(f"- **Global (AliExpress Associate, Tracking ID `{settings.aliexpress_tracking_id}`)**: {len(gk)} keyword links + {len(gc)} category links via `/go/ali/{{key}}` (or `/go/p/{{url_id}}?region=global`) → s.click.aliexpress.com. Keywords: " + ", ".join(f"`{k}`" for k in gk) + ". Disclosure: \"As an AliExpress Associate, we earn from qualifying purchases.\"")
+    except Exception:
+        lines.append("- (affiliate link status unavailable)")
+    lines.append("")
+    lines.append("## Scenario guides (5) — /en/chain/{slug} (English) · /chain/{slug} (Korean) · .md mirrors")
+    lines.append("")
+    try:
+        from scenarios import list_scenarios
+        from i18n_en import SCENARIO_EN
+        for sc in list_scenarios(catalog):
+            en = SCENARIO_EN.get(sc["slug"], {})
+            lines.append(f"- `{sc['slug']}` — {en.get('name') or sc['name']} · {b}/en/chain/{sc['slug']} · Korean {b}/chain/{sc['slug']}")
+    except Exception:
+        lines.append("- (scenario list unavailable)")
+    lines.append("")
+    lines.append(f"## Semiconductor pin-to-pin replacement (/en/semi) — {n_parts} SOIC-8 dual op-amps · advisory only · price_stock not_provided")
+    lines.append("")
+    lines.append(f"- Index `{b}/en/semi` (md `{b}/en/semi.md`) · {n_parts} MPNs · {n_pairs} pairs = 200 directed verdicts · {n_sources} datasheet sources · verified {semi_verified} · stale after 90 days · grades: " + " · ".join(f"{g} {semi_counts.get(g, 0)}" for g in VERDICT_GRADES))
+    lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. 50 part pages + 22 curated comparisons: list in `/llms-full.txt` § Semiconductor directory · `/index.md`.")
+    lines.append("")
+    lines.append("## Latest updates (v0.13.1 · 2026-12-28)")
+    lines.append("")
+    lines.append("- **v0.13.1**: G-36 P0/P1 — `/en/semi`: bench-only AliExpress links in the Bench-test box, \"We do not sell ICs\" notice, Trust Strip, advisory card, readable `null_reason`, search-intent title/H1/meta, FAQ (direction, ROHM SOP8 vs SOP-J8, price_stock, null). 5 guides: KR Market Spec Benchmark label, no fallback links, companion CTA for monitor / mini-PC. MCP: shared prefix removed (every tool description starts with its \"Call this when …\" trigger), verify_replacement vs explain_replacement_differences boundary, slim llms.txt, commerce vs semiconductor policies separated.")
+    lines.append("- **v0.13.0**: `/en/semi` pin-to-pin engine (50 MPNs, 100 pairs, 3 MCP tools → 14 tools), G-35 guide upgrades, 5 new English guides. Earlier releases (v0.12.0 → v0.2.0): `/llms-full.txt` § Release history.")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def llms_directory_txt(base: str, catalog: Catalog) -> str:
+    """v0.13.1 (G-36) — full directory lists moved out of the slim llms.txt (kept in llms-full.txt)."""
+    b = base.rstrip("/")
+    obs = catalog.retrieved_at or catalog.generated_at
+    lines: list[str] = []
+    lines.append("# AI Mall — full directory (companion to the slim llms.txt)")
+    lines.append("")
+    lines.append(f"> Catalog {len(catalog.products)} products · {len(CATEGORY_ORDER)} categories · observed {obs} KST · source Compuzone (KRW, VAT incl.)")
+    lines.append("")
+
+    # ---- Full affiliate link directory
+    lines.append("## Full affiliate link directory (Coupang Partners items · categories · AliExpress keywords)")
+    lines.append("")
+    try:
+        aff = settings.affiliate_links
+        item_keys = sorted(aff.get("items", {}).keys())
+        cat_keys = [c for c in CATEGORY_ORDER if aff.get("categories", {}).get(c)]
+        lines.append(f"- Individual product links (items): **{len(item_keys)}** — `/go/p/{{url_id}}` redirects to the product's registered Coupang Partners URL; unregistered items 302 to the category link.")
+        lines.append(f"- Category links (categories): **{len(cat_keys)}** — " + ", ".join(f"`{c}`→`{b}/go/c/{c}`" for c in cat_keys))
+        g = aff.get("global") or {}
+        gk = sorted((g.get("keywords") or {}).keys())
+        gc = sorted((g.get("categories") or {}).keys())
+        if gk or gc:
+            lines.append(f"- Global (AliExpress Associate, Tracking ID `{settings.aliexpress_tracking_id}`): {len(gk)} keyword links — " + ", ".join(f"`{k}`→`{b}/go/ali/{k}`" for k in gk))
+            lines.append("- AliExpress category fallbacks: " + ", ".join(f"`{k}`→`{b}/go/ali/{k}`" for k in gc))
         lines.append("")
         for k in item_keys:
             p = catalog.by_url_id.get(k) if hasattr(catalog, "by_url_id") else catalog.find(k)
@@ -871,22 +911,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (affiliate link status unavailable)")
     lines.append("")
-    lines.append("## Latest updates (v0.13.0 · 2026-12-28)")
-    lines.append("")
-    lines.append("- **v0.13.0 (2026-12-28)**: **Semiconductor pin-to-pin replacement engine (/en/semi) + G-35 guide upgrades + 5 new English long-tail guides.** ① `/en/semi` — index of 50 SOIC-8 dual operational amplifiers (6 manufacturers), 100 candidate pairs = 200 directed verdicts (EXACT_DROP_IN_CANDIDATE 8 · UPGRADE_CANDIDATE 39 · PARAMETRIC_NEAR_CHECK_REQUIRED 79 · INCOMPATIBLE_BLOCKED 74) from 34 manufacturer datasheets verified 2026-12-28, with a quick comparator and MPN filter; `/en/semi/{mpn}` — ranked candidates, 4-grade verdicts, differences, datasheet evidence table and provenance (document ID, revision, SHA-256, verified date); `/en/semi/compare/{a}-vs-{b}` — 22 curated comparisons (both directions, side-by-side specs, evidence). All with `.md` mirrors, hreflang en/x-default, AdSense, a “Bench-test” AliExpress Associate box (existing ai_mall keyword links) and the English disclosure; advisory only, price_stock not_provided, 90-day stale flag. ② Three new MCP tools: `find_pin_compatible_alternatives`, `verify_replacement`, `explain_replacement_differences` (14 tools total; aliases semi_find_pin_compatible · semi_diff_two_parts). ③ G-35 upgrades to the 3 v0.12.0 guides: 240 W cable 30-second verdict matrix + Negative Proof + scenario picks + checker prefill deep links; dual 4K dock macOS-vs-Windows branch banner + power-chain CTA; GaN box-watt trap table at the top + PD-watt conversion. ④ 5 new English long-tail guides: `/en/guides/100wh-airline-power-bank-rules-2027`, `/en/guides/thunderbolt-5-vs-usb4-cable-speed`, `/en/guides/barebone-mini-pc-traps`, `/en/guides/4k-usb-c-pd-monitor-for-laptop`, `/en/guides/samsung-45w-pps-charger-guide`. ⑤ Directory/MCP metadata refined (title, description, trigger-first tool descriptions, llms.txt routing). sitemap.xml 604 URLs.")
-    lines.append("- **v0.12.0 (2026-12-28)**: **English long-tail buying guides (3) + affiliate subId.** ① `/en/guides/best-240w-usb-c-cable-epr-vs-100w` — 240 W vs 100 W USB-C cables: PD 3.1 EPR tiers, E-Marker rule, all 19 measured 240 W cables classified by seller-printed data rate (40/80/120 Gbps) with value picks by stated rule. ② `/en/guides/dual-4k-60hz-usb-c-dock-for-laptop` — dual 4K@60 Hz USB-C dock for laptops: 25.1 Gbps bandwidth, macOS DisplayPort MST limit, the 3 measured hubs that list Dual 4K@60 Hz, 16 of 31 with a 100 W PD input. ③ `/en/guides/multi-port-gan-charger-140w-300w-guide` — 140 W / 200 W / 300 W / 500 W multi-port GaN chargers: printed single-port PD output vs box total, 9 of 28 chargers with PD > 100 W, ₩ per PD watt. Plus `/en/guides` index, `.md` mirrors, sitemap.xml, llms.txt, index.md, home links, TechArticle + FAQPage + BreadcrumbList + ItemList JSON-LD. Coupang Partners redirects now append `subId=aimall` (COUPANG_SUBID env, verified that the link.coupang.com short link still resolves) to separate AI Mall from K-SpecHub in the Partners report; AliExpress global mapping refined for the 72 new products (chargers by printed PD output).")
-    lines.append("- **v0.11.0 (2026-12-27)**: **Niche catalog expansion — 180 → 252 measured products (+72).** New Compuzone-observed products in the high-value niches: high-power GaN chargers (100 W / 140 W / 240 W PD 3.1 · PPS, up to 500 W 6-port), carry-on power banks (10,000–27,000 mAh, 45–240 W, ≤ 100 Wh), USB-C cables (240 W E-Marker, USB4 / Thunderbolt 4 40 Gbps, USB4 2.0 / Thunderbolt 5 80–120 Gbps), USB-C hubs and dual 4K@60 Hz docks with PD 100 W pass-through, plus 4K USB-C monitors, mini PCs and laptops. 72 new English product names/chips in `PRODUCT_EN`, 13 Korean brand romanizations, parser fixes for '8K 240W' Hz misread and HDMI port counts; tests 144/144.")
-    lines.append("- **v0.10.0 (2026-12-27)**: **AliExpress Associate global links (Tracking ID `ai_mall`).** 10 AliExpress Portals keyword links + 4 category fallbacks (`s.click.aliexpress.com/e/…`, wholesale search pages) in `data/affiliate_links.json` `global` — USB-C 240 W cable, USB-C 100 W E-Marker cable, GaN 140 W / 100 W / 65 W charger, Samsung 45 W PPS charger, 100 W power bank (under 100 Wh), USB-C 4K60 hub, USB-C 4K60 video cable, USB-C→HDMI 4K60 adapter. New click-logger routes `/go/ali/{key}` and `/go/p/{url_id}?region=global` (product spec → keyword) + `/go/c/{category}?region=global`; every Coupang link and Korean page is preserved 100%. English HTML pages (`/`, `/en/chain/…`, `/en/tools/…`, `/en/solve`, `/en/about`) use AliExpress as the main buy CTA with the disclosure \"As an AliExpress Associate, we earn from qualifying purchases.\"; Korean purchase areas (`/ko`, `/chain`, `/for`, `/p`, `/verify`, `/recommend`, `/tools/charging`) keep Coupang as the main button and add 1–2 AliExpress secondary buttons. Tests 142/142.")
-    lines.append("- **v0.9.0 (2026-12-27)**: **Week 2 — 4 more English long-tail tools.** ① `/en/tools/macbook-hub-power-loss` — MacBook USB-C hub power loss & PD passthrough calculator: zero-loss ceiling = min(charger W, hub PD input W); hub reserve stays unverified unless the user enters it (7 of 17 hubs print a PD input, all 100 W; 0 print the pass-through wattage) · ② `/en/tools/usbc-no-display-troubleshooter` — USB-C monitor no-signal troubleshooter: laptop USB-C port, monitor USB-C input, cable video rating (3 of 16 cables are USB 2.0-class 0.48 Gbps), hub HDMI max video, DisplayPort MST and an ordered 8-step checklist · ③ `/en/tools/powerbank-ccc-china-flight-checker` — power bank CCC (3C) mark & China / international flight checker: CAAC rule from 2025-06-28 (no domestic flight without a clear 3C mark), SAMR CCC requirement for power banks sold in China from 2024-08-01, recalled batches, 100 Wh / 160 Wh and the 2027 IATA DGR 68 change; CCC status is not printed on the Korean catalog pages (unknown) · ④ `/en/tools/samsung-45w-pps-checker` — Samsung 45 W / 25 W Super Fast Charging (PPS) checker: PPS flag, output tier, cable current (5 A vs 3 A in-box on Galaxy S25 and later), multi-port PPS allocation (13 of 14 chargers list PPS). All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml (455 URLs) and llms.txt entries; numbers derived from `ssot.py`.")
-    lines.append("- **v0.8.0 (2026-12-27)**: **Week 1 — KO/EN SSOT + 4 English long-tail tools.** New `ssot.py` is the single source of truth for rule numbers (airline 100 Wh / 160 Wh thresholds and 27,027 mAh / 43,243 mAh limits, PD 3.1 EPR tiers 28 V / 36 V / 48 V × 5 A = 140 W / 180 W / 240 W, E-Marker rule above 3 A / 60 W, 4K@60 Hz ≈ 12.5 Gbps bandwidth, DP 1.4 HBR3 25.92 Gbps) and unit text; KO and EN pages are generated from it and a test gate checks KO/EN numeric parity (0 mismatches). English tools: ① `/en/tools/airline-battery-wh` expanded — multi-device Wh sum (≤ 2 power banks per person, per-battery limits), airline comparison table (observed 2026-12-27), and the 1 Jan 2027 IATA DGR 68 change (power banks over 100 Wh forbidden) · ② `/en/tools/usbc-epr-cable-checker` — PD 3.1 EPR (240 W / 140 W) tier + cable E-Marker / current / wattage checker over 16 measured cables · ③ `/en/tools/gan-power-sharing-calculator` — multi-port budget calculator (combined minimum vs published total output; per-port split stays unverified) · ④ `/en/tools/macbook-dual-4k60-dock-checker` — macOS MST limit, DisplayPort bandwidth and hub/cable/PD ratings over 17 measured hubs. All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml and llms.txt entries. MCP `check_airline_powerbank` adds `from_2027_verdict` / `note_2027`.")
-    lines.append("- **v0.7.0 (2026-12-27)**: **MCP English mirror** — every Korean string in MCP tool responses now carries a sibling `*_en` field (string → `<key>_en`, string array → `<key>_en` array; `name_ko` → `name_en`), e.g. `check_airline_powerbank.label_en` / `detail_en` / `rules_reference.basis_en`·`note_en`, charging-solver `checks[].check_en`·`detail_en`, `summary_en`, `note_en`, `next_step_en`, bundle `plans[].label_en`·`why_en`·`warnings_en`, option-trap `findings[].title_en`·`detail_en`·`verdict_summary_en`, chain/scenario English text (reusing `i18n_en.SCENARIO_EN` for the 5 scenarios), category/constraint/use-case English, product `name_en` (spec-based English label) and `brand_en`. Korean fields are preserved unchanged. Also `/stats` adds a **niche scorecard** (charging · compatibility · option trap · Wh · chains MCP call share, English-surface share, click rate), `scripts/metrics_snapshot.py --weekly-report` writes `week1-summary.md` (weekly/daily totals, Gate A/B/C, `/go` clicks vs the Coupang Partners official report), and `stats.path_group` classifies `/ko` and `/en/*` surfaces.")
-    lines.append("- **v0.6.0 (2026-12-27)**: **English-first global switch** — home `/` is now English-first (Korean home at `/ko`), new English pages `/en/chain/{slug}` (5 scenario guides), `/en/tools/airline-battery-wh`, `/en/solve`, `/en/about` with `.md` mirrors, `lang=\"en\"`, hreflang en/ko/x-default and English FAQPage/WebApplication/TechArticle JSON-LD; llms.txt, llms-full.txt, `.well-known/mcp.json`, MCP tool descriptions and `index.md` rebuilt English-first around the **Compatibility, Option-Trap & Wh Verification Engine** positioning; methods snippets (W, V, A, Wh, Gbps, Hz, kg), null_reason and observed_at conventions published; robots.txt explicitly allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, Applebot-Extended, Bingbot; Glama connector backlink on `/about`, `/en/about` and README; `scripts/metrics_snapshot.py` deltas calculated on cumulative totals (no negative delta after a session reset). All Korean URLs (/p, /for, /vs, /chain, /guides, /go) preserved.")
-    lines.append("- **v0.5.0 (2026-12-27)**: Scenario guides 5 (`/chain/{slug}`): `macbook-air-m5-4k60-one-cable`, `macbook-galaxy-s25-100w-travel`, `2-5g-internet-wifi7-cat6a-chain`, `flight-100wh-laptop-powerbank`, `galaxy-tab-s11-dex-4k-hub`. MCP `list_chains` scenarios field.")
-    lines.append("- **v0.4.0 (2026-12-27)**: `/go/p/{url_id}` · `/go/c/{category}` click logger & 302 redirects, 39 individual product affiliate links, Sticky CTA & disclosure badge, MCP `purchase_url` / `purchase_links` and `evidence` URLs.")
-    lines.append("- **v0.3.0**: IndexNow key file · `/chain` 40 compatible gear chains · `list_chains` tool.")
-    lines.append("- **v0.2.0**: USB-C cables 16 · hubs 17 · `/for` 15 · `/vs` 147 pairs · 26 guides.")
-    lines.append("")
-    lines.append("## Scenario guides (5) — /en/chain/{slug} (English) · /chain/{slug} (Korean) · markdown mirrors")
+
+    # ---- Scenario guides with hooks
+    lines.append("## Scenario guide directory (5) — /en/chain/{slug} · /chain/{slug}")
     lines.append("")
     try:
         from scenarios import list_scenarios
@@ -900,6 +927,8 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (scenario list unavailable)")
     lines.append("")
+
+    # ---- Chains
     lines.append("## Compatible gear chains (/chain) — 40 · markdown mirrors")
     lines.append("")
     lines.append(f"- Index: {b}/chain.md · MCP tool `list_chains` (args: slug · profile_id · type · limit) — each chain includes per-part Coupang affiliate purchase links and the required disclosure.")
@@ -911,6 +940,8 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (chain list unavailable)")
     lines.append("")
+
+    # ---- Comparisons
     lines.append("## 1:1 comparisons (/vs) · markdown mirrors")
     lines.append("")
     try:
@@ -920,20 +951,70 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     except Exception:
         lines.append("- (comparison list unavailable)")
     lines.append("")
-    lines.append("## Semiconductor pin-to-pin replacement (/en/semi) — 50 SOIC-8 dual op-amps · advisory only · price_stock not_provided")
+
+    # ---- Semiconductor directory
+    lines.append("## Semiconductor directory — 50 SOIC-8 dual op-amp part pages + 22 curated comparisons")
     lines.append("")
     try:
         import semi_mcp
-        from semi_pin2pin.schema import VERDICT_GRADES
-        counts = semi_mcp.grade_counts_directed()
-        lines.append(f"- Index: `{b}/en/semi` · md `{b}/en/semi.md` · 50 MPNs · 100 pairs = 200 directed verdicts · 34 datasheet sources · verified {semi_mcp._verified_at()} · stale after 90 days")
-        lines.append("- Grades (directed): " + " · ".join(f"{g} {counts.get(g, 0)}" for g in VERDICT_GRADES))
-        lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. Every verdict carries `advisory_only: true`, `price_stock: \"not_provided\"` and per-metric datasheet evidence (URL + revision). Not a drop-in guarantee; not for medical, aviation or automotive safety applications.")
-        lines.append("- Part pages: `{mpn}` → `/en/semi/{mpn}` (slashes in MPNs become '-', e.g. `MCP6002-I-SN`), `.md` mirror at `/en/semi/{mpn}.md`")
-        lines.append("- Part pages (50 MPNs): " + " · ".join(f"{p['mpn']} ({p['manufacturer']}) `{b}/en/semi/{semi_mcp.mpn_slug(p['mpn'])}`" for p in sorted(semi_mcp.parts(), key=lambda x: (x['manufacturer'], x['mpn']))))
-        lines.append("- Curated comparisons (22): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{semi_mcp.pair_slug(pr)}`" for pr in semi_mcp.curated_compare_pairs()))
+        lines.append(f"- Part pages (50 MPNs): " + " · ".join(f"{p['mpn']} ({p['manufacturer']}) `{b}/en/semi/{semi_mcp.mpn_slug(p['mpn'])}`" for p in sorted(semi_mcp.parts(), key=lambda x: (x['manufacturer'], x['mpn']))))
+        lines.append(f"- Curated comparisons (22): " + " · ".join(f"{pr['a']} vs {pr['b']} `{b}/en/semi/compare/{semi_mcp.pair_slug(pr)}`" for pr in semi_mcp.curated_compare_pairs()))
         lines.append("- MCP tools: `find_pin_compatible_alternatives` {mpn, include_blocked?, limit?} · `verify_replacement` {mpn_a, mpn_b} · `explain_replacement_differences` {mpn_a, mpn_b} (aliases: semi_find_pin_compatible · semi_diff_two_parts)")
+        lines.append("- We do not sell ICs · price_stock: not_provided · advisory only · stale after 90 days · stale after 90 days")
     except Exception:
         lines.append("- (semiconductor dataset unavailable)")
+    lines.append("")
+
+    # ---- Device profiles
+    lines.append("## Device charging profiles (15) — inputs for solve_charging_compatibility / optimize_gear_bundle")
+    lines.append("")
+    try:
+        from charging import DEVICE_PROFILES
+        from i18n_en import PROFILE_EN
+        for d in DEVICE_PROFILES:
+            extra = []
+            if d.get("pps"):
+                extra.append("PPS")
+            if not d.get("pd"):
+                extra.append("PD not required")
+            en = PROFILE_EN.get(d["id"], {})
+            lines.append(f"- `{d['id']}` — {en.get('name', d['name_ko'])} ({d['name_ko']}) · min {d['required_w']} W / max {d['max_w']} W" + (f" ({', '.join(extra)})" if extra else "") + f" · page {b}/for/{d['id']} · md {b}/for/{d['id']}.md")
+        lines.append("- Profiles are reference values compiled from manufacturer-published specs and common practice. Check the device manual for exact values.")
+    except Exception:
+        lines.append("- (profile list unavailable)")
+    lines.append("")
+
+    # ---- Use case reference
+    lines.append("## Use-case (use_case) quick reference")
+    lines.append("")
+    for c in CATEGORY_ORDER:
+        lines.append(f"- **{c}**: " + ", ".join(f"`{k}`({v['label']})" for k, v in USE_CASES[c].items()))
+    lines.append("")
+
+    # ---- Main pages
+    lines.append("## Main pages")
+    lines.append("")
+    lines.append(f"- English: home {b}/ · scenario guides {b}/en/chain · 100Wh calculator {b}/en/tools/airline-battery-wh · USB-C PD solver {b}/en/solve · guides {b}/en/guides · semiconductor {b}/en/semi · about {b}/en/about")
+    lines.append(f"- Korean: home {b}/ko · recommend {b}/recommend · compare {b}/compare · verify {b}/verify · charging {b}/tools/charging · airline {b}/tools/airline-battery-wh · for {b}/for · vs {b}/vs · chain {b}/chain · guides {b}/guides · about {b}/about · privacy {b}/privacy · sitemap {b}/sitemap.xml · stats {b}/stats")
+    lines.append(f"- Device profile pages (.md): " + ", ".join(f"{d['id']}→{b}/for/{d['id']}.md" for d in _device_profile_ids()))
+    lines.append(f"- This file + English catalog summary: {b}/llms-full.txt · slim index: {b}/llms.txt · short markdown index: {b}/index.md · catalog: {b}/catalog.md")
+    lines.append("")
+
+    # ---- Release history (full)
+    lines.append("## Release history")
+    lines.append("")
+    lines.append("- **v0.13.1 (2026-12-28)**: G-36 P0/P1 quality pass on `/en/semi` (bench-relevant AliExpress links only, We Do Not Sell ICs notice, Trust Strip, advisory card, null_reason readability, search-intent title/H1/meta, FAQ additions), 5-guide polish (KR Market Spec Benchmark label, no fallback links, companion CTA), MCP 14 tool descriptions trigger-first without the shared prefix, verify vs explain boundary, slim llms.txt index (lists moved to /llms-full.txt), manifest policies block.")
+    lines.append("- **v0.13.0 (2026-12-28)**: **Semiconductor pin-to-pin replacement engine (/en/semi) + G-35 guide upgrades + 5 new English long-tail guides.** ① `/en/semi` — index of 50 SOIC-8 dual operational amplifiers (6 manufacturers), 100 candidate pairs = 200 directed verdicts (EXACT_DROP_IN_CANDIDATE 8 · UPGRADE_CANDIDATE 39 · PARAMETRIC_NEAR_CHECK_REQUIRED 79 · INCOMPATIBLE_BLOCKED 74) from 34 manufacturer datasheets verified 2026-12-28, with a quick comparator and MPN filter; `/en/semi/{mpn}` — ranked candidates, 4-grade verdicts, differences, datasheet evidence table and provenance (document ID, revision, SHA-256, verified date); `/en/semi/compare/{a}-vs-{b}` — 22 curated comparisons (both directions, side-by-side specs, evidence). All with `.md` mirrors, hreflang en/x-default, AdSense, a “Bench-test” AliExpress Associate box and the English disclosure; advisory only, price_stock not_provided, 90-day stale flag. ② Three new MCP tools: `find_pin_compatible_alternatives`, `verify_replacement`, `explain_replacement_differences` (14 tools total; aliases semi_find_pin_compatible · semi_diff_two_parts). ③ G-35 upgrades to the 3 v0.12.0 guides: 240 W cable 30-second verdict matrix + Negative Proof + scenario picks + checker prefill deep links; dual 4K dock macOS-vs-Windows branch banner + power-chain CTA; GaN box-watt trap table at the top + PD-watt conversion. ④ 5 new English long-tail guides: `/en/guides/100wh-airline-power-bank-rules-2027`, `/en/guides/thunderbolt-5-vs-usb4-cable-speed`, `/en/guides/barebone-mini-pc-traps`, `/en/guides/4k-usb-c-pd-monitor-for-laptop`, `/en/guides/samsung-45w-pps-charger-guide`. ⑤ Directory/MCP metadata refined. sitemap.xml 609 URLs.")
+    lines.append("- **v0.12.0 (2026-12-28)**: **English long-tail buying guides (3) + affiliate subId.** ① `/en/guides/best-240w-usb-c-cable-epr-vs-100w` — 240 W vs 100 W USB-C cables: PD 3.1 EPR tiers, E-Marker rule, all 19 measured 240 W cables classified by seller-printed data rate (40/80/120 Gbps) with value picks by stated rule. ② `/en/guides/dual-4k-60hz-usb-c-dock-for-laptop` — dual 4K@60 Hz USB-C dock for laptops: 25.1 Gbps bandwidth, macOS DisplayPort MST limit, the 3 measured hubs that list Dual 4K@60 Hz, 16 of 31 with a 100 W PD input. ③ `/en/guides/multi-port-gan-charger-140w-300w-guide` — 140 W / 200 W / 300 W / 500 W multi-port GaN chargers: printed single-port PD output vs box total, 9 of 28 chargers with PD > 100 W, ₩ per PD watt. Plus `/en/guides` index, `.md` mirrors, sitemap.xml, llms.txt, index.md, home links, TechArticle + FAQPage + BreadcrumbList + ItemList JSON-LD. Coupang Partners redirects now append `subId=aimall` (COUPANG_SUBID env, verified that the link.coupang.com short link still resolves) to separate AI Mall from K-SpecHub in the Partners report; AliExpress global mapping refined for the 72 new products (chargers by printed PD output).")
+    lines.append("- **v0.11.0 (2026-12-27)**: **Niche catalog expansion — 180 → 252 measured products (+72).** New Compuzone-observed products in the high-value niches: high-power GaN chargers (100 W / 140 W / 240 W PD 3.1 · PPS, up to 500 W 6-port), carry-on power banks (10,000–27,000 mAh, 45–240 W, ≤ 100 Wh), USB-C cables (240 W E-Marker, USB4 / Thunderbolt 4 40 Gbps, USB4 2.0 / Thunderbolt 5 80–120 Gbps), USB-C hubs and dual 4K@60 Hz docks with PD 100 W pass-through, plus 4K USB-C monitors, mini PCs and laptops. 72 new English product names/chips in `PRODUCT_EN`, 13 Korean brand romanizations, parser fixes for '8K 240W' Hz misread and HDMI port counts; tests 144/144.")
+    lines.append("- **v0.10.0 (2026-12-27)**: **AliExpress Associate global links (Tracking ID `ai_mall`).** 10 AliExpress Portals keyword links + 4 category fallbacks (`s.click.aliexpress.com/e/…`, wholesale search pages) in `data/affiliate_links.json` `global` — USB-C 240 W cable, USB-C 100 W E-Marker cable, GaN 140 W / 100 W / 65 W charger, Samsung 45 W PPS charger, 100 W power bank (under 100 Wh), USB-C 4K60 hub, USB-C 4K60 video cable, USB-C→HDMI 4K60 adapter. New click-logger routes `/go/ali/{key}` and `/go/p/{url_id}?region=global` (product spec → keyword) + `/go/c/{category}?region=global`; every Coupang link and Korean page is preserved 100%. English HTML pages (`/`, `/en/chain/…`, `/en/tools/…`, `/en/solve`, `/en/about`) use AliExpress as the main buy CTA with the disclosure \"As an AliExpress Associate, we earn from qualifying purchases.\"; Korean purchase areas (`/ko`, `/chain`, `/for`, `/p`, `/verify`, `/recommend`, `/tools/charging`) keep Coupang as the main button and add 1–2 AliExpress secondary buttons. Tests 142/142.")
+    lines.append("- **v0.9.0 (2026-12-27)**: **Week 2 — 4 more English long-tail tools.** ① `/en/tools/macbook-hub-power-loss` — MacBook USB-C hub power loss & PD passthrough calculator: zero-loss ceiling = min(charger W, hub PD input W); hub reserve stays unverified unless the user enters it (7 of 17 hubs print a PD input, all 100 W; 0 print the pass-through wattage) · ② `/en/tools/usbc-no-display-troubleshooter` — USB-C monitor no-signal troubleshooter: laptop USB-C port, monitor USB-C input, cable video rating (3 of 16 cables are USB 2.0-class 0.48 Gbps), hub HDMI max video, DisplayPort MST and an ordered 8-step checklist · ③ `/en/tools/powerbank-ccc-china-flight-checker` — power bank CCC (3C) mark & China / international flight checker: CAAC rule from 2025-06-28 (no domestic flight without a clear 3C mark), SAMR CCC requirement for power banks sold in China from 2024-08-01, recalled batches, 100 Wh / 160 Wh and the 2027 IATA DGR 68 change; CCC status is not printed on the Korean catalog pages (unknown) · ④ `/en/tools/samsung-45w-pps-checker` — Samsung 45 W / 25 W Super Fast Charging (PPS) checker: PPS flag, output tier, cable current (5 A vs 3 A in-box on Galaxy S25 and later), multi-port PPS allocation (13 of 14 chargers list PPS). All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml (455 URLs) and llms.txt entries; numbers derived from `ssot.py`.")
+    lines.append("- **v0.8.0 (2026-12-27)**: **Week 1 — KO/EN SSOT + 4 English long-tail tools.** New `ssot.py` is the single source of truth for rule numbers (airline 100 Wh / 160 Wh thresholds and 27,027 mAh / 43,243 mAh limits, PD 3.1 EPR tiers 28 V / 36 V / 48 V × 5 A = 140 W / 180 W / 240 W, E-Marker rule above 3 A / 60 W, 4K@60 Hz ≈ 12.5 Gbps bandwidth, DP 1.4 HBR3 25.92 Gbps) and unit text; KO and EN pages are generated from it and a test gate checks KO/EN numeric parity (0 mismatches). English tools: ① `/en/tools/airline-battery-wh` expanded — multi-device Wh sum (≤ 2 power banks per person, per-battery limits), airline comparison table (observed 2026-12-27), and the 1 Jan 2027 IATA DGR 68 change (power banks over 100 Wh forbidden) · ② `/en/tools/usbc-epr-cable-checker` — PD 3.1 EPR (240 W / 140 W) tier + cable E-Marker / current / wattage checker over 16 measured cables · ③ `/en/tools/gan-power-sharing-calculator` — multi-port budget calculator (combined minimum vs published total output; per-port split stays unverified) · ④ `/en/tools/macbook-dual-4k60-dock-checker` — macOS MST limit, DisplayPort bandwidth and hub/cable/PD ratings over 17 measured hubs. All with `.md` mirrors, hreflang en/x-default, WebApplication + FAQPage + BreadcrumbList JSON-LD, AdSense on HTML only, sitemap.xml and llms.txt entries; MCP `check_airline_powerbank` adds `from_2027_verdict` / `note_2027`.")
+    lines.append("- **v0.7.0 (2026-12-27)**: **MCP English mirror** — every Korean string in MCP tool responses now carries a sibling `*_en` field (string → `<key>_en`, string array → `<key>_en` array; `name_ko` → `name_en`), e.g. `check_airline_powerbank.label_en` / `detail_en` / `rules_reference.basis_en`·`note_en`, charging-solver `checks[].check_en`·`detail_en`, `summary_en`, `note_en`, `next_step_en`, bundle `plans[].label_en`·`why_en`·`warnings_en`, option-trap `findings[].title_en`·`detail_en`·`verdict_summary_en`, chain/scenario English text (reusing `i18n_en.SCENARIO_EN` for the 5 scenarios), category/constraint/use-case English, product `name_en` (spec-based English label) and `brand_en`. Korean fields are preserved unchanged. Also `/stats` adds a **niche scorecard** (charging · compatibility · option trap · Wh · chains MCP call share, English-surface share, click rate), `scripts/metrics_snapshot.py --weekly-report` writes `week1-summary.md` (weekly/daily totals, Gate A/B/C, `/go` clicks vs the Coupang Partners official report), and `stats.path_group` classifies `/ko` and `/en/*` surfaces.")
+    lines.append("- **v0.6.0 (2026-12-27)**: **English-first global switch** — home `/` is now English-first (Korean home at `/ko`), new English pages `/en/chain/{slug}` (5 scenario guides), `/en/tools/airline-battery-wh`, `/en/solve`, `/en/about` with `.md` mirrors, `lang=\"en\"`, hreflang en/ko/x-default and English FAQPage/WebApplication/TechArticle JSON-LD; llms.txt, llms-full.txt, `.well-known/mcp.json`, MCP tool descriptions and `index.md` rebuilt English-first around the **Compatibility, Option-Trap & Wh Verification Engine** positioning; methods snippets (W, V, A, Wh, Gbps, Hz, kg), null_reason and observed_at conventions published; robots.txt explicitly allows GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, anthropic-ai, PerplexityBot, Google-Extended, Applebot-Extended, Bingbot; Glama connector backlink on `/about`, `/en/about` and README; `scripts/metrics_snapshot.py` deltas calculated on cumulative totals (no negative delta after a session reset). All Korean URLs (/p, /for, /vs, /chain, /guides, /go) preserved.")
+    lines.append("- **v0.5.0 (2026-12-27)**: Scenario guides 5 (`/chain/{slug}`): `macbook-air-m5-4k60-one-cable`, `macbook-galaxy-s25-100w-travel`, `2-5g-internet-wifi7-cat6a-chain`, `flight-100wh-laptop-powerbank`, `galaxy-tab-s11-dex-4k-hub`. MCP `list_chains` scenarios field.")
+    lines.append("- **v0.4.0 (2026-12-27)**: `/go/p/{url_id}` · `/go/c/{category}` click logger & 302 redirects, 39 individual product affiliate links, Sticky CTA & disclosure badge, MCP `purchase_url` / `purchase_links` and `evidence` URLs.")
+    lines.append("- **v0.3.0**: IndexNow key file · `/chain` 40 compatible gear chains · `list_chains` tool.")
+    lines.append("- **v0.2.0**: USB-C cables 16 · hubs 17 · `/for` 15 · `/vs` 147 pairs · 26 guides.")
     lines.append("")
     return "\n".join(lines)

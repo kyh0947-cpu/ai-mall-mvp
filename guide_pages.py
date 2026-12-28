@@ -80,14 +80,16 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_title": "100 Wh airline power bank rules (2027)",
         "card_desc": "The 100 Wh / 160 Wh carry-on rule, the 1 January 2027 IATA DGR 68 change (no power bank over 100 Wh), mAh to Wh math and the measured power banks under 100 Wh.",
         "crumb": "100 Wh airline power bank rules (2027)",
-        "h1": "100 Wh airline power bank rules: what changes on 1 January 2027",
-        "title": "100 Wh airline power bank rules 2027 — IATA DGR 68, mAh to Wh, carry-on limits | AI Mall",
-        "description": ("Power banks on planes: up to 100 Wh needs no approval; 100–160 Wh needs airline approval today, but from 1 January 2027 "
-                        "(IATA DGR 68) power banks over 100 Wh are forbidden for passengers and crew. Convert mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) "
-                        "and compare the measured under-100 Wh power banks."),
+        "h1": "100 Wh Airline Power Bank Rules (2027): IATA DGR 68, mAh to Wh and Carry-On Limits",
+        "title": "100 Wh Airline Power Bank Rules 2027 — IATA DGR 68, mAh to Wh & Carry-On Limits | AI Mall",
+        "description": ("Which power bank can you carry on a plane in 2027? Up to 100 Wh needs no approval; from 1 January 2027 (IATA DGR 68) "
+                        "power banks over 100 Wh are forbidden for passengers and crew. Convert mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) and compare "
+                        "the 16 measured under-100 Wh power banks."),
         "src": "en_guide_airline",
         "ali_title": "Shop under-100 Wh power banks on AliExpress (global)",
         "ali_keys": ["powerbank-100w"],
+        "ali_note": ("AliExpress keyword link — a global search, not a price we observed. Check the printed Wh rating on the listing. "
+                     "Prices in the tables are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.), not AliExpress prices."),
     },
     {
         "slug": "thunderbolt-5-vs-usb4-cable-speed",
@@ -96,13 +98,15 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_title": "Thunderbolt 5 vs USB4 cable speed",
         "card_desc": "40 / 80 / 120 Gbps data classes, 240 W EPR and what the measured cables actually print — Thunderbolt 5, USB4 2.0 and USB4.",
         "crumb": "Thunderbolt 5 vs USB4 cable speed",
-        "h1": "Thunderbolt 5 vs USB4 vs USB4 2.0: cable speed, 120 Gbps Bandwidth Boost and 240 W",
-        "title": "Thunderbolt 5 vs USB4 cable — 40 / 80 / 120 Gbps, 240 W EPR & what to buy | AI Mall",
+        "h1": "Thunderbolt 5 vs USB4 vs USB4 2.0: Cable Speed (40 / 80 / 120 Gbps) and 240 W EPR",
+        "title": "Thunderbolt 5 vs USB4 Cable Speed — 40 / 80 / 120 Gbps, 240 W EPR & What to Buy | AI Mall",
         "description": ("Thunderbolt 5 runs 80 Gbps bidirectional (120 Gbps Bandwidth Boost) and up to 240 W; USB4 2.0 runs 80 Gbps; USB4 and Thunderbolt 4 "
-                        "run 40 Gbps. Compare the standards and every measured cable that prints 80 Gbps or more, with price and video rating."),
+                        "run 40 Gbps. Compare the standards and the 30 measured cables by seller-printed data rate, with price and video rating."),
         "src": "en_guide_tb5",
-        "ali_title": "Shop Thunderbolt 5 / USB4 240 W cables on AliExpress (global)",
-        "ali_keys": ["usb-c-240w-cable", "usb-c-100w-cable"],
+        "ali_title": "Shop USB-C 240 W EPR cables on AliExpress (global) — this link does not filter for 80 / 120 Gbps; check the listing's data-rate rating",
+        "ali_keys": ["usb-c-240w-cable"],
+        "ali_note": ("No Thunderbolt 5 / 80–120 Gbps keyword link is registered on AliExpress yet, so no fallback link is substituted: cable rows link "
+                     "to Coupang (KR) only. Prices are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.)."),
     },
     {
         "slug": "barebone-mini-pc-traps",
@@ -111,13 +115,15 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_title": "Barebone mini PC traps",
         "card_desc": "Barebone means no RAM, no SSD and no OS. Which of the 23 measured mini PCs are barebone, FreeDOS or complete — and what the low price leaves out.",
         "crumb": "Barebone mini PC traps",
-        "h1": "Barebone mini PC traps: RAM, SSD and Windows are not in the price",
-        "title": "Barebone mini PC traps — no RAM / SSD / Windows, FreeDOS & what the price leaves out | AI Mall",
+        "h1": "Barebone Mini PC Traps: RAM, SSD and Windows Are Not in the Price",
+        "title": "Barebone Mini PC Traps — No RAM / SSD / Windows, FreeDOS & What the Price Leaves Out | AI Mall",
         "description": ("A barebone mini PC ships without RAM, SSD and OS, and a FreeDOS prebuilt has no Windows licence. Of the 23 measured mini PCs, "
                         "18 are barebone and 19 ship without an OS. See which are complete, which need parts added and the flags to check before buying."),
         "src": "en_guide_minipc",
-        "ali_title": "Add a USB-C dock or 4K60 cable for your mini PC on AliExpress (global)",
+        "ali_title": "Companion accessories for a mini PC — USB-C dock, 4K60 cable or HDMI adapter on AliExpress (global)",
         "ali_keys": ["usb-c-4k60-hub", "usb-c-hdmi-4k60", "usb-c-4k60-cable"],
+        "ali_note": ("Companion accessories only — the mini PC itself (and its RAM / SSD / Windows licence) is not linked on AliExpress because no "
+                     "measured keyword match exists. PC prices are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.)."),
     },
     {
         "slug": "4k-usb-c-pd-monitor-for-laptop",
@@ -126,13 +132,15 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_title": "4K USB-C PD monitor for a laptop",
         "card_desc": "Which measured 4K monitors list USB-C with PD output (90 W, 65 W, 15 W), the 4K@60 Hz bandwidth and the laptop power budget.",
         "crumb": "4K USB-C PD monitor for a laptop",
-        "h1": "4K USB-C PD monitor for a laptop: compare the printed PD wattage with your laptop",
-        "title": "4K USB-C PD monitor for laptop — 90 W vs 65 W vs 15 W PD, 4K@60 Hz bandwidth | AI Mall",
+        "h1": "4K USB-C PD Monitor for a Laptop: 15 W vs 65 W vs 90 W — Does the Monitor Charge the Laptop?",
+        "title": "4K USB-C PD Monitor for Laptop — 15 W vs 65 W vs 90 W PD, 4K@60 Hz Bandwidth | AI Mall",
         "description": ("A 4K@60 Hz USB-C monitor can also charge a laptop over the same cable — but only if it prints enough USB-C PD wattage. "
                         "Of the 12 measured 4K monitors, 6 list USB-C and 4 print a PD output (15 W, 65 W, 65 W, 90 W). Compare against MacBook Air and Pro 14 needs."),
         "src": "en_guide_monitor",
-        "ali_title": "Shop USB-C 4K60 cables and hubs on AliExpress (global)",
+        "ali_title": "Companion accessories — USB-C 4K60 cables and hubs for a 4K USB-C monitor on AliExpress (global)",
         "ali_keys": ["usb-c-4k60-cable", "usb-c-4k60-hub"],
+        "ali_note": ("Companion accessories only — the monitor itself is not linked on AliExpress because no measured keyword match exists; monitor "
+                     "rows link to Coupang (KR). Monitor prices are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.)."),
     },
     {
         "slug": "samsung-45w-pps-charger-guide",
@@ -141,14 +149,16 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_title": "Samsung 45 W PPS charger guide",
         "card_desc": "Super Fast Charging 2.0 needs PPS. Which measured chargers list PPS and 45 W+, the 5 A vs 3 A cable rule, and multi-port caveats.",
         "crumb": "Samsung 45 W PPS charger guide",
-        "h1": "Samsung 45 W Super Fast Charging (PPS) charger guide: wattage, cable and port rules",
-        "title": "Samsung 45 W PPS charger guide — SFC 2.0, 5 A vs 3 A cable, multi-port caveats | AI Mall",
+        "h1": "Samsung 45 W Super Fast Charging (PPS) Charger Guide: Wattage, Cable and Port Rules",
+        "title": "Samsung 45 W PPS Charger Guide — SFC 2.0, 5 A vs 3 A Cable, Multi-Port Rules | AI Mall",
         "description": ("Samsung Super Fast Charging 2.0 (45 W) and Super Fast Charging (25 W) need a USB-C PD charger with PPS. Of the 28 measured wall "
                         "chargers, 26 list PPS and 23 list PPS with 45 W or more. Check the cable rule (5 A vs the 3 A in-box cable on Galaxy S25 and later) "
                         "and the multi-port caveat."),
         "src": "en_guide_samsung",
         "ali_title": "Shop Samsung 45 W PPS chargers and 100 W cables on AliExpress (global)",
         "ali_keys": ["samsung-45w-pps-charger", "usb-c-100w-cable"],
+        "ali_note": ("AliExpress keyword links — global searches, not prices we observed. Prices in the tables are KR Market Spec Benchmark observations "
+                     "(Compuzone, KRW, VAT incl.), not AliExpress prices."),
     },
 ]
 
@@ -1432,9 +1442,10 @@ def _tb5_blocks(catalog: Catalog, base: str, page: dict[str, str]):
             trows.append([_product_link(base, c["url_id"], c["name_en"]) + f"<div class=\"tiny muted\">{_e(c['url_id'])}</div>",
                           _e(c["data_rate_text"]), _e(c["max_power_text"]), _e(c["e_marker_text"]), _e(c["video_text"]),
                           _e(c["length_text"]), _price(c["sale_price_krw"]),
-                          _buy_html(base, c["url_id"], src, bool(c["ali_key"]))])
+                          # v0.13.1 (G-36): no AliExpress keyword exists for 80/120 Gbps cables — no fallback link on rows
+                          _buy_html(base, c["url_id"], src, False)])
             mrows.append(f"| {c['url_id']} | {_md_esc(c['name_en'])} | {c['data_rate_text']} | {c['max_power_text']} | {c['e_marker_text']} | "
-                         f"{c['video_text']} | {c['length_text']} | {_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, bool(c['ali_key']))} |")
+                         f"{c['video_text']} | {c['length_text']} | {_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, False)} |")
         return {"type": "table", "columns": cols, "rows": trows, "note": note}, mrows
 
     blocks.append({"type": "h2", "id": "ge80", "text": f"All measured 80 Gbps and 120 Gbps cables ({len(f['ge80'])})"})
@@ -1464,7 +1475,7 @@ def _tb5_blocks(catalog: Catalog, base: str, page: dict[str, str]):
         pick_rows.append([f"<b>{_e(label)}</b>", _product_link(base, c["url_id"], c["name_en"]) +
                           f"<div class=\"tiny muted\">{_e(c['url_id'])} · {_e(rule)}</div>",
                           _e(c["data_rate_text"]), _e(c["max_power_text"]), _e(c["e_marker_text"]), _e(c["length_text"]),
-                          _price(c["sale_price_krw"]), _buy_html(base, c["url_id"], src, bool(c["ali_key"]))])
+                          _price(c["sale_price_krw"]), _buy_html(base, c["url_id"], src, False)])
         md_picks.append((label, c, rule))
     blocks.append({"type": "table", "columns": ["Pick", "Cable", "Data rate", "Max power", "E-Marker", "Length", "Price", "Buy"],
                    "rows": pick_rows,
@@ -2269,6 +2280,7 @@ def render_guide_en(catalog: Catalog, base: str, slug: str):
         "key_points": key_points,
         "top_ali_title": page["ali_title"],
         "top_ali_links": aliexpress_links_for_keys(base, page["ali_keys"], src),
+        "ali_note": page.get("ali_note", ""),
         "blocks": blocks, "faq": faq, "related": related,
         "md_path_full": page["path"] + ".md",
         "checked_at": data_updated_en(catalog),
@@ -2287,9 +2299,11 @@ def guide_en_md(catalog: Catalog, base: str, slug: str) -> str | None:
     from render import data_updated_en
     updated = data_updated_en(catalog)
     L = [f"# {page['h1']} — AI Mall (markdown mirror)", "",
-         f"> HTML: {b}{page['path']} · Observed {updated} · source Compuzone (KRW, VAT incl.) · "
-         f"verification basis: seller-printed specs only · rule numbers from ssot.py", "",
-         "## Quick answer", ""]
+         f"> HTML: {b}{page['path']} · Observed {updated} · KR Market Spec Benchmark — Compuzone KR prices (KRW, VAT incl.) · "
+         f"verification basis: seller-printed specs only · rule numbers from ssot.py", ""]
+    if page.get("ali_note"):
+        L += [f"> {page['ali_note']}"]
+    L += ["## Quick answer", ""]
     for k in key_points:
         L.append("- " + _md_esc(k.replace("<b>", "**").replace("</b>", "**").replace("<a href=\"", "[").replace("\">", " → ").replace("</a>", "]")))
     L.append("")

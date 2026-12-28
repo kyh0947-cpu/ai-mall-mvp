@@ -1126,7 +1126,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 14)
-        self.assertEqual(h["version"], "0.13.0")
+        self.assertEqual(h["version"], "0.13.1")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1427,7 +1427,8 @@ class ChainTests(unittest.TestCase):
     def test_chain_linked_from_for_and_llms(self):
         self.assertIn("/chain/macbook-air-complete", self.client.get("/for/macbook-air").text)
         self.assertIn("/chain/macbook-air-complete", self.client.get("/for/macbook-air.md").text)
-        self.assertIn("/chain/macbook-air-complete", self.client.get("/llms.txt").text)
+        # v0.13.1 (G-36): llms.txt is a slim index — the 40-chain list lives in llms-full.txt / index.md
+        self.assertIn("/chain/macbook-air-complete", self.client.get("/llms-full.txt").text)
         self.assertIn("/chain/macbook-air-complete", self.client.get("/index.md").text)
         self.assertIn("/chain/macbook-air-complete", self.client.get("/chain.md").text)
         self.assertIn("/chain", self.client.get("/").text)
@@ -1622,7 +1623,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.13.0")
+        self.assertEqual(mf["server"]["version"], "0.13.1")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1641,7 +1642,9 @@ class Day23ConversionTests(unittest.TestCase):
         self.assertIn("verified", mf["freshness"]["verification_basis"].lower())
         self.assertIn("/en/solve", mf["englishSurfaces"]["charging_solver"])
         for t in mf["tools"]:
-            self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
+            # v0.13.1 (G-36 P1): shared positioning prefix removed — every description starts with its trigger
+            self.assertTrue(t["description"].startswith("Call this when"), t["name"])
+            self.assertNotIn("AI Mall — Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
         caps = mf["capabilities"]
         for k in ("recommendation", "option_trap_verification", "compatibility", "charging_compatibility",
                   "bundle_optimization", "comparison", "chains", "purchase_links", "evidence_urls"):
@@ -1665,7 +1668,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.13.0")
+        self.assertEqual(sj["version"], "0.13.1")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1776,15 +1779,17 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.13.0", llms)
+        self.assertIn("## Latest updates (v0.13.1", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
+        # v0.13.1 (G-36): the 39 item links moved to the full directory (llms-full.txt) + index.md; llms.txt stays slim
         for k in self.items:
-            self.assertIn(f"/go/p/{k}", llms)
+            self.assertIn(f"/go/p/{k}", full)
             self.assertIn(f"/go/p/{k}", idx)
-        # llms-full.txt = llms.txt + English catalog summary — llms 본문 섹션이 한 번만 들어간다
+        # llms-full.txt = slim llms.txt + full directory + English catalog summary
         self.assertEqual(full.count("## Registered affiliate links"), 1)
+        self.assertEqual(full.count("## Data conventions"), 2)  # llms.txt + catalog summary
         self.assertIn("/go/p/laptop-1327342", full)
         self.assertIn("# AI Mall — catalog index (English summary)", full)
         self.assertIn("Registered affiliate links — 39 individual products", idx)
@@ -2363,15 +2368,16 @@ class Day6EnglishFirstTests(unittest.TestCase):
         self.assertIn("not another lowest-price shopping mall", mf["positioning"]["statement"])
         self.assertEqual(mf["conventions"]["currency"][:3], "KRW")
         self.assertTrue(mf["freshness"]["verification_basis"])
-        # MCP tool descriptions are English-first and open with the positioning
+        # MCP tool descriptions are English-first; v0.13.1 (G-36): trigger-first, shared prefix removed
         t = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
         for tool in t["result"]["tools"]:
-            self.assertTrue(tool["description"].startswith("AI Mall — Compatibility, Option-Trap & Wh Verification Engine"), tool["name"])
+            self.assertTrue(tool["description"].startswith("Call this when"), tool["name"])
+            self.assertNotIn("AI Mall — Compatibility, Option-Trap & Wh Verification Engine", tool["description"], tool["name"])
             self.assertNotIn("쿠팡", tool["description"], tool["name"])
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.1")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3906,6 +3912,7 @@ class V013SemiAndGuidesTests(unittest.TestCase):
         unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
         sm = self.client.get("/sitemap.xml").text
         llms = self.client.get("/llms.txt").text
+        full = self.client.get("/llms-full.txt").text
         idx = self.client.get("/index.md").text
         home = self.client.get("/").text
         health = self.client.get("/health").json()
@@ -3959,9 +3966,10 @@ class V013SemiAndGuidesTests(unittest.TestCase):
             self.assertIn("not_provided", md.text, path + ".md")
             self.assertIn(f"http://testserver{path}</loc>", sm, path)
             self.assertIn(path, idx, path)
-            if path in ("/en/semi", "/en/semi/LM358DR", "/en/semi/compare/LM358DR-vs-LM358ADR"):
-                self.assertIn(path, llms, path)
+            # v0.13.1 (G-36): llms.txt (slim) carries /en/semi; the 50 MPN + 22 compare lists live in llms-full.txt
+            self.assertIn(path, full, path)
             if path == "/en/semi":
+                self.assertIn(path, llms, path)
                 self.assertIn(path, home, path)
 
         # index: all 50 MPNs linked, quick comparator + filter, all curated compares linked
@@ -4033,9 +4041,9 @@ class V013SemiAndGuidesTests(unittest.TestCase):
         for n in ("find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"):
             self.assertIn(n, names)
         for t in tools:
-            self.assertTrue(t["description"].startswith("AI Mall — Compatibility, Option-Trap & Wh Verification Engine"), t["name"])
+            self.assertTrue(t["description"].startswith("Call this when"), t["name"])
             self.assertIn("Call this when", t["description"], t["name"])
-            self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
+            self.assertNotIn("AI Mall — Compatibility, Option-Trap & Wh Verification Engine", t["description"], t["name"])
 
         res = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "lm358dr", "limit": 3})["result"]["structuredContent"]
         self.assertTrue(res["ok"])
@@ -4092,11 +4100,13 @@ class V013SemiAndGuidesTests(unittest.TestCase):
         self.assertIn("find_pin_compatible_alternatives", mf["semiconductor"]["tools"])
         self.assertEqual(len(mf["tools"]), 14)
         llms = self.client.get("/llms.txt").text
+        full = self.client.get("/llms-full.txt").text
         for n in ("find_pin_compatible_alternatives", "verify_replacement", "explain_replacement_differences"):
             self.assertIn(n, llms)
-        self.assertIn("/en/semi/LM358DR", llms)
+        self.assertIn("/en/semi", llms)
+        self.assertIn("/en/semi/LM358DR", full)  # v0.13.1: 50 MPN list moved to llms-full.txt
         self.assertIn("### Tools (14)", llms)
-        self.assertIn("v0.13.0", llms)
+        self.assertIn("v0.13.1", llms)
 
     # ---- 4) G-35 upgrades to the 3 existing guides
     def test_g35_guide_upgrades(self):
@@ -4239,6 +4249,140 @@ class V013SemiAndGuidesTests(unittest.TestCase):
             for n in needles:
                 self.assertIn(n, r.text, f"{path} → {n}")
             self.assertIn('id="result"', r.text, path)
+
+
+class V0131G36QualityTests(unittest.TestCase):
+    """v0.13.1 — G-36 P0/P1 quality pass: /en/semi trust & disclosure, guide labels/CTA, MCP descriptions, slim llms.txt."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    NEW_GUIDES = [
+        "/en/guides/100wh-airline-power-bank-rules-2027",
+        "/en/guides/thunderbolt-5-vs-usb4-cable-speed",
+        "/en/guides/barebone-mini-pc-traps",
+        "/en/guides/4k-usb-c-pd-monitor-for-laptop",
+        "/en/guides/samsung-45w-pps-charger-guide",
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        return [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S)]
+
+    # ---- 1) /en/semi P0: bench links, We Do Not Sell ICs, trust strip, advisory card, null_reason, title/H1/meta, FAQ
+    def test_semi_g36_p0(self):
+        t = self.client.get("/en/semi").text
+        # We Do Not Sell ICs notice + trust strip + advisory card
+        self.assertIn("We do not sell ICs", t)
+        self.assertIn('aria-label="Trust signals"', t)
+        self.assertIn('id="advisory-card"', t)
+        self.assertIn("Advisory only — not a drop-in guarantee", t)
+        # Bench-test box only carries bench-relevant links (hub / hdmi / 240 W cable removed)
+        bench = t[t.find('id="bench-test"'):]
+        self.assertIn("/go/ali/usb-c-100w-cable", bench)
+        self.assertIn("/go/ali/gan-65w-charger", bench)
+        for gone in ("usb-c-4k60-hub", "usb-c-hdmi-4k60", "usb-c-240w-cable"):
+            self.assertNotIn(gone, bench, gone)
+            self.assertNotIn(gone, t, gone)
+        # title/H1/meta templates (index)
+        self.assertIn("SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder — LM358, NE5532, TL072, TL082 Alternatives", t)
+        self.assertIn("SOIC-8 Dual Op-Amp Replacement Finder — LM358, NE5532, TL072, TL082 Pin-to-Pin Alternatives</h1>", t)
+        # FAQ additions: direction, ROHM SOP8, price_stock, null
+        faq = next(ld for ld in self._jsonld(t) if ld.get("@type") == "FAQPage")
+        qs = " ".join(q["name"] for q in faq["mainEntity"])
+        for needle in ("replacement direction", "ROHM SOP8", "sell ICs", "not listed"):
+            self.assertIn(needle, qs, needle)
+        self.assertGreaterEqual(len(faq["mainEntity"]), 10)
+
+        # part page: title/H1 template + FAQ direction + null_reason readability
+        pt = self.client.get("/en/semi/LM358DR").text
+        self.assertIn("<title>LM358DR Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives | AI Mall</title>", pt)
+        self.assertIn("LM358DR Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives</h1>", pt)
+        self.assertIn("We do not sell ICs", pt)
+        self.assertIn("Does the replacement direction matter for LM358DR?", pt)
+        # part with null datasheet values: reason shown next to the value + null block
+        nt = self.client.get("/en/semi/LM358DR2G").text
+        self.assertIn("Not listed (null) values on LM358DR2G", nt)
+        self.assertIn("does not state gain-bandwidth product", nt)
+        self.assertIn("does not state slew rate", nt)
+        # ADI part with uncomputed sha256: reason shown in provenance instead of a bare placeholder
+        at = self.client.get("/en/semi/AD822ARZ").text
+        self.assertIn("sha256 not computable", at)
+        # compare page: title/H1 template
+        ct = self.client.get("/en/semi/compare/LM358DR-vs-LM358ADR").text
+        self.assertIn("LM358DR vs LM358ADR: Pin-to-Pin Replacement Verdict (SOIC-8 Dual Op-Amp)</h1>", ct)
+        self.assertIn("LM358DR vs LM358ADR — Pin-to-Pin Replacement Verdict &amp; Datasheet Differences | AI Mall", ct)
+        # md mirrors carry the notice and the null reasons too
+        md = self.client.get("/en/semi/LM358DR2G.md").text
+        self.assertIn("We do not sell ICs", md)
+        self.assertIn("does not state gain-bandwidth product", md)
+
+    # ---- 2) 5 new guides: KR Market Spec Benchmark label, no fallback links, companion CTA
+    def test_guides_g36(self):
+        for path in self.NEW_GUIDES:
+            t = self.client.get(path).text
+            self.assertIn("KR Market Spec Benchmark", t, path)
+            self.assertIn("KR Market Spec Benchmark", self.client.get(path + ".md").text, path)
+        # Thunderbolt 5 guide: no AliExpress fallback on cable rows; honest 240 W CTA text
+        tb = self.client.get("/en/guides/thunderbolt-5-vs-usb4-cable-speed").text
+        self.assertNotIn("region=global", tb)
+        self.assertNotIn("usb-c-100w-cable", tb)
+        self.assertIn("does not filter for 80 / 120 Gbps", tb)
+        # Monitor & mini-PC guides: companion-accessory CTA only (no monitor / mini-PC row links on AliExpress)
+        for path, phrase in (("/en/guides/4k-usb-c-pd-monitor-for-laptop", "Companion accessories only"),
+                             ("/en/guides/barebone-mini-pc-traps", "Companion accessories only")):
+            t = self.client.get(path).text
+            self.assertIn("Companion accessories", t, path)
+            self.assertIn(phrase, t, path)
+            self.assertNotIn("region=global", t, path)
+        # refined titles/H1
+        self.assertIn("Thunderbolt 5 vs USB4 Cable Speed — 40 / 80 / 120 Gbps, 240 W EPR &amp; What to Buy | AI Mall",
+                      self.client.get("/en/guides/thunderbolt-5-vs-usb4-cable-speed").text)
+        self.assertIn("4K USB-C PD Monitor for a Laptop: 15 W vs 65 W vs 90 W", self.client.get("/en/guides/4k-usb-c-pd-monitor-for-laptop").text)
+
+    # ---- 3) MCP descriptions trigger-first (no shared prefix), verify/explain boundary, slim llms.txt, manifest policies
+    def test_mcp_descriptions_and_llms_slim(self):
+        r = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+        tools = {t["name"]: t for t in r["result"]["tools"]}
+        self.assertEqual(len(tools), 14)
+        for name, t in tools.items():
+            self.assertTrue(t["description"].startswith("Call this when"), name)
+            self.assertNotIn("AI Mall — Compatibility, Option-Trap & Wh Verification Engine", t["description"], name)
+        self.assertIn("explain_replacement_differences", tools["verify_replacement"]["description"])
+        self.assertIn("verify_replacement", tools["explain_replacement_differences"]["description"])
+        self.assertIn("yes/no", tools["verify_replacement"]["description"])
+
+        llms = self.client.get("/llms.txt").text
+        # slim index: 10–15 KB target, commerce vs semiconductor policy separated
+        self.assertGreater(len(llms), 8000)
+        self.assertLess(len(llms), 15000, len(llms))
+        self.assertIn("## Two data policies", llms)
+        self.assertIn("We do not sell ICs", llms)
+        for heavy in ("## Compatible gear chains", "## 1:1 comparisons", "## Device charging profiles"):
+            self.assertNotIn(heavy, llms, heavy)
+        full = self.client.get("/llms-full.txt").text
+        for needle in ("## Full affiliate link directory", "## Compatible gear chains", "## 1:1 comparisons",
+                       "## Semiconductor directory", "## Device charging profiles", "## Release history"):
+            self.assertIn(needle, full, needle)
+
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertIn("policies", mf)
+        self.assertIn("commerce_catalog", mf["policies"])
+        self.assertIn("semiconductor_advisory", mf["policies"])
+        self.assertIn("do not sell ICs", mf["policies"]["semiconductor_advisory"])
+        self.assertIs(mf["semiconductor"]["we_do_not_sell_ics"], True)
+        self.assertIn("verify_replacement", mf["capabilities"]["explain_replacement_differences"]["description"])
+        sj = json.loads((ROOT / "registry_manifest" / "server.json").read_text(encoding="utf-8"))
+        self.assertEqual(sj["version"], "0.13.1")
+        self.assertIn("no IC sales", sj["description"])
+        self.assertEqual(self.client.get("/health").json()["version"], "0.13.1")
 
 
 if __name__ == "__main__":

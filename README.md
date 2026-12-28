@@ -1,9 +1,14 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.0)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.1)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.0
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.1
+>
+> **G-36 P0/P1 품질·전환율 다듬기 (2026-12-28, v0.13.1)**:
+> - **`/en/semi` P0** — Bench-test 박스는 벤치 관련 AliExpress 링크만 유지(벤치 전용 키 `soic8-test-clip`·`sop8-dip8-adapter`·`breadboard` 등록 시 자동 표시, 미등록 동안 일반 키트 2종 `usb-c-100w-cable`·`gan-65w-charger`만), **"We do not sell ICs" 고지**, **Trust Strip**(데이터시트 검증·지표별 근거·advisory·no prices/stock·90일 신선도 5신호), **advisory 카드**, `null_reason` 값 옆 표시 + "Not listed (null) values" 블록, 인덱스/부품/비교 **title·H1·meta 템플릿** 재작성, FAQ 추가(교체 방향, ROHM SOP8 vs SOP-J8, price_stock·We do not sell ICs, null).
+> - **신규 가이드 5종** — title/H1/meta 정제, 공통 **KR Market Spec Benchmark** 라벨(표·요약·.md), 없는 AliExpress 키워드는 대체 링크로 폴백하지 않음(TB5 가이드 행 버튼 제거·CTA 문구 정직화), 모니터·미니PC 가이드는 **동반품(companion) CTA**.
+> - **MCP·디렉토리** — 14개 툴 설명에서 공통 포지셔닝 접두사 제거(각 설명은 "Call this when …" 트리거로 시작), `verify_replacement`(방향성 있는 예/아니오 판정)와 `explain_replacement_differences`(지표별 설명) 경계 명확화, **`llms.txt` 슬림 인덱스(10–15 KB)**·커머스/반도체 정책 분리(상세 목록은 `llms-full.txt`·`index.md`로 이동), `.well-known/mcp.json` `policies` 블록·`server.json` 문구 갱신. sitemap **609 URL**, 테스트 157/157.
 >
 > **반도체 핀투핀 대체 엔진 `/en/semi` + G-35 가이드 고도화 + 영문 롱테일 5종 (2026-12-28, v0.13.0)**:
 > - **반도체 `/en/semi` 서브경로 통합** — SOIC-8 듀얼 연산증폭기 **50 MPN · 후보 100쌍(=방향별 200판정) · 제조사 데이터시트 34종**(2026-12-28 확인)을 `semi_pin2pin/` 패키지(`schema.py`·`verdict.py`·`loading.py`·`tools_api.py`) + `data/semi/`로 통합. `/en/semi` 인덱스(빠른 비교기·MPN 필터), `/en/semi/{mpn}` 부품 페이지(후보 순위·4등급 판정·차이·데이터시트 근거표·provenance), `/en/semi/compare/{a}-vs-{b}` 대표 쌍 22쌍 비교(양방향) + 각 `.md` 미러. 등급 분포(방향별): EXACT_DROP_IN_CANDIDATE 8 · UPGRADE_CANDIDATE 39 · PARAMETRIC_NEAR_CHECK_REQUIRED 79 · INCOMPATIBLE_BLOCKED 74. 모든 레코드 `price_stock: "not_provided"`, 모든 판정 `advisory_only: true` + 표준 면책, 90일 stale 동적 판정. 모든 HTML에 AdSense + 하단 **Bench-test** AliExpress Associate 박스(기존 `ai_mall` 키워드 링크) + 영문 대가성 고지. **MCP 툴 3종 추가**: `find_pin_compatible_alternatives` · `verify_replacement` · `explain_replacement_differences` (별칭 `semi_find_pin_compatible` · `semi_diff_two_parts`).

@@ -5,12 +5,24 @@
 <h1>{{ h1 }}</h1>
 <p class="lead">{{ part_meta.manufacturer }} · {{ part_meta.family }} · {{ part_meta.description }}</p>
 
+<div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
+  {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
+</div>
+
+<div class="notice mt-2 small" id="we-do-not-sell-ics">{{ we_do_not_sell_ics | safe }}</div>
+
 <div class="card mt-2">
   <b>Quick answer</b>
   <ul class="small" style="margin:6px 0 0;padding-left:18px">
     {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
   </ul>
   <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheet {{ part.provenance.document_id }} ({{ part.provenance.revision }}) · advisory only · price_stock: not_provided</div>
+</div>
+
+<div class="card mt-2" id="advisory-card" style="border-left:5px solid #f59e0b">
+  <b>⚠️ Advisory only — not a drop-in guarantee</b>
+  <p class="small" style="margin:6px 0 0">{{ advisory }}</p>
+  <div class="tiny muted mt-1">Engineering guidance, not a warranty — not for medical, aviation or automotive safety applications.</div>
 </div>
 
 {% if stale.stale %}
@@ -24,10 +36,17 @@
   <table>
     <thead><tr><th style="width:34%">Field</th><th>Value</th></tr></thead>
     <tbody>
-      {% for r in spec_rows %}<tr><td><b>{{ r.label }}</b></td><td>{{ r.value }}</td></tr>{% endfor %}
+      {% for r in spec_rows %}<tr><td><b>{{ r.label }}</b></td><td>{{ r.value }}{% if r.note %} <span class="tiny muted">— {{ r.note }}</span>{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
+<div class="tiny muted mt-1">“not listed” is a null — the manufacturer datasheet does not state the value, and the recorded null_reason is shown next to it. Values are never estimated, never 0.</div>
+
+{% if null_rows %}
+<div class="notice mt-2 small" id="null-values"><b>Not listed (null) values on {{ mpn }}</b> — the datasheet does not state these; they are never estimated.
+  <ul style="margin:6px 0 0;padding-left:18px">{% for r in null_rows %}<li><b>{{ r.label }}</b> — {{ r.reason }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
 
 <h2 id="provenance">Provenance</h2>
 <div class="table-wrap mt-2">
@@ -35,7 +54,7 @@
     <thead><tr><th style="width:24%">Field</th><th>Value</th></tr></thead>
     <tbody>
       {% for r in provenance_rows %}
-      <tr><td><b>{{ r.label }}</b></td><td>{% if r.label == 'Datasheet URL' %}<a href="{{ r.value }}" rel="noopener nofollow" target="_blank">{{ r.value }}</a>{% else %}{{ r.value }}{% endif %}</td></tr>
+      <tr><td><b>{{ r.label }}</b></td><td>{% if r.label == 'Datasheet URL' %}<a href="{{ r.value }}" rel="noopener nofollow" target="_blank">{{ r.value }}</a>{% else %}{{ r.value }}{% endif %}{% if r.note %} <span class="tiny muted">— {{ r.note }}</span>{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -120,13 +139,13 @@
 
 <h2 id="bench-test">Bench-test kit</h2>
 <div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
-  <b>Wire up and test the {{ mpn }} swap — AliExpress Associate links (Tracking ID ai_mall)</b>
+  <b>Wire up and test the {{ mpn }} swap — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>
   {% if bench_links %}
   <div class="btn-row mt-1">
     {% for l in bench_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label | safe }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
   </div>
   {% endif %}
-  <div class="tiny muted mt-1">Test leads, adapter boards, breakout hubs and a bench power supply are sold separately from the semiconductor; AI Mall stores no distributor price or stock for the chips. {{ ads.disclosure_ali }}</div>
+  <div class="tiny muted mt-1"><b>We do not sell ICs.</b> These are general-purpose test accessories only — not the chips — and AI Mall stores no distributor price or stock for the ICs. {{ ads.disclosure_ali }}</div>
 </div>
 
 {{ ad_slot(ads, en=True) }}

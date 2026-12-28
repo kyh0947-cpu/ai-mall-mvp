@@ -1,6 +1,6 @@
 {
   "schema": "ai-mall-stats-seed/1",
-  "as_of": "2026-12-28T10:40:41+09:00",
+  "as_of": "2026-12-28T11:09:45+09:00",
   "basis": "Render 무료 플랜은 파일시스템이 임시(ephemeral)라 재배포·재시작 시 logs/requests.jsonl 이 초기화됩니다. 이 파일은 초기화 전에 마지막으로 확인된 누적 스냅샷을 보관해 /stats·/data/stats.json 의 '누적 기준(시드 + 이번 세션)'을 이어가기 위한 시드입니다. 재배포 사이 유실된 구간은 포함하지 않습니다. 갱신: python3 scripts/metrics_snapshot.py --update-seed",
   "sources": [
     {
@@ -35,54 +35,60 @@
     {
       "at": "2026-12-28T10:40:41+09:00",
       "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
+    },
+    {
+      "at": "2026-12-28T11:09:45+09:00",
+      "note": "metrics_snapshot.py --update-seed 로 라이브 누적 기준 갱신"
     }
   ],
   "cumulative": {
-    "total_requests": 23522,
-    "mcp_calls": 39,
+    "total_requests": 24002,
+    "mcp_calls": 44,
     "mcp_errors": 20,
     "affiliate_clicks": 57,
     "by_group": {
-      "health": 19363,
-      "mcp": 1435,
-      "engine_ui": 776,
-      "other": 371,
+      "health": 19723,
+      "mcp": 1484,
+      "engine_ui": 777,
+      "other": 372,
       "for_vs_html": 371,
       "product_html": 281,
       "product_md": 209,
-      "machine_files": 99,
+      "machine_files": 102,
       "en_other": 92,
       "chain_html": 90,
       "chain_md": 86,
-      "home": 80,
+      "home": 83,
       "guides": 59,
+      "en_guides_html": 29,
       "static_pages": 28,
+      "en_semi_html": 27,
       "en_dock_checker": 26,
       "category_html": 18,
-      "llms": 16,
+      "en_guides_md": 18,
+      "llms": 17,
       "category_md": 15,
       "en_epr_checker": 15,
       "go_redirect": 15,
       "en_power_sharing": 15,
-      "en_guides_html": 11,
       "en_chain_html": 10,
       "en_airline_wh": 9,
       "en_about": 9,
-      "en_guides_md": 8,
       "home_ko": 7,
       "en_solve": 7,
+      "en_semi_md": 7,
       "en_chain_md": 1
     },
     "by_agent": {
-      "other": 20691,
+      "other": 21115,
       "GPTBot": 1637,
-      "MCP-client": 428,
+      "MCP-client": 437,
+      "curl": 175,
       "Chrome": 163,
-      "curl": 155,
-      "bingbot": 117,
+      "bingbot": 135,
       "ClaudeBot": 84,
-      "node": 80,
-      "python-httpx": 76,
+      "node": 83,
+      "python-httpx": 82,
       "Googlebot": 37,
       "Gemini": 31,
       "Safari": 11,
@@ -93,7 +99,7 @@
     "by_day": {
       "2026-12-26": 14392,
       "2026-12-27": 7771,
-      "2026-12-28": 1359
+      "2026-12-28": 1839
     },
     "mcp_tools": {
       "search_products": 3,
@@ -101,12 +107,15 @@
       "recommend_by_constraints": 4,
       "verify_option_trap": 3,
       "check_compatibility": 3,
-      "list_categories": 7,
+      "list_categories": 8,
       "solve_charging_compatibility": 3,
       "optimize_gear_bundle": 3,
       "check_airline_powerbank": 5,
       "list_chains": 3,
-      "get_purchase_links": 2
+      "get_purchase_links": 2,
+      "verify_replacement": 1,
+      "find_pin_compatible_alternatives": 2,
+      "explain_replacement_differences": 1
     },
     "affiliate_clicks_by_target": {
       "ali:usb-c-240w-cable": 2,

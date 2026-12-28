@@ -1,4 +1,4 @@
-"""v0.13.0 — Semiconductor pin-to-pin replacement pages on AI Mall (/en/semi/...).
+"""v0.13.1 — Semiconductor pin-to-pin replacement pages on AI Mall (/en/semi/...).
 
 Routes (all English-only, hreflang en + x-default, each with a .md mirror):
 
@@ -11,6 +11,12 @@ datasheets, verified 2026-12-28). Prices and stock are NOT stored (`price_stock:
 every verdict is advisory only, and a datasheet verification older than 90 days is flagged stale.
 Every HTML page carries AdSense (ca-pub-4753942266685279), a "Bench-test" AliExpress Associate
 box (Tracking ID ai_mall, existing keyword links) and the English affiliate disclosure.
+
+v0.13.1 (G-36 P0): the Bench-test box keeps only bench-relevant AliExpress links (bench-specific
+keywords when registered, otherwise the 2 general-purpose kit links usb-c-100w-cable and
+gan-65w-charger); every page carries a "We do not sell ICs" notice, a trust strip, an advisory
+card, readable null_reason text, search-intent title/H1/meta templates and added FAQ items
+(replacement direction, ROHM SOP8 vs SOP-J8, price_stock, null values).
 """
 
 from __future__ import annotations
@@ -25,13 +31,45 @@ from semi_pin2pin.schema import ADVISORY_TEXT, STALE_AFTER_DAYS, VERDICT_GRADES
 
 SEMI_INDEX_PATH = "/en/semi"
 AD_SRC = "en_semi"
+# v0.13.1 (G-36): only bench-relevant links. Bench-specific keywords appear when Muse registers
+# them in data/affiliate_links.json; until then the 2 general-purpose kit links are shown.
 BENCH_KEYS: tuple[tuple[str, str], ...] = (
-    ("usb-c-100w-cable", "USB-C 100 W cables &amp; test leads"),
-    ("usb-c-240w-cable", "USB-C 240 W EPR cables"),
-    ("usb-c-4k60-hub", "USB-C 4K60 hub / breakout adapter"),
-    ("usb-c-hdmi-4k60", "USB-C to HDMI adapter"),
+    ("soic8-test-clip", "SOIC-8 test clip"),
+    ("sop8-dip8-adapter", "SOP8 to DIP-8 adapter board"),
+    ("breadboard", "Solderless breadboard"),
+    ("usb-c-100w-cable", "USB-C 100 W cable (test lead)"),
     ("gan-65w-charger", "65 W USB-C PD bench charger"),
 )
+
+# Short public statement used on every semiconductor page (G-36 P0).
+WE_DO_NOT_SELL_ICS_HTML: str = (
+    "<b>We do not sell ICs.</b> AI Mall is not a semiconductor distributor or store and keeps no chip prices, "
+    "stock or lead times (<code>price_stock: \"not_provided\"</code> on every record). The Bench-test kit links "
+    "point to general-purpose test accessories on AliExpress (Associate links) — never to the ICs themselves."
+)
+WE_DO_NOT_SELL_ICS_MD: str = (
+    "We do not sell ICs. AI Mall is not a semiconductor distributor and keeps no chip prices, stock or lead times "
+    "(price_stock: \"not_provided\" on every record). Bench-test kit links point to general-purpose test "
+    "accessories on AliExpress (Associate links), never to the ICs themselves."
+)
+
+# null_reason field key -> human label (for the readable null block on part / compare pages)
+_NULL_FIELD_LABELS: dict[str, str] = {
+    "gbw_mhz": "Gain-bandwidth product",
+    "slew_rate_v_per_us": "Slew rate",
+    "vos_max_mv": "Input offset voltage (max)",
+    "ib_typ_na": "Input bias current (typ)",
+    "ib_max_na": "Input bias current (max)",
+    "iq_per_amp_ua": "Quiescent current per amplifier",
+    "supply_min_v": "Supply voltage range (min)",
+    "supply_max_v": "Supply voltage range (max)",
+    "temp_min_c": "Operating temperature range (min)",
+    "temp_max_c": "Operating temperature range (max)",
+    "rail_to_rail_input": "Rail-to-rail input",
+    "rail_to_rail_output": "Rail-to-rail output",
+    "unity_gain_stable": "Unity-gain stable",
+    "sha256": "Datasheet PDF SHA-256",
+}
 
 _DIR_LABEL = {
     "equivalent": "equivalent",
@@ -136,40 +174,83 @@ def _stale_view(p: dict[str, Any]) -> dict[str, Any]:
             "stale": info["stale"], "threshold_days": info["threshold_days"]}
 
 
+def _null_reason(p: dict[str, Any], field: str) -> str:
+    """Recorded null_reason text for a null field ('' when none). v0.13.1 (G-36) readability."""
+    nr = p.get("null_reason") or {}
+    v = nr.get(field)
+    return str(v).strip() if v else ""
+
+
+def _null_rows(p: dict[str, Any]) -> list[dict[str, str]]:
+    """Human-readable list of every null field of a part with its recorded null_reason."""
+    out: list[dict[str, str]] = []
+    for f, reason in (p.get("null_reason") or {}).items():
+        out.append({"field": f, "label": _NULL_FIELD_LABELS.get(f, f), "reason": str(reason).strip()})
+    return out
+
+
+def _trust_strip(sources_count: int, verified_at: str, parts_count: int, stale_count: int) -> list[dict[str, str]]:
+    """Trust Strip (G-36 P0) — 5 signals shown on every /en/semi page."""
+    return [
+        {"icon": "📄", "title": "Datasheet-verified",
+         "text": f"{sources_count} manufacturer datasheets · document ID, revision, SHA-256 (when computable) and verified date"},
+        {"icon": "🔗", "title": "Evidence per metric",
+         "text": "Every compared value links to the datasheet URL and revision on both sides"},
+        {"icon": "⚠️", "title": "Advisory only",
+         "text": "Not a drop-in guarantee — re-check the datasheet and circuit before a BOM or layout change"},
+        {"icon": "🚫", "title": "We do not sell ICs",
+         "text": "No chip prices, stock or lead times — price_stock: not_provided on every record"},
+        {"icon": "⏳", "title": f"{STALE_AFTER_DAYS}-day freshness",
+         "text": f"Verified {verified_at} · {stale_count} of {parts_count} stale today · stale after {STALE_AFTER_DAYS} days"},
+    ]
+
+
 def _part_spec_rows(p: dict[str, Any]) -> list[dict[str, str]]:
     prov = p.get("provenance") or {}
+
+    def row(label: str, value: Any, field: str | None = None, note: str = "") -> dict[str, str]:
+        if field and p.get(field) is None and not note:
+            note = _null_reason(p, field)
+        return {"label": label, "value": value, "note": note, "is_null": "1" if note else ""}
+
+    ib_note = ""
+    for f in ("ib_typ_na", "ib_max_na"):
+        if p.get(f) is None and _null_reason(p, f):
+            ib_note = _null_reason(p, f)
+            break
     return [
-        {"label": "Manufacturer", "value": p.get("manufacturer")},
-        {"label": "Family", "value": p.get("family")},
-        {"label": "Description", "value": p.get("description")},
-        {"label": "Package", "value": f"{p.get('package')} · {p.get('pin_count')} pins · {p.get('channels')} channels"},
-        {"label": "Pinout (standard SOIC-8 dual op-amp)", "value": _fmt_pinout(p)},
-        {"label": "Supply voltage range (total V+ − V−)", "value": _fmt_supply(p)},
-        {"label": "Gain-bandwidth product", "value": _fmt_unit(p.get("gbw_mhz"), "MHz")},
-        {"label": "Slew rate", "value": _fmt_unit(p.get("slew_rate_v_per_us"), "V/µs")},
-        {"label": "Input offset voltage (max)", "value": _fmt_unit(p.get("vos_max_mv"), "mV")},
-        {"label": "Input bias current", "value": _fmt_ib(p)},
-        {"label": "Quiescent current per amplifier", "value": _fmt_unit(p.get("iq_per_amp_ua"), "µA")},
-        {"label": "Input stage", "value": str(p.get("input_type") or "not listed").capitalize()},
-        {"label": "Rail-to-rail input", "value": _fmt_bool(p.get("rail_to_rail_input"))},
-        {"label": "Rail-to-rail output", "value": _fmt_bool(p.get("rail_to_rail_output"))},
-        {"label": "Unity-gain stable", "value": _fmt_bool(p.get("unity_gain_stable"))},
-        {"label": "Output stage", "value": str(p.get("output_type") or "not listed").replace("_", "-")},
-        {"label": "Operating temperature range", "value": _fmt_temp(p)},
-        {"label": "Price / stock", "value": f"{p.get('price_stock')} — not stored or provided"},
-        {"label": "Datasheet", "value": f"{prov.get('document_id')} · {prov.get('revision')}"},
-        {"label": "Verified at", "value": prov.get("verified_at")},
+        row("Manufacturer", p.get("manufacturer")),
+        row("Family", p.get("family")),
+        row("Description", p.get("description")),
+        row("Package", f"{p.get('package')} · {p.get('pin_count')} pins · {p.get('channels')} channels"),
+        row("Pinout (standard SOIC-8 dual op-amp)", _fmt_pinout(p)),
+        row("Supply voltage range (total V+ − V−)", _fmt_supply(p)),
+        row("Gain-bandwidth product", _fmt_unit(p.get("gbw_mhz"), "MHz"), "gbw_mhz"),
+        row("Slew rate", _fmt_unit(p.get("slew_rate_v_per_us"), "V/µs"), "slew_rate_v_per_us"),
+        row("Input offset voltage (max)", _fmt_unit(p.get("vos_max_mv"), "mV"), "vos_max_mv"),
+        row("Input bias current", _fmt_ib(p), None, ib_note),
+        row("Quiescent current per amplifier", _fmt_unit(p.get("iq_per_amp_ua"), "µA"), "iq_per_amp_ua"),
+        row("Input stage", str(p.get("input_type") or "not listed").capitalize()),
+        row("Rail-to-rail input", _fmt_bool(p.get("rail_to_rail_input")), "rail_to_rail_input"),
+        row("Rail-to-rail output", _fmt_bool(p.get("rail_to_rail_output")), "rail_to_rail_output"),
+        row("Unity-gain stable", _fmt_bool(p.get("unity_gain_stable")), "unity_gain_stable"),
+        row("Output stage", str(p.get("output_type") or "not listed").replace("_", "-")),
+        row("Operating temperature range", _fmt_temp(p)),
+        row("Price / stock", f"{p.get('price_stock')} — not stored or provided"),
+        row("Datasheet", f"{prov.get('document_id')} · {prov.get('revision')}"),
+        row("Verified at", prov.get("verified_at")),
     ]
 
 
 def _provenance_rows(p: dict[str, Any]) -> list[dict[str, str]]:
     prov = p.get("provenance") or {}
+    sha_note = "" if prov.get("sha256") else _null_reason(p, "sha256")
     return [
         {"label": "Datasheet URL", "value": prov.get("datasheet_url") or ""},
         {"label": "Document ID", "value": prov.get("document_id") or ""},
         {"label": "Revision", "value": prov.get("revision") or ""},
         {"label": "Verified at", "value": prov.get("verified_at") or ""},
-        {"label": "sha256", "value": prov.get("sha256") or "not recorded (see null_reason)"},
+        {"label": "sha256", "value": prov.get("sha256") or "not recorded", "note": sha_note},
         {"label": "Verification method", "value": prov.get("verification_method") or ""},
         {"label": "Evidence locator", "value": prov.get("evidence_locator") or ""},
     ]
@@ -338,6 +419,23 @@ def _index_faq() -> list[dict[str, str]]:
         {"q": "How do I compare two parts?",
          "a": ("Pick an original part (A) and a candidate (B) in the quick comparator above, or open a part page to see its ranked candidates. "
                "Representative pairs also have a dedicated comparison page at /en/semi/compare/{a}-vs-{b}.")},
+        # v0.13.1 (G-36) — 4 added FAQ items: direction, ROHM SOP8, price_stock (we do not sell ICs), null
+        {"q": "Does replacement direction matter — is A → B the same as B → A?",
+         "a": ("No. Every pair is judged in both directions separately: A → B asks whether candidate B can replace original A. A swap that is "
+               "EXACT or UPGRADE one way can be PARAMETRIC_NEAR_CHECK_REQUIRED or INCOMPATIBLE_BLOCKED the other way — for example when the "
+               "reverse direction loses a wider supply range or rail-to-rail input. Always read the verdict in the direction of the swap you plan.")},
+        {"q": "Why are ROHM SOP8 (F-suffix) parts excluded while BA4558FJ-E2 is included?",
+         "a": ("ROHM's SOP-J8 package (FJ suffix, 4.90 × 6.00 mm) matches JEDEC SOIC-8 and is included: BA4558FJ-E2, BA4558RFJ-E2 and BA4560FJ-E2. "
+               "ROHM's SOP8 package (F suffix, 5.00 × 6.20 mm) is not JEDEC SOIC-8 and was excluded from the dataset because the footprint is not "
+               "pin-to-pin compatible.")},
+        {"q": "Does AI Mall sell ICs, or show distributor prices and stock?",
+         "a": ("No. We do not sell ICs: AI Mall is not a semiconductor distributor and keeps no chip price, stock or lead time — every record carries "
+               "price_stock = not_provided. The Bench-test kit links point to general-purpose test accessories on AliExpress (test clip, adapter "
+               "board, breadboard, USB-C cable, bench charger) — not to the ICs themselves.")},
+        {"q": "What does “not listed” (null) mean?",
+         "a": ("It means the manufacturer datasheet does not state that value. The field stays null and the recorded null_reason is shown next to it — "
+               "never estimated and never 0. A verdict that relies on an unknown value cannot be EXACT or UPGRADE; it falls to "
+               "PARAMETRIC_NEAR_CHECK_REQUIRED with the PARAM_UNKNOWN risk code.")},
     ]
 
 
@@ -404,10 +502,10 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
     ]
 
     ld = [
-        {"@context": "https://schema.org", "@type": "CollectionPage", "name": "SOIC-8 dual op-amp pin-to-pin replacement index",
+        {"@context": "https://schema.org", "@type": "CollectionPage", "name": "SOIC-8 dual op-amp pin-to-pin replacement finder — LM358, NE5532, TL072, TL082 alternatives",
          "url": f"{base}{SEMI_INDEX_PATH}", "inLanguage": "en",
-         "description": "50 SOIC-8 dual operational amplifiers, 100 candidate pairs, 4-grade pin-to-pin replacement verdicts with datasheet evidence.",
-         "hasPart": [{"@type": "TechArticle", "headline": f"{r['mpn']} pin-to-pin replacement candidates",
+         "description": "50 SOIC-8 dual operational amplifiers, 100 candidate pairs, 4-grade pin-to-pin replacement verdicts with manufacturer datasheet evidence. Advisory only; no prices or stock.",
+         "hasPart": [{"@type": "TechArticle", "headline": f"{r['mpn']} replacement — pin-compatible SOIC-8 dual op-amp alternatives",
                       "url": f"{base}{r['path']}"} for r in out_rows]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": "SOIC-8 dual op-amp pin-to-pin replacement comparisons",
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{r['a']} vs {r['b']}",
@@ -417,14 +515,18 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
     ]
     ctx = base_ctx(catalog, base, path=SEMI_INDEX_PATH, md_path=SEMI_INDEX_PATH + ".md", lang="en",
                    alternates=en_only_alternates(base, SEMI_INDEX_PATH),
-                   title="SOIC-8 dual op-amp pin-to-pin replacement finder — 50 MPNs, 4-grade verdicts | AI Mall",
-                   description=("SOIC-8 dual operational amplifier pin-to-pin replacement index: 50 MPNs from 6 manufacturers, 100 candidate pairs, "
-                                "4-grade verdicts (exact drop-in / upgrade / parametric near / incompatible) with datasheet evidence. Advisory only; no prices."),
+                   title="SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder — LM358, NE5532, TL072, TL082 Alternatives | AI Mall",
+                   description=("Find a pin-to-pin replacement for 50 SOIC-8 dual operational amplifiers — LM358, LM2904, NE5532, TL072, TL082, "
+                                "OPA2134, MCP6002 and more. 100 candidate pairs, 4-grade verdicts (exact drop-in, upgrade, parametric near, "
+                                "incompatible) with manufacturer datasheet evidence. Advisory only; no prices or stock."),
                    jsonld=ld)
     ctx.update({
-        "crumb": "Semiconductor pin-to-pin engine", "h1": "SOIC-8 dual op-amp pin-to-pin replacement index",
-        "lead": ("Pin-to-pin replacement candidates for 50 SOIC-8 dual operational amplifiers, judged from 34 manufacturer datasheets. "
-                 "Pick a part to see its ranked candidates, or compare a pair side by side."),
+        "crumb": "Semiconductor pin-to-pin engine",
+        "h1": "SOIC-8 Dual Op-Amp Replacement Finder — LM358, NE5532, TL072, TL082 Pin-to-Pin Alternatives",
+        "lead": ("Pin-to-pin replacement candidates for 50 SOIC-8 dual operational amplifiers — LM358, LM2904, NE5532, TL072, TL082, OPA2134, "
+                 "MCP6002 and more — judged from 34 manufacturer datasheets. Pick a part to see its ranked candidates, or compare a pair side by side."),
+        "trust_strip": _trust_strip(len(sm.sources()), verified_at, len(parts), sm.stale_count(today)),
+        "we_do_not_sell_ics": WE_DO_NOT_SELL_ICS_HTML,
         "key_points": key_points, "grade_rows": grade_rows, "counts": counts, "total_directed": total_directed,
         "n_parts": len(parts), "n_pairs": len(sm.pairs()), "n_sources": len(sm.sources()),
         "manufacturers": manufacturers, "rows": out_rows, "compare_rows": compare_rows,
@@ -444,9 +546,10 @@ def semi_index_md(catalog: Any, base: str) -> str:
     total_directed = sum(counts.values())
     verified_at = sm._verified_at() or ""
     L = [
-        "# SOIC-8 dual op-amp pin-to-pin replacement index — AI Mall (markdown mirror)", "",
+        "# SOIC-8 dual op-amp pin-to-pin replacement finder — LM358, NE5532, TL072, TL082 alternatives — AI Mall (markdown mirror)", "",
         f"> HTML: {b}{SEMI_INDEX_PATH} · Datasheets verified {verified_at} · advisory only · price_stock: not_provided · "
-        f"stale after {STALE_AFTER_DAYS} days", "",
+        f"stale after {STALE_AFTER_DAYS} days",
+        f"> {WE_DO_NOT_SELL_ICS_MD}", "",
         f"- Parts: {len(parts)} SOIC-8 dual op-amps · manufacturers: {len(sm.manufacturers())} · datasheet sources: {len(sm.sources())}",
         f"- Pairs: {len(sm.pairs())} undirected = {total_directed} directed verdicts: "
         + " · ".join(f"{g} {counts.get(g, 0)}" for g in VERDICT_GRADES),
@@ -521,6 +624,15 @@ def _part_faq(p: dict[str, Any], out_vds: list[dict[str, Any]]) -> list[dict[str
     faq.append({"q": f"Does this page show prices or stock for {mpn}?",
                 "a": ("No. Distributor prices, stock and lead times are never stored: every record carries price_stock = not_provided. "
                       "Only manufacturer datasheet facts and rule-based judgments are published.")})
+    faq.append({"q": f"Does the replacement direction matter for {mpn}?",
+                "a": (f"Yes. This page lists candidates that replace {mpn} ({mpn} → candidate). The reverse question — whether {mpn} can replace one of "
+                      "them — is judged separately and can give a different grade (a wider supply range or rail-to-rail input can be lost in reverse). "
+                      "Open the comparison page to see both directions.")})
+    nrows = _null_rows(p)
+    if nrows:
+        faq.append({"q": f"Which {mpn} values are “not listed” (null)?",
+                    "a": ("The manufacturer datasheet does not state: " + "; ".join(f"{r['label']} — {r['reason']}" for r in nrows) +
+                          ". These stay null and are never estimated; a candidate compared on an unknown value is PARAMETRIC_NEAR_CHECK_REQUIRED.")})
     return faq
 
 
@@ -548,11 +660,11 @@ def render_semi_part_en(catalog: Any, base: str, mpn_slug: str) -> tuple[str | N
     stale = _stale_view(p)
     prov = p.get("provenance") or {}
     verified_at = str(prov.get("verified_at") or sm._verified_at() or "")
-    h1 = f"{mpn} — pin-to-pin replacement candidates (SOIC-8 dual op-amp)"
-    description = (f"{mpn} ({p['manufacturer']}) pin-to-pin replacement candidates: {len(non_blocked)} non-blocked of {len(out_raw)} evaluated "
+    h1 = f"{mpn} Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives"
+    description = (f"{mpn} ({p['manufacturer']}) replacement: {len(non_blocked)} non-blocked candidates of {len(out_raw)} evaluated "
                    f"({counts['EXACT_DROP_IN_CANDIDATE']} exact drop-in, {counts['UPGRADE_CANDIDATE']} upgrade, "
                    f"{counts['PARAMETRIC_NEAR_CHECK_REQUIRED']} parametric near, {counts['INCOMPATIBLE_BLOCKED']} blocked). "
-                   f"Datasheet evidence, 90-day stale flag, advisory only, no prices.")
+                   f"Pinout, specs and per-metric datasheet evidence. Advisory only; price_stock: not_provided.")
     key_points = [
         f"<b>{mpn}</b> — {_e(p['manufacturer'])} · {_e(p['family'])} · {_e(p.get('description') or '')}",
         f"<b>{len(out_raw)} candidates evaluated</b> in the 100-pair dataset: "
@@ -571,12 +683,15 @@ def render_semi_part_en(catalog: Any, base: str, mpn_slug: str) -> tuple[str | N
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{mpn} pin-to-pin replacements — SOIC-8 dual op-amp (4-grade verdicts, datasheet evidence) | AI Mall",
+                   title=f"{mpn} Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives | AI Mall",
                    description=description, jsonld=ld)
     ctx.update({
-        "crumb": f"{mpn} pin-to-pin replacement", "h1": h1, "mpn": mpn, "part": p,
+        "crumb": f"{mpn} replacement", "h1": h1, "mpn": mpn, "part": p,
         "part_meta": {"manufacturer": p["manufacturer"], "family": p["family"], "description": p.get("description") or ""},
         "key_points": key_points, "spec_rows": _part_spec_rows(p), "provenance_rows": _provenance_rows(p),
+        "null_rows": _null_rows(p),
+        "trust_strip": _trust_strip(len(sm.sources()), verified_at, len(sm.parts()), sm.stale_count()),
+        "we_do_not_sell_ics": WE_DO_NOT_SELL_ICS_HTML,
         "stale": stale, "counts": counts, "n_out": len(out_raw), "n_in": len(in_raw),
         "candidates": out_vds, "reverse": in_vds, "top": top,
         "faq": faq, "advisory": ADVISORY_TEXT, "verified_at": verified_at, "stale_after_days": STALE_AFTER_DAYS,
@@ -602,19 +717,25 @@ def semi_part_md(catalog: Any, base: str, mpn_slug: str) -> str | None:
     prov = p.get("provenance") or {}
     stale = _stale_view(p)
     verified_at = str(prov.get("verified_at") or sm._verified_at() or "")
-    L = [f"# {mpn} — pin-to-pin replacement candidates (SOIC-8 dual op-amp) — AI Mall (markdown mirror)", "",
+    L = [f"# {mpn} Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives — AI Mall (markdown mirror)", "",
          f"> HTML: {b}{path} · Datasheet {prov.get('document_id')} ({prov.get('revision')}) verified {verified_at} · "
          f"advisory only · price_stock: not_provided · stale after {STALE_AFTER_DAYS} days (age {stale['age_days']} days)",
-         f"> Advisory: {ADVISORY_TEXT}", "",
+         f"> Advisory: {ADVISORY_TEXT}",
+         f"> {WE_DO_NOT_SELL_ICS_MD}", "",
          f"- Manufacturer: {p['manufacturer']} · Family: {p['family']} · {p.get('description') or ''}",
          f"- Candidates evaluated: {len(out_raw)} — " + " · ".join(f"{g} {counts[g]}" for g in VERDICT_GRADES),
          "", "## Dataset facts (manufacturer datasheet)", "",
          "| Field | Value |", "|---|---|"]
     for r in _part_spec_rows(p):
-        L.append(f"| {r['label']} | {_md(r['value'])} |")
+        L.append(f"| {r['label']} | {_md(r['value'])}{(' — ' + _md(r['note'])) if r.get('note') else ''} |")
+    nrows = _null_rows(p)
+    if nrows:
+        L += ["", "### Not listed (null) values — never estimated", ""]
+        for r in nrows:
+            L.append(f"- **{r['label']}** — {r['reason']}")
     L += ["", "## Provenance", "", "| Field | Value |", "|---|---|"]
     for r in _provenance_rows(p):
-        L.append(f"| {r['label']} | {_md(r['value'])} |")
+        L.append(f"| {r['label']} | {_md(r['value'])}{(' — ' + _md(r['note'])) if r.get('note') else ''} |")
     L += ["", f"## Replacement candidates for {mpn} (candidate replaces {mpn})", "",
           "| Candidate | Grade | Risk codes | Key differences | Compare page |", "|---|---|---|---|---|"]
     for v in out_raw:
@@ -704,10 +825,10 @@ def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str
     verified_at = str(min(prov_a.get("verified_at") or "9999", prov_b.get("verified_at") or "9999"))
     if verified_at == "9999":
         verified_at = sm._verified_at() or ""
-    h1 = f"{a['mpn']} vs {b['mpn']} — pin-to-pin replacement verdict (SOIC-8 dual op-amp)"
+    h1 = f"{a['mpn']} vs {b['mpn']}: Pin-to-Pin Replacement Verdict (SOIC-8 Dual Op-Amp)"
     description = (f"{a['mpn']} vs {b['mpn']} on SOIC-8: {a['mpn']} → {b['mpn']} is {sm.GRADE_INFO[pr['a_to_b']['verdict']]['short']}; "
                    f"{b['mpn']} → {a['mpn']} is {sm.GRADE_INFO[pr['b_to_a']['verdict']]['short']}. "
-                   f"Side-by-side specs, differences and datasheet evidence. Advisory only; no prices or stock.")
+                   f"Side-by-side specs, differences and per-metric datasheet evidence. Advisory only; no prices or stock.")
     key_points = [
         f"<b>{a['mpn']} → {b['mpn']}</b> (candidate {b['mpn']} replaces {a['mpn']}): <b>{sm.GRADE_INFO[pr['a_to_b']['verdict']]['short']}</b> "
         f"({pr['a_to_b']['verdict']}).",
@@ -725,12 +846,15 @@ def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{a['mpn']} vs {b['mpn']} — pin-to-pin replacement verdict, specs & datasheet evidence | AI Mall",
+                   title=f"{a['mpn']} vs {b['mpn']} — Pin-to-Pin Replacement Verdict & Datasheet Differences | AI Mall",
                    description=description, jsonld=ld)
     ctx.update({
         "crumb": f"{a['mpn']} vs {b['mpn']}", "h1": h1, "a": a, "b": b,
         "a_path": sm.part_path(a["mpn"]), "b_path": sm.part_path(b["mpn"]),
         "a_to_b": av, "b_to_a": bv, "spec_rows": spec_rows,
+        "null_rows_a": _null_rows(a), "null_rows_b": _null_rows(b),
+        "trust_strip": _trust_strip(len(sm.sources()), verified_at, len(sm.parts()), sm.stale_count()),
+        "we_do_not_sell_ics": WE_DO_NOT_SELL_ICS_HTML,
         "pair_id": pr["pair_id"], "basis": pr.get("candidate_basis") or "",
         "curated": pr["pair_id"] in sm.CURATED_COMPARE_IDS,
         "key_points": key_points, "faq": faq, "advisory": ADVISORY_TEXT,
@@ -775,9 +899,9 @@ def semi_compare_md(catalog: Any, base: str, pair_slug: str) -> str | None:
     verified_at = str(min(prov_a.get("verified_at") or "9999", prov_bb.get("verified_at") or "9999"))
     if verified_at == "9999":
         verified_at = sm._verified_at() or ""
-    L = [f"# {a['mpn']} vs {bb['mpn']} — pin-to-pin replacement verdict (SOIC-8 dual op-amp) — AI Mall (markdown mirror)", "",
+    L = [f"# {a['mpn']} vs {bb['mpn']}: Pin-to-Pin Replacement Verdict (SOIC-8 Dual Op-Amp) — AI Mall (markdown mirror)", "",
          f"> HTML: {b}{path} · pair {pr['pair_id']} · datasheets verified {verified_at} · advisory only · price_stock: not_provided · "
-         f"stale after {STALE_AFTER_DAYS} days", f"> Advisory: {ADVISORY_TEXT}", "",
+         f"stale after {STALE_AFTER_DAYS} days", f"> Advisory: {ADVISORY_TEXT}", f"> {WE_DO_NOT_SELL_ICS_MD}", "",
          f"- {a['mpn']} → {bb['mpn']}: **{pr['a_to_b']['verdict']}** ({sm.GRADE_INFO[pr['a_to_b']['verdict']]['short']})",
          f"- {bb['mpn']} → {a['mpn']}: **{pr['b_to_a']['verdict']}** ({sm.GRADE_INFO[pr['b_to_a']['verdict']]['short']})",
          f"- Part pages: {b}{sm.part_path(a['mpn'])} · {b}{sm.part_path(bb['mpn'])}", "",

@@ -54,12 +54,24 @@
 <h1>{{ h1 }}</h1>
 <p class="lead">SOIC-8 dual operational amplifier · {{ a.mpn }} ({{ a.manufacturer }}) vs {{ b.mpn }} ({{ b.manufacturer }}) · pair {{ pair_id }} · basis {{ basis }}</p>
 
+<div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
+  {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
+</div>
+
+<div class="notice mt-2 small" id="we-do-not-sell-ics">{{ we_do_not_sell_ics | safe }}</div>
+
 <div class="card mt-2">
   <b>Quick answer</b>
   <ul class="small" style="margin:6px 0 0;padding-left:18px">
     {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
   </ul>
   <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: manufacturer datasheets ({{ a_prov.document_id }} · {{ b_prov.document_id }}) · advisory only · price_stock: not_provided</div>
+</div>
+
+<div class="card mt-2" id="advisory-card" style="border-left:5px solid #f59e0b">
+  <b>⚠️ Advisory only — not a drop-in guarantee</b>
+  <p class="small" style="margin:6px 0 0">{{ advisory }}</p>
+  <div class="tiny muted mt-1">Engineering guidance, not a warranty — not for medical, aviation or automotive safety applications.</div>
 </div>
 
 {{ ad_slot(ads, en=True) }}
@@ -77,6 +89,15 @@
 </div>
 <div class="tiny muted mt-1">Values are manufacturer datasheet facts; “not listed” is unknown and never estimated. Datasheet A: <a href="{{ a_prov.datasheet_url }}" rel="noopener nofollow" target="_blank">{{ a_prov.datasheet_url }}</a> · verified {{ stale_a.verified_at }} · Datasheet B: <a href="{{ b_prov.datasheet_url }}" rel="noopener nofollow" target="_blank">{{ b_prov.datasheet_url }}</a> · verified {{ stale_b.verified_at }}.</div>
 
+{% if null_rows_a or null_rows_b %}
+<div class="notice mt-2 small" id="null-values"><b>Not listed (null) values</b> — the datasheet does not state these; they are never estimated.
+  <ul style="margin:6px 0 0;padding-left:18px">
+    {% for r in null_rows_a %}<li><b>{{ a.mpn }}</b> · {{ r.label }} — {{ r.reason }}</li>{% endfor %}
+    {% for r in null_rows_b %}<li><b>{{ b.mpn }}</b> · {{ r.label }} — {{ r.reason }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 {{ verdict_block(a_to_b, a.mpn ~ ' → ' ~ b.mpn ~ ' — candidate ' ~ b.mpn ~ ' replaces ' ~ a.mpn, a.mpn, b.mpn) }}
 
 {{ ad_slot(ads, en=True) }}
@@ -85,13 +106,13 @@
 
 <h2 id="bench-test">Bench-test kit</h2>
 <div class="card" style="padding:14px 16px;border-left:5px solid #ff5a3c;margin-top:8px" aria-label="Bench-test AliExpress affiliate links">
-  <b>Wire up and test {{ a.mpn }} vs {{ b.mpn }} — AliExpress Associate links (Tracking ID ai_mall)</b>
+  <b>Wire up and test {{ a.mpn }} vs {{ b.mpn }} — Bench-test accessories (AliExpress Associate links, Tracking ID ai_mall)</b>
   {% if bench_links %}
   <div class="btn-row mt-1">
     {% for l in bench_links %}<a class="btn btn-sm btn-accent" href="{{ l.url }}" rel="nofollow sponsored noopener" target="_blank">{{ l.label | safe }} <span class="tiny">↗ AliExpress</span></a>{% endfor %}
   </div>
   {% endif %}
-  <div class="tiny muted mt-1">Test leads, adapter boards, breakout hubs and a bench power supply are sold separately from the semiconductor; AI Mall stores no distributor price or stock for the chips. {{ ads.disclosure_ali }}</div>
+  <div class="tiny muted mt-1"><b>We do not sell ICs.</b> These are general-purpose test accessories only — not the chips — and AI Mall stores no distributor price or stock for the ICs. {{ ads.disclosure_ali }}</div>
 </div>
 
 {% if adjacent %}

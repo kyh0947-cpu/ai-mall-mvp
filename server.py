@@ -32,6 +32,7 @@ from mcp_tools import (
     SERVER_VERSION,
     TOOLS,
     handle_jsonrpc,
+    llms_directory_txt,
     llms_txt,
     mcp_well_known,
 )
@@ -114,7 +115,7 @@ from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.13.0"
+APP_VERSION = "0.13.1"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -734,9 +735,10 @@ def llms(request: Request):
 
 @app.get("/llms-full.txt")
 def llms_full(request: Request):
+    """v0.13.1 (G-36): slim llms.txt + full directory lists + English catalog summary."""
     catalog = get_catalog()
     b = base_url(request)
-    body = llms_txt(b, catalog) + "\n\n---\n\n" + catalog_md_en(catalog, b)
+    body = llms_txt(b, catalog) + "\n\n---\n\n" + llms_directory_txt(b, catalog) + "\n\n---\n\n" + catalog_md_en(catalog, b)
     return PlainTextResponse(body, headers={"Cache-Control": "public, max-age=600"})
 
 

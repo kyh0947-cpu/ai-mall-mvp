@@ -5,14 +5,17 @@
 <h1>{{ h1 }}</h1>
 <p class="lead">{{ description }}</p>
 
+<div class="chips mt-1" aria-label="Data benchmark"><span class="chip"><b>KR Market Spec Benchmark</b></span><span class="chip">Compuzone KR · KRW, VAT incl.</span><span class="chip">Observed {{ checked_at }}</span></div>
+
 {{ ali_shop_box(ads, top_ali_links, top_ali_title, 'en') }}
+{% if ali_note %}<div class="tiny muted mt-1">{{ ali_note }}</div>{% endif %}
 
 <div class="card mt-2">
   <b>{{ key_points_title }}</b>
   <ul class="small" style="margin:6px 0 0;padding-left:18px">
     {% for k in key_points %}<li style="margin-bottom:4px">{{ k | safe }}</li>{% endfor %}
   </ul>
-  <div class="tiny muted mt-1">Observed {{ checked_at }} · verification basis: seller-printed specs only · source Compuzone (KRW, VAT incl.) · rule numbers from ssot.py</div>
+  <div class="tiny muted mt-1">Observed {{ checked_at }} · KR Market Spec Benchmark (Compuzone, KRW, VAT incl.) · verification basis: seller-printed specs only · rule numbers from ssot.py</div>
 </div>
 
 {{ ad_slot(ads, en=True) }}
@@ -41,7 +44,7 @@
     </tbody>
   </table>
 </div>
-{% if b.note %}<div class="tiny muted mt-1">{{ b.note | safe }}</div>{% endif %}
+{% if b.note %}<div class="tiny muted mt-1"><span class="chip">KR Market Spec Benchmark</span> {{ b.note | safe }}</div>{% else %}<div class="tiny muted mt-1"><span class="chip">KR Market Spec Benchmark</span> Compuzone KR prices (KRW, VAT incl.) — observed {{ checked_at }}</div>{% endif %}
 {% elif b.type == 'ad' %}
 {{ ad_slot(ads, en=True) }}
 {% elif b.type == 'coupang_banner' %}
