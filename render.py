@@ -2613,6 +2613,7 @@ def tool_airline_en_md(catalog: Catalog, base: str) -> str:
          "| Carrier | Per person | ≤ 100 Wh | 100–160 Wh | In-flight use | Source |", "|---|---|---|---|---|---|"]
     for a in AIRLINES:
         L.append(f"| {_md_escape(a['name'])} | {_md_escape(a['per_person'])} | {_md_escape(a['under_100'])} | {_md_escape(a['over_100_160'])} | {_md_escape(a['in_flight'])} | {_md_escape(a['source'])} |")
+    L += ["", f"- Country-by-country and airline-by-airline guide (Korea, China CCC, Japan, US, Europe, short-circuit rules, 2027 change): {b}/en/guides/airline-power-bank-rules-by-country-airline", ""]
     L += ["", "## Power banks in the measured catalog", "",
           "| url_id | product | capacity | energy | verdict | price (KRW, VAT incl.) |", "|---|---|---:|---:|---|---:|"]
     for p in catalog.by_category.get("charger", []):
@@ -4197,7 +4198,7 @@ def tool_ccc_en_md(catalog: Catalog, base: str, params: Any = None) -> str:
     for f in CCC_FAQ_EN:
         L += [f"### {f['q']}", f["a"], ""]
     L += ["## Related", "",
-          f"- {b}/en/tools/airline-battery-wh · {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/samsung-45w-pps-checker · {b}/llms.txt", ""]
+          f"- {b}/en/tools/airline-battery-wh · {b}/en/guides/airline-power-bank-rules-by-country-airline · {b}/en/tools/usbc-epr-cable-checker · {b}/en/tools/samsung-45w-pps-checker · {b}/llms.txt", ""]
     return "\n".join(L)
 
 

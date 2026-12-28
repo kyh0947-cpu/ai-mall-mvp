@@ -44,7 +44,7 @@
     </tbody>
   </table>
 </div>
-{% if b.note %}<div class="tiny muted mt-1"><span class="chip">KR Market Spec Benchmark</span> {{ b.note | safe }}</div>{% else %}<div class="tiny muted mt-1"><span class="chip">KR Market Spec Benchmark</span> Compuzone KR prices (KRW, VAT incl.) — observed {{ checked_at }}</div>{% endif %}
+{% if b.note %}<div class="tiny muted mt-1">{% if not b.no_chip %}<span class="chip">KR Market Spec Benchmark</span> {% endif %}{{ b.note | safe }}</div>{% else %}<div class="tiny muted mt-1"><span class="chip">KR Market Spec Benchmark</span> Compuzone KR prices (KRW, VAT incl.) — observed {{ checked_at }}</div>{% endif %}
 {% elif b.type == 'ad' %}
 {{ ad_slot(ads, en=True) }}
 {% elif b.type == 'coupang_banner' %}

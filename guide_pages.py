@@ -20,7 +20,7 @@ from engine import aliexpress_keyword_for_product, aliexpress_links_for_keys
 from i18n_en import PROFILE_EN, en_product_label
 from schema import Catalog, url_id
 from ssot import (AIRLINE, CCC_RULES, DISPLAY_BY_ID, DP_LINKS, SAMSUNG_PPS, USB_PD, VIDEO, display_bandwidth_gbps,
-                  fmt_a, fmt_gbps, fmt_hz, fmt_mah, fmt_unit, fmt_v, fmt_w, fmt_wh, fmt_wh_limit, format_video_label,
+                  fmt_a, fmt_gbps, fmt_hz, fmt_mah, fmt_num, fmt_unit, fmt_v, fmt_w, fmt_wh, fmt_wh_limit, format_video_label,
                   pd_tier_table, today_kst)
 
 # ---------------------------------------------------------------------------
@@ -159,6 +159,79 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "ali_keys": ["samsung-45w-pps-charger", "usb-c-100w-cable"],
         "ali_note": ("AliExpress keyword links — global searches, not prices we observed. Prices in the tables are KR Market Spec Benchmark observations "
                      "(Compuzone, KRW, VAT incl.), not AliExpress prices."),
+    },
+    # ---- v0.14.0: real-device compatibility traps (3) + airline power bank rules by country (1)
+    {
+        "slug": "iphone-prores-4k120-external-ssd-cable",
+        "path": "/en/guides/iphone-prores-4k120-external-ssd-cable",
+        "emoji": "📱",
+        "card_title": "iPhone ProRes 4K@120 fps USB-C SSD & cable guide",
+        "card_desc": "Apple's 220 MB/s (4K@60 fps) and 440 MB/s (4K@120 fps) write floors, the 4.5 W drive limit and the 10 Gbps USB 3 vs 480 Mbps USB 2.0 cable trap.",
+        "crumb": "iPhone ProRes 4K@120 fps external SSD & cable guide",
+        "h1": "iPhone ProRes 4K@120 fps to an external SSD: 440 MB/s write speed, 4.5 W drive power and the 10 Gbps USB-C cable trap",
+        "title": "iPhone ProRes 4K@120 fps SSD — 440 MB/s & 10 Gbps cable",
+        "description": ("Record ProRes 4K@120 fps on an iPhone 16, 17 or 18 Pro to an external SSD: Apple requires at least 440 MB/s sustained write (220 MB/s for 4K@60 fps), "
+                        "a 4.5 W max power draw, exFAT and a USB 3 cable rated at 10 Gbps or faster. A 480 Mbps USB 2.0 charge cable fails — 4 of 30 measured cables are USB 2.0-class, "
+                        "20 print 10 Gbps or more."),
+        "src": "en_guide_iphone",
+        "ali_title": "Shop USB-C 10 Gbps+ cables for ProRes recording on AliExpress (global)",
+        "ali_keys": ["usb-c-100w-cable", "usb-c-240w-cable"],
+        "ali_note": ("No iPhone or SSD keyword link is registered on AliExpress, so the SSD itself is not linked — only the cable keyword links. Check the drive's sustained write "
+                     "speed (at least 220 MB/s for 4K@60 fps, 440 MB/s for 4K@120 fps) and 4.5 W power draw on the listing. Table prices are KR Market Spec Benchmark observations "
+                     "(Compuzone, KRW, VAT incl.), not AliExpress prices."),
+    },
+    {
+        "slug": "steam-deck-rog-ally-dock-pd-passthrough",
+        "path": "/en/guides/steam-deck-rog-ally-dock-pd-passthrough",
+        "emoji": "🎮",
+        "card_title": "Steam Deck & ROG Ally dock PD passthrough guide",
+        "card_desc": "Steam Deck's 45 W supply, ROG Ally's 65 W adapter and 30 W Turbo through a dock: why ASUS recommends 100 W+ and what the 31 measured hubs print.",
+        "crumb": "Steam Deck & ROG Ally dock PD passthrough guide",
+        "h1": "Steam Deck and ROG Ally USB-C docks: 45 W vs 65 W–100 W PD passthrough and Turbo mode conditions",
+        "title": "Steam Deck & ROG Ally dock — 45 W vs 65 W PD passthrough",
+        "description": ("Steam Deck ships with a 45 W USB-C PD charger and needs a dock with PD passthrough; ROG Ally ships with 65 W and its 30 W Turbo mode needs the original adapter "
+                        "or a 100 W+ charger through a dock. 16 of 31 measured hubs print a 100 W PD input, 1 lists 4K@120 Hz, and none prints pass-through wattage."),
+        "src": "en_guide_handheld_dock",
+        "ali_title": "Shop USB-C PD docks and 65–100 W chargers for handhelds on AliExpress (global)",
+        "ali_keys": ["usb-c-4k60-hub", "gan-100w-charger", "gan-65w-charger"],
+        "ali_note": ("AliExpress keyword links — global searches, not prices we observed. Check that the dock lists USB-C PD passthrough and that the charger prints its single-port "
+                     "USB-C PD output. Prices in the tables are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.)."),
+    },
+    {
+        "slug": "macbook-clamshell-dual-4k60-mst-displaylink",
+        "path": "/en/guides/macbook-clamshell-dual-4k60-mst-displaylink",
+        "emoji": "💻",
+        "card_title": "MacBook clamshell dual 4K@60 Hz: MST vs DisplayLink",
+        "card_desc": "Which MacBooks gain a second display with the lid closed (M3 only), Apple's clamshell requirements, and why an MST dock mirrors on macOS.",
+        "crumb": "MacBook clamshell dual 4K@60 Hz: MST vs DisplayLink",
+        "h1": "MacBook Air and Pro clamshell mode with dual 4K@60 Hz monitors: display limits, MST vs DisplayLink and power",
+        "title": "MacBook clamshell dual 4K@60 Hz — MST vs DisplayLink",
+        "description": ("MacBook clamshell mode with two 4K@60 Hz monitors: only the M3 Air and M3 14-inch Pro gain a second external display with the lid closed; M4/M5 Air and M4 Pro "
+                        "support two with the lid open; macOS mirrors over DisplayPort MST, so use a Thunderbolt/USB4 dock, two cables or a DisplayLink dock. 3 of 31 measured hubs list "
+                        "Dual 4K@60 Hz."),
+        "src": "en_guide_clamshell",
+        "ali_title": "Shop dual-display USB-C docks and 4K@60 Hz cables on AliExpress (global)",
+        "ali_keys": ["usb-c-4k60-hub", "usb-c-4k60-cable", "gan-100w-charger"],
+        "ali_note": ("AliExpress keyword links — global searches. The keyword does not filter for Thunderbolt, USB4 or DisplayLink; check the dock's own listing for the display path "
+                     "macOS needs. Prices in the tables are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.)."),
+    },
+    {
+        "slug": "airline-power-bank-rules-by-country-airline",
+        "path": "/en/guides/airline-power-bank-rules-by-country-airline",
+        "emoji": "✈️",
+        "card_title": "Airline power bank rules by country & airline",
+        "card_desc": "Korea, China (CCC), Japan, US, Europe and 15 airlines compared: 100 Wh / 160 Wh, 2 per person, checked-bag ban, short-circuit rules and 1 Jan 2027.",
+        "crumb": "Airline power bank rules by country & airline",
+        "h1": "Airline power bank rules by country and airline: Korea, China (CCC), Japan, US, Europe, and the 1 January 2027 change",
+        "title": "Airline power bank rules by country and airline — 2026–27",
+        "description": ("Power bank carry-on rules by country and airline: Korea (Korean Air, Asiana, Jeju Air), China (CAAC + CCC 3C mark), Japan (JAL, ANA), US (FAA/TSA), Europe "
+                        "(Lufthansa Group, BA, Air France, Ryanair, easyJet): 100 Wh / 160 Wh, 2 per person, checked-bag ban, in-flight use bans, short-circuit protection and the "
+                        "1 January 2027 IATA DGR 68 change."),
+        "src": "en_guide_airline_country",
+        "ali_title": "Shop under-100 Wh power banks on AliExpress (global)",
+        "ali_keys": ["powerbank-100w"],
+        "ali_note": ("AliExpress keyword link — a global search, not a price we observed. Check the printed Wh rating, the CCC (3C) mark for China flights and the capacity label. "
+                     "Prices in the tables are KR Market Spec Benchmark observations (Compuzone, KRW, VAT incl.), not AliExpress prices."),
     },
 ]
 
@@ -864,6 +937,8 @@ def _dock_blocks(catalog: Catalog, base: str, page: dict[str, str]):
          "desc": "Cable video rating, monitor USB-C input, hub HDMI limit, 8-step checklist."},
         {"url": f"{base}/en/guides/best-240w-usb-c-cable-epr-vs-100w", "emoji": "🔌", "title": "240 W vs 100 W USB-C cable guide",
          "desc": "Which measured cables carry 40 Gbps / 120 Gbps and 240 W."},
+        {"url": f"{base}/en/guides/macbook-clamshell-dual-4k60-mst-displaylink", "emoji": "💻", "title": "MacBook clamshell dual 4K@60 Hz: MST vs DisplayLink",
+         "desc": "Which MacBooks gain a second display with the lid closed, and why an MST dock mirrors on macOS."},
     ]
     return key_points, blocks, faq, related, md, top_items
 
@@ -1293,6 +1368,7 @@ def _airline_blocks(catalog: Catalog, base: str, page: dict[str, str]):
         (f"<b>Check a measured power bank:</b> <a href=\"{base}/en/tools/airline-battery-wh?capacity_mah={top45['capacity_mah']}\">"
          f"{top45['name_en']} ({top45['mah_text']} → {top45['wh_text']})</a>" if top45 else ""),
         f"<b>Flying in or from China?</b> The CCC (3C) mark rule is separate: <a href=\"{base}/en/tools/powerbank-ccc-china-flight-checker\">power bank CCC &amp; China flight checker</a>.",
+        f"<b>Flying a Korean, Chinese, Japanese, US or European carrier?</b> Country-by-country and airline-by-airline comparison: <a href=\"{base}/en/guides/airline-power-bank-rules-by-country-airline\">airline power bank rules by country and airline</a>.",
     ]})
 
     faq = [
@@ -1351,6 +1427,7 @@ def _airline_blocks(catalog: Catalog, base: str, page: dict[str, str]):
     md.append("")
     md.append(f"- {base}/en/tools/airline-battery-wh?capacity_mah=20000 · ?capacity_mah=30000 · ?units=20000,10000")
     md.append(f"- CCC & China flight: {base}/en/tools/powerbank-ccc-china-flight-checker")
+    md.append(f"- Country and airline comparison: {base}/en/guides/airline-power-bank-rules-by-country-airline")
     md.append("")
     md.append("## FAQ")
     md.append("")
@@ -1367,6 +1444,8 @@ def _airline_blocks(catalog: Catalog, base: str, page: dict[str, str]):
          "desc": "3C mark rule, recalls, 100 Wh / 160 Wh and the 2027 IATA change."},
         {"url": f"{base}/en/guides/multi-port-gan-charger-140w-300w-guide", "emoji": "⚡", "title": "Multi-port GaN charger 140–300 W guide",
          "desc": "Chargers for the trip: printed PD output vs box watts."},
+        {"url": f"{base}/en/guides/airline-power-bank-rules-by-country-airline", "emoji": "🌍", "title": "Airline power bank rules by country & airline",
+         "desc": "Korea, China (CCC), Japan, US, Europe and 15 airlines compared — 100 Wh / 160 Wh, storage, short-circuit rules, 2027 change."},
     ]
     return key_points, blocks, faq, related, md, top_items
 
@@ -2201,6 +2280,1190 @@ def _samsung_blocks(catalog: Catalog, base: str, page: dict[str, str]):
 
 
 # ===========================================================================
+# 9) iPhone ProRes 4K@120 fps to an external SSD — 440 MB/s, 4.5 W & 10 Gbps cable (v0.14.0)
+# ===========================================================================
+# Source (observed 2026-12-28 KST): Apple Support 109041 "About Apple ProRes on iPhone"
+# (published 2026-11-10), Apple iPhone User Guide "Record ProRes video with your iPhone camera".
+APPLE_PRORES = {
+    "source": "Apple Support 109041 — About Apple ProRes on iPhone (published 2026-11-10)",
+    "observed": "2026-12-28",
+    "write_4k60_mbs": 220,
+    "write_4k120_mbs": 440,
+    "drive_power_w": 4.5,
+    "cable_gbps": 10,
+}
+
+
+def _iphone_facts(catalog: Catalog) -> dict[str, Any]:
+    cables = _cable_rows(catalog)
+    ge10 = [c for c in cables if (c["data_rate_gbps"] or 0) >= 10]
+    usb2 = [c for c in cables if c["band"] == "048"]
+    none = [c for c in cables if c["band"] == "none"]
+
+    def cheap(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+        return sorted(rows, key=lambda c: (c["sale_price_krw"], c["url_id"]))[0] if rows else None
+
+    picks = {
+        "cheap10": cheap(ge10),
+        "cheap10_1m": cheap([c for c in ge10 if (c["length_m"] or 0) >= 1]),
+        "cheap10_em": cheap([c for c in ge10 if c["e_marker"] is True]),
+        "cheap40_1m": cheap([c for c in ge10 if c["band"] in ("40", "80", "120") and (c["length_m"] or 0) >= 1]),
+        "cheap120": cheap([c for c in ge10 if c["band"] == "120"]),
+    }
+    return {
+        "total": len(cables), "ge10": sorted(ge10, key=lambda c: (c["sale_price_krw"], c["url_id"])),
+        "usb2": sorted(usb2, key=lambda c: (c["sale_price_krw"], c["url_id"])),
+        "none": sorted(none, key=lambda c: (c["sale_price_krw"], c["url_id"])),
+        "n_ge10": len(ge10), "n_usb2": len(usb2), "n_none": len(none),
+        "n_em_usb2": sum(1 for c in usb2 if c["e_marker"] is True),
+        "n_em_ge10": sum(1 for c in ge10 if c["e_marker"] is True),
+        "n_240_usb2": sum(1 for c in usb2 if (c["max_power_w"] or 0) >= 240),
+        "picks": picks,
+    }
+
+
+def _iphone_blocks(catalog: Catalog, base: str, page: dict[str, str]):
+    f = _iphone_facts(catalog)
+    src = page["src"]
+    ap = APPLE_PRORES
+    picks = f["picks"]
+
+    key_points = [
+        f"<b>Apple's write floor:</b> an external SSD must sustain <b>{ap['write_4k60_mbs']} MB/s</b> for 4K@60 fps ProRes and "
+        f"<b>{ap['write_4k120_mbs']} MB/s</b> for 4K@120 fps ProRes, with a maximum power draw of <b>{fmt_num(ap['drive_power_w'])} W</b> "
+        f"(Apple Support 109041, published 2026-11-10). A slower drive shows a “Slow Recording Speed” message.",
+        f"<b>The cable rule:</b> a USB 3 cable rated at <b>{fmt_gbps(ap['cable_gbps'])} or faster</b>. A USB 2.0-class "
+        f"<b>{fmt_gbps(0.48)}</b> charge cable fails even when it prints 100 W or 240 W — of {f['total']} measured cables, "
+        f"<b>{f['n_usb2']}</b> are USB 2.0-class and <b>{f['n_ge10']}</b> print 10 Gbps or more.",
+        f"<b>Models:</b> iPhone 16 Pro, 17 Pro and 18 Pro record <b>4K@120 fps ProRes to an external SSD</b>; iPhone 15 Pro stops at "
+        f"<b>4K@60 fps</b>. 4K@60 fps and 4K@120 fps ProRes require external storage — a 128 GB model records ProRes internally only at 1080p at 30 fps.",
+        f"<b>Format:</b> exFAT, not password-encrypted, and reformat the drive before <b>each</b> 4K@120 fps ProRes session (Apple).",
+        f"<b>Catalog:</b> no SSD or iPhone is measured here — the {f['total']} cables are; SSD speed and the {fmt_num(ap['drive_power_w'])} W "
+        f"power draw have to be checked on the drive's own listing against Apple's numbers.",
+    ]
+
+    blocks: list[dict[str, Any]] = []
+    blocks.append({"type": "notice", "html": (
+        "<b>The 3-second check before a shoot.</b> <b>1)</b> Does the SSD print a sustained write speed of at least "
+        f"{ap['write_4k60_mbs']} MB/s (4K@60 fps) or {ap['write_4k120_mbs']} MB/s (4K@120 fps) and a max power draw of {fmt_num(ap['drive_power_w'])} W? "
+        "<b>2)</b> Is your cable a USB 3 cable rated at 10 Gbps or more — not the USB-C charge cable in the box? "
+        f'<b>3)</b> Is the drive exFAT? See the measured 10 Gbps+ cables below or the <a href="{base}/en/guides/best-240w-usb-c-cable-epr-vs-100w">240 W vs 100 W cable guide</a>.'
+    )})
+
+    blocks.append({"type": "h2", "id": "apple-requirements", "text": "Apple's ProRes external-SSD requirements"})
+    req_rows = [
+        ["Sustained write speed — 4K@60 fps ProRes", f"At least {ap['write_4k60_mbs']} MB/s", "Sustained, not the peak read speed printed on the box"],
+        ["Sustained write speed — 4K@120 fps ProRes", f"At least {ap['write_4k120_mbs']} MB/s", f"= {fmt_gbps(3.52)} of data; a slower drive triggers “Slow Recording Speed”"],
+        ["Maximum drive power draw", f"{fmt_num(ap['drive_power_w'])} W", "The SSD must stay within the iPhone's USB-C port power budget"],
+        ["Cable", f"USB 3 cable rated at {fmt_gbps(ap['cable_gbps'])} or more", "A USB 2.0-class 480 Mbps charge cable cannot keep up"],
+        ["File system", "exFAT", "Password-encrypted drives are not supported"],
+        ["Before every 4K@120 fps session", "Reformat the external drive", "Apple: to ensure optimal performance"],
+        ["Before recording", "At least 10 % of the iPhone's storage free", "The Camera app may free space if under 5 minutes remain"],
+    ]
+    blocks.append({"type": "table", "columns": ["Requirement", "Apple's number", "What it means"], "rows": req_rows,
+                   "no_chip": True,
+                   "note": f"Source: {ap['source']}; observed {ap['observed']}. Rule numbers, not seller-printed product specs."})
+
+    blocks.append({"type": "h2", "id": "models", "text": "Which iPhone Pro records which ProRes mode"})
+    model_rows = [
+        ["<b>iPhone 15 Pro / 15 Pro Max</b>", "Yes — USB-C external SSD", f"Yes — external SSD ({ap['write_4k60_mbs']} MB/s)", "No — 4K@60 fps is the ceiling", "4K@60 fps needs external storage; 128 GB model: 1080p at 30 fps internally"],
+        ["<b>iPhone 16 Pro / 16 Pro Max</b>", "Yes — USB-C external SSD", f"Yes — external SSD ({ap['write_4k60_mbs']} MB/s)", f"Yes — external SSD ({ap['write_4k120_mbs']} MB/s)", "Reformat before each 4K@120 fps session"],
+        ["<b>iPhone 17 Pro / 17 Pro Max</b>", "Yes — USB-C external SSD", f"Yes — external SSD ({ap['write_4k60_mbs']} MB/s)", f"Yes — external SSD ({ap['write_4k120_mbs']} MB/s)", "Reformat before each 4K@120 fps session"],
+        ["<b>iPhone 18 Pro / 18 Pro Max</b>", "Yes — USB-C external SSD", f"Yes — external SSD ({ap['write_4k60_mbs']} MB/s)", f"Yes — external SSD ({ap['write_4k120_mbs']} MB/s)", "In Apple's ProRes model list as published 2026-11-10"],
+    ]
+    blocks.append({"type": "table", "columns": ["Model", "ProRes to external SSD", "4K@60 fps ProRes", "4K@120 fps ProRes", "Note"], "rows": model_rows,
+                   "no_chip": True,
+                   "note": "Source: Apple Support 109041 (published 2026-11-10) and the iPhone User Guide 'Record ProRes video with your iPhone camera'. Observed 2026-12-28."})
+
+    blocks.append({"type": "h2", "id": "cable-trap", "text": "The cable trap: 10 Gbps USB 3 vs 480 Mbps USB 2.0"})
+    blocks.append({"type": "p", "html": (
+        f"Apple's write floor of {ap['write_4k120_mbs']} MB/s is {fmt_gbps(3.52)} of sustained data. USB 2.0 moves "
+        f"{fmt_gbps(0.48)} — about 60 MB/s in theory — so a USB 2.0-class cable is roughly seven times too slow for 4K@120 fps ProRes. "
+        "A cable's wattage rating and E-Marker chip say nothing about its data rate: the catalog contains 240 W USB 2.0 cables and "
+        "100 W USB 2.0 cables with an E-Marker.")})
+    bw_rows = [
+        ["USB 2.0 (480 Mbps)", "480 Mbps = 60 MB/s", "≈ 35–40 MB/s", "No — about 7× short of 440 MB/s"],
+        ["USB 3.2 Gen 1 (5 Gbps)", "5 Gbps = 625 MB/s", "≈ 400–450 MB/s", "Marginal — below Apple's 10 Gbps cable requirement"],
+        ["USB 3.2 Gen 2 (10 Gbps)", "10 Gbps = 1,250 MB/s", "≈ 900–1,000 MB/s", "Yes — Apple's minimum cable class"],
+        ["USB 3.2 Gen 2x2 (20 Gbps)", "20 Gbps = 2,500 MB/s", "≈ 1,600–2,000 MB/s", "Yes — but the iPhone's USB-C port stays at 10 Gbps"],
+        ["USB4 / Thunderbolt 4 (40 Gbps)", "40 Gbps = 5,000 MB/s", "≈ 2,800–3,500 MB/s", "Yes — backward compatible; no extra speed on iPhone"],
+        ["Thunderbolt 5 / USB4 2.0 (80 / 120 Gbps)", "80 / 120 Gbps", "Not reachable on iPhone", "Yes — backward compatible; the link stays at 10 Gbps"],
+    ]
+    blocks.append({"type": "table", "columns": ["Link class", "Paper bandwidth", "Typical real-world ceiling", "Fits 440 MB/s 4K@120 fps?"], "rows": bw_rows,
+                   "no_chip": True,
+                   "note": "Bandwidth is the link ceiling, not a drive test (MB = 10^6 bytes, Gbps = 10^9 bits). The iPhone Pro USB-C port is rated for USB 3 data transfers up to 10 Gbps — a faster cable does not raise it."})
+
+    blocks.append({"type": "h2", "id": "measured-10g", "text": f"Measured cables that print 10 Gbps or faster ({f['n_ge10']} of {f['total']})"})
+    blocks.append({"type": "p", "html": (
+        f"Every cable below prints a seller data rate of {fmt_gbps(10)} or more — the class Apple requires. "
+        f"{f['n_em_ge10']} of them also print an E-Marker.")})
+    g_rows, md_g = [], []
+    for c in f["ge10"]:
+        g_rows.append([
+            _product_link(base, c["url_id"], c["name_en"]) + f"<div class=\"tiny muted\">{_e(c['url_id'])}</div>",
+            _e(c["data_rate_text"]), _e(c["max_power_text"]), _e(c["e_marker_text"]), _e(c["length_text"]),
+            _price(c["sale_price_krw"]), _buy_html(base, c["url_id"], src, bool(c["ali_key"])),
+        ])
+        md_g.append(f"| {c['url_id']} | {_md_esc(c['name_en'])} | {c['data_rate_text']} | {c['max_power_text']} | {c['e_marker_text']} | "
+                    f"{c['length_text']} | {_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, bool(c['ali_key']))} |")
+    blocks.append({"type": "table",
+                   "columns": ["Cable", "Data rate (seller)", "Power", "E-Marker", "Length", "Price", "Buy"],
+                   "rows": g_rows,
+                   "note": "Seller-printed data rate. 10 Gbps is the minimum cable class Apple specifies for ProRes to an external SSD; the iPhone link itself caps at 10 Gbps."})
+
+    blocks.append({"type": "h2", "id": "usb2-traps", "text": f"The trap: USB 2.0-class charge cables in the same catalog ({f['n_usb2']} of {f['total']})"})
+    t_rows, md_t = [], []
+    for c in f["usb2"]:
+        t_rows.append([
+            _product_link(base, c["url_id"], c["name_en"]) + f"<div class=\"tiny muted\">{_e(c['url_id'])}</div>",
+            _e(c["data_rate_text"]), _e(c["max_power_text"]), _e(c["e_marker_text"]), _e(c["length_text"]),
+            _price(c["sale_price_krw"]), _buy_html(base, c["url_id"], src, bool(c["ali_key"])),
+        ])
+        md_t.append(f"| {c['url_id']} | {_md_esc(c['name_en'])} | {c['data_rate_text']} | {c['max_power_text']} | {c['e_marker_text']} | "
+                    f"{c['length_text']} | {_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, bool(c['ali_key']))} |")
+    blocks.append({"type": "table",
+                   "columns": ["Cable", "Data rate (seller)", "Power", "E-Marker", "Length", "Price", "Buy"],
+                   "rows": t_rows,
+                   "note": f"{f['n_em_usb2']} of these {f['n_usb2']} USB 2.0-class cables print an E-Marker and {f['n_240_usb2']} is rated 240 W — the wattage label does not tell you the data rate."})
+
+    blocks.append({"type": "h2", "id": "data-not-listed", "text": f"Data rate not printed ({f['n_none']} of {f['total']}) — unverified"})
+    n_rows, md_n = [], []
+    for c in f["none"]:
+        n_rows.append([
+            _product_link(base, c["url_id"], c["name_en"]) + f"<div class=\"tiny muted\">{_e(c['url_id'])}</div>",
+            _e(c["max_power_text"]), _e(c["e_marker_text"]), _e(c["length_text"]),
+            _price(c["sale_price_krw"]), _buy_html(base, c["url_id"], src, bool(c["ali_key"])),
+        ])
+        md_n.append(f"| {c['url_id']} | {_md_esc(c['name_en'])} | {c['max_power_text']} | {c['e_marker_text']} | {c['length_text']} | "
+                    f"{_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, bool(c['ali_key']))} |")
+    blocks.append({"type": "table",
+                   "columns": ["Cable", "Power", "E-Marker", "Length", "Price", "Buy"],
+                   "rows": n_rows,
+                   "note": "No data rate is printed by the seller — unknown, not estimated. Do not assume these are 10 Gbps cables without a printed rating."})
+
+    blocks.append({"type": "ad"})
+
+    blocks.append({"type": "h2", "id": "picks", "text": "Value picks by seller-printed spec (not by brand)"})
+    blocks.append({"type": "p", "html": ("Picks use a stated rule: the lowest observed sale price among cables that print the required rating. "
+                                           "No review scores are used.")})
+    pick_defs = [
+        ("Cheapest 10 Gbps or faster", picks["cheap10"], f"≥ {fmt_gbps(10)} data"),
+        ("Cheapest 10 Gbps or faster · at least 1 m", picks["cheap10_1m"], f"≥ {fmt_gbps(10)} data · ≥ 1 m"),
+        ("Cheapest 10 Gbps or faster · E-Marker listed", picks["cheap10_em"], f"≥ {fmt_gbps(10)} data · E-Marker listed"),
+        ("Cheapest 40 Gbps+ · at least 1 m", picks["cheap40_1m"], "40 Gbps class or faster · ≥ 1 m"),
+        ("Cheapest 120 Gbps class (Thunderbolt 5)", picks["cheap120"], "120 Gbps class"),
+    ]
+    p_rows, md_p = [], []
+    for label, c, rule in pick_defs:
+        if not c:
+            continue
+        p_rows.append([
+            f"<b>{_e(label)}</b>",
+            _product_link(base, c["url_id"], c["name_en"]) + f"<div class=\"tiny muted\">{_e(c['url_id'])} · {_e(rule)}</div>",
+            _e(c["data_rate_text"]), _e(c["max_power_text"]), _e(c["length_text"]), _price(c["sale_price_krw"]),
+            _buy_html(base, c["url_id"], src, bool(c["ali_key"])),
+        ])
+        md_p.append((label, c, rule))
+    blocks.append({"type": "table", "columns": ["Pick", "Cable", "Data rate", "Power", "Length", "Price", "Buy"], "rows": p_rows,
+                   "note": "Prices are the observed unconditional sale price (VAT included) from Compuzone; they may differ at checkout."})
+
+    blocks.append({"type": "h2", "id": "checklist", "text": "Recording checklist"})
+    blocks.append({"type": "ul", "items": [
+        "<b>Check sustained write speed, not read speed.</b> The listing must print a sustained write figure: at least "
+        f"{ap['write_4k60_mbs']} MB/s for 4K@60 fps ProRes, at least {ap['write_4k120_mbs']} MB/s for 4K@120 fps ProRes.",
+        f"<b>Check the power draw.</b> Apple's footnote pairs both speed tiers with a drive of at most {fmt_num(ap['drive_power_w'])} W maximum power draw.",
+        f"<b>Use a USB 3 cable of at least {fmt_gbps(ap['cable_gbps'])}.</b> The in-box USB-C charge cable and most 100 W “fast charge” cables are USB 2.0-class "
+        f"({fmt_gbps(0.48)}). Pick from the {f['n_ge10']} measured cables that print 10 Gbps or faster.",
+        "<b>Format as exFAT</b> with the Files app (or a Mac / PC). Password-encrypted drives are not supported.",
+        "<b>Reformat before every 4K@120 fps ProRes session</b> — Apple's instruction for optimal performance.",
+        "<b>Switch ProRes on:</b> Settings › Camera › Formats › Apple ProRes, then choose ProRes Log or ProRes HDR, resolution and frame rate in the Camera app.",
+        "<b>“Slow Recording Speed” appears?</b> The drive is below the write floor or the cable is USB 2.0-class — move the cable first, then the SSD.",
+        f"<b>Check a cable's power rating separately:</b> <a href=\"{base}/en/tools/usbc-epr-cable-checker\">USB-C PD 3.1 EPR &amp; E-Marker checker</a> · "
+        f"<a href=\"{base}/en/guides/thunderbolt-5-vs-usb4-cable-speed\">Thunderbolt 5 vs USB4 cable speed guide</a>.",
+    ]})
+
+    faq = [
+        {"q": "Why does my iPhone say “Slow Recording Speed” with an external SSD?",
+         "a": (f"Apple's requirement is a sustained write speed of at least {ap['write_4k60_mbs']} MB/s for 4K@60 fps ProRes and at least "
+               f"{ap['write_4k120_mbs']} MB/s for 4K@120 fps ProRes, with a maximum power draw of {fmt_num(ap['drive_power_w'])} W. A slower drive, "
+               "or a USB 2.0-class cable rated at 480 Mbps, can trigger the Slow Recording Speed message. Check the cable first, then the drive's sustained write speed.")},
+        {"q": "Which cable do I need for ProRes 4K@120 fps on an iPhone Pro?",
+         "a": (f"Apple specifies a USB 3 cable rated at {fmt_gbps(ap['cable_gbps'])} or faster. A USB 2.0-class charge cable ({fmt_gbps(0.48)}) is roughly "
+               f"seven times too slow for the {ap['write_4k120_mbs']} MB/s write floor, even if it carries 100 W or 240 W and has an E-Marker. In this catalog "
+               f"{f['n_ge10']} of {f['total']} cables print 10 Gbps or more; {f['n_usb2']} are USB 2.0-class.")},
+        {"q": "Does the iPhone 15 Pro record 4K@120 fps ProRes?",
+         "a": ("No. iPhone 15 Pro and 15 Pro Max record ProRes up to 4K@60 fps when connected to a compatible external storage device. "
+               "4K@120 fps ProRes is supported on iPhone 16 Pro, 17 Pro and 18 Pro models, also with external storage only.")},
+        {"q": "How fast does the external SSD need to be, and how much power can it draw?",
+         "a": (f"At least {ap['write_4k60_mbs']} MB/s sustained write for 4K@60 fps ProRes and at least {ap['write_4k120_mbs']} MB/s for 4K@120 fps ProRes, "
+               f"with a maximum power draw of {fmt_num(ap['drive_power_w'])} W (Apple Support 109041, published 2026-11-10).")},
+        {"q": "Can I use a 40 Gbps USB4 cable or a 120 Gbps Thunderbolt 5 cable?",
+         "a": ("Yes — they are backward compatible and meet Apple's 10 Gbps minimum. The iPhone Pro's USB-C port is rated for USB 3 data transfers up to 10 Gbps, "
+               "so a faster cable does not raise the transfer speed; the cheapest 10 Gbps cable that prints its rating does the same job for less.")},
+        {"q": "How should the SSD be formatted, and do I need to reformat it every time?",
+         "a": ("Use exFAT. Password-encrypted drives are not supported. Apple also says to reformat the external storage device before beginning each 4K@120 fps ProRes "
+               "recording session to ensure optimal performance.")},
+        {"q": "Is there an SSD in the AI Mall catalog?",
+         "a": ("No. The catalog measures 252 products including 30 USB-C cables, 31 hubs, chargers and power banks, but no external SSD. "
+               "The cable tables are measured; compare any SSD's listing against Apple's 220 MB/s, 440 MB/s and 4.5 W numbers.")},
+    ]
+
+    md: list[str] = []
+    md.append("## The 3-second check before a shoot")
+    md.append("")
+    md.append(f"- SSD sustained write speed ≥ {ap['write_4k60_mbs']} MB/s (4K@60 fps) or ≥ {ap['write_4k120_mbs']} MB/s (4K@120 fps), max power draw {fmt_num(ap['drive_power_w'])} W.")
+    md.append(f"- USB 3 cable rated at {fmt_gbps(ap['cable_gbps'])} or more — not a USB 2.0-class {fmt_gbps(0.48)} charge cable.")
+    md.append("- Drive formatted as exFAT (no password encryption); reformat before each 4K@120 fps session.")
+    md.append("")
+    md.append("## Apple's ProRes external-SSD requirements")
+    md.append("")
+    md.append("| Requirement | Apple's number | What it means |")
+    md.append("|---|---|---|")
+    for r in req_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} |")
+    md.append("")
+    md.append(f"Source: {ap['source']}; observed {ap['observed']}.")
+    md.append("")
+    md.append("## Which iPhone Pro records which ProRes mode")
+    md.append("")
+    md.append("| Model | ProRes to external SSD | 4K@60 fps ProRes | 4K@120 fps ProRes | Note |")
+    md.append("|---|---|---|---|---|")
+    for r in model_rows:
+        md.append(f"| {_md_esc(r[0].replace('<b>', '').replace('</b>', ''))} | {_md_esc(r[1])} | {_md_esc(r[2])} | {_md_esc(r[3])} | {_md_esc(r[4])} |")
+    md.append("")
+    md.append("## The cable trap: 10 Gbps USB 3 vs 480 Mbps USB 2.0")
+    md.append("")
+    md.append("| Link class | Paper bandwidth | Typical real-world ceiling | Fits 440 MB/s 4K@120 fps? |")
+    md.append("|---|---|---|---|")
+    for r in bw_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} | {_md_esc(r[3])} |")
+    md.append("")
+    md.append(f"## Measured cables that print 10 Gbps or faster ({f['n_ge10']} of {f['total']})")
+    md.append("")
+    md.append("| url_id | cable | data rate | power | E-Marker | length | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---|---|---|---:|---|")
+    md.extend(md_g)
+    md.append("")
+    md.append(f"## The trap: USB 2.0-class charge cables ({f['n_usb2']} of {f['total']})")
+    md.append("")
+    md.append("| url_id | cable | data rate | power | E-Marker | length | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---|---|---|---:|---|")
+    md.extend(md_t)
+    md.append("")
+    md.append(f"## Data rate not printed ({f['n_none']} of {f['total']}) — unverified")
+    md.append("")
+    md.append("| url_id | cable | power | E-Marker | length | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---|---|---:|---|")
+    md.extend(md_n)
+    md.append("")
+    md.append("## Value picks")
+    md.append("")
+    md.append("| Pick | url_id | cable | data rate | power | length | price | buy |")
+    md.append("|---|---|---|---|---|---|---:|---|")
+    for label, c, rule in md_p:
+        md.append(f"| {_md_esc(label)} | {c['url_id']} | {_md_esc(c['name_en'])} | {c['data_rate_text']} | {c['max_power_text']} | "
+                  f"{c['length_text']} | {_price(c['sale_price_krw'])} | {_buy_md(base, c['url_id'], src, bool(c['ali_key']))} |")
+    md.append("")
+    md.append("## Recording checklist")
+    md.append("")
+    md.append(f"- Sustained write speed ≥ {ap['write_4k60_mbs']} MB/s (4K@60 fps) / ≥ {ap['write_4k120_mbs']} MB/s (4K@120 fps); max power draw {fmt_num(ap['drive_power_w'])} W.")
+    md.append(f"- USB 3 cable ≥ {fmt_gbps(ap['cable_gbps'])}; exFAT; no password encryption; reformat before each 4K@120 fps session; 10 % free iPhone storage.")
+    md.append(f"- Checker: {base}/en/tools/usbc-epr-cable-checker · {base}/en/guides/thunderbolt-5-vs-usb4-cable-speed")
+    md.append("")
+    md.append("## FAQ")
+    md.append("")
+    for x in faq:
+        md.append(f"### {x['q']}")
+        md.append(x["a"])
+        md.append("")
+
+    top_items = [{"name": c["name_en"], "url_id": c["url_id"]} for c in (picks.get("cheap10_1m"), picks.get("cheap40_1m"), picks.get("cheap120")) if c]
+    related = [
+        {"url": f"{base}/en/guides/best-240w-usb-c-cable-epr-vs-100w", "emoji": "🔌", "title": "240 W vs 100 W USB-C cable guide",
+         "desc": "Data rates of the 30 measured cables: 0.48 / 10 / 20 / 40 / 80 / 120 Gbps."},
+        {"url": f"{base}/en/guides/thunderbolt-5-vs-usb4-cable-speed", "emoji": "⚡", "title": "Thunderbolt 5 vs USB4 cable speed",
+         "desc": "40 / 80 / 120 Gbps classes, 240 W EPR and what the cables actually print."},
+        {"url": f"{base}/en/tools/usbc-epr-cable-checker", "emoji": "🔎", "title": "USB-C PD 3.1 EPR & E-Marker checker",
+         "desc": "Which measured cables carry 100 W / 240 W and what an E-Marker does not prove."},
+        {"url": f"{base}/en/solve", "emoji": "🔋", "title": "USB-C PD charging solver",
+         "desc": "Pick a charger and cable for the iPhone or a laptop before the shoot."},
+    ]
+    return key_points, blocks, faq, related, md, top_items
+
+
+# ===========================================================================
+# 10) Steam Deck & ROG Ally USB-C docks — 45 W / 65 W / 100 W PD passthrough (v0.14.0)
+# ===========================================================================
+HANDHELD_POWER = {
+    "observed": "2026-12-28",
+    "steam_deck_adapter_w": 45,
+    "rog_ally_adapter_w": 65,
+    "rog_ally_turbo_w": 30,
+    "rog_ally_dock_charger_w": 100,
+    "sources": [
+        "Valve — Steam Deck tech specs (PD3.0 Type-C power supply, 45 W)",
+        "Valve — Steam Support: Docking the Steam Deck (USB-C PD passthrough required; docks may reserve part of the power contract)",
+        "ASUS — ROG Ally user manual (65 W / 20 V × 3.25 A adapter; USB PD 5–65 W)",
+        "ASUS ROG forum reply (1 Apr 2025): 30 W Turbo needs the original 65 W adapter; through a dock use a higher-wattage adapter — ASUS recommends 100 W or higher",
+    ],
+}
+
+
+def _handheld_facts(catalog: Catalog) -> dict[str, Any]:
+    hubs = _dock_rows(catalog)
+    by_id = {url_id(p): p for p in catalog.by_category.get("hub", [])}
+    for h in hubs:
+        sp = (by_id.get(h["url_id"]) or {}).get("specs") or {}
+        h["data_rate_gbps"] = sp.get("data_rate_gbps")
+    pd = [h for h in hubs if h["pd_input_w"] is not None]
+    pd_sorted = sorted(pd, key=lambda h: (h["sale_price_krw"], h["url_id"]))
+    k120 = [h for h in hubs if "120" in (h["max_video_text"] or "")]
+    pd_10g = [h for h in pd if (h["data_rate_gbps"] or 0) >= 10]
+    pd_4k60plus = [h for h in pd if (h["max_video_text"] or "") not in ("not listed", "4K@30 Hz")]
+
+    def cheap(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+        return sorted(rows, key=lambda h: (h["sale_price_krw"], h["url_id"]))[0] if rows else None
+
+    ch = _charger_facts(catalog)
+    crows = ch["rows"]
+    c_pd_ge45 = [r for r in crows if (r["pd_output_w"] or 0) >= 45]
+    c_pd_ge65 = [r for r in crows if (r["pd_output_w"] or 0) >= 65]
+    c_pd_ge100 = [r for r in crows if (r["pd_output_w"] or 0) >= 100]
+    c_pd_ge140 = [r for r in crows if (r["pd_output_w"] or 0) >= 140]
+
+    def ccheap(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+        return sorted(rows, key=lambda r: (r["sale_price_krw"], r["url_id"]))[0] if rows else None
+
+    return {
+        "total": len(hubs), "pd": pd_sorted, "n_pd": len(pd), "pd_values": sorted({h["pd_input_text"] for h in pd}),
+        "pd_10g": pd_10g, "pd_4k60plus": pd_4k60plus, "k120": k120,
+        "picks": {
+            "hub_pd": cheap(pd), "hub_pd_10g": cheap(pd_10g), "hub_pd_4k120": cheap([h for h in pd if "120" in (h["max_video_text"] or "")]),
+            "hub_pd_dual": cheap([h for h in pd if h["dual_listed"]]),
+        },
+        "chargers_total": ch["total"], "pd_ge65_n": len(c_pd_ge65), "pd_ge100_n": len(c_pd_ge100), "pd_ge140_n": len(c_pd_ge140),
+        "charger_picks": {
+            "c45": ccheap(c_pd_ge45), "c65": ccheap(c_pd_ge65), "c100": ccheap(c_pd_ge100), "c140": ccheap(c_pd_ge140),
+        },
+        "gap": ch["gap"], "gap_n": ch["gap_n"],
+    }
+
+
+def _handheld_blocks(catalog: Catalog, base: str, page: dict[str, str]):
+    f = _handheld_facts(catalog)
+    src = page["src"]
+    hp = HANDHELD_POWER
+    picks = f["picks"]
+    cps = f["charger_picks"]
+    pd = f["pd"]
+
+    key_points = [
+        f"<b>Steam Deck ships with a {hp['steam_deck_adapter_w']} W USB-C PD charger</b> (Valve). A dock needs <b>USB-C PD passthrough</b>; "
+        "Valve warns that some docks reserve part of the power contract for their own ports and can show a “slow charge” warning.",
+        f"<b>ROG Ally ships with a {hp['rog_ally_adapter_w']} W adapter</b> (20 V × 3.25 A). ASUS's <b>{hp['rog_ally_turbo_w']} W Turbo mode</b> is officially activated on the "
+        f"original {hp['rog_ally_adapter_w']} W adapter; through a dock the dock also draws power, so ASUS recommends a <b>{hp['rog_ally_dock_charger_w']} W or higher</b> charger.",
+        f"<b>Catalog: {f['n_pd']} of {f['total']} measured hubs print a PD input</b> — all {', '.join(f['pd_values'])}. "
+        f"<b>0 of {f['total']}</b> print how much wattage passes through to the handheld, so pass-through is unverified.",
+        f"<b>Video:</b> <b>{len(f['k120'])} of {f['total']}</b> hubs list 4K@120 Hz; <b>{len(f['pd_4k60plus'])}</b> hubs list 4K@60 Hz or higher together with a PD input. "
+        "Valve's own dock lists 4K@60 Hz or 1440p@120 Hz, and its MST mode needs both HDMI and DisplayPort in use.",
+        f"<b>Chargers:</b> {f['pd_ge65_n']} of {f['chargers_total']} measured wall chargers print {fmt_w(65)} or more PD output and {f['pd_ge100_n']} print {fmt_w(100)} or more — "
+        f"read the printed single-port PD output, not the box total.",
+    ]
+
+    blocks: list[dict[str, Any]] = []
+    blocks.append({"type": "notice", "html": (
+        "<b>Quick decision.</b> <b>Steam Deck</b> — any USB-C PD passthrough dock plus a charger that prints at least "
+        f"{fmt_w(hp['steam_deck_adapter_w'])} of single-port PD output. <b>ROG Ally (30 W Turbo)</b> — direct: ASUS's original {fmt_w(hp['rog_ally_adapter_w'])} adapter; "
+        f"through a dock: plan on a <b>{fmt_w(hp['rog_ally_dock_charger_w'])}+</b> charger, because the dock takes its own share. "
+        f'<a href="{base}/en/tools/macbook-hub-power-loss">Run the power budget →</a> · <a href="#measured-pd">See the {f["n_pd"]} measured PD hubs →</a>'
+    )})
+
+    blocks.append({"type": "h2", "id": "handheld-power", "text": "What each handheld draws and what keeps Turbo mode on"})
+    hw_rows = [
+        ["<b>Steam Deck (LCD / OLED)</b>", f"{fmt_w(hp['steam_deck_adapter_w'])} USB-C PD 3.0", f"{fmt_w(hp['steam_deck_adapter_w'])} or more PD passthrough",
+         "Full supply from the included 45 W charger; a dock that reserves power may show “slow charge”", "Valve tech specs; Steam Support — Docking the Steam Deck"],
+        ["<b>ROG Ally / ROG Ally X</b>", f"{fmt_w(hp['rog_ally_adapter_w'])} (20 V × 3.25 A)", f"Direct: original {fmt_w(hp['rog_ally_adapter_w'])} adapter; through a dock: ASUS recommends {fmt_w(hp['rog_ally_dock_charger_w'])} or higher",
+         f"{hp['rog_ally_turbo_w']} W Turbo mode is tied to wall power; the dock also draws power", "ASUS ROG Ally manual; ASUS ROG forum (1 Apr 2025)"],
+        ["<b>USB-C PD fast charging on ROG Ally</b>", "5–65 W range", "Maximum charging speed needs up to 65 W", "Below that, charging slows; dock reserve lowers what reaches the handheld", "ASUS ROG Ally manual"],
+    ]
+    blocks.append({"type": "table", "columns": ["Handheld", "Bundled charger", "For a docked full-performance setup", "Condition", "Source"], "rows": hw_rows,
+                   "no_chip": True,
+                   "note": f"Sources observed {hp['observed']} KST: " + "; ".join(hp["sources"][:4]) + ". Not seller-printed product specs."})
+
+    blocks.append({"type": "h2", "id": "measured-pd", "text": f"Measured USB-C hubs with a printed PD input ({f['n_pd']} of {f['total']})"})
+    blocks.append({"type": "p", "html": (
+        f"All {f['n_pd']} hubs that print a PD input list <b>{', '.join(f['pd_values'])}</b>. None of the {f['total']} sellers prints the pass-through wattage, "
+        "so treat the amount that actually reaches the handheld as unverified — the calculator uses the zero-loss ceiling (min of charger W and hub PD input W).")})
+    pd_rows, md_pd = [], []
+    for h in pd:
+        pd_rows.append([
+            _product_link(base, h["url_id"], h["name_en"]) + f"<div class=\"tiny muted\">{_e(h['url_id'])} · {_e(h['hub_type'])}</div>",
+            _e(h["max_video_text"]), _e(h["data_rate_text"]), str(h["ports_total"] if h["ports_total"] is not None else "not listed"),
+            _e(h["pd_input_text"]), _price(h["sale_price_krw"]), _buy_html(base, h["url_id"], src, bool(h["ali_key"])),
+        ])
+        md_pd.append(f"| {h['url_id']} | {_md_esc(h['name_en'])} | {h['max_video_text']} | {h['data_rate_text']} | "
+                     f"{h['ports_total'] if h['ports_total'] is not None else 'not listed'} | {h['pd_input_text']} | "
+                     f"{_price(h['sale_price_krw'])} | {_buy_md(base, h['url_id'], src, bool(h['ali_key']))} |")
+    blocks.append({"type": "table",
+                   "columns": ["Hub / dock", "Max video (seller)", "Data rate", "Ports", "PD input", "Price", "Buy"],
+                   "rows": pd_rows,
+                   "note": "Seller-printed hub ratings. Pass-through wattage to the handheld is not printed by any seller in this catalog — unverified."})
+
+    blocks.append({"type": "h2", "id": "power-budget", "text": "Power budget through a dock: why a 65 W charger drops 30 W Turbo"})
+    blocks.append({"type": "p", "html": (
+        "A dock with PD passthrough passes a charger's USB-C PD contract to the handheld, minus what the dock reserves for its own ports. "
+        "Valve notes some docks reserve part of the contract; ASUS's support reply says the dock also needs power. No seller here prints the reserve, "
+        f"so the {fmt_w(10)}–{fmt_w(15)} in the table is an example you can change in the <a href=\"{base}/en/tools/macbook-hub-power-loss\">hub power-loss calculator</a>.")})
+    bud_rows = [
+        ["Steam Deck", "45 W", "Direct", "0 W", f"{fmt_w(45)}", "Full supply — Valve's 45 W PD3.0 spec"],
+        ["Steam Deck", "45 W", "Dock with PD passthrough", "Reserve not printed", "45 W − reserve", "Valve: a dock that reserves power can show a “slow charge” warning"],
+        ["Steam Deck", "65 W", "Dock with PD passthrough", "10–15 W (example)", "50–55 W", "Headroom above the 45 W supply"],
+        ["ROG Ally", "65 W", "Original adapter, direct", "0 W", f"{fmt_w(65)}", f"{hp['rog_ally_turbo_w']} W Turbo mode — ASUS: original 65 W adapter"],
+        ["ROG Ally", "65 W", "Dock with PD passthrough", "10–15 W (example)", "50–55 W", "Below 65 W — ASUS: a higher-wattage adapter is needed through a dock"],
+        ["ROG Ally", "100 W", "Dock with PD passthrough", "10–15 W (example)", "85–90 W", f"Covers 65 W with headroom — ASUS recommends {fmt_w(100)} or higher for Ally + dock"],
+        ["ROG Ally", "140 W", "Dock with PD passthrough", "10–15 W (example)", "125–130 W", "Headroom for a busy dock; check multi-port sharing on the charger"],
+    ]
+    blocks.append({"type": "table", "columns": ["Handheld", "Charger PD output", "Connection", "Dock reserve", "Reaches the handheld", "Result"], "rows": bud_rows,
+                   "no_chip": True,
+                   "note": "Dock reserve is an example, not a seller-printed value. ASUS recommends a 100 W or higher charger when the Ally and the dock share one charger; some dock makers ask for 85 W or more."})
+
+    blocks.append({"type": "ad"})
+
+    blocks.append({"type": "h2", "id": "chargers", "text": "Chargers that keep Turbo mode through a dock (measured)"})
+    blocks.append({"type": "p", "html": (
+        f"Of {f['chargers_total']} measured wall chargers, <b>{f['pd_ge65_n']}</b> print {fmt_w(65)} or more of single-port USB-C PD output and "
+        f"<b>{f['pd_ge100_n']}</b> print {fmt_w(100)} or more. {f['gap_n']} chargers print a lower PD output than their box total — "
+        f"e.g. a 200 W box with a {fmt_w(20)} PD port — so the PD number is the one that matters.")})
+    c_rows, md_c = [], []
+    c_defs = [
+        (f"Cheapest PD ≥ {fmt_w(45)} (Steam Deck supply)", cps["c45"], f">= {fmt_w(45)} PD"),
+        (f"Cheapest PD ≥ {fmt_w(65)} (original Ally level)", cps["c65"], f">= {fmt_w(65)} PD"),
+        (f"Cheapest PD ≥ {fmt_w(100)} (Ally through a dock)", cps["c100"], f">= {fmt_w(100)} PD"),
+        (f"Cheapest PD ≥ {fmt_w(140)} (headroom)", cps["c140"], f">= {fmt_w(140)} PD"),
+    ]
+    for label, r, rule in c_defs:
+        if not r:
+            continue
+        c_rows.append([
+            f"<b>{_e(label)}</b>",
+            _product_link(base, r["url_id"], r["name_en"]) + f"<div class=\"tiny muted\">{_e(r['url_id'])} · {_e(rule)}</div>",
+            _e(r["pd_text"]), _e(r["max_text"]), str(r["ports_total"] if r["ports_total"] is not None else "not listed"),
+            _price(r["sale_price_krw"]), _buy_html(base, r["url_id"], src, bool(r["ali_key"])),
+        ])
+        md_c.append((label, r, rule))
+    blocks.append({"type": "table", "columns": ["Pick", "Charger", "PD output (printed)", "Box total", "Ports", "Price", "Buy"], "rows": c_rows,
+                   "note": "Stated rule: lowest observed sale price among chargers whose printed single-port PD output meets the threshold (Compuzone, VAT incl.); no review scores."})
+
+    blocks.append({"type": "h2", "id": "checklist", "text": "Dock checklist for Steam Deck and ROG Ally"})
+    blocks.append({"type": "ul", "items": [
+        "<b>USB-C PD passthrough is mandatory.</b> A data-only hub charges nothing; Valve says a dock/hub with USB-C PD passthrough is required to power the Steam Deck.",
+        f"<b>Steam Deck: look for at least {fmt_w(hp['steam_deck_adapter_w'])} of PD input.</b> The Deck's supply is a {fmt_w(hp['steam_deck_adapter_w'])} PD 3.0 charger; "
+        "a dock that reserves part of the contract can trigger a “slow charge” warning (Valve).",
+        f"<b>ROG Ally: 30 W Turbo needs the original {fmt_w(hp['rog_ally_adapter_w'])} adapter direct, or a {fmt_w(hp['rog_ally_dock_charger_w'])}+ charger through a dock</b> "
+        "(ASUS support reply; dock makers ask for 100 W). A 65 W charger behind a dock leaves only about 50–55 W after the dock's share.",
+        "<b>Read the printed single-port PD output, not the box total</b> — "
+        f"<a href=\"{base}/en/guides/multi-port-gan-charger-140w-300w-guide\">multi-port GaN charger guide</a> · "
+        f"<a href=\"{base}/en/tools/gan-power-sharing-calculator\">GaN power sharing calculator</a>. Plugging a phone into a second port can drop the dock port below 100 W.",
+        f"<b>For {fmt_w(100)} over USB-C use a 5 A E-Marker cable</b> (required above 3 A / 60 W): "
+        f"<a href=\"{base}/en/tools/usbc-epr-cable-checker\">EPR &amp; E-Marker checker</a> — prefilled: "
+        f"<a href=\"{base}/en/tools/usbc-epr-cable-checker?watts=100\">100 W</a>.",
+        f"<b>Video rating:</b> {len(f['k120'])} of {f['total']} hubs list 4K@120 Hz"
+        + (f" ({f['k120'][0]['name_en']}, {fmt_w(f['k120'][0]['pd_input_w'] or 0)} PD input, {_price(f['k120'][0]['sale_price_krw'])})" if f["k120"] else "")
+        + ". Valve's own dock lists 4K@60 Hz or 1440p@120 Hz; its MST multi-monitor mode currently requires both the HDMI and DisplayPort outputs in use.",
+        "<b>Thunderbolt and DisplayLink docks may work but are not officially supported by Valve.</b> A dock that lists only “4K@30 Hz” is a single 4K@30 Hz output.",
+        f"<b>No signal?</b> <a href=\"{base}/en/tools/usbc-no-display-troubleshooter\">USB-C monitor no-signal troubleshooter</a> · "
+        f"<a href=\"{base}/en/tools/macbook-dual-4k60-dock-checker\">dock &amp; MST checker</a>.",
+    ]})
+
+    faq = [
+        {"q": "How many watts does a Steam Deck dock need to pass through?",
+         "a": (f"The Steam Deck's own supply is a {fmt_w(hp['steam_deck_adapter_w'])} USB-C PD 3.0 charger (Valve tech specs). A third-party USB-C hub or dock needs USB-C PD passthrough, "
+               "and Valve warns that some docks reserve part of the power contract for their own ports, which can trigger a slow charge warning. Look for a printed PD input of "
+               f"{fmt_w(hp['steam_deck_adapter_w'])} or more.")},
+        {"q": "Why does the ROG Ally lose 30 W Turbo mode when I plug it into a dock?",
+         "a": (f"ASUS says 30 W Turbo mode requires the original {fmt_w(hp['rog_ally_adapter_w'])} power adapter, and that when connecting through a dock the dock also needs power, "
+               f"so a higher-wattage adapter is needed — ASUS recommends {fmt_w(hp['rog_ally_dock_charger_w'])} or higher to power both the Ally and the dock. Dock makers state "
+               f"the same: 30 W Turbo is supported only with a {fmt_w(100)} USB-C PD charger.")},
+        {"q": "Will a 65 W charger work for the ROG Ally through a dock?",
+         "a": (f"The Ally's bundled adapter is {fmt_w(hp['rog_ally_adapter_w'])}. Through a dock, part of the charger's output goes to the dock itself (the exact reserve is not printed by "
+               "any seller here). A 65 W charger behind a dock leaves roughly 50–55 W if the dock reserves 10–15 W — below the 65 W level, so 30 W Turbo is not available.")},
+        {"q": "Do the hubs in the catalog actually print PD passthrough?",
+         "a": (f"{f['n_pd']} of {f['total']} measured hubs print a PD input, all {', '.join(f['pd_values'])}. None of the sellers prints how much wattage passes through to the handheld, "
+               "so pass-through is unverified; use the hub power-loss calculator to keep a reserve you choose.")},
+        {"q": "Can I charge the Steam Deck while docked with a 45 W charger?",
+         "a": ("Yes on paper — the Deck's supply is 45 W. A dock that reserves power lowers what reaches the Deck and may show a slow charge warning; a 65 W charger leaves headroom above "
+               "the 45 W supply.")},
+        {"q": "Which docks list 4K@120 Hz or Dual 4K@60 Hz?",
+         "a": (f"{len(f['k120'])} of {f['total']} measured hubs list 4K@120 Hz" +
+               (f" ({f['k120'][0]['name_en']}, {fmt_w(f['k120'][0]['pd_input_w'] or 0)} PD input, {_price(f['k120'][0]['sale_price_krw'])})" if f["k120"] else "") +
+               f"; {sum(1 for h in f['pd'] if h['dual_listed'])} of the PD hubs list Dual 4K@60 Hz. Valve's official dock lists 4K@60 Hz or 1440p@120 Hz and notes that MST "
+               "currently requires both HDMI and DisplayPort in use.")},
+        {"q": "Do I need a special cable for a 100 W dock charger?",
+         "a": ("For up to 60 W, a 3 A cable is enough. Above 3 A / 60 W the USB-C cable must carry an E-Marker chip; for 100 W use a 5 A E-Marker cable. "
+               "The EPR & E-Marker checker shows which of the 30 measured cables qualify.")},
+    ]
+
+    md: list[str] = []
+    md.append("## Quick decision")
+    md.append("")
+    md.append(f"- **Steam Deck**: USB-C PD passthrough dock + charger that prints at least {fmt_w(hp['steam_deck_adapter_w'])} single-port PD output.")
+    md.append(f"- **ROG Ally (30 W Turbo)**: direct with ASUS's original {fmt_w(hp['rog_ally_adapter_w'])} adapter; through a dock plan on a {fmt_w(hp['rog_ally_dock_charger_w'])}+ charger.")
+    md.append(f"- Power budget: {base}/en/tools/macbook-hub-power-loss")
+    md.append("")
+    md.append("## What each handheld draws and what keeps Turbo mode on")
+    md.append("")
+    md.append("| Handheld | Bundled charger | For a docked full-performance setup | Condition | Source |")
+    md.append("|---|---|---|---|---|")
+    for r in hw_rows:
+        md.append(f"| {_md_esc(r[0].replace('<b>', '').replace('</b>', ''))} | {_md_esc(r[1])} | {_md_esc(r[2])} | {_md_esc(r[3])} | {_md_esc(r[4])} |")
+    md.append("")
+    md.append(f"Sources observed {hp['observed']} KST: " + "; ".join(hp["sources"]) + ".")
+    md.append("")
+    md.append(f"## Measured USB-C hubs with a printed PD input ({f['n_pd']} of {f['total']})")
+    md.append("")
+    md.append("| url_id | hub / dock | max video | data rate | ports | PD input | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---|---:|---|---:|---|")
+    md.extend(md_pd)
+    md.append("")
+    md.append("## Power budget through a dock")
+    md.append("")
+    md.append("| Handheld | Charger PD output | Connection | Dock reserve | Reaches the handheld | Result |")
+    md.append("|---|---|---|---|---|---|")
+    for r in bud_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} | {_md_esc(r[3])} | {_md_esc(r[4])} | {_md_esc(r[5])} |")
+    md.append("")
+    md.append("Dock reserve is an example (10–15 W), not a seller-printed value.")
+    md.append("")
+    md.append("## Chargers that keep Turbo mode through a dock (measured)")
+    md.append("")
+    md.append("| Pick | url_id | charger | PD output | box total | ports | price | buy |")
+    md.append("|---|---|---|---|---:|---:|---:|---|")
+    for label, r, rule in md_c:
+        md.append(f"| {_md_esc(label)} | {r['url_id']} | {_md_esc(r['name_en'])} | {r['pd_text']} | {r['max_text']} | "
+                  f"{r['ports_total'] if r['ports_total'] is not None else 'not listed'} | {_price(r['sale_price_krw'])} | {_buy_md(base, r['url_id'], src, bool(r['ali_key']))} |")
+    md.append("")
+    md.append("## Dock checklist")
+    md.append("")
+    md.append("- USB-C PD passthrough required; Steam Deck: PD input ≥ 45 W; ROG Ally: original 65 W direct or 100 W+ through a dock.")
+    md.append("- Read the printed single-port PD output, not the box total; a multi-port charger shares power when another device is plugged in.")
+    md.append("- 100 W over USB-C needs a 5 A E-Marker cable (required above 3 A / 60 W).")
+    md.append("- Video: 1 of 31 hubs lists 4K@120 Hz; Valve dock: 4K@60 Hz or 1440p@120 Hz, MST needs both HDMI and DisplayPort in use.")
+    md.append(f"- Tools: {base}/en/tools/usbc-epr-cable-checker · {base}/en/tools/gan-power-sharing-calculator · {base}/en/tools/macbook-hub-power-loss · {base}/en/tools/usbc-no-display-troubleshooter")
+    md.append("")
+    md.append("## FAQ")
+    md.append("")
+    for x in faq:
+        md.append(f"### {x['q']}")
+        md.append(x["a"])
+        md.append("")
+
+    top_items = [{"name": h["name_en"], "url_id": h["url_id"]} for h in
+                 (picks.get("hub_pd_10g"), picks.get("hub_pd_4k120"), picks.get("hub_pd_dual")) if h]
+    related = [
+        {"url": f"{base}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop", "emoji": "🖥️", "title": "Dual 4K@60 Hz USB-C dock guide",
+         "desc": "macOS MST limit, 25.1 Gbps for two 4K@60 Hz screens and the 3 hubs that list Dual 4K@60 Hz."},
+        {"url": f"{base}/en/guides/multi-port-gan-charger-140w-300w-guide", "emoji": "⚡", "title": "Multi-port GaN charger 140–300 W guide",
+         "desc": "Printed PD output vs box watts, and how multi-port sharing drops a port."},
+        {"url": f"{base}/en/tools/macbook-hub-power-loss", "emoji": "🔌", "title": "Hub power loss & PD passthrough calculator",
+         "desc": "Zero-loss ceiling = min(charger W, hub PD input W) with your own reserve."},
+        {"url": f"{base}/en/tools/usbc-epr-cable-checker", "emoji": "🔌", "title": "USB-C PD 3.1 EPR & E-Marker checker",
+         "desc": "Which measured cables carry 100 W / 240 W and the 5 A E-Marker rule."},
+    ]
+    return key_points, blocks, faq, related, md, top_items
+
+
+# ===========================================================================
+# 11) MacBook clamshell dual 4K@60 Hz — MST vs DisplayLink (v0.14.0)
+# ===========================================================================
+MACBOOK_DISPLAY = {
+    "observed": "2026-12-28",
+    "sources": [
+        "Apple Support 117373 — Use dual monitors with your MacBook Air and MacBook Pro with M3 chip (30 Jul 2024)",
+        "Apple Support 122212 — How many displays can be connected to MacBook Air (10 Mar 2026)",
+        "Apple Support 149473 / 149474 / 149476 — How many displays can be connected to MacBook Pro (5 Nov 2026)",
+        "Apple Support 101571 — How many displays can be connected to MacBook Pro (index, 5 Nov 2026)",
+        "Apple Support 102501 — If your external display is dark or low resolution (6 Apr 2026)",
+        "Apple Support 102282 — Allow USB and other accessories to connect to your Mac",
+    ],
+}
+
+
+def _clamshell_facts(catalog: Catalog) -> dict[str, Any]:
+    d = _dock_facts(catalog)
+    hubs = d["hubs"]
+    by_id = {url_id(p): p for p in catalog.by_category.get("hub", [])}
+    tb, dl, dl_like, mst, pd_10g = [], [], [], [], []
+    for h in hubs:
+        p = by_id.get(h["url_id"]) or {}
+        text = ((p.get("name_ko") or "") + " " + (p.get("source_title") or "")).lower()
+        if "thunderbolt" in text or "usb4" in text or "썬더볼트" in text:
+            tb.append(h)
+        if "displaylink" in text:
+            dl.append(h)
+        if "silicon motion" in text or "instantview" in text:
+            dl_like.append(h)
+        if " mst" in text or "mst " in text or "mst" in text:
+            mst.append(h)
+        sp = p.get("specs") or {}
+        h["data_rate_gbps"] = sp.get("data_rate_gbps")
+        if (h["pd_input_w"] is not None) and (sp.get("data_rate_gbps") or 0) >= 10:
+            pd_10g.append(h)
+    dual = sorted(d["dual"], key=lambda h: (h["sale_price_krw"], h["url_id"]))
+    return {
+        "d": d, "dual": dual, "pd_dual": [h for h in dual if h["pd_input_w"] is not None],
+        "tb": tb, "dl": dl, "dl_like": dl_like, "mst": mst, "pd_10g": pd_10g,
+    }
+
+
+def _clamshell_blocks(catalog: Catalog, base: str, page: dict[str, str]):
+    cf = _clamshell_facts(catalog)
+    src = page["src"]
+    d = cf["d"]
+    dual = cf["dual"]
+    prof = _profiles()
+    mba, mbp = prof["macbook-air"], prof["macbook-pro-14"]
+    bw4k60 = display_bandwidth_gbps(3840, 2160, 60)
+    bwdual = display_bandwidth_gbps(3840 * 2, 2160, 60)
+    d14 = DP_LINKS[VIDEO["assumed_link"]]
+    d12 = DP_LINKS["dp12_hbr2"]
+    md_meta = MACBOOK_DISPLAY
+    top_hub = next((h for h in dual if h["url_id"] == "hub-1406966"), dual[0] if dual else None)
+    hub_q = f"&amp;hub_id={top_hub['url_id']}" if top_hub else ""
+    hub_q_md = f"&hub_id={top_hub['url_id']}" if top_hub else ""
+    mac_q = f"platform=macos&amp;connection=thunderbolt&amp;d1=4k60&amp;d2=4k60{hub_q}"
+    mac_q_md = f"platform=macos&connection=thunderbolt&d1=4k60&d2=4k60{hub_q_md}"
+    win_q = f"platform=windows&amp;connection=usb-c-dp-alt&amp;d1=4k60&amp;d2=4k60{hub_q}"
+
+    key_points = [
+        "<b>Clamshell mode has three hard requirements</b> (Apple): an external display, an external keyboard and mouse or trackpad, and power — "
+        "the power adapter or a display that charges the Mac over USB-C. On Apple silicon, allow the display and accessories when macOS asks.",
+        "<b>Lid closed adds a second display on only two Macs:</b> MacBook Air with <b>M3</b> (macOS Sonoma 14.3 or later) and MacBook Pro with <b>M3</b> "
+        "(macOS Sonoma 14.6 or later). Opening the lid turns the second external display off.",
+        "<b>Closing the lid does not add displays on M4 / M5 Air, M4 / M4 Pro MacBook Pro or M2 / M3 Pro</b> — they already support up to two external displays "
+        "with the lid open. M1 / M2 Air and the 13-inch Pro support one external display only.",
+        "<b>MST vs DisplayLink:</b> macOS does not extend two displays over DisplayPort MST — an MST hub or dock mirrors both screens. Use a Thunderbolt / USB4 dock "
+        "(two DisplayPort tunnels), two direct cables, or a DisplayLink dock with its macOS driver.",
+        f"<b>Catalog reality check:</b> {d['dual_n']} of {d['total']} measured hubs list <b>Dual 4K@60 Hz</b>; <b>{len(cf['tb'])}</b> print Thunderbolt or USB4 and "
+        f"<b>{len(cf['dl'])}</b> print DisplayLink. {d['pd_listed']} print a {d['pd_values']} PD input, and {d['passthrough']} print the pass-through wattage.",
+    ]
+
+    blocks: list[dict[str, Any]] = []
+    blocks.append({"type": "notice", "html": (
+        "<b>Before you blame the dock, check your chip.</b> If your MacBook is a base <b>M1 or M2</b>, it supports one external display — no dock makes two extended screens native. "
+        "If it is an <b>M3</b> Air or 14-inch Pro, two external displays work <b>only with the lid closed</b>. "
+        f'<a href="{base}/en/tools/macbook-dual-4k60-dock-checker?{mac_q}">Check a macOS setup in the dual 4K@60 Hz dock checker →</a>'
+    )})
+
+    blocks.append({"type": "h2", "id": "clamshell-requirements", "text": "Clamshell (lid-closed) mode: Apple's requirements"})
+    req_rows = [
+        ["Power", "The Mac is connected to power — a power adapter, or a display that provides power over USB-C", "Apple 102501; Apple 117373"],
+        ["External display", "Connected to a Thunderbolt / USB-C port (or HDMI on MacBook Pro)", "Apple 102501"],
+        ["External keyboard and mouse / trackpad", "The built-in keyboard and trackpad are under the lid", "Apple 102501; Apple 117373"],
+        ["Allow accessories (Apple silicon)", "Allow the display, keyboard and mouse when macOS asks — System Settings › Privacy & Security › Accessories › Allow accessories to connect", "Apple 102282"],
+        ["M3 dual-display order", "Keyboard/mouse → power → primary display → close the lid → connect the second display", "Apple 117373"],
+        ["Resolution when two are connected (M3)", "Primary: up to 6K@60 Hz or 4K@144 Hz · Second: up to 5K@60 Hz or 4K@100 Hz", "Apple 117373"],
+        ["Opening the lid (M3)", "The secondary external display goes dark or disconnects", "Apple 117373"],
+    ]
+    blocks.append({"type": "table", "columns": ["Requirement", "Apple's rule", "Source"], "rows": req_rows,
+                   "no_chip": True,
+                   "note": f"Apple Support articles observed {md_meta['observed']}: " + "; ".join(md_meta["sources"][:3]) + "."})
+
+    blocks.append({"type": "h2", "id": "model-limits", "text": "How many external displays each MacBook supports with the lid closed"})
+    model_rows = [
+        ["<b>MacBook Air (M1, M2)</b>", "1", "1 — closing the lid adds nothing", "No — one external display only", "Without a DisplayLink dock the limit is one display"],
+        ["<b>MacBook Air (M3)</b>", "1", "<b>2 — with the lid closed only</b>", "Yes — lid closed, macOS Sonoma 14.3 or later", "Primary up to 6K@60 Hz or 4K@144 Hz; second up to 5K@60 Hz or 4K@100 Hz (Apple 117373)"],
+        ["<b>MacBook Air (M4, M5)</b>", "2 (with the built-in display)", "2 — closing the lid does not add another", "Yes — lid open or closed", "Two up to 6K@60 Hz or 4K@144 Hz; one up to 8K@60 Hz, 5K@120 Hz or 4K@240 Hz (Apple 122212)"],
+        ["<b>MacBook Pro 14 (M3)</b>", "1", "<b>2 — with the lid closed only</b>", "Yes — lid closed, macOS Sonoma 14.6 or later", "Apple 117373"],
+        ["<b>MacBook Pro (M2 Pro, M3 Pro)</b>", "2", "2 — closing the lid adds nothing", "Yes — lid open or closed", "Two up to 6K@60 Hz over Thunderbolt, or one 6K@60 Hz + one 4K@144 Hz over HDMI (Apple 149476)"],
+        ["<b>MacBook Pro (M4, M4 Pro)</b>", "2", "2 — closing the lid adds nothing", "Yes — lid open or closed", "Two up to 6K@60 Hz or 4K@144 Hz over Thunderbolt or HDMI (Apple 149474)"],
+        ["<b>MacBook Pro (M2 Max, M3 Max, M4 Max)</b>", "Up to 4", "Up to 4 — closing the lid adds nothing", "Yes", "Four displays up to 6K@60 Hz or 4K@144 Hz (Apple 149473 / 149475)"],
+        ["<b>2026 frames: MacBook Pro (M6, M5 Pro, M5 Max), Air (M5)</b>", "Per chip", "Per chip — Apple lists a separate article per chip", "Yes", "Check Apple's 'How many displays can be connected to MacBook Pro' index (Apple 101571, updated 5 Nov 2026)"],
+    ]
+    blocks.append({"type": "table", "columns": ["Model / chip", "External displays (lid open)", "With the lid closed", "Two 4K@60 Hz?", "Note"], "rows": model_rows,
+                   "no_chip": True,
+                   "note": "Apple's 'How many displays' articles updated 5 Nov 2026 and Apple 117373 (30 Jul 2024), observed 2026-12-28. Connect the display with the highest resolution first."})
+
+    blocks.append({"type": "h2", "id": "mst-vs-displaylink", "text": "MST vs DisplayLink vs Thunderbolt: which path extends two screens on macOS"})
+    blocks.append({"type": "p", "html": (
+        f"On Windows and Linux, one USB-C DisplayPort Alt Mode link can carry two extended 4K@60 Hz screens through DisplayPort MST — the two streams need about "
+        f"{fmt_gbps(bwdual)} ({fmt_gbps(bw4k60)} each) and DisplayPort 1.4 HBR3 carries {fmt_gbps(d14['data_gbps'])}. <b>macOS does not use DisplayPort MST to extend two "
+        "independent displays</b>: an MST hub or dock feeds both outputs the same picture. macOS needs two separate native display paths (a Thunderbolt / USB4 dock, "
+        "or two cables), or DisplayLink-style USB graphics with a driver.")})
+    path_rows = [
+        ["USB-C DisplayPort Alt Mode + MST hub/dock", "Splits one DisplayPort link with MST", "Mirrors both screens — no extended desktop", "None", "Works on Windows / Linux; this is the macOS trap"],
+        ["Two direct connections (Thunderbolt / USB-C + HDMI)", "Two separate display outputs", "Extended", "None", "Display limit still follows the chip (table above)"],
+        ["Thunderbolt / USB4 dock", "Two separate DisplayPort tunnels over Thunderbolt", "Extended", "None", f"Native path for one cable; {len(cf['tb'])} of {d['total']} measured hubs print Thunderbolt or USB4"],
+        ["DisplayLink / InstantView dock (USB graphics)", "Compressed video sent as USB data, virtual displays", "Extended", "Yes — DisplayLink Manager + Screen Recording permission", f"Adds displays on 1-display Macs; uses CPU/GPU; {len(cf['dl'])} of {d['total']} hubs print DisplayLink"],
+        ["Hybrid dock (native + DisplayLink)", "One native stream + one USB graphics stream", "Extended", "Driver for the second display", f"{len(cf['dl_like'])} hub names a Silicon Motion dual-display chip — check the listing for DisplayLink / InstantView"],
+    ]
+    blocks.append({"type": "table", "columns": ["Path", "How it drives two screens", "macOS result", "Driver needed", "Note"], "rows": path_rows,
+                   "no_chip": True,
+                   "note": "Apple Support 102501: if a display connected to a hub or dock can only mirror the built-in display, connect the display to a port directly on the Mac. DisplayLink behaviour observed from Synaptics / Plugable documentation, 2026-12-28."})
+
+    blocks.append({"type": "h2", "id": "bandwidth", "text": "4K@60 Hz bandwidth: what one link can carry"})
+    bw_rows = [
+        ["1× 4K@60 Hz (3840×2160)", fmt_gbps(bw4k60), "Baseline per screen, 8-bit 4:4:4"],
+        ["2× 4K@60 Hz", fmt_gbps(bwdual), "Two extended 4K@60 Hz screens"],
+        ["DisplayPort 1.4 HBR3", fmt_gbps(d14["data_gbps"]), "One DP Alt Mode link — just above dual 4K@60 Hz"],
+        ["DisplayPort 1.2 HBR2", fmt_gbps(d12["data_gbps"]), "Needs DSC for two 4K@60 Hz streams"],
+        ["Thunderbolt 3 / 4 / 5", "40 Gbps class", "Separate DisplayPort tunnels — two displays on macOS"],
+    ]
+    blocks.append({"type": "table", "columns": ["Link / display", "Video data rate", "Note"], "rows": bw_rows,
+                   "no_chip": True,
+                   "note": "Bandwidth = display_bandwidth_gbps() in ssot.py (8-bit 4:4:4, plus ~5 % timing/audio overhead)."})
+
+    blocks.append({"type": "h2", "id": "measured", "text": f"Measured hubs that list Dual 4K@60 Hz ({d['dual_n']} of {d['total']})"})
+    m_rows, md_m = [], []
+    for h in dual:
+        m_rows.append([
+            _product_link(base, h["url_id"], h["name_en"]) + f"<div class=\"tiny muted\">{_e(h['url_id'])} · {_e(h['hub_type'])}</div>",
+            _e(h["max_video_text"]), _e(h["data_rate_text"]), str(h["ports_total"] if h["ports_total"] is not None else "not listed"),
+            _e(h["pd_input_text"]), _price(h["sale_price_krw"]), _buy_html(base, h["url_id"], src, bool(h["ali_key"])),
+        ])
+        md_m.append(f"| {h['url_id']} | {_md_esc(h['name_en'])} | {h['max_video_text']} | {h['data_rate_text']} | "
+                    f"{h['ports_total'] if h['ports_total'] is not None else 'not listed'} | {h['pd_input_text']} | "
+                    f"{_price(h['sale_price_krw'])} | {_buy_md(base, h['url_id'], src, bool(h['ali_key']))} |")
+    blocks.append({"type": "table", "columns": ["Dock / hub", "Max video (seller)", "Data rate", "Ports", "PD input", "Price", "Buy"], "rows": m_rows,
+                   "note": "Seller-printed hub ratings. A Dual 4K@60 Hz rating does not say whether the dock uses MST (mirrors on macOS) or two native paths — ask the seller or use the checker."})
+
+    stat_rows = [
+        ["Hubs that list Dual 4K@60 Hz", f"{d['dual_n']} of {d['total']}"],
+        ["Hubs that list 4K@60 Hz+ as a single display", f"{d['single60_n']} of {d['total']}"],
+        ["Hubs that print a PD input", f"{d['pd_listed']} of {d['total']} (all {d['pd_values']})"],
+        ["Hubs that print pass-through wattage", f"{d['passthrough']} of {d['total']}"],
+        ["Hubs that print Thunderbolt or USB4", f"{len(cf['tb'])} of {d['total']}"],
+        ["Hubs that print DisplayLink", f"{len(cf['dl'])} of {d['total']}"],
+        ["Hubs whose listing names a Silicon Motion dual-display chip", f"{len(cf['dl_like'])} of {d['total']}"],
+        ["Hubs whose listing prints MST", f"{len(cf['mst'])} of {d['total']}"],
+    ]
+    blocks.append({"type": "h2", "id": "hub-stats", "text": "What the 31 measured hubs actually print about the display path"})
+    blocks.append({"type": "table", "columns": ["Seller-printed field across the measured hubs", "Hubs"], "rows": stat_rows,
+                   "note": "Counted from the seller titles and printed specs in the catalog; “not printed” stays unknown. A hub must state Thunderbolt/USB4, two native outputs, or DisplayLink for extended dual displays on macOS."})
+
+    blocks.append({"type": "ad"})
+
+    blocks.append({"type": "h2", "id": "power", "text": "Power in clamshell mode: charging a MacBook through the dock"})
+    prof_rows = [
+        [f"<b>{_e(mba['name'])}</b>", _e(fmt_w(mba["required_w"])), _e(fmt_w(mba["max_w"])), _e(mba["note"])],
+        [f"<b>{_e(mbp['name'])}</b>", _e(fmt_w(mbp["required_w"])), _e(fmt_w(mbp["max_w"])), _e(mbp["note"])],
+    ]
+    blocks.append({"type": "table", "columns": ["Laptop profile (reference)", "Minimum", "Rated max", "Note"], "rows": prof_rows,
+                   "no_chip": True,
+                   "note": "Device charging profiles from charging.py / i18n_en.PROFILE_EN — reference values, not seller-printed per model."})
+    blocks.append({"type": "p", "html": (
+        f"Clamshell mode needs power. A {fmt_w(100)} PD input dock can feed a MacBook Air (rated max {fmt_w(mba['max_w'])}) on paper, but "
+        f"{d['passthrough']} of {d['total']} sellers print the pass-through wattage — the hub keeps an unknown reserve before the laptop. A {fmt_w(mbp['max_w'])} "
+        f"MacBook Pro 14 needs {fmt_w(mbp['max_w'])} before any reserve, so charge it from a {fmt_w(140)}+ charger or direct over MagSafe. "
+        f'<a href="{base}/en/tools/macbook-hub-power-loss?charger_id=charger-1236496&amp;hub_id={top_hub["url_id"] if top_hub else ""}&amp;laptop=macbook-pro-14">Hub power-loss calculator (prefilled) →</a> · '
+        f'<a href="{base}/en/tools/macbook-hub-power-loss?charger_id=charger-1236496&amp;hub_id={top_hub["url_id"] if top_hub else ""}&amp;laptop=macbook-air">MacBook Air variant →</a>'
+    )})
+
+    blocks.append({"type": "h2", "id": "checklist", "text": "Clamshell dual 4K@60 Hz checklist (Apple's order)"})
+    blocks.append({"type": "ul", "items": [
+        "<b>1) Know your chip's limit</b> — M1 / M2 Air: 1 display; M3 Air / M3 14-inch Pro: 2 only with the lid closed; M4 / M5 Air and M4 / M4 Pro: 2 with the lid open; Max chips: up to 4.",
+        "<b>2) Connect an external keyboard and mouse / trackpad, and power</b> (adapter, or a USB-C display that powers the Mac).",
+        "<b>3) Connect the primary display first</b>, close the lid, then connect the second display (M3 order), and click Allow if macOS asks about accessories.",
+        f"<b>4) macOS mirrors an MST dock</b> — pick a Thunderbolt / USB4 dock (two DisplayPort tunnels), two direct cables, or a DisplayLink dock with DisplayLink Manager. "
+        f'<a href="{base}/en/tools/macbook-dual-4k60-dock-checker?{mac_q}">Checker: macOS · Thunderbolt · 2× 4K@60 Hz →</a> · '
+        f'<a href="{base}/en/tools/macbook-dual-4k60-dock-checker?{win_q}">Windows variant →</a>',
+        "<b>5) If a display connected through a hub or dock only mirrors the built-in screen</b>, connect that display directly to a port on the Mac (Apple 102501).",
+        f"<b>6) No signal?</b> A USB 2.0-class cable ({fmt_gbps(0.48)}) cannot carry video: <a href=\"{base}/en/tools/usbc-no-display-troubleshooter\">no-signal troubleshooter</a>.",
+        "<b>7) Power check:</b> a MacBook Pro 14 needs 96 W before any hub reserve — 140 W charger or MagSafe direct; "
+        f"<a href=\"{base}/en/tools/macbook-hub-power-loss\">hub power-loss calculator</a>.",
+    ]})
+
+    faq = [
+        {"q": "Which MacBooks support two external displays with the lid closed (clamshell mode)?",
+         "a": ("Only the MacBook Air with M3 (macOS Sonoma 14.3 or later) and the 14-inch MacBook Pro with M3 (macOS Sonoma 14.6 or later) gain a second external display when the lid is closed. "
+               "M1 / M2 Air and the 13-inch Pro support one external display; M2 / M3 Pro and M4 / M4 Pro support two with the lid open (closing the lid adds nothing); "
+               "M4 / M5 Air support two open or closed; Max chips support up to four.")},
+        {"q": "What do I need for clamshell mode on a MacBook?",
+         "a": ("An external display, an external keyboard and a mouse or trackpad, and power — the power adapter or a display that charges the Mac over USB-C. "
+               "On Apple silicon, allow the display, keyboard and mouse when macOS asks (System Settings › Privacy & Security › Accessories).")},
+        {"q": "Why do my two monitors show the same picture on my Mac?",
+         "a": ("Because macOS does not extend two displays over DisplayPort MST. An MST hub or dock splits one DisplayPort link, and macOS mirrors both outputs. "
+               "Use a Thunderbolt / USB4 dock (two separate DisplayPort tunnels), two direct cables, or a DisplayLink dock with its macOS driver. "
+               "If the display is connected through a hub and only mirrors, Apple also says to connect it directly to a port on the Mac.")},
+        {"q": "Does a 100 W PD input dock charge a MacBook Pro 14 in clamshell mode?",
+         "a": ("A 100 W PD input caps the charger at 100 W and the hub keeps a reserve that no seller in this catalog prints. A MacBook Pro 14 profile needs 96 W before any reserve, "
+               "so full-speed charging through the hub is unverified — use a 140 W+ charger or charge directly over MagSafe. A MacBook Air (minimum 35 W, rated max 70 W) fits on paper.")},
+        {"q": "What is the difference between DisplayLink and a Thunderbolt dock on macOS?",
+         "a": ("A Thunderbolt / USB4 dock carries two native DisplayPort tunnels, so macOS treats the screens as normal displays with no driver. "
+               "A DisplayLink dock sends compressed video over USB and needs the DisplayLink Manager app plus Screen Recording permission; it works on single-display Macs too, "
+               "but uses CPU/GPU and is not a native GPU output.")},
+        {"q": "Do the measured hubs in the catalog support dual 4K@60 Hz on a Mac?",
+         "a": (f"{d['dual_n']} of {d['total']} measured hubs list Dual 4K@60 Hz ({', '.join(h['name_en'] for h in dual)}). None prints Thunderbolt, USB4 or DisplayLink, "
+               f"and {d['passthrough']} print pass-through wattage — so a seller's Dual 4K@60 Hz rating alone does not prove two extended screens on macOS.")},
+        {"q": "How much bandwidth do two 4K@60 Hz monitors need?",
+         "a": (f"Each 4K@60 Hz screen at 8-bit 4:4:4 needs about {fmt_gbps(bw4k60)}; two need about {fmt_gbps(bwdual)}. DisplayPort 1.4 HBR3 is {fmt_gbps(d14['data_gbps'])} and "
+               f"DP 1.2 HBR2 is {fmt_gbps(d12['data_gbps'])} (needs DSC), which is why MST docks rely on compression — while a Thunderbolt dock carries two separate DisplayPort tunnels.")},
+    ]
+
+    md: list[str] = []
+    md.append("## Before you blame the dock, check your chip")
+    md.append("")
+    md.append("- M1 / M2 Air: 1 external display. M3 Air / M3 14-inch Pro: 2 only with the lid closed. M4 / M5 Air and M4 / M4 Pro: 2 with the lid open. Max chips: up to 4.")
+    md.append(f"- macOS checker: {base}/en/tools/macbook-dual-4k60-dock-checker?{mac_q_md}")
+    md.append("")
+    md.append("## Clamshell (lid-closed) mode: Apple's requirements")
+    md.append("")
+    md.append("| Requirement | Apple's rule | Source |")
+    md.append("|---|---|---|")
+    for r in req_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} |")
+    md.append("")
+    md.append("## How many external displays each MacBook supports with the lid closed")
+    md.append("")
+    md.append("| Model / chip | External displays (lid open) | With the lid closed | Two 4K@60 Hz? | Note |")
+    md.append("|---|---|---|---|---|")
+    for r in model_rows:
+        md.append(f"| {_md_esc(r[0].replace('<b>', '').replace('</b>', ''))} | {_md_esc(r[1])} | {_md_esc(r[2].replace('<b>', '').replace('</b>', ''))} | {_md_esc(r[3])} | {_md_esc(r[4])} |")
+    md.append("")
+    md.append("Apple Support articles observed 2026-12-28: " + "; ".join(md_meta["sources"]))
+    md.append("")
+    md.append("## MST vs DisplayLink vs Thunderbolt")
+    md.append("")
+    md.append("| Path | How it drives two screens | macOS result | Driver needed | Note |")
+    md.append("|---|---|---|---|---|")
+    for r in path_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} | {_md_esc(r[3])} | {_md_esc(r[4])} |")
+    md.append("")
+    md.append("## 4K@60 Hz bandwidth")
+    md.append("")
+    md.append("| Link / display | Video data rate | Note |")
+    md.append("|---|---|---|")
+    for r in bw_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} | {_md_esc(r[2])} |")
+    md.append("")
+    md.append(f"## Measured hubs that list Dual 4K@60 Hz ({d['dual_n']} of {d['total']})")
+    md.append("")
+    md.append("| url_id | dock / hub | max video | data rate | ports | PD input | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---|---:|---|---:|---|")
+    md.extend(md_m)
+    md.append("")
+    md.append("## What the 31 measured hubs print about the display path")
+    md.append("")
+    md.append("| Seller-printed field | Hubs |")
+    md.append("|---|---|")
+    for r in stat_rows:
+        md.append(f"| {_md_esc(r[0])} | {_md_esc(r[1])} |")
+    md.append("")
+    md.append("## Power in clamshell mode")
+    md.append("")
+    md.append("| Laptop profile (reference) | Minimum | Rated max | Note |")
+    md.append("|---|---:|---:|---|")
+    for r in prof_rows:
+        md.append(f"| {_md_esc(r[0].replace('<b>', '').replace('</b>', ''))} | {r[1]} | {r[2]} | {_md_esc(r[3])} |")
+    md.append("")
+    md.append(f"- Hub power loss: {base}/en/tools/macbook-hub-power-loss?charger_id=charger-1236496&hub_id={top_hub['url_id'] if top_hub else ''}&laptop=macbook-pro-14")
+    md.append(f"- macOS checker: {base}/en/tools/macbook-dual-4k60-dock-checker?{mac_q_md}")
+    md.append(f"- Windows checker: {base}/en/tools/macbook-dual-4k60-dock-checker?{win_q.replace('&amp;', '&')}")
+    md.append(f"- No signal: {base}/en/tools/usbc-no-display-troubleshooter")
+    md.append("")
+    md.append("## FAQ")
+    md.append("")
+    for x in faq:
+        md.append(f"### {x['q']}")
+        md.append(x["a"])
+        md.append("")
+
+    top_items = [{"name": h["name_en"], "url_id": h["url_id"]} for h in dual]
+    related = [
+        {"url": f"{base}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop", "emoji": "🖥️", "title": "Dual 4K@60 Hz USB-C dock guide",
+         "desc": "Bandwidth, MST vs macOS, PD input and the measured Dual 4K@60 Hz hubs."},
+        {"url": f"{base}/en/tools/macbook-dual-4k60-dock-checker", "emoji": "🔎", "title": "Dual 4K@60 Hz dock & MST checker",
+         "desc": "Platform, connection, two display modes, hub and cable — bandwidth-covered verdict."},
+        {"url": f"{base}/en/tools/macbook-hub-power-loss", "emoji": "🔌", "title": "Hub power loss & PD passthrough calculator",
+         "desc": "Zero-loss ceiling = min(charger W, hub PD input W) with your own reserve."},
+        {"url": f"{base}/en/tools/usbc-no-display-troubleshooter", "emoji": "🖥️", "title": "USB-C monitor no-signal troubleshooter",
+         "desc": "Cable video rating, monitor USB-C input, hub HDMI limit, 8-step checklist."},
+    ]
+    return key_points, blocks, faq, related, md, top_items
+
+
+# ===========================================================================
+# 12) Airline power bank rules by country and airline (v0.14.0)
+# ===========================================================================
+
+def _airline_country_blocks(catalog: Catalog, base: str, page: dict[str, str]):
+    from ssot import (AIRLINES, AIRLINE_SOURCES_NOTE, POWERBANK_COUNTRY_RULES, POWERBANK_ELECTRONICS_RULES,
+                      POWERBANK_RULES_TIMELINE, mah_limit_for_wh, powerbank_wh)
+    f = _airline_facts(catalog)
+    src = page["src"]
+    ref, rows, picks = f["ref"], f["rows"], f["picks"]
+    observed = AIRLINE["rule_observed_at"]
+
+    key_points = [
+        f"<b>The common skeleton (ICAO / IATA, observed {observed}):</b> max <b>{AIRLINE['max_powerbanks_per_person']} power banks per person</b>, "
+        f"carry-on only (checked baggage is forbidden), individually protected against short circuit. ≤ {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} needs no approval; "
+        f"{fmt_wh_limit(AIRLINE['no_approval_max_wh'])}–{fmt_wh_limit(AIRLINE['approval_max_wh'])} needs airline approval until 31 Dec 2026; over "
+        f"{fmt_wh_limit(AIRLINE['approval_max_wh'])} is forbidden.",
+        f"<b>From 1 January 2027 (IATA DGR 68):</b> power banks over {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} are <b>forbidden for passengers and crew</b> — a flat "
+        f"{fmt_wh_limit(AIRLINE['no_approval_max_wh'])} ceiling. Japan's JAL and ANA already announced the move to {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} for flights boarding from that date.",
+        "<b>Countries add rules on top:</b> China's <b>CCC (3C) mark</b> is required on domestic flights (since 28 Jun 2025) and a December 2026 draft would extend it to domestic-origin "
+        "international flights; Korea, Japan and China ban <b>using or charging</b> power banks on board; Emirates allows only <b>1</b> power bank under 100 Wh.",
+        "<b>Power banks are not spare batteries:</b> Korea's carriers allow up to 5 spare batteries ≤ 100 Wh (Asiana), while power banks are capped at 2 per person. "
+        "Spare batteries are always carry-on only.",
+        f"<b>Catalog:</b> all {f['total']} measured power banks are ≤ {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} (largest {fmt_wh(f['max_wh'])}); "
+        f"{len(f['ge45'])} print {fmt_w(45)} or more output and {len(f['ge100'])} print {fmt_w(100)} or more.",
+    ]
+
+    blocks: list[dict[str, Any]] = []
+    blocks.append({"type": "notice", "html": (
+        "<b>Check your route, airline and date in this order.</b> "
+        f"<b>1)</b> Rated energy (Wh) — <a href=\"{base}/en/tools/airline-battery-wh\">Wh calculator</a> · "
+        "<b>2)</b> the airline's own page (table below) · "
+        f"<b>3)</b> the country you fly from — China's CCC mark: <a href=\"{base}/en/tools/powerbank-ccc-china-flight-checker\">CCC &amp; China flight checker</a>. "
+        f"Date matters: the rule on 31 Dec 2026 is not the rule on 1 Jan 2027. Policy observed {observed} KST — confirm with your airline before travel."
+    )})
+
+    blocks.append({"type": "h2", "id": "timeline", "text": "The 2025–2027 timeline: what changes when"})
+    tl_rows = [[f"<b>{_e(t['date'])}</b>", _e(t["what"])] for t in POWERBANK_RULES_TIMELINE]
+    blocks.append({"type": "table", "columns": ["Date", "What changes"], "rows": tl_rows,
+                   "no_chip": True,
+                   "note": f"From public regulator and airline pages, observed {observed} KST: ICAO addendum 27 Mar 2026; MOLIT 8 Apr 2026; MLIT 14 Apr 2026; JAL 9 Dec 2026; CAAC 2025-06-26 notice and 11 Dec 2026 draft."})
+
+    blocks.append({"type": "h2", "id": "country-table", "text": "Country and regulator comparison"})
+    c_rows, md_c = [], []
+    for r in POWERBANK_COUNTRY_RULES:
+        c_rows.append([
+            f"<b>{_e(r['country'])}</b><div class=\"tiny muted\">{_e(r['regulator'])}</div>",
+            _e(r["count"]), _e(r["under_100"]), _e(r["over_100_160"]), _e(r["checked"]), _e(r["in_flight"]), _e(r["short_circuit"]), _e(r["source"]),
+        ])
+        md_c.append(f"| {r['country']} ({r['regulator']}) | {r['count']} | {r['under_100']} | {r['over_100_160']} | {r['checked']} | {r['in_flight']} | {r['short_circuit']} | {r['source']} |")
+    blocks.append({"type": "table",
+                   "columns": ["Country / regulator", "Max per person", "≤ 100 Wh", "100–160 Wh", "Checked bag", "In-flight use", "Short-circuit protection & storage", "Source"],
+                   "rows": c_rows,
+                   "no_chip": True,
+                   "note": f"Observed {observed} KST from public regulator and airline pages. National rules sit on top of the ICAO / IATA baseline — the airline operating the flight has the final say."})
+
+    blocks.append({"type": "h2", "id": "airline-table", "text": f"Airline-by-airline comparison ({len(AIRLINES)} entries, observed {observed})"})
+    a_rows, md_a = [], []
+    for a in AIRLINES:
+        a_rows.append([
+            f"<b>{_e(a['name'])}</b><div class=\"tiny muted\">{_e(a.get('country', ''))}</div>",
+            _e(a["per_person"]), _e(a["under_100"]), _e(a["over_100_160"]), _e(a.get("checked", "No — carry-on only")),
+            _e(a["in_flight"]), _e(a["source"]),
+        ])
+        md_a.append(f"| {a['name']} ({a.get('country', '')}) | {a['per_person']} | {a['under_100']} | {a['over_100_160']} | {a.get('checked', 'No')} | {a['in_flight']} | {a['source']} |")
+    blocks.append({"type": "table",
+                   "columns": ["Airline", "Per person", "≤ 100 Wh", "100–160 Wh", "Checked bag", "In-flight use / charging", "Source"],
+                   "rows": a_rows,
+                   "no_chip": True,
+                   "note": AIRLINE_SOURCES_NOTE})
+
+    s_rows, md_s = [], []
+    for a in AIRLINES:
+        s_rows.append([f"<b>{_e(a['name'])}</b>", _e(a.get("storage", "—")), _e(a.get("short_circuit", "—"))])
+        md_s.append(f"| {a['name']} | {a.get('storage', '—')} | {a.get('short_circuit', '—')} |")
+    blocks.append({"type": "h3", "text": "Where to store it and how to protect it"})
+    blocks.append({"type": "table", "columns": ["Airline", "Storage", "Short-circuit protection"], "rows": s_rows,
+                   "no_chip": True,
+                   "note": f"From the same airline pages, observed {observed} KST. “—” means the carrier's page does not specify it."})
+
+    blocks.append({"type": "ad"})
+
+    blocks.append({"type": "h2", "id": "china-ccc", "text": "China, the CCC (3C) mark and GB 47372-2026"})
+    blocks.append({"type": "p", "html": (
+        f"China layers a product-certification rule on top of the {fmt_wh_limit(AIRLINE['no_approval_max_wh'])} Wh / {fmt_wh_limit(AIRLINE['approval_max_wh'])} Wh framework. "
+        "Since <b>28 June 2025</b>, the Civil Aviation Administration of China (CAAC) prohibits power banks without a clear <b>3C (CCC) mark</b>, with an unclear mark, or of a recalled "
+        "model or batch on <b>domestic flights</b>. Since <b>1 August 2024</b>, a power bank without a CCC certificate and mark may not be manufactured, sold, imported or used in "
+        "business activities in China (SAMR Announcement No. 10 of 2023).")})
+    blocks.append({"type": "ul", "items": [
+        "<b>Domestic flight inside China:</b> a clear CCC mark is required, plus the Wh limits and the label (rated energy must be marked). Unmarked, unclear, recalled, swollen or damaged units are refused.",
+        "<b>International flight departing China:</b> the 28 June 2025 notice covers domestic flights (境内航班). A <b>draft</b> published by CAAC on 11 December 2026 would extend the CCC requirement to domestic-origin international flights as well — it is not final; current rules apply until the final rule is issued.",
+        "<b>New national standard GB 47372-2026</b> (Power Bank Safety Technical Specification) was published on 31 March 2026 and takes effect on <b>1 April 2027</b>. The CAAC draft proposes that domestically purchased power banks meet it from a date to be set, with a transition period; CAAC said on 23 December 2026 that the effective date is not final and current screening rules are unchanged.",
+        "<b>The mark on the body is what counts:</b> the seller pages measured for this catalog generally do not print CCC status, so it stays unknown here — check the mark on the unit and the CNCA certificate query.",
+        f'<a href="{base}/en/tools/powerbank-ccc-china-flight-checker?capacity_mah=20000&amp;ccc=unknown&amp;route=china_domestic">Check a 20,000 mAh unit for a China domestic flight →</a>',
+    ]})
+
+    blocks.append({"type": "h2", "id": "short-circuit", "text": "Short-circuit protection, storage and labels: what every airline accepts"})
+    blocks.append({"type": "ul", "items": [
+        "<b>Protect each battery individually</b> — insulating tape over the terminals, its own zip bag or pouch, a terminal cap, or the original retail packaging. Several loose batteries in one bag do not meet the requirement.",
+        "<b>Keep it within reach</b> — on your person, in the seat pocket or in the bag under the seat in front. Korean Air, Asiana, Jeju Air, JAL, Lufthansa Group, Air France, BA, Ryanair and China Eastern all refuse the overhead bin for power banks.",
+        "<b>No use or recharging on board</b> in Korea, Japan, China, the EU carriers listed here and Emirates (medical devices excepted). Delta and Ryanair also forbid use during taxi, take-off and landing.",
+        "<b>The capacity label must be readable</b> (Wh, or mAh and voltage). If the Wh rating cannot be confirmed, airlines may refuse the unit — Korean Air and Jeju Air state this explicitly.",
+        "<b>Damaged, swollen or recalled power banks are prohibited</b> in cabin and hold. Check the model against the manufacturer's recall list before travel.",
+        f"<b>Wh = mAh ÷ 1000 × V.</b> At {fmt_v(AIRLINE['default_voltage_v'])}: 20,000 mAh = {fmt_wh(f['wh_20000'])}, 27,000 mAh = {fmt_wh(f['wh_27000'])} (just under {fmt_wh_limit(AIRLINE['no_approval_max_wh'])}), "
+        f"30,000 mAh = {fmt_wh(f['wh_30000'])} (approval only until 31 Dec 2026, forbidden from 1 Jan 2027). The printed Wh on the case takes precedence.",
+    ]})
+
+    blocks.append({"type": "h2", "id": "electronics", "text": "Electronics and spare batteries: carry-on vs checked"})
+    e_rows, md_e = [], []
+    for r in POWERBANK_ELECTRONICS_RULES:
+        e_rows.append([f"<b>{_e(r['item'])}</b>", _e(r["carry_on"]), _e(r["checked"]), _e(r["rule"]), _e(r["source"])])
+        md_e.append(f"| {r['item']} | {r['carry_on']} | {r['checked']} | {r['rule']} | {r['source']} |")
+    blocks.append({"type": "table", "columns": ["Item", "Carry-on", "Checked bag", "Rule", "Source"], "rows": e_rows,
+                   "no_chip": True,
+                   "note": f"General rules from FAA PackSafe, TSA and the airline pages cited, observed {observed} KST. The operating airline and the country of departure can be stricter."})
+
+    blocks.append({"type": "h2", "id": "measured", "text": f"Measured power banks in the catalog ({f['total']}) — all ≤ 100 Wh"})
+    pb_rows, md_pb = [], []
+    for r in rows:
+        pb_rows.append([
+            _product_link(base, r["url_id"], r["name_en"]) + f"<div class=\"tiny muted\">{_e(r['url_id'])}</div>",
+            _e(r["mah_text"]), _e(r["wh_text"]), _e(r["out_text"]),
+            ("Yes" if r["pps"] is True else ("No" if r["pps"] is False else "not listed")),
+            _price(r["sale_price_krw"]), _buy_html(base, r["url_id"], src, bool(r["ali_key"])),
+        ])
+        md_pb.append(f"| {r['url_id']} | {_md_esc(r['name_en'])} | {r['mah_text']} | {r['wh_text']} | {r['out_text']} | "
+                     f"{r['pps']} | {_price(r['sale_price_krw'])} | {_buy_md(base, r['url_id'], src, bool(r['ali_key']))} |")
+    blocks.append({"type": "table",
+                   "columns": ["Power bank", "Capacity", "Wh (at 3.7 V)", "Printed output", "PPS", "Price", "Buy"],
+                   "rows": pb_rows,
+                   "note": "Wh is calculated from the seller-printed mAh at 3.7 V; the printed Wh on the case takes precedence. CCC status is not printed by these sellers — unknown."})
+
+    blocks.append({"type": "h2", "id": "picks", "text": "Value picks under 100 Wh"})
+    pick_defs = [
+        ("Cheapest power bank ≤ 100 Wh", picks["cheapest"], "any output"),
+        ("Cheapest ≤ 100 Wh with 45 W+ output", picks["cheapest45"], "printed output ≥ 45 W"),
+        ("Cheapest ≤ 100 Wh with 65 W+ output", picks["cheapest65"], "printed output ≥ 65 W"),
+        ("Cheapest ≤ 100 Wh with 100 W+ output", picks["cheapest100"], "printed output ≥ 100 W"),
+        ("Highest capacity ≤ 100 Wh", picks["biggest"], "largest Wh ≤ 100 Wh"),
+    ]
+    pk_rows, md_pk = [], []
+    for label, r, rule in pick_defs:
+        if not r:
+            continue
+        pk_rows.append([f"<b>{_e(label)}</b>",
+                        _product_link(base, r["url_id"], r["name_en"]) + f"<div class=\"tiny muted\">{_e(r['url_id'])} · {_e(rule)}</div>",
+                        _e(r["mah_text"]), _e(r["wh_text"]), _e(r["out_text"]), _price(r["sale_price_krw"]),
+                        _buy_html(base, r["url_id"], src, bool(r["ali_key"]))])
+        md_pk.append((label, r, rule))
+    blocks.append({"type": "table", "columns": ["Pick", "Power bank", "Capacity", "Wh", "Output", "Price", "Buy"], "rows": pk_rows,
+                   "note": "Stated rule: lowest observed sale price among power banks that meet the rule (Compuzone, VAT included); no review scores."})
+
+    blocks.append({"type": "h2", "id": "check", "text": "Check your number before you fly"})
+    top45 = picks.get("cheapest45") or picks.get("cheapest")
+    blocks.append({"type": "ul", "items": [
+        f'<b>Wh calculator, prefilled:</b> <a href="{base}/en/tools/airline-battery-wh?capacity_mah=20000">20,000 mAh</a> · '
+        f'<a href="{base}/en/tools/airline-battery-wh?capacity_mah=27000">27,000 mAh ({fmt_wh(f["wh_27000"])})</a> · '
+        f'<a href="{base}/en/tools/airline-battery-wh?capacity_mah=30000">30,000 mAh ({fmt_wh(f["wh_30000"])}, over 100 Wh)</a> · '
+        f'<a href="{base}/en/tools/airline-battery-wh?units=20000,10000">two power banks (20,000 + 10,000 mAh)</a>',
+        (f'<b>Check a measured power bank:</b> <a href="{base}/en/tools/airline-battery-wh?capacity_mah={top45["capacity_mah"]}">'
+         f'{top45["name_en"]} ({top45["mah_text"]} → {top45["wh_text"]})</a>' if top45 else ""),
+        f'<b>China flight:</b> <a href="{base}/en/tools/powerbank-ccc-china-flight-checker">power bank CCC (3C) &amp; China flight checker</a> · '
+        f'<a href="{base}/en/guides/100wh-airline-power-bank-rules-2027">100 Wh airline power bank rules 2027 guide</a> · '
+        f'<a href="{base}/en/tools/airline-battery-wh">airline 100 Wh calculator (with airline table)</a>',
+        f'<b>Travel chargers and cables:</b> <a href="{base}/en/guides/multi-port-gan-charger-140w-300w-guide">GaN charger guide</a> · '
+        f'<a href="{base}/en/guides/best-240w-usb-c-cable-epr-vs-100w">USB-C cable guide</a> · <a href="{base}/en/guides/steam-deck-rog-ally-dock-pd-passthrough">handheld dock guide</a>',
+    ]})
+
+    faq = [
+        {"q": "Can I bring a 20,000 mAh power bank on a plane?",
+         "a": (f"Yes. At 3.7 V, 20,000 mAh is {fmt_wh(f['wh_20000'])} — under {fmt_wh_limit(AIRLINE['no_approval_max_wh'])}, so no airline approval is needed. It must go in carry-on "
+               "baggage (never checked), protected against short circuit, and counts toward the 2-power-bank limit per person (ICAO, since 27 Mar 2026).")},
+        {"q": "What changes on 1 January 2027?",
+         "a": ("IATA DGR 68th edition takes effect on 1 January 2027 and forbids power banks over 100 Wh for passengers and crew. The 100–160 Wh airline-approval tier closes, so a 30,000 mAh "
+               "bank (111.0 Wh at 3.7 V) that could fly with approval in 2026 cannot be carried in 2027. JAL and ANA have announced the same 100 Wh ceiling for flights boarding from that date.")},
+        {"q": "Is the 100–160 Wh approval still available in 2026?",
+         "a": ("Yes, until 31 December 2026 on the ICAO/IATA baseline: up to 2 units per person with airline approval. Some carriers are stricter already — Jeju Air's published table caps power banks "
+               "at 100 Wh, British Airways refuses power banks over 100 Wh, and Emirates allows only 1 power bank under 100 Wh. Always check the operating airline's page.")},
+        {"q": "Can I use my power bank on the plane?",
+         "a": ("It depends on the airline, and the trend in 2026 is a ban. Korean Air, Asiana, Jeju Air, JAL, ANA, China Eastern, Lufthansa Group, Air France, easyJet and Emirates prohibit using or "
+               "charging power banks on board (medical devices excepted). Delta and Ryanair allow use except during taxi, take-off and landing, but recharging the power bank itself is banned under the "
+               "ICAO rules. Charging a power bank from the seat power outlet is prohibited under the ICAO addendum of 27 March 2026.")},
+        {"q": "Do I need the CCC (3C) mark for a flight in China?",
+         "a": ("On domestic flights in China, yes — since 28 June 2025 the CAAC prohibits power banks without a clear CCC mark, with an unclear mark, or of a recalled model or batch. "
+               "For international flights departing China the 28 June 2025 notice does not apply directly; a draft published on 11 December 2026 would extend the CCC requirement to domestic-origin "
+               "international flights, but it is not final. Check the mark on the body and verify the certificate on the CNCA public query platform.")},
+        {"q": "How many power banks can I carry — 2 or 5?",
+         "a": ("2 power banks per person since 27 March 2026 (ICAO), implemented by Korea on 20 April 2026 and by Japan on 24 April 2026. The older “5 batteries” figure is for spare device batteries of "
+               "100 Wh or less (for example Asiana allows up to 5 spare batteries), not for power banks. Emirates allows only 1 power bank.")},
+        {"q": "Where do I store a power bank during the flight?",
+         "a": ("On your person, in the seat pocket or in the bag under the seat in front — not in the overhead bin (Korean Air, Asiana, Jeju Air, JAL, Lufthansa Group, Air France, BA, Ryanair and China Eastern). "
+               "Protect the terminals with insulating tape, a separate zip bag or pouch, a terminal cap or the original packaging.")},
+    ]
+
+    md: list[str] = []
+    md.append("## The 2025–2027 timeline")
+    md.append("")
+    md.append("| Date | What changes |")
+    md.append("|---|---|")
+    for t in POWERBANK_RULES_TIMELINE:
+        md.append(f"| {t['date']} | {_md_esc(t['what'])} |")
+    md.append("")
+    md.append("## Country and regulator comparison")
+    md.append("")
+    md.append("| Country (regulator) | Max per person | ≤ 100 Wh | 100–160 Wh | Checked bag | In-flight use | Short-circuit protection & storage | Source |")
+    md.append("|---|---|---|---|---|---|---|---|")
+    md.extend(md_c)
+    md.append("")
+    md.append(f"## Airline-by-airline comparison (observed {observed})")
+    md.append("")
+    md.append("| Airline | Per person | ≤ 100 Wh | 100–160 Wh | Checked bag | In-flight use / charging | Source |")
+    md.append("|---|---|---|---|---|---|---|")
+    md.extend(md_a)
+    md.append("")
+    md.append("### Where to store it and how to protect it")
+    md.append("")
+    md.append("| Airline | Storage | Short-circuit protection |")
+    md.append("|---|---|---|")
+    md.extend(md_s)
+    md.append("")
+    md.append("## China, the CCC (3C) mark and GB 47372-2026")
+    md.append("")
+    md.append("- Since 28 Jun 2025: power banks without a clear CCC (3C) mark, with an unclear mark, or of a recalled model/batch are prohibited on domestic flights in China (CAAC).")
+    md.append("- Since 1 Aug 2024: a power bank without a CCC certificate and mark may not be sold in China (SAMR).")
+    md.append("- Draft CAAC rules (11 Dec 2026) would extend the CCC requirement to domestic-origin international flights and require GB 47372-2026 (effective 1 Apr 2027) for domestically purchased power banks — not final; current rules apply.")
+    md.append(f"- Checker: {base}/en/tools/powerbank-ccc-china-flight-checker?capacity_mah=20000&ccc=unknown&route=china_domestic")
+    md.append("")
+    md.append("## Short-circuit protection, storage and labels")
+    md.append("")
+    md.append("- Tape the terminals, use its own zip bag or pouch, a terminal cap, or the original retail packaging; keep in reach (person, seat pocket, under-seat bag) — not in the overhead bin.")
+    md.append("- No use or recharging on board in Korea, Japan, China, the EU carriers listed and Emirates; Delta and Ryanair ban use during taxi, take-off and landing; recharging the bank is banned under ICAO.")
+    md.append("- The capacity label (Wh, or mAh and voltage) must be readable; damaged, swollen or recalled units are prohibited.")
+    md.append(f"- Wh = mAh ÷ 1000 × V: 20,000 mAh = {fmt_wh(f['wh_20000'])}; 27,000 mAh = {fmt_wh(f['wh_27000'])}; 30,000 mAh = {fmt_wh(f['wh_30000'])}.")
+    md.append("")
+    md.append("## Electronics and spare batteries: carry-on vs checked")
+    md.append("")
+    md.append("| Item | Carry-on | Checked bag | Rule | Source |")
+    md.append("|---|---|---|---|---|")
+    md.extend(md_e)
+    md.append("")
+    md.append(f"## Measured power banks in the catalog ({f['total']}) — all ≤ 100 Wh")
+    md.append("")
+    md.append("| url_id | power bank | capacity | Wh (3.7 V) | printed output | PPS | price (KRW, VAT incl.) | buy |")
+    md.append("|---|---|---|---:|---:|---|---:|---|")
+    md.extend(md_pb)
+    md.append("")
+    md.append("## Value picks under 100 Wh")
+    md.append("")
+    md.append("| Pick | url_id | power bank | capacity | Wh | output | price | buy |")
+    md.append("|---|---|---|---:|---:|---:|---:|---|")
+    for label, r, rule in md_pk:
+        md.append(f"| {_md_esc(label)} | {r['url_id']} | {_md_esc(r['name_en'])} | {r['mah_text']} | {r['wh_text']} | {r['out_text']} | "
+                  f"{_price(r['sale_price_krw'])} | {_buy_md(base, r['url_id'], src, bool(r['ali_key']))} |")
+    md.append("")
+    md.append("## Checker prefills")
+    md.append("")
+    md.append(f"- {base}/en/tools/airline-battery-wh?capacity_mah=20000 · ?capacity_mah=27000 · ?capacity_mah=30000 · ?units=20000,10000")
+    md.append(f"- {base}/en/tools/powerbank-ccc-china-flight-checker?capacity_mah=20000&ccc=unknown&route=china_domestic")
+    md.append(f"- {base}/en/guides/100wh-airline-power-bank-rules-2027 · {base}/en/tools/airline-battery-wh")
+    md.append("")
+    md.append("## FAQ")
+    md.append("")
+    for x in faq:
+        md.append(f"### {x['q']}")
+        md.append(x["a"])
+        md.append("")
+
+    top_items = [{"name": r["name_en"], "url_id": r["url_id"]} for r in
+                 (picks.get("cheapest45"), picks.get("cheapest100"), picks.get("biggest")) if r]
+    related = [
+        {"url": f"{base}/en/tools/airline-battery-wh", "emoji": "✈️", "title": "Airline 100 Wh power bank calculator",
+         "desc": "mAh to Wh, multi-power-bank sum, airline comparison table and the 2027 change."},
+        {"url": f"{base}/en/tools/powerbank-ccc-china-flight-checker", "emoji": "🏮", "title": "Power bank CCC (3C) & China flight checker",
+         "desc": "3C mark rule, recalls, 100 Wh / 160 Wh and the 2027 IATA change."},
+        {"url": f"{base}/en/guides/100wh-airline-power-bank-rules-2027", "emoji": "🧳", "title": "100 Wh airline power bank rules (2027)",
+         "desc": "IATA DGR 68, mAh to Wh math and the 16 measured under-100 Wh power banks."},
+        {"url": f"{base}/en/guides/multi-port-gan-charger-140w-300w-guide", "emoji": "⚡", "title": "Multi-port GaN charger 140–300 W guide",
+         "desc": "Chargers for the trip: printed PD output vs box watts."},
+    ]
+    return key_points, blocks, faq, related, md, top_items
+
+
+# ===========================================================================
 # JSON-LD + render + markdown
 # ===========================================================================
 
@@ -2251,6 +3514,10 @@ _BUILDERS = {
     "barebone-mini-pc-traps": _minipc_blocks,
     "4k-usb-c-pd-monitor-for-laptop": _monitor_blocks,
     "samsung-45w-pps-charger-guide": _samsung_blocks,
+    "iphone-prores-4k120-external-ssd-cable": _iphone_blocks,
+    "steam-deck-rog-ally-dock-pd-passthrough": _handheld_blocks,
+    "macbook-clamshell-dual-4k60-mst-displaylink": _clamshell_blocks,
+    "airline-power-bank-rules-by-country-airline": _airline_country_blocks,
 }
 
 
@@ -2330,7 +3597,9 @@ def render_guides_index_en(catalog: Catalog, base: str) -> str:
     ld = [
         {"@context": "https://schema.org", "@type": "CollectionPage", "name": "AI Mall English buying guides",
          "url": f"{base}{GUIDE_INDEX_PATH}", "inLanguage": "en",
-         "description": "Eight measured buying guides: 240 W EPR vs 100 W USB-C cables, dual 4K@60 Hz docks, 140–300 W GaN chargers, 100 Wh airline power bank rules, Thunderbolt 5 vs USB4 cable speed, barebone mini PCs, 4K USB-C PD monitors and Samsung 45 W PPS chargers.",
+         "description": ("Twelve measured buying guides: 240 W EPR vs 100 W USB-C cables, dual 4K@60 Hz docks, 140–300 W GaN chargers, 100 Wh airline power bank rules, "
+                         "Thunderbolt 5 vs USB4 cable speed, barebone mini PCs, 4K USB-C PD monitors, Samsung 45 W PPS chargers, iPhone ProRes 4K@120 fps external SSD & cable, "
+                         "Steam Deck / ROG Ally dock PD passthrough, MacBook clamshell dual 4K@60 Hz (MST vs DisplayLink), and airline power bank rules by country and airline."),
          "hasPart": [{"@type": "TechArticle", "headline": g["h1"], "url": f"{base}{g['path']}"} for g in GUIDE_EN_PAGES]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{base}/"},
@@ -2340,7 +3609,8 @@ def render_guides_index_en(catalog: Catalog, base: str) -> str:
                    alternates=en_only_alternates(base, GUIDE_INDEX_PATH),
                    title="Buying guides — 240 W USB-C, dual 4K@60 Hz docks & GaN",
                    description=("Measured buying guides: 240 W vs 100 W USB-C cables (PD 3.1 EPR, E-Marker, 40/80/120 Gbps), dual 4K@60 Hz USB-C docks for laptops "
-                                "(MST, bandwidth, 100 W PD input) and multi-port GaN chargers 140 W / 200 W / 300 W / 500 W."),
+                                "(MST, bandwidth, 100 W PD input), multi-port GaN chargers 140 W / 200 W / 300 W / 500 W, iPhone ProRes 4K@120 fps external SSD & 10 Gbps cable, "
+                                "Steam Deck / ROG Ally dock PD passthrough, MacBook clamshell dual 4K@60 Hz (MST vs DisplayLink) and airline power bank rules by country."),
                    jsonld=ld)
     ctx.update({"guides": GUIDE_EN_PAGES, "cards": cards, "observed": data_updated_en(catalog),
                 "total_products": len(catalog.products)})

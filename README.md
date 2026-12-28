@@ -1,9 +1,13 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.3)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.14.0)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.3
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.14.0
+>
+> **AI 유입·애드센스 장문 콘텐츠 v0.14.0 — 기기 호환성 함정 가이드 3종 + 국가·항공사별 기내 반입 비교표 (2026-12-28, v0.14.0)**:
+> - **신규 영문 롱테일 가이드 4종 (총 12편)** — ① `/en/guides/iphone-prores-4k120-external-ssd-cable`: Apple ProRes 외장 SSD 요구사항(4K@60 fps 220 MB/s · 4K@120 fps 440 MB/s · 최대 전력 4.5 W · exFAT · 10 Gbps USB 3 케이블)과 **480 Mbps USB 2.0 함정**(측정 케이블 30종 중 4종이 USB 2.0급, 20종이 10 Gbps+; 100 W·E-Marker 케이블도 데이터는 480 Mbps), iPhone 15/16/17/18 Pro 모델별 4K@120 fps 지원 표. ② `/en/guides/steam-deck-rog-ally-dock-pd-passthrough`: Steam Deck 45 W / ROG Ally 65 W(20 V × 3.25 A)·30 W Turbo 조건(직결은 원래 65 W 어댑터, 독 경유 시 ASUS 권장 100 W+), PD 패스스루 허브 16/31(전부 100 W 표기, 패스스루 실와트 0/31 표기=미검증), 4K@120 Hz 허브 1/31. ③ `/en/guides/macbook-clamshell-dual-4k60-mst-displaylink`: 클램쉘(덮개 닫힘) 듀얼 모니터 조건과 칩별 외부 디스플레이 표(M3 Air·14" Pro만 덮개 닫아 2대; M4/M5 Air·M4/M4 Pro는 열어도 2대), **macOS는 DisplayPort MST로 확장 불가 → 미러링**, Thunderbolt/USB4 독·직결 2케이블·DisplayLink 드라이버 비교, Dual 4K@60 Hz 허브 3/31. ④ `/en/guides/airline-power-bank-rules-by-country-airline`: **국가·항공사별 보조배터리·전자기기 기내 반입 비교표** — 한국(MOLIT·대한항공/아시아나/제주), 중국(CAAC·CCC 3C 마크·GB 47372-2026 초안), 일본(JAL·ANA), 미국(FAA/TSA), 유럽·영국(Lufthansa Group·BA·Air France·Ryanair·easyJet) + Emirates 등 16개 항목, 2025~2027 타임라인, 전자기기 반입표, 단락 방지·보관 규정, 측정 보조배터리 16종(전부 ≤ 100 Wh). `.md` 미러·FAQPage/TechArticle/BreadcrumbList/ItemList JSON-LD·AdSense·AliExpress 글로벌 CTA 전부 포함.
+> - **상호 링크·데이터** — 기내 반입 계산기(`/en/tools/airline-battery-wh`)·중국 CCC 체커·기존 100 Wh 가이드에서 새 국가별 가이드로 링크, 기존 듀얼 4K 독 가이드에서 클램쉘 가이드로 링크. `ssot.py` 항공사 표를 16개 항목(국가·위탁 규정·보관·단락 방지 포함)으로 확장하고 `POWERBANK_COUNTRY_RULES` 6행·`POWERBANK_ELECTRONICS_RULES` 6행·`POWERBANK_RULES_TIMELINE` 9행 추가(관측 2026-12-28). sitemap **613 URL**, 테스트 **171/171**.
 >
 > **G-38 P1/P2 다듬기 + Glama 재검증 (2026-12-28, v0.13.3)**:
 > - **영문 97페이지 ` | AI Mall` 접미사 제거** — 홈(`/`)과 `/en/about`만 브랜드를 남기고, 나머지 97개 영문 `<title>`에서 10자를 걷어내 60자 안에서 핵심 키워드를 복원했습니다 (`Pin-Compatible`, `Pin-to-Pin Replacement Verdict`, `40/80/120 Gbps, 240 W`, `100 Wh / 160 Wh rules`, `DisplayPort MST`, `PD passthrough` 등). 홈은 `AI Mall — USB-C PD, 4K@60 Hz & 100 Wh Verification Engine`(57자).
@@ -142,7 +146,7 @@ python3 scripts/indexnow_ping.py --live --check-key   # 키 파일 서빙 확인
 python3 scripts/indexnow_ping.py --from-live-sitemap --live   # 배포된 https://ai-mall-mvp.onrender.com/sitemap.xml 의 <loc> 사용
 ```
 
-- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **531개** = 정적 13(`/`의 `/chain` 목록 포함) + 카테고리 12 + 상품 252 + 가이드 26 + `/for` 15 + `/vs` 147 + `/chain` 조합 40 + 영문 페이지·도구·가이드 등 26: `/en/guides` + 영문 가이드 3종 포함).
+- 제출 URL 은 서버 `/sitemap.xml` 과 같은 생성기(`server.sitemap_urls`)에서 만들어집니다(현재 **613개** — sitemap.xml 생성기 `server.sitemap_urls` 기준; `/health`의 `sitemap_urls`와 일치).
 - `--include-md` 를 주면 `/p`·`/c`·`/guides`·`/for`·`/vs`·`/chain` 의 `.md` 미러 URL 도 추가됩니다.
 - `INDEXNOW_KEY` 환경변수가 있으면 `indexnow.json` 의 key 를 덮어쓰며(서버 `/{key}.txt` 도 같은 값), keyLocation 도 `https://{host}/{key}.txt` 로 맞춥니다.
 

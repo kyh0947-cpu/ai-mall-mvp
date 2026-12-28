@@ -1107,7 +1107,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 17 + 4 + 5 + 73)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons)
+                         + 17 + 4 + 5 + 73 + 4)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons) · v0.14.0: +4 guides
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1128,7 +1128,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 14)
-        self.assertEqual(h["version"], "0.13.3")
+        self.assertEqual(h["version"], "0.14.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1625,7 +1625,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.13.3")
+        self.assertEqual(mf["server"]["version"], "0.14.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1670,7 +1670,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.13.3")
+        self.assertEqual(sj["version"], "0.14.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1781,7 +1781,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.13.3", llms)
+        self.assertIn("## Latest updates (v0.14.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2379,7 +2379,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.13.3")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.14.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3151,7 +3151,7 @@ class Week1SsotAndLongTailTests(unittest.TestCase):
         for carrier in ("Delta Air Lines", "Emirates", "Lufthansa Group", "Korean Air", "IATA DGR 68th edition (from 1 Jan 2027)"):
             self.assertIn(carrier, t)
         self.assertIn("Rule change — 2027-01-01", t)
-        self.assertIn("policy observed 2026-12-27 KST", t)
+        self.assertIn("policy observed 2026-12-28 KST", t)
         # 27,027 / 43,243 derived limits (no stale 27,028)
         self.assertIn("27,027 mAh", t)
         self.assertNotIn("27,028", t)
@@ -3261,7 +3261,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 609)
+        self.assertEqual(health["sitemap_urls"], 613)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3685,11 +3685,11 @@ class V012GuidesAndSubidTests(unittest.TestCase):
         ep = health["english_pages"]
         self.assertEqual(ep["guides_index"], "/en/guides")
         self.assertEqual(ep["guides"][:3], self.GUIDES)
-        self.assertEqual(len(ep["guides"]), 8)
+        self.assertEqual(len(ep["guides"]), 12)
         self.assertEqual(ep["cable_guide"], self.GUIDES[0])
         self.assertEqual(ep["dual_4k60_dock_guide"], self.GUIDES[1])
         self.assertEqual(ep["gan_charger_guide"], self.GUIDES[2])
-        self.assertEqual(health["sitemap_urls"], 609)
+        self.assertEqual(health["sitemap_urls"], 613)
 
     def test_guide_content_matches_catalog_and_ssot(self):
         import guide_pages
@@ -4186,7 +4186,7 @@ class V013SemiAndGuidesTests(unittest.TestCase):
             self.assertIn(path, llms, path)
             self.assertIn(path, idx, path)
             self.assertIn(path, home, path)
-        self.assertEqual(len(health["english_pages"]["guides"]), 8)
+        self.assertEqual(len(health["english_pages"]["guides"]), 12)
         for path in self.NEW_GUIDES:
             self.assertIn(path, health["english_pages"]["guides"])
         # index page lists all 8
@@ -4382,9 +4382,9 @@ class V0131G36QualityTests(unittest.TestCase):
         self.assertIs(mf["semiconductor"]["we_do_not_sell_ics"], True)
         self.assertIn("verify_replacement", mf["capabilities"]["explain_replacement_differences"]["description"])
         sj = json.loads((ROOT / "registry_manifest" / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(sj["version"], "0.13.3")
+        self.assertEqual(sj["version"], "0.14.0")
         self.assertIn("no IC sales", sj["description"])
-        self.assertEqual(self.client.get("/health").json()["version"], "0.13.3")
+        self.assertEqual(self.client.get("/health").json()["version"], "0.14.0")
 
 
 class V0132GlamaTitleTests(unittest.TestCase):
@@ -4480,7 +4480,7 @@ class V0132GlamaTitleTests(unittest.TestCase):
         init = by_id[1]["result"]
         self.assertEqual(init["protocolVersion"], "2025-06-18")
         self.assertEqual(init["serverInfo"]["name"], "aimall")
-        self.assertEqual(init["serverInfo"]["version"], "0.13.3")
+        self.assertEqual(init["serverInfo"]["version"], "0.14.0")
         self.assertEqual(len(by_id[2]["result"]["tools"]), 14)
         call = by_id[3]["result"]
         self.assertFalse(call["isError"])
@@ -4594,6 +4594,198 @@ class V0133GG38PolishTests(unittest.TestCase):
             self.assertEqual(lines[-1]["error"]["code"], -32700)
             self.assertIn("[ai-mall stdio] ready:", err)
             self.assertNotIn("ready:", out)
+
+
+class V014ContentAndAirlineGuideTests(unittest.TestCase):
+    """v0.14.0 — 4 new English guides (device compatibility traps ×3 + airline power bank rules by country) + mutual links + ssot airline tables."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    NEW = [
+        "/en/guides/iphone-prores-4k120-external-ssd-cable",
+        "/en/guides/steam-deck-rog-ally-dock-pd-passthrough",
+        "/en/guides/macbook-clamshell-dual-4k60-mst-displaylink",
+        "/en/guides/airline-power-bank-rules-by-country-airline",
+    ]
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+    DISC = "As an AliExpress Associate, we earn from qualifying purchases."
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _strip(self, html_text: str) -> str:
+        t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        return re.sub(r"\s+", " ", t)
+
+    def test_four_new_guides_html_md_gates(self):
+        unspaced = re.compile(r"\d(?:Gbps|Mbps|GHz|MHz|Wh|mAh|W|V|A|Hz|kg|mm|cm|m)\b")
+        sm = self.client.get("/sitemap.xml").text
+        llms = self.client.get("/llms.txt").text
+        idx = self.client.get("/index.md").text
+        home = self.client.get("/").text
+        health = self.client.get("/health").json()
+        gi = self.client.get("/en/guides").text
+        self.assertEqual(len(health["english_pages"]["guides"]), 12)
+        self.assertEqual(health["sitemap_urls"], 613)
+        titles = set()
+        for path in self.NEW:
+            self.assertIn(path, health["english_pages"]["guides"])
+            self.assertIn(path, gi, path)
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            t = r.text
+            self.assertIn('<html lang="en">', t)
+            self.assertIn(f'<link rel="canonical" href="http://testserver{path}">', t)
+            self.assertIn("googlesyndication.com/pagead/js/adsbygoogle.js?client=" + self.AD_CLIENT, t)
+            self.assertIn('class="ad-slot"', t)
+            self.assertIn(self.DISC, t, path)
+            self.assertRegex(t, r'btn-accent[^>]+href="[^"]*(?:/go/ali/|region=global)', path)
+            self.assertIn("/go/ali/", t, path)
+            self.assertNotIn("4K60", t, path)
+            self.assertNotIn("4K 60 Hz", t, path)
+            self.assertNotIn("KST KST", t, path)
+            m = re.search(r"<title>(.*?)</title>", t, flags=re.S)
+            title = html.unescape(m.group(1).strip())
+            self.assertLessEqual(len(title), 60, f"{path} ({len(title)}): {title}")
+            self.assertNotIn(" | AI Mall", title, path)
+            self.assertNotIn(title, titles, f"duplicate title: {title}")
+            titles.add(title)
+            og = re.search(r'<meta property="og:title" content="(.*?)">', t)
+            self.assertEqual(html.unescape(og.group(1)), title, path)
+            by_type = {ld.get("@type"): ld for ld in self._jsonld(t)}
+            for need in ("TechArticle", "FAQPage", "BreadcrumbList", "ItemList"):
+                self.assertIn(need, by_type, path)
+            self.assertEqual(by_type["FAQPage"].get("inLanguage"), "en")
+            self.assertEqual(by_type["TechArticle"].get("inLanguage"), "en")
+            self.assertGreaterEqual(len(by_type["FAQPage"]["mainEntity"]), 5, path)
+            self.assertIn("Observed 2026-", t, path)
+            self.assertIn("verification basis: seller-printed specs only", t, path)
+            stripped = re.sub(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", " ", t)
+            self.assertEqual(unspaced.findall(stripped), [], path)
+            ko = [w for w in self._HANGUL.findall(self._strip(t)) if w not in self._ALLOWED_KO]
+            self.assertEqual(ko, [], f"{path}: {ko[:10]}")
+            md = self.client.get(path + ".md")
+            self.assertEqual(md.status_code, 200, path + ".md")
+            self.assertIn("text/markdown", md.headers["content-type"])
+            self.assertIn(f"http://testserver{path}", md.text)
+            for bad in ("adsbygoogle", "<script", "googlesyndication", "<iframe"):
+                self.assertNotIn(bad, md.text, path + ".md")
+            for needle in (path,):
+                self.assertIn(f"http://testserver{needle}</loc>", sm)
+            self.assertIn(path, llms, path)
+            self.assertIn(path, idx, path)
+            self.assertIn(path, home, path)
+        # H1s (sentence case, unique)
+        for path, expected in (
+            (self.NEW[0], "iPhone ProRes 4K@120 fps to an external SSD: 440 MB/s write speed, 4.5 W drive power and the 10 Gbps USB-C cable trap"),
+            (self.NEW[1], "Steam Deck and ROG Ally USB-C docks: 45 W vs 65 W–100 W PD passthrough and Turbo mode conditions"),
+            (self.NEW[2], "MacBook Air and Pro clamshell mode with dual 4K@60 Hz monitors: display limits, MST vs DisplayLink and power"),
+            (self.NEW[3], "Airline power bank rules by country and airline: Korea, China (CCC), Japan, US, Europe, and the 1 January 2027 change"),
+        ):
+            m = re.search(r"<h1[^>]*>(.*?)</h1>", self.client.get(path).text, flags=re.S)
+            self.assertIsNotNone(m, path)
+            self.assertEqual(html.unescape(m.group(1).strip()), expected, path)
+
+    def _jsonld(self, html_text: str) -> list[dict]:
+        return [json.loads(m.group(1)) for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, flags=re.S)]
+
+    def test_iphone_prores_guide_facts(self):
+        t = self.client.get(self.NEW[0]).text
+        ts = self._strip(t)
+        for needle in ("440 MB/s", "220 MB/s", "4.5 W", "10 Gbps", "480 Mbps", "exFAT", "Slow Recording Speed",
+                       "iPhone 15 Pro", "iPhone 16 Pro", "iPhone 17 Pro", "iPhone 18 Pro", "Apple Support 109041", "3.52 Gbps"):
+            self.assertIn(needle, t, needle)
+        self.assertIn("20 of 30", ts)
+        self.assertIn("4 of 30", ts)
+        self.assertIn("6 of 30", ts)
+        # USB 2.0-class traps + cheapest 10 Gbps pick + cheapest 120 Gbps pick
+        for uid in ("cable-1184474", "cable-1207505", "cable-915285", "cable-997575", "cable-1228527", "cable-1380928", "cable-1390832"):
+            self.assertIn(uid, t, uid)
+        md = self.client.get(self.NEW[0] + ".md").text
+        self.assertIn("| url_id | cable | data rate | power | E-Marker | length |", md)
+        self.assertIn("cable-1184474", md)
+
+    def test_handheld_dock_guide_facts(self):
+        t = self.client.get(self.NEW[1]).text
+        ts = self._strip(t)
+        for needle in ("Steam Deck", "ROG Ally", "45 W", "65 W", "30 W Turbo", "100 W or higher", "4K@120 Hz",
+                       "16 of 31", "hub-1389187", "hub-1371593", "hub-1209300", "charger-1215877", "charger-1105075",
+                       "charger-1236496", "hub-1406966", "PD passthrough"):
+            self.assertIn(needle, t, needle)
+        self.assertIn("0 of 31", ts)
+        self.assertIn("hub power-loss calculator", ts.lower())
+        md = self.client.get(self.NEW[1] + ".md").text
+        self.assertIn("| url_id | hub / dock | max video | data rate | ports | PD input |", md)
+        self.assertIn("hub-1389187", md)
+
+    def test_clamshell_guide_facts(self):
+        t = self.client.get(self.NEW[2]).text
+        ts = self._strip(t)
+        for needle in ("clamshell", "M3", "M4 Pro", "M4 Max", "MST", "DisplayLink", "Thunderbolt", "3 of 31",
+                       "hub-1406966", "hub-1213958", "hub-1385864", "96 W", "macbook-dual-4k60-dock-checker?platform=macos",
+                       "macbook-hub-power-loss", "Sonoma 14.3", "Sonoma 14.6"):
+            self.assertIn(needle, t, needle)
+        self.assertIn("0 of 31", ts)
+        self.assertIn("mirrors both screens", ts)
+        md = self.client.get(self.NEW[2] + ".md").text
+        self.assertIn("hub-1406966", md)
+        self.assertIn("MST vs DisplayLink vs Thunderbolt", md)
+
+    def test_airline_country_guide_facts(self):
+        t = self.client.get(self.NEW[3]).text
+        ts = self._strip(t)
+        for needle in ("Korean Air", "Asiana Airlines", "Jeju Air", "China Eastern", "CAAC", "CCC (3C) mark", "GB 47372-2026",
+                       "JAL", "ANA", "Delta Air Lines", "United Airlines", "Emirates", "Lufthansa Group", "British Airways",
+                       "Air France", "Ryanair", "easyJet", "1 January 2027", "IATA DGR 68", "100 Wh", "160 Wh",
+                       "27,000 mAh", "30,000 mAh", "Short-circuit protection"):
+            self.assertIn(needle, t, needle)
+        self.assertIn("airline-battery-wh?capacity_mah=20000", t)
+        self.assertIn("powerbank-ccc-china-flight-checker", t)
+        self.assertIn("all 16 measured power banks are ≤ 100 Wh", ts)
+        md = self.client.get(self.NEW[3] + ".md").text
+        self.assertIn("| Country (regulator) | Max per person |", md)
+        self.assertIn("| Airline | Per person |", md)
+        self.assertIn("| Item | Carry-on | Checked bag |", md)
+        self.assertIn("GB 47372-2026", md)
+
+    def test_ssot_airline_tables_and_mutual_links(self):
+        import ssot
+        self.assertEqual(len(ssot.POWERBANK_COUNTRY_RULES), 6)
+        self.assertGreaterEqual(len(ssot.AIRLINES), 16)
+        self.assertGreaterEqual(len(ssot.POWERBANK_ELECTRONICS_RULES), 5)
+        self.assertGreaterEqual(len(ssot.POWERBANK_RULES_TIMELINE), 8)
+        self.assertEqual(ssot.AIRLINE["rule_observed_at"], "2026-12-28")
+        guide = "/en/guides/airline-power-bank-rules-by-country-airline"
+        calc = self.client.get("/en/tools/airline-battery-wh").text
+        self.assertIn(f'href="http://testserver{guide}"', calc)
+        self.assertIn(guide, self.client.get("/en/tools/airline-battery-wh.md").text)
+        ccc = self.client.get("/en/tools/powerbank-ccc-china-flight-checker").text
+        self.assertIn(f'href="http://testserver{guide}"', ccc)
+        self.assertIn(guide, self.client.get("/en/tools/powerbank-ccc-china-flight-checker.md").text)
+        g100 = self.client.get("/en/guides/100wh-airline-power-bank-rules-2027").text
+        self.assertIn(f'href="http://testserver{guide}"', g100)
+        self.assertIn(guide, self.client.get("/en/guides/100wh-airline-power-bank-rules-2027.md").text)
+        dock = self.client.get("/en/guides/dual-4k-60hz-usb-c-dock-for-laptop").text
+        self.assertIn("/en/guides/macbook-clamshell-dual-4k60-mst-displaylink", dock)
+        # /health exposes the 12 guides and 4 new paths
+        h = self.client.get("/health").json()
+        self.assertEqual(h["version"], "0.14.0")
+        for p in self.NEW:
+            self.assertIn(p, h["english_pages"]["guides"])
+        # llms-full / index.md include the guide and the new release
+        full = self.client.get("/llms-full.txt").text
+        self.assertIn("v0.14.0", full)
+        self.assertIn(guide, full)
 
 
 if __name__ == "__main__":
