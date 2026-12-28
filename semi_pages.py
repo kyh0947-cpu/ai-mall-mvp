@@ -515,7 +515,7 @@ def render_semi_index_en(catalog: Any, base: str) -> str:
     ]
     ctx = base_ctx(catalog, base, path=SEMI_INDEX_PATH, md_path=SEMI_INDEX_PATH + ".md", lang="en",
                    alternates=en_only_alternates(base, SEMI_INDEX_PATH),
-                   title="SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder — LM358, NE5532, TL072, TL082 Alternatives | AI Mall",
+                   title="SOIC-8 Dual Op-Amp Pin-to-Pin Replacement Finder | AI Mall",
                    description=("Find a pin-to-pin replacement for 50 SOIC-8 dual operational amplifiers — LM358, LM2904, NE5532, TL072, TL082, "
                                 "OPA2134, MCP6002 and more. 100 candidate pairs, 4-grade verdicts (exact drop-in, upgrade, parametric near, "
                                 "incompatible) with manufacturer datasheet evidence. Advisory only; no prices or stock."),
@@ -683,7 +683,7 @@ def render_semi_part_en(catalog: Any, base: str, mpn_slug: str) -> tuple[str | N
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{mpn} Replacement — Pin-Compatible SOIC-8 Dual Op-Amp Alternatives | AI Mall",
+                   title=f"{mpn} Replacement — SOIC-8 Dual Op-Amp | AI Mall",
                    description=description, jsonld=ld)
     ctx.update({
         "crumb": f"{mpn} replacement", "h1": h1, "mpn": mpn, "part": p,
@@ -846,7 +846,7 @@ def render_semi_compare_en(catalog: Any, base: str, pair_slug: str) -> tuple[str
     ]
     ctx = base_ctx(catalog, base, path=path, md_path=path + ".md", lang="en",
                    alternates=en_only_alternates(base, path),
-                   title=f"{a['mpn']} vs {b['mpn']} — Pin-to-Pin Replacement Verdict & Datasheet Differences | AI Mall",
+                   title=f"{a['mpn']} vs {b['mpn']} — Pin-to-Pin Verdict | AI Mall",
                    description=description, jsonld=ld)
     ctx.update({
         "crumb": f"{a['mpn']} vs {b['mpn']}", "h1": h1, "a": a, "b": b,

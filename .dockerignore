@@ -1,10 +1,14 @@
 .scratch/
 __pycache__/
 *.pyc
+*.pyo
 logs/
 dist/
 .venv/
+.venv*/
 .git/
 .gitignore
+.github/
 *.tar.gz
 tests/
+tool-results/

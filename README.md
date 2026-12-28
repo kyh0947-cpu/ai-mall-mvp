@@ -1,9 +1,13 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.1)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.13.2)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.1
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.13.2
+>
+> **Glama 검색 노출(Dockerfile·stdio) + 영문 title 60자 (2026-12-28, v0.13.2)**:
+> - **Glama 소유권·검색 노출** — `glama.json`(maintainers `kyh0947-cpu`, schema `https://glama.ai/mcp/schemas/server.json`) 추가, 저장소 `Dockerfile` 을 HTTP(Render 기본 `uvicorn server:app`) + `MCP_TRANSPORT=stdio` 이중 모드로 갱신, `.dockerignore` 정리. 새 **`stdio_server.py`** 는 `POST /mcp` 와 같은 `handle_jsonrpc` 로 14개 툴을 newline-delimited JSON-RPC 2.0(`initialize`·`tools/list`·`tools/call`)으로 제공 — Glama 샌드박스가 `mcp-proxy -- .venv/bin/python stdio_server.py` 로 introspect 한다. Glama admin 빌드 스펙·로컬 확인법은 [`GLAMA.md`](GLAMA.md).
+> - **G-37 잔여 P1: 영문 `<title>` 전면 60자 이내** — `/`·`/en/*` 99개 페이지 전부(홈 53자, `/en/semi` 58자, 부품 `{MPN} Replacement — SOIC-8 Dual Op-Amp | AI Mall` 55자 이내, 비교 `{A} vs {B} — Pin-to-Pin Verdict | AI Mall` ≤59자, 가이드 8종·인덱스, 시나리오 5종, 툴 9종, `/en/solve`·`/en/about`). `tests/test_mvp.py` 에 **영문 페이지 title ≤ 60자 + og:title 일치 게이트**·stdio 핸드셰이크·Glama 파일 테스트 추가. sitemap 609 URL, 테스트 **160/160**.
 >
 > **G-36 P0/P1 품질·전환율 다듬기 (2026-12-28, v0.13.1)**:
 > - **`/en/semi` P0** — Bench-test 박스는 벤치 관련 AliExpress 링크만 유지(벤치 전용 키 `soic8-test-clip`·`sop8-dip8-adapter`·`breadboard` 등록 시 자동 표시, 미등록 동안 일반 키트 2종 `usb-c-100w-cable`·`gan-65w-charger`만), **"We do not sell ICs" 고지**, **Trust Strip**(데이터시트 검증·지표별 근거·advisory·no prices/stock·90일 신선도 5신호), **advisory 카드**, `null_reason` 값 옆 표시 + "Not listed (null) values" 블록, 인덱스/부품/비교 **title·H1·meta 템플릿** 재작성, FAQ 추가(교체 방향, ROHM SOP8 vs SOP-J8, price_stock·We do not sell ICs, null).
@@ -113,6 +117,8 @@ pip install -r requirements.txt
 python3 -m uvicorn server:app --host 0.0.0.0 --port 8000
 # 또는
 docker build -t ai-mall-mvp . && docker run -p 8000:8000 ai-mall-mvp
+# stdio MCP (Glama 샌드박스·로컬 MCP 클라이언트)
+python3 stdio_server.py      # 또는 docker run -i -e MCP_TRANSPORT=stdio ai-mall-mvp
 ```
 
 - 사람용: http://127.0.0.1:8000/ · 기기별 조합: `/for` · 조합 체인: `/chain` · 1:1 비교: `/vs`
@@ -240,7 +246,10 @@ ai-mall-mvp/
 ├─ data/              products.json(252), raw_records.json, selection.json, collection_log.json, affiliate_links.json
 ├─ registry_manifest/  server.json(Official MCP Registry) · install_snippets.md(Claude Desktop·Cursor) · mcp_config.json · cursor_deeplink.txt
 ├─ tests/test_mvp.py  통합 테스트 93개
-├─ DESIGN.md · README.md · Dockerfile · render.yaml · requirements.txt
+├─ stdio_server.py    Glama 샌드박스·로컬용 stdio MCP 진입점(newline-delimited JSON-RPC, 14툴)
+├─ glama.json         Glama 소유권(Claim) maintainers
+├─ GLAMA.md           Glama admin 빌드 스펙(build steps·CMD)
+├─ DESIGN.md · README.md · Dockerfile · .dockerignore · render.yaml · requirements.txt
 ```
 
 ## 알려진 한계

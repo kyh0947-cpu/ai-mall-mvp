@@ -938,7 +938,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S1
     "macbook-air-m5-4k60-one-cable": {
         "name": "MacBook Air M5 4K 60 Hz single-cable setup",
-        "title": "MacBook Air M5 4K 60 Hz single-cable setup — Thunderbolt 4 cable, 4K monitor, 65 W charger | AI Mall",
+        "title": "MacBook Air M5 4K60 single-cable setup — TB4, 65 W | AI Mall",
         "meta_description": "Connect a MacBook Air (M5) to a 4K 60 Hz monitor with one USB-C cable: an 8K@60 Hz 240 W Thunderbolt 4 "
                             "cable, a USB-C 4K monitor and a 65 W PD charger, verified with measured specs and true total cost.",
         "hook": "One USB-C cable for 4K 60 Hz video and data. The monitor's USB-C PD output isn't listed, so a separate 65 W "
@@ -1059,7 +1059,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S2
     "macbook-galaxy-s25-100w-travel": {
         "name": "One-charger travel setup: MacBook + Galaxy S25 at 100 W",
-        "title": "One-charger travel setup: MacBook + Galaxy S25 at 100 W — 100 W PPS 4-port charger, 5 A cable | AI Mall",
+        "title": "MacBook + Galaxy S25 — 100 W travel charger kit | AI Mall",
         "meta_description": "Charge a MacBook Air (35–70 W) and a Galaxy S25 (25–45 W PPS) with one charger on a trip: a PD 100 W "
                             "PPS 4-port charger and a 5 A E-Marker 100 W USB-C cable, verified against measured specs.",
         "hook": "One PD 100 W · PPS · 4-port charger + a 5 A 100 W cable = charge a MacBook Air and a Galaxy S25 together while "
@@ -1178,7 +1178,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S3
     "2-5g-internet-wifi7-cat6a-chain": {
         "name": "2.5 Gbps internet + Wi-Fi 7 router + Cat6a wired chain",
-        "title": "2.5 Gbps internet + Wi-Fi 7 router + Cat6a chain — 2.5 Gbps wired router and LAN cable rules | AI Mall",
+        "title": "2.5 Gbps internet + Wi-Fi 7 + Cat6a wired chain | AI Mall",
         "meta_description": "Get the most from a 2.5 Gbps internet line: a Wi-Fi 7 router with 2.5 Gbps wired ports, Cat6a LAN "
                             "cable and 2.5 Gbps wired devices. Compare measured router prices, port speeds and band differences.",
         "hook": "To use a 2.5 Gbps line, start with the router's '2.5 Gbps wired port' rating. Cheapest Wi-Fi 7 2.5 Gbps router, plus "
@@ -1298,7 +1298,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S4
     "flight-100wh-laptop-powerbank": {
         "name": "Airline-legal sub-100 Wh laptop power bank + cable set",
-        "title": "Sub-100 Wh airline laptop power bank + cable set — 20,000 mAh (74 Wh) · 45 W | AI Mall",
+        "title": "Sub-100 Wh airline laptop power bank + cable set | AI Mall",
         "meta_description": "A power bank to charge a laptop on a plane: 20,000 mAh ≈ 74 Wh (allowed in carry-on without "
                             "approval), 45 W PD output and a 5 A E-Marker cable, verified with the Wh formula.",
         "hook": "20,000 mAh = about 74 Wh → carry-on allowed without airline approval. PD 45 W charges a MacBook Air; 5 A cable "
@@ -1415,7 +1415,7 @@ SCENARIO_EN: dict[str, dict[str, Any]] = {
     # ------------------------------------------------------------------ S5
     "galaxy-tab-s11-dex-4k-hub": {
         "name": "Galaxy Tab S11 DeX 4K output hub + cable set",
-        "title": "Galaxy Tab S11 DeX 4K output hub + cable set — 4K@60 Hz HDMI hub, 45 W charger, 5 A cable | AI Mall",
+        "title": "Galaxy Tab S11 DeX 4K hub + cable set — 45 W | AI Mall",
         "meta_description": "Use a Galaxy Tab S11 in DeX desktop mode with a 4K monitor: a 4K@60 Hz HDMI hub with PD "
                             "passthrough, a 45 W PD charger and a 5 A cable, verified with measured specs.",
         "hook": "DeX 4K 60 Hz needs a 4K@60 Hz-rated hub + PD passthrough + a 45 W charger. Don't confuse it with a 4K@30 Hz hub "

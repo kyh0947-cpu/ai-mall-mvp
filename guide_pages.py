@@ -36,7 +36,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "PD 3.1 EPR tiers (140 W / 180 W / 240 W), the E-Marker rule, and which of the 19 measured 240 W cables actually carry 40 Gbps or 120 Gbps data.",
         "crumb": "240 W vs 100 W USB-C cable guide",
         "h1": "240 W USB-C cable vs 100 W: PD 3.1 EPR, E-Marker and data-rate buying guide",
-        "title": "240 W USB-C cable vs 100 W — PD 3.1 EPR, E-Marker & data rate (40/80/120 Gbps) | AI Mall",
+        "title": "240 W vs 100 W USB-C cable — EPR & E-Marker guide | AI Mall",
         "description": ("240 W USB-C cable or 100 W? A 240 W cable only matters with USB PD 3.1 EPR (48 V × 5 A); 100 W stops at 20 V × 5 A. "
                         "Compare EPR tiers, the E-Marker rule, and the measured 240 W cables by data rate (40 Gbps USB4/TB4, 80 Gbps, 120 Gbps Thunderbolt 5) and price."),
         "src": "en_guide_cable",
@@ -51,7 +51,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "Two 4K@60 Hz screens need about 25.1 Gbps — and macOS does not extend them over DisplayPort MST. Which measured docks list Dual 4K@60 Hz and 100 W PD input.",
         "crumb": "Dual 4K@60 Hz USB-C dock guide",
         "h1": "Dual 4K@60 Hz USB-C dock for a laptop: what to check before you buy",
-        "title": "Dual 4K@60 Hz USB-C dock for laptop — MST, 25.1 Gbps bandwidth & 100 W PD input | AI Mall",
+        "title": "Dual 4K@60 Hz USB-C dock for a laptop — MST & PD | AI Mall",
         "description": ("Dual 4K@60 Hz through one USB-C dock: two 4K@60 Hz screens need about 25.1 Gbps (DP 1.4 HBR3 = 25.92 Gbps), macOS does not extend two "
                         "displays over DisplayPort MST, and a dock that lists only 4K@60 Hz is a single-display rating. Measured docks with Dual 4K@60 Hz and 100 W PD input."),
         "src": "en_guide_dock",
@@ -66,7 +66,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "The box says 140 W, 200 W, 300 W or 500 W — the USB-C PD output is often lower. Compare the measured chargers by printed PD output, ports and price per PD watt.",
         "crumb": "Multi-port GaN charger 140–300 W guide",
         "h1": "Multi-port GaN charger 140 W / 200 W / 300 W / 500 W guide: read the PD output, not the box number",
-        "title": "Multi-port GaN charger 140 W / 200 W / 300 W — PD 3.1 output vs total output guide | AI Mall",
+        "title": "Multi-port GaN charger 140–300 W guide | AI Mall",
         "description": ("A 140 W, 200 W or 300 W multi-port GaN charger can print a lower single-port USB-C PD output. Compare the measured chargers by printed "
                         "PD output (100 W / 140 W / 240 W), PPS, port count and price per PD watt — and how many watts a MacBook Air or Pro 14 needs."),
         "src": "en_guide_charger",
@@ -81,7 +81,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "The 100 Wh / 160 Wh carry-on rule, the 1 January 2027 IATA DGR 68 change (no power bank over 100 Wh), mAh to Wh math and the measured power banks under 100 Wh.",
         "crumb": "100 Wh airline power bank rules (2027)",
         "h1": "100 Wh Airline Power Bank Rules (2027): IATA DGR 68, mAh to Wh and Carry-On Limits",
-        "title": "100 Wh Airline Power Bank Rules 2027 — IATA DGR 68, mAh to Wh & Carry-On Limits | AI Mall",
+        "title": "100 Wh airline power bank rules 2027 — IATA DGR 68 | AI Mall",
         "description": ("Which power bank can you carry on a plane in 2027? Up to 100 Wh needs no approval; from 1 January 2027 (IATA DGR 68) "
                         "power banks over 100 Wh are forbidden for passengers and crew. Convert mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V) and compare "
                         "the 16 measured under-100 Wh power banks."),
@@ -99,7 +99,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "40 / 80 / 120 Gbps data classes, 240 W EPR and what the measured cables actually print — Thunderbolt 5, USB4 2.0 and USB4.",
         "crumb": "Thunderbolt 5 vs USB4 cable speed",
         "h1": "Thunderbolt 5 vs USB4 vs USB4 2.0: Cable Speed (40 / 80 / 120 Gbps) and 240 W EPR",
-        "title": "Thunderbolt 5 vs USB4 Cable Speed — 40 / 80 / 120 Gbps, 240 W EPR & What to Buy | AI Mall",
+        "title": "Thunderbolt 5 vs USB4 cable speed — 80/120 Gbps | AI Mall",
         "description": ("Thunderbolt 5 runs 80 Gbps bidirectional (120 Gbps Bandwidth Boost) and up to 240 W; USB4 2.0 runs 80 Gbps; USB4 and Thunderbolt 4 "
                         "run 40 Gbps. Compare the standards and the 30 measured cables by seller-printed data rate, with price and video rating."),
         "src": "en_guide_tb5",
@@ -116,7 +116,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "Barebone means no RAM, no SSD and no OS. Which of the 23 measured mini PCs are barebone, FreeDOS or complete — and what the low price leaves out.",
         "crumb": "Barebone mini PC traps",
         "h1": "Barebone Mini PC Traps: RAM, SSD and Windows Are Not in the Price",
-        "title": "Barebone Mini PC Traps — No RAM / SSD / Windows, FreeDOS & What the Price Leaves Out | AI Mall",
+        "title": "Barebone mini PC traps — FreeDOS, no RAM or SSD | AI Mall",
         "description": ("A barebone mini PC ships without RAM, SSD and OS, and a FreeDOS prebuilt has no Windows licence. Of the 23 measured mini PCs, "
                         "18 are barebone and 19 ship without an OS. See which are complete, which need parts added and the flags to check before buying."),
         "src": "en_guide_minipc",
@@ -133,7 +133,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "Which measured 4K monitors list USB-C with PD output (90 W, 65 W, 15 W), the 4K@60 Hz bandwidth and the laptop power budget.",
         "crumb": "4K USB-C PD monitor for a laptop",
         "h1": "4K USB-C PD Monitor for a Laptop: 15 W vs 65 W vs 90 W — Does the Monitor Charge the Laptop?",
-        "title": "4K USB-C PD Monitor for Laptop — 15 W vs 65 W vs 90 W PD, 4K@60 Hz Bandwidth | AI Mall",
+        "title": "4K USB-C PD monitor for a laptop — 15/65/90 W PD | AI Mall",
         "description": ("A 4K@60 Hz USB-C monitor can also charge a laptop over the same cable — but only if it prints enough USB-C PD wattage. "
                         "Of the 12 measured 4K monitors, 6 list USB-C and 4 print a PD output (15 W, 65 W, 65 W, 90 W). Compare against MacBook Air and Pro 14 needs."),
         "src": "en_guide_monitor",
@@ -150,7 +150,7 @@ GUIDE_EN_PAGES: list[dict[str, str]] = [
         "card_desc": "Super Fast Charging 2.0 needs PPS. Which measured chargers list PPS and 45 W+, the 5 A vs 3 A cable rule, and multi-port caveats.",
         "crumb": "Samsung 45 W PPS charger guide",
         "h1": "Samsung 45 W Super Fast Charging (PPS) Charger Guide: Wattage, Cable and Port Rules",
-        "title": "Samsung 45 W PPS Charger Guide — SFC 2.0, 5 A vs 3 A Cable, Multi-Port Rules | AI Mall",
+        "title": "Samsung 45 W PPS charger guide — 5 A vs 3 A cable | AI Mall",
         "description": ("Samsung Super Fast Charging 2.0 (45 W) and Super Fast Charging (25 W) need a USB-C PD charger with PPS. Of the 28 measured wall "
                         "chargers, 26 list PPS and 23 list PPS with 45 W or more. Check the cable rule (5 A vs the 3 A in-box cable on Galaxy S25 and later) "
                         "and the multi-port caveat."),
@@ -2338,7 +2338,7 @@ def render_guides_index_en(catalog: Catalog, base: str) -> str:
     ]
     ctx = base_ctx(catalog, base, path=GUIDE_INDEX_PATH, md_path=GUIDE_INDEX_PATH + ".md", lang="en",
                    alternates=en_only_alternates(base, GUIDE_INDEX_PATH),
-                   title="English buying guides — 240 W USB-C cables, dual 4K@60 Hz docks, multi-port GaN chargers | AI Mall",
+                   title="Buying guides — 240 W USB-C, dual 4K docks & GaN | AI Mall",
                    description=("Measured buying guides: 240 W vs 100 W USB-C cables (PD 3.1 EPR, E-Marker, 40/80/120 Gbps), dual 4K@60 Hz USB-C docks for laptops "
                                 "(MST, bandwidth, 100 W PD input) and multi-port GaN chargers 140 W / 200 W / 300 W / 500 W."),
                    jsonld=ld)

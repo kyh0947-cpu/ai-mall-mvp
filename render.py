@@ -2224,7 +2224,7 @@ def render_home_en(catalog: Catalog, base: str) -> str:
     ctx = base_ctx(
         catalog, base, path="/", lang="en",
         alternates=alternates_for(base, "/", "/ko"),
-        title="AI Mall — Compatibility, Option-Trap & Wh Verification Engine (USB-C PD, 4K60, 100 Wh)",
+        title="AI Mall — USB-C PD, 4K60 & 100 Wh Verification Engine",
         description=("Compatibility, Option-Trap & Wh Verification Engine: verify USB-C PD/PPS charging compatibility, "
                      "true total cost, 4K60 single-cable setups and the airline 100 Wh power bank rule — for people and "
                      "AI agents (remote MCP, llms.txt). 252 measured products, observed timestamps, no estimates."),
@@ -2270,7 +2270,7 @@ def render_chain_index_en(catalog: Catalog, base: str) -> str:
     ]
     ctx = base_ctx(catalog, base, path="/en/chain", md_path="/en/chain.md", lang="en",
                    alternates=alternates_for(base, "/en/chain", "/chain"),
-                   title="Scenario guides — USB-C PD, 4K60, 100 Wh, DeX verification setups | AI Mall",
+                   title="Scenario guides — USB-C PD, 4K60 & 100 Wh setups | AI Mall",
                    description="Five verification setups for global standards built from measured products: USB-C 4K60 single cable, 100 W travel charger, 2.5G + Wi-Fi 7, airline 100 Wh power bank and Galaxy DeX 4K hub.",
                    jsonld=ld)
     ctx.update({"scenarios": scenarios})
@@ -2575,7 +2575,7 @@ def render_tool_airline_en(catalog: Catalog, base: str, params: dict[str, Any]) 
     ]
     ctx = base_ctx(catalog, base, path="/en/tools/airline-battery-wh", md_path="/en/tools/airline-battery-wh.md", lang="en",
                    alternates=alternates_for(base, "/en/tools/airline-battery-wh", "/tools/airline-battery-wh"),
-                   title="Airline power bank Wh calculator — 100 Wh / 160 Wh carry-on rules & airline comparison | AI Mall",
+                   title="Airline power bank Wh calculator — 100 Wh / 160 Wh | AI Mall",
                    description="Convert power bank mAh to Wh (Wh = mAh ÷ 1000 × 3.7 V), add multiple power banks and check carry-on rules: 100 Wh allowed, 100–160 Wh airline approval (until 31 Dec 2026), over 160 Wh forbidden — plus the 1 Jan 2027 IATA DGR 68 change and an airline comparison table. 20,000 mAh = 74.0 Wh.",
                    jsonld=ld)
     ctx.update({"form": form, "result": result, "en_result": en_result, "tool_error": tool_error,
@@ -2898,7 +2898,7 @@ def render_solve_en(catalog: Catalog, base: str, params: Any) -> tuple[str, int]
     ]
     ctx = base_ctx(catalog, base, path="/en/solve", md_path="/en/solve.md", lang="en",
                    alternates=alternates_for(base, "/en/solve", "/tools/charging"),
-                   title="USB-C PD charging compatibility solver — PD · PPS · ports · 5 A cable · Wh | AI Mall",
+                   title="USB-C PD charging compatibility solver | AI Mall",
                    description="Pick a device profile (MacBook Air, Galaxy S25, iPad, Steam Deck…) and a measured charger to check required watts, PD output, PPS, port count, 5 A cable bottleneck and power bank Wh — unlisted values stay unverified.",
                    jsonld=ld)
     ctx.update({"profiles": profiles, "selected_device": device, "selected_device2": device2,
@@ -2971,7 +2971,7 @@ def render_about_en(catalog: Catalog, base: str) -> str:
     ld = [org_ld, faq_ld]
     ctx = base_ctx(catalog, base, path="/en/about", lang="en",
                    alternates=alternates_for(base, "/en/about", "/about"),
-                   title="About AI Mall — Compatibility, Option-Trap & Wh Verification Engine",
+                   title="About AI Mall — Compatibility & Wh Verification Engine",
                    description="AI Mall is a Compatibility, Option-Trap & Wh Verification Engine: USB-C PD/PPS compatibility, true total cost with option traps, and airline 100 Wh power bank checks. Data freshness, verification basis and funding.",
                    jsonld=ld)
     ctx.update({"total_products": len(catalog.products), "contact_email": settings.contact_email,
@@ -3195,7 +3195,7 @@ def render_tool_epr_en(catalog: Catalog, base: str, params: dict[str, Any]) -> t
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/usbc-epr-cable-checker", md_path="/en/tools/usbc-epr-cable-checker.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/usbc-epr-cable-checker"),
-                   title="USB-C PD 3.1 EPR (240 W / 140 W) compatibility & E-Marker cable checker | AI Mall",
+                   title="USB-C PD 3.1 EPR (240 W) & E-Marker cable checker | AI Mall",
                    description="Check USB-C PD 3.1 EPR: 140 W (28 V × 5 A) and 240 W (48 V × 5 A) tiers, the 5 A E-Marker cable rule above 60 W, and whether a measured cable can deliver the wattage from seller-printed specs.",
                    jsonld=_epr_ld(base))
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "profiles": profiles,
@@ -3386,7 +3386,7 @@ def render_tool_power_sharing_en(catalog: Catalog, base: str, params: dict[str, 
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/gan-power-sharing-calculator", md_path="/en/tools/gan-power-sharing-calculator.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/gan-power-sharing-calculator"),
-                   title="GaN multi-port charger power sharing calculator (100 W / 65 W) | AI Mall",
+                   title="GaN multi-port charger power sharing calculator | AI Mall",
                    description="A 100 W or 65 W GaN charger shares its total output across ports. Add up what your MacBook Air, Galaxy, iPad or tablet need and see whether the budget fits or falls short — the seller's unpublished per-port split stays unverified.",
                    jsonld=_ps_ld(base))
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "profiles": profiles, "chargers": chargers,
@@ -3509,7 +3509,7 @@ def render_tool_dock_en(catalog: Catalog, base: str, params: dict[str, Any]) -> 
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/macbook-dual-4k60-dock-checker", md_path="/en/tools/macbook-dual-4k60-dock-checker.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/macbook-dual-4k60-dock-checker"),
-                   title="MacBook dual 4K@60 Hz dock & DisplayPort MST / bandwidth checker | AI Mall",
+                   title="MacBook dual 4K@60 Hz dock & MST checker | AI Mall",
                    description="Can one dock drive two 4K@60 Hz displays on a MacBook? macOS does not support DisplayPort MST for independent displays — check Thunderbolt vs USB-C DP Alt Mode, the 12.5 Gbps per 4K@60 Hz bandwidth, hub max video, cable video rating and PD passthrough from seller-printed specs.",
                    jsonld=_dock_ld(base))
     ctx.update({"form": form, "result": ev, "hubs": hubs, "cables": cables, "laptops": laptops, "profiles": profiles,
@@ -3782,7 +3782,7 @@ def render_tool_hub_power_en(catalog: Catalog, base: str, params: dict[str, Any]
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/macbook-hub-power-loss", md_path="/en/tools/macbook-hub-power-loss.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/macbook-hub-power-loss"),
-                   title="MacBook USB-C hub power loss & PD passthrough calculator | AI Mall",
+                   title="MacBook USB-C hub power loss calculator | AI Mall",
                    description="Does a USB-C hub cut the charging wattage of a MacBook? Compare charger watts, the hub's seller-printed PD input rating (100 W) and the MacBook Air / Pro requirement: zero-loss ceiling = min(charger, hub input); the hub reserve is unverified unless you enter it.",
                    jsonld=_hub_power_ld(base))
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "laptops": laptops, "profiles": profiles,
@@ -3966,7 +3966,7 @@ def render_tool_no_display_en(catalog: Catalog, base: str, params: dict[str, Any
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/usbc-no-display-troubleshooter", md_path="/en/tools/usbc-no-display-troubleshooter.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/usbc-no-display-troubleshooter"),
-                   title="USB-C monitor no signal — external display not detected troubleshooter | AI Mall",
+                   title="USB-C monitor no signal troubleshooter | AI Mall",
                    description="USB-C monitor says no signal? Check the laptop's USB-C port, the monitor's USB-C input, the cable video rating (USB 2.0-class 0.48 Gbps cannot carry video), hub HDMI max video and macOS DisplayPort MST — from seller-printed specs, with an ordered checklist.",
                    jsonld=_no_display_ld(base))
     ctx.update({"form": form, "result": result, "os_options": NO_DISPLAY_OS, "connections": NO_DISPLAY_CONNECTIONS,
@@ -4146,7 +4146,7 @@ def render_tool_ccc_en(catalog: Catalog, base: str, params: dict[str, Any]) -> t
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/powerbank-ccc-china-flight-checker", md_path="/en/tools/powerbank-ccc-china-flight-checker.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/powerbank-ccc-china-flight-checker"),
-                   title="Power bank CCC (3C) mark & China flight carry-on checker — 100 Wh / 160 Wh | AI Mall",
+                   title="Power bank CCC (3C) & China flight checker | AI Mall",
                    description="China's CAAC has required a clear 3C (CCC) mark on power banks on domestic flights since 28 Jun 2025; SAMR has required CCC for power banks sold in China since 1 Aug 2024. Check Wh (100 Wh / 160 Wh), the CCC mark, recalls and the 2027 IATA change — unknown stays unknown.",
                    jsonld=_ccc_ld(base))
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "ccc_options": CCC_STATUS_OPTIONS,
@@ -4298,7 +4298,7 @@ def render_tool_samsung_pps_en(catalog: Catalog, base: str, params: dict[str, An
     updated = data_updated_en(catalog)
     ctx = base_ctx(catalog, base, path="/en/tools/samsung-45w-pps-checker", md_path="/en/tools/samsung-45w-pps-checker.md", lang="en",
                    alternates=en_only_alternates(base, "/en/tools/samsung-45w-pps-checker"),
-                   title="Samsung 45 W / 25 W Super Fast Charging (PPS) charger & cable checker | AI Mall",
+                   title="Samsung 45 W PPS charger & cable checker | AI Mall",
                    description="Samsung 45 W Super Fast Charging 2.0 and 25 W Super Fast Charging need a USB-C PD PPS charger. Check the PPS flag, the output tier, the cable (5 A / E-Marker vs the 3 A in-box cable on Galaxy S25 and later) and multi-port PPS allocation from seller-printed specs.",
                    jsonld=_samsung_ld(base))
     ctx.update({"form": form, "result": result, "tool_error": tool_error, "devices": SFC_DEVICES,

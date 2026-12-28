@@ -24,7 +24,7 @@ from semi_mcp import SEMI_TOOL_ALIASES, SEMI_TOOL_NAMES
 from taxonomy import CATEGORIES, CATEGORY_ORDER, CONSTRAINTS, USE_CASES
 
 SERVER_NAME = "aimall"
-SERVER_VERSION = "0.13.1"
+SERVER_VERSION = "0.13.2"
 # v0.13.0 (G-35) — directory / MCP search title: technical nouns first
 SERVER_TITLE = "AI Mall — USB-C PD 3.1, Dual 4K Dock, GaN Trap & 100 Wh Verification MCP"
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -870,8 +870,9 @@ def llms_txt(base: str, catalog: Catalog) -> str:
     lines.append(f"- Index `{b}/en/semi` (md `{b}/en/semi.md`) · {n_parts} MPNs · {n_pairs} pairs = 200 directed verdicts · {n_sources} datasheet sources · verified {semi_verified} · stale after 90 days · grades: " + " · ".join(f"{g} {semi_counts.get(g, 0)}" for g in VERDICT_GRADES))
     lines.append("- Rules: EXACT/UPGRADE require the same SOIC-8 pinout, dual channel, same output stage, supply coverage and input stage type; >10% worse or unknown → PARAMETRIC_NEAR_CHECK_REQUIRED; package/pinout/channel/output/unity-gain/supply fail → INCOMPATIBLE_BLOCKED. 50 part pages + 22 curated comparisons: list in `/llms-full.txt` § Semiconductor directory · `/index.md`.")
     lines.append("")
-    lines.append("## Latest updates (v0.13.1 · 2026-12-28)")
+    lines.append("## Latest updates (v0.13.2 · 2026-12-28)")
     lines.append("")
+    lines.append("- **v0.13.2**: English page `<title>` ≤ 60 chars across all 99 English pages (`/`, `/en/*`, `/en/semi` index·parts·compares, guides, tools) + SEO title-length test gate. Glama listing: `glama.json` (maintainers), repo `Dockerfile` with `MCP_TRANSPORT=stdio` mode, and `stdio_server.py` — the same 14 MCP tools over newline-delimited JSON-RPC (initialize · tools/list · tools/call) for Glama's sandbox introspection.")
     lines.append("- **v0.13.1**: G-36 P0/P1 — `/en/semi`: bench-only AliExpress links in the Bench-test box, \"We do not sell ICs\" notice, Trust Strip, advisory card, readable `null_reason`, search-intent title/H1/meta, FAQ (direction, ROHM SOP8 vs SOP-J8, price_stock, null). 5 guides: KR Market Spec Benchmark label, no fallback links, companion CTA for monitor / mini-PC. MCP: shared prefix removed (every tool description starts with its \"Call this when …\" trigger), verify_replacement vs explain_replacement_differences boundary, slim llms.txt, commerce vs semiconductor policies separated.")
     lines.append("- **v0.13.0**: `/en/semi` pin-to-pin engine (50 MPNs, 100 pairs, 3 MCP tools → 14 tools), G-35 guide upgrades, 5 new English guides. Earlier releases (v0.12.0 → v0.2.0): `/llms-full.txt` § Release history.")
     lines.append("")
