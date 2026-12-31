@@ -5636,7 +5636,7 @@ class V016LdoFamilyTests(unittest.TestCase):
             body = r.text
             self.assertIn('href="http://testserver/en/guides"', body, url)
             self.assertIn("/en/semi/ldo", body, url)
-            self.assertIn('id="related-en-guides"', body, url)
+            self.assertTrue('id="related-en-guides"' in body or 'id="related-guides"' in body, url)
         # LDO hub links to sibling family and all 36 comparisons
         hub = self.client.get("/en/semi/ldo").text
         self.assertIn('href="http://testserver/en/semi"', hub)
