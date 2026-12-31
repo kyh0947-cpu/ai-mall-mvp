@@ -3052,7 +3052,7 @@
     "family": "ldo_sot223",
     "a": "LD1117S33TR",
     "b": "NCP1117ST33T3G",
-    "verdict": "UPGRADE_CANDIDATE",
+    "verdict": "EXACT_DROP_IN_CANDIDATE",
     "blocking": false,
     "candidate_only": true,
     "differences": [
@@ -12294,7 +12294,7 @@
     "family": "ldo_sot223",
     "a": "LD1117S50TR",
     "b": "NCP1117ST50T3G",
-    "verdict": "UPGRADE_CANDIDATE",
+    "verdict": "EXACT_DROP_IN_CANDIDATE",
     "blocking": false,
     "candidate_only": true,
     "differences": [

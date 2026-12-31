@@ -870,11 +870,15 @@ def evaluate_pair(a: Dict[str, Any], b: Dict[str, Any], today: Optional[_dt.date
                                 + ", ".join(x for x, s in (("A", sa_i), ("B", sb_i)) if s["stale"])
                                 + "; re-verify against the current datasheet.")
 
+    # Muse M-81 review (2026-12-31): a higher rated output current alone must not make an UPGRADE —
+    # the usable current of a SOT-223 LDO is set by the package thermal derating at VIN - VOUT.
+    # IOUT_MARGIN stays recorded as a positive difference; an UPGRADE needs another improvement too.
+    other_improvements = [x for x in set(improved) if x != "iout_max_a"]
     if blocking:
         grade = "INCOMPATIBLE_BLOCKED"
     elif check:
         grade = "PARAMETRIC_NEAR_CHECK_REQUIRED"
-    elif improved:
+    elif other_improvements:
         grade = "UPGRADE_CANDIDATE"
     else:
         grade = "EXACT_DROP_IN_CANDIDATE"

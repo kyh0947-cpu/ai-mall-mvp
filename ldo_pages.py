@@ -363,9 +363,10 @@ def _hub_faq() -> list[dict[str, str]]:
                "public manufacturer datasheet (document ID, revision, SHA-256, verification date); 9 datasheets were verified on 2026-12-31.")},
         {"q": "What do the four verdict grades mean?",
          "a": ("EXACT_DROP_IN_CANDIDATE: same SOT-223 pinout, same output type and fixed voltage (or Vref within 2%), rated current "
-               "within 10%, input rating covers the original, dropout/Iq/accuracy within tolerance, same stability class, same AEC-Q100 "
-               "status and no check item. UPGRADE_CANDIDATE: no check item and at least one rating better (more rated current, lower "
-               "dropout, lower Iq, wider input or temperature range, tighter accuracy, ceramic-stable, AEC-Q100 added). "
+               "within 10% (a higher rated current alone stays EXACT with an IOUT_MARGIN note — usable current is set by SOT-223 thermal "
+               "derating at VIN−VOUT), input rating covers the original, dropout/Iq/accuracy within tolerance, same stability class, same "
+               "AEC-Q100 status and no check item. UPGRADE_CANDIDATE: no check item and at least one improvement beyond a current margin "
+               "(lower dropout, lower Iq, wider input or temperature range, tighter accuracy, ceramic-stable, AEC-Q100 added). "
                "PARAMETRIC_NEAR_CHECK_REQUIRED: pin-, type- and voltage-compatible but a check item remains (dropout test-current mismatch, "
                "dropout >+25%, Iq >+25%, accuracy wider, lower input rating, narrower temperature range, ceramic/ESR stability lost, "
                "candidate NRND or a value unknown). INCOMPATIBLE_BLOCKED: package, pinout or tab differs, fixed vs adjustable, fixed "

@@ -53,12 +53,12 @@ GRADE_INFO: dict[str, dict[str, str]] = {
     "EXACT_DROP_IN_CANDIDATE": {
         "short": "Exact drop-in candidate",
         "badge": "ok",
-        "rule": "Same SOT-223-3 pinout (1 ADJ/GND, 2 OUT, 3 IN, tab OUT), same output type and fixed voltage (or Vref within 2%), rated current within 10%, input rating covers the original, dropout/Iq/accuracy within tolerance, same stability class, same AEC-Q100 status, and no check item.",
+        "rule": "Same SOT-223-3 pinout (1 ADJ/GND, 2 OUT, 3 IN, tab OUT), same output type and fixed voltage (or Vref within 2%), rated current at least 90% of the original, input rating covers the original, dropout/Iq/accuracy within tolerance, same stability class, same AEC-Q100 status, and no check item. A higher rated current alone stays EXACT (reported as the IOUT_MARGIN note — usable current is set by SOT-223 thermal derating at VIN−VOUT).",
     },
     "UPGRADE_CANDIDATE": {
         "short": "Upgrade candidate",
         "badge": "ok",
-        "rule": "No blocking or check item, and at least one rating improves: higher rated output current (≥10%), lower dropout (≥20%), lower quiescent current (≤50%), wider input or temperature range, tighter accuracy, ceramic-stable output capacitor, or AEC-Q100 added.",
+        "rule": "No blocking or check item, and at least one rating improves beyond a current-rating margin: lower dropout (≥20%), lower quiescent current (≤50%), wider input or temperature range, tighter accuracy, ceramic-stable output capacitor, or AEC-Q100 added (a current-rating margin may accompany it; current margin alone stays EXACT).",
     },
     "PARAMETRIC_NEAR_CHECK_REQUIRED": {
         "short": "Parametric near — check required",

@@ -5343,6 +5343,18 @@ class V016LdoFamilyTests(unittest.TestCase):
         self.assertNotIn("PINOUT_MISMATCH", same["risk_codes"])
         self.assertEqual(same["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
 
+        # (d2) a higher rated current ALONE is not an UPGRADE (Muse M-81 review): SOT-223 usable current is set by
+        # thermal derating at VIN - VOUT, so the verdict stays EXACT with the IOUT_MARGIN note.
+        iout_only = lr.evaluate_pair(by["LD1117S33TR"], by["NCP1117ST33T3G"])
+        self.assertEqual(iout_only["verdict"], "EXACT_DROP_IN_CANDIDATE", iout_only["risk_codes"])
+        self.assertIn("IOUT_MARGIN", iout_only["risk_codes"])
+        self.assertEqual(iout_only["improvements"], ["iout_max_a"])
+        for pr in self.ldo.pairs():
+            for f in ("a_to_b", "b_to_a"):
+                vd = pr[f]
+                if vd["verdict"] == "UPGRADE_CANDIDATE":
+                    self.assertTrue([x for x in vd["improvements"] if x != "iout_max_a"], (pr["pair_id"], f))
+
         # (e) fixed vs adjustable (pinout compatible — pin 1 ADJ vs GND is the same physical pin)
         otype = lr.evaluate_pair(by["LM1117MP-ADJ/NOPB"], by["NCP1117ST33T3G"])
         self.assertEqual(otype["verdict"], "INCOMPATIBLE_BLOCKED")
