@@ -1107,7 +1107,7 @@ class ServerTests(unittest.TestCase):
         expected_locs = (13 + len(CATEGORY_ORDER) + len(CATALOG.products) + len(guides_mod.GUIDES)
                          + 15 + len(comparisons.curated_pairs(CATALOG)) + len(chains.list_chains(CATALOG))
                          + len(scenarios.list_scenarios(CATALOG))
-                         + 17 + 4 + 5 + 73 + 4 + 43)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons) · v0.14.0: +4 guides · v0.15.0: +43 (/en/semi/mosfet hub + 26 MPN + 16 curated comparisons)
+                         + 17 + 4 + 5 + 73 + 4 + 43 + 41)  # Day 6/Week 1/Week 2 · v0.12.0: /en/guides + 3 guides · v0.13.0: +5 guides + /en/semi (1 index + 50 MPN pages + 22 curated comparisons) · v0.14.0: +4 guides · v0.15.0: +43 (/en/semi/mosfet hub + 26 MPN + 16 curated comparisons) · v0.16.0: +41 (/en/semi/ldo hub + 24 MPN + 16 curated comparisons)
         self.assertEqual(sm.count("<loc>"), expected_locs)
         self.assertIn("http://testserver/tools/charging</loc>", sm)
         self.assertIn("http://testserver/tools/airline-battery-wh</loc>", sm)
@@ -1128,7 +1128,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(h["status"], "ok")
         self.assertEqual(h["products"], 252)
         self.assertEqual(len(h["mcp_tools"]), 14)
-        self.assertEqual(h["version"], "0.15.0")
+        self.assertEqual(h["version"], "0.16.0")
         self.assertTrue(h.get("english_first"))
         self.assertIn("/en/solve", h["english_pages"]["charging_solver"])
         self.assertIn("/en/tools/airline-battery-wh", h["english_pages"]["airline_wh_calculator"])
@@ -1625,7 +1625,7 @@ class Day23ConversionTests(unittest.TestCase):
 
     def test_manifest_keywords_capabilities_and_llms_go_links(self):
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.15.0")
+        self.assertEqual(mf["server"]["version"], "0.16.0")
         self.assertIsInstance(mf["keywords"], list)
         self.assertGreaterEqual(len(mf["keywords"]), 20)
         self.assertIn("가격 비교", mf["keywords"])
@@ -1670,7 +1670,7 @@ class Day23ConversionTests(unittest.TestCase):
         path = ROOT / "registry_manifest" / "server.json"
         sj = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(sj["name"], "io.github.kyh0947-cpu/ai-mall-mvp")
-        self.assertEqual(sj["version"], "0.15.0")
+        self.assertEqual(sj["version"], "0.16.0")
         self.assertEqual(sj["repository"]["url"], "https://github.com/kyh0947-cpu/ai-mall-mvp")
         self.assertEqual(sj["remotes"][0]["type"], "streamable-http")
         self.assertTrue(sj["remotes"][0]["url"].endswith("/mcp"))
@@ -1781,7 +1781,7 @@ class Day4FreshnessTests(unittest.TestCase):
         # Day 6: llms.txt / index.md are English-first
         self.assertIn("## Registered affiliate links", llms)
         self.assertIn("Individual product links (items): **39**", llms)
-        self.assertIn("## Latest updates (v0.15.0", llms)
+        self.assertIn("## Latest updates (v0.16.0", llms)
         self.assertIn("llms-full.txt", llms)
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", llms.splitlines()[0])
         self.assertIn("## Data conventions", llms)
@@ -2379,7 +2379,7 @@ class Day6EnglishFirstTests(unittest.TestCase):
         # initialize instructions carry the positioning
         init = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}).json()
         self.assertIn("Compatibility, Option-Trap & Wh Verification Engine", init["result"]["instructions"])
-        self.assertEqual(init["result"]["serverInfo"]["version"], "0.15.0")
+        self.assertEqual(init["result"]["serverInfo"]["version"], "0.16.0")
         # MCP response still carries observed timestamp / null policy text
         j = mcp_call(self.client, "solve_charging_compatibility", {"devices": ["macbook-air"], "charger_id": "charger-1345295"})
         sc = j["result"]["structuredContent"]
@@ -3261,7 +3261,7 @@ class Week2LongTailTests(unittest.TestCase):
         self.assertEqual(ep["usbc_no_display_troubleshooter"], "/en/tools/usbc-no-display-troubleshooter")
         self.assertEqual(ep["powerbank_ccc_china_flight_checker"], "/en/tools/powerbank-ccc-china-flight-checker")
         self.assertEqual(ep["samsung_45w_pps_checker"], "/en/tools/samsung-45w-pps-checker")
-        self.assertEqual(health["sitemap_urls"], 656)
+        self.assertEqual(health["sitemap_urls"], 697)
 
     def test_hub_power_calculator_cases(self):
         base = "/en/tools/macbook-hub-power-loss"
@@ -3689,7 +3689,7 @@ class V012GuidesAndSubidTests(unittest.TestCase):
         self.assertEqual(ep["cable_guide"], self.GUIDES[0])
         self.assertEqual(ep["dual_4k60_dock_guide"], self.GUIDES[1])
         self.assertEqual(ep["gan_charger_guide"], self.GUIDES[2])
-        self.assertEqual(health["sitemap_urls"], 656)
+        self.assertEqual(health["sitemap_urls"], 697)
 
     def test_guide_content_matches_catalog_and_ssot(self):
         import guide_pages
@@ -4382,9 +4382,9 @@ class V0131G36QualityTests(unittest.TestCase):
         self.assertIs(mf["semiconductor"]["we_do_not_sell_ics"], True)
         self.assertIn("verify_replacement", mf["capabilities"]["explain_replacement_differences"]["description"])
         sj = json.loads((ROOT / "registry_manifest" / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(sj["version"], "0.15.0")
+        self.assertEqual(sj["version"], "0.16.0")
         self.assertIn("no IC sales", sj["description"])
-        self.assertEqual(self.client.get("/health").json()["version"], "0.15.0")
+        self.assertEqual(self.client.get("/health").json()["version"], "0.16.0")
 
 
 class V0132GlamaTitleTests(unittest.TestCase):
@@ -4480,7 +4480,7 @@ class V0132GlamaTitleTests(unittest.TestCase):
         init = by_id[1]["result"]
         self.assertEqual(init["protocolVersion"], "2025-06-18")
         self.assertEqual(init["serverInfo"]["name"], "aimall")
-        self.assertEqual(init["serverInfo"]["version"], "0.15.0")
+        self.assertEqual(init["serverInfo"]["version"], "0.16.0")
         self.assertEqual(len(by_id[2]["result"]["tools"]), 14)
         call = by_id[3]["result"]
         self.assertFalse(call["isError"])
@@ -4636,7 +4636,7 @@ class V014ContentAndAirlineGuideTests(unittest.TestCase):
         health = self.client.get("/health").json()
         gi = self.client.get("/en/guides").text
         self.assertEqual(len(health["english_pages"]["guides"]), 12)
-        self.assertEqual(health["sitemap_urls"], 656)
+        self.assertEqual(health["sitemap_urls"], 697)
         titles = set()
         for path in self.NEW:
             self.assertIn(path, health["english_pages"]["guides"])
@@ -4779,7 +4779,7 @@ class V014ContentAndAirlineGuideTests(unittest.TestCase):
         self.assertIn("/en/guides/macbook-clamshell-dual-4k60-mst-displaylink", dock)
         # /health exposes the 12 guides and 4 new paths
         h = self.client.get("/health").json()
-        self.assertEqual(h["version"], "0.15.0")
+        self.assertEqual(h["version"], "0.16.0")
         for p in self.NEW:
             self.assertIn(p, h["english_pages"]["guides"])
         # llms-full / index.md include the guide and the new release
@@ -5156,7 +5156,7 @@ class V015MosfetFamilyTests(unittest.TestCase):
     # ---- 5) health, sitemap, llms, manifest
     def test_mosfet_health_sitemap_llms(self):
         h = self.client.get("/health").json()
-        self.assertEqual(h["version"], "0.15.0")
+        self.assertEqual(h["version"], "0.16.0")
         m = h["semiconductor_mosfet"]
         self.assertEqual(m["family"], "mosfet_soic8")
         self.assertEqual(m["parts"], 26)
@@ -5167,12 +5167,12 @@ class V015MosfetFamilyTests(unittest.TestCase):
         self.assertEqual(m["curated_compare_pages"], 16)
         self.assertEqual(m["price_stock"], "not_provided")
         self.assertEqual(h["semiconductor"]["parts"], 50)  # op-amp health untouched
-        self.assertEqual(h["sitemap_urls"], 656)
+        self.assertEqual(h["sitemap_urls"], 697)
         self.assertEqual(h["english_pages"]["semiconductor_mosfet_hub"], "/en/semi/mosfet")
         self.assertEqual(h["english_pages"]["semiconductor_mosfet_parts"], 26)
 
         sm = self.client.get("/sitemap.xml").text
-        self.assertEqual(sm.count("<loc>"), 656)
+        self.assertEqual(sm.count("<loc>"), 697)
         self.assertIn("http://testserver/en/semi/mosfet</loc>", sm)
         for p in self.mos.parts():
             self.assertIn(f"http://testserver/en/semi/{self.mos.mpn_slug(p['mpn'])}</loc>", sm)
@@ -5199,11 +5199,442 @@ class V015MosfetFamilyTests(unittest.TestCase):
         self.assertLess(len(llms), 15000)
 
         mf = self.client.get("/.well-known/mcp.json").json()
-        self.assertEqual(mf["server"]["version"], "0.15.0")
+        self.assertEqual(mf["server"]["version"], "0.16.0")
         self.assertEqual(mf["semiconductor_mosfet"]["price_stock"], "not_provided")
         self.assertEqual(mf["englishSurfaces"]["semiconductor_mosfet_hub"], "http://testserver/en/semi/mosfet")
         fam_enum = [t for t in mf["tools"] if t["name"] == "verify_replacement"][0]["inputSchema"]["properties"]["family"]["enum"]
-        self.assertEqual(fam_enum, ["auto", "opamp_soic8_dual", "mosfet_soic8"])
+        self.assertEqual(fam_enum, ["auto", "opamp_soic8_dual", "mosfet_soic8", "ldo_sot223"])
+
+
+class V016LdoFamilyTests(unittest.TestCase):
+    """v0.16.0 — SOT-223 LDO pin-to-pin family: dataset integrity, verdict engine boundaries, pages, MCP dispatch, sitemap, internal links."""
+
+    AD_CLIENT = "ca-pub-4753942266685279"
+    _HANGUL = re.compile(r"[가-힣]+")
+    _ALLOWED_KO = {"따른", "수수료를", "이", "이에", "일정액의", "일환으로", "제공받습니다", "쿠팡", "파트너스",
+                   "포스팅은", "한국어", "홈", "활동의"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.stats = Stats(Path(cls.tmp.name) / "requests.jsonl")
+        cls.client = TestClient(server.app, raise_server_exceptions=False)
+        import semi_ldo as ldo
+        cls.ldo = ldo
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def _hangul(self, text):
+        t = re.sub(r"<script.*?</script>", " ", text, flags=re.S)
+        t = re.sub(r"<style.*?</style>", " ", t, flags=re.S)
+        t = re.sub(r"<[^>]+>", " ", t)
+        bad = set()
+        for run in self._HANGUL.findall(t):
+            if run not in self._ALLOWED_KO:
+                bad.add(run)
+        return bad
+
+    # ---- 1) dataset integrity & provenance
+    def test_ldo_dataset_integrity(self):
+        ldo = self.ldo
+        self.assertEqual(len(ldo.parts()), 24)
+        self.assertEqual(len(ldo.pairs()), 36)
+        self.assertEqual(len(ldo.sources()), 9)
+        self.assertEqual(sum(ldo.grade_counts_directed().values()), 72)
+        self.assertEqual(len(ldo.curated_compare_pairs()), 16)
+        self.assertEqual(len(ldo.ldo_sitemap_paths()), 41)
+        self.assertEqual(ldo.validate_all(), [])
+
+        kinds = {}
+        for p in ldo.parts():
+            kinds[p["output_type"]] = kinds.get(p["output_type"], 0) + 1
+            self.assertEqual(p["price_stock"], "not_provided")
+            self.assertIs(p["advisory_only"], True)
+            self.assertIs(p["candidate_only"], True)
+            self.assertEqual(p["package"]["name"], "SOT-223")
+            self.assertEqual(p["package"]["jedec_code"], "TO-261-4")
+            self.assertEqual(p["package"]["pins"], 4)
+            self.assertIs(p["package"]["tab"], True)
+            prov = p["provenance"]
+            self.assertTrue(prov["datasheet_url"].startswith("https://"))
+            self.assertEqual(len(prov["sha256"]), 64)
+            self.assertEqual(prov["verified_at"], "2026-12-31")
+            self.assertEqual(prov["source_type"], "manufacturer_datasheet")
+            from semi_pin2pin import ldo_rules as lr
+            paths = (lr._null_paths(p["dropout_conditions"], "dropout_conditions") + lr._null_paths(p["stability"], "stability")
+                     + lr._null_paths(p["thermal"], "thermal") + lr._null_paths(p["qualification"], "qualification")
+                     + lr._null_paths(p["lifecycle"], "lifecycle") + lr._null_paths(p.get("vout_adj_range_v"), "vout_adj_range_v"))
+            for path in paths:
+                self.assertTrue(lr._covered(path, p["null_reason"]), f"{p['mpn']} null {path} without reason")
+            self.assertEqual(lr._find_forbidden(p), [])
+            self.assertIn(p["lifecycle"]["status"], ("ACTIVE", "NRND", "LTB", "OBSOLETE", "UNKNOWN"))
+        self.assertEqual(kinds, {"fixed": 19, "adjustable": 5})
+        for key, src in ldo.sources().items():
+            self.assertTrue(src["datasheet_url"].startswith("https://"))
+            self.assertEqual(len(src["sha256"]), 64)
+            self.assertEqual(src["verified_at"], "2026-12-31")
+            self.assertGreater(src["pdf_pages"], 0)
+        by = {p["mpn"]: p for p in ldo.parts()}
+        # spot checks read from the manufacturer PDFs
+        self.assertEqual(by["LM1117MP-3.3/NOPB"]["dropout_conditions"][-1]["typ_mv"], 1200)
+        self.assertEqual(by["LM1117MP-3.3/NOPB"]["iout_max_a"], 0.8)
+        self.assertIs(by["LM1117MP-3.3/NOPB"]["stability"]["ceramic_stable"], False)
+        self.assertEqual(by["NCP1117ST33T3G"]["iout_max_a"], 1.0)
+        self.assertIs(by["NCP1117ST33T3G"]["stability"]["ceramic_stable"], True)
+        self.assertEqual(by["TLV1117LV33DCYR"]["iq_ua"], 50)
+        self.assertEqual(by["TLV1117LV33DCYR"]["vin_max_v"], 5.5)
+        self.assertEqual(by["TLV1117LV18DCYR"]["accuracy_pct_25c"], 2.0)
+        self.assertEqual(by["AP2114HA-3.3TRG1"]["pinout"]["1"], "IN")
+        self.assertEqual(by["AP2114H-3.3TRG1"]["pinout"]["1"], "GND")
+        self.assertEqual(by["MIC39100-3.3WS"]["pinout"]["1"], "IN")
+        self.assertEqual(by["MIC39100-3.3WS"]["pinout"]["tab"], "GND")
+        self.assertEqual(by["AZ1117S-3.3E1"]["lifecycle"]["status"], "NRND")
+        self.assertIs(by["NCV1117ST33T3G"]["qualification"]["aec_q100"], True)
+        self.assertIs(by["NCP1117ST33T3G"]["qualification"]["aec_q100"], None)
+        self.assertEqual(by["LM1117MP-ADJ/NOPB"]["vref_v"], 1.25)
+        self.assertEqual(by["LM1117MP-ADJ/NOPB"]["pinout"]["1"], "ADJ")
+        # original datasets untouched
+        import semi_mcp
+        import semi_mosfet as mos
+        self.assertEqual(len(semi_mcp.parts()), 50)
+        self.assertEqual(len(mos.parts()), 26)
+
+    # ---- 2) verdict engine boundaries
+    def test_ldo_verdict_engine_boundaries(self):
+        import copy
+        import datetime as _dt
+        from semi_pin2pin import ldo_rules as lr
+        from semi_pin2pin.schema import ADVISORY_TEXT
+        by = {p["mpn"]: p for p in self.ldo.parts()}
+
+        # (a) exact drop-in both ways
+        v = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["LD1117S33TR"])
+        self.assertEqual(v["verdict"], "EXACT_DROP_IN_CANDIDATE", v["risk_codes"])
+        self.assertEqual(v["matched_dropout_current_a"], 0.8)
+
+        # (b) directional asymmetry: NCP1117 is 1 A, LM1117 is 0.8 A
+        ab = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["NCP1117ST33T3G"])
+        ba = lr.evaluate_pair(by["NCP1117ST33T3G"], by["LM1117MP-3.3/NOPB"])
+        self.assertEqual(ab["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIn("IOUT_MARGIN", ab["risk_codes"])
+        self.assertIn("CERAMIC_OK", ab["risk_codes"])
+        self.assertEqual(ba["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("IOUT_INSUFFICIENT", ba["risk_codes"])
+
+        # (c) AEC-Q100 gate
+        up = lr.evaluate_pair(by["NCP1117ST33T3G"], by["NCV1117ST33T3G"])
+        self.assertEqual(up["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIn("AEC_Q100_ADDED", up["risk_codes"])
+        dn = lr.evaluate_pair(by["NCV1117ST33T3G"], by["NCP1117ST33T3G"])
+        self.assertEqual(dn["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("AEC_Q100_MISSING", dn["risk_codes"])
+
+        # (d) reversed pinout traps
+        rev = lr.evaluate_pair(by["AP2114HA-3.3TRG1"], by["AP2114H-3.3TRG1"])
+        self.assertEqual(rev["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("PINOUT_MISMATCH", rev["risk_codes"])
+        mic = lr.evaluate_pair(by["MIC39100-3.3WS"], by["LM1117MP-3.3/NOPB"])
+        self.assertEqual(mic["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("PINOUT_MISMATCH", mic["risk_codes"])
+        # same reversed order (MIC39100 vs AP2114HA) is NOT a pinout mismatch
+        same = lr.evaluate_pair(by["MIC39100-3.3WS"], by["AP2114HA-3.3TRG1"])
+        self.assertNotIn("PINOUT_MISMATCH", same["risk_codes"])
+        self.assertEqual(same["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+
+        # (e) fixed vs adjustable (pinout compatible — pin 1 ADJ vs GND is the same physical pin)
+        otype = lr.evaluate_pair(by["LM1117MP-ADJ/NOPB"], by["NCP1117ST33T3G"])
+        self.assertEqual(otype["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("OUTPUT_TYPE_MISMATCH", otype["risk_codes"])
+        self.assertNotIn("PINOUT_MISMATCH", otype["risk_codes"])
+        otype2 = lr.evaluate_pair(by["LD1117S33TR"], by["LD1117STR"])
+        self.assertIn("OUTPUT_TYPE_MISMATCH", otype2["risk_codes"])
+        self.assertNotIn("PINOUT_MISMATCH", otype2["risk_codes"])
+
+        # (f) fixed voltage mismatch 3.3 V vs 5.0 V / 1.2 V
+        vm = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["LM1117MP-5.0/NOPB"])
+        self.assertEqual(vm["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("VOUT_MISMATCH", vm["risk_codes"])
+        vm2 = lr.evaluate_pair(by["LD1117S12TR"], by["LD1117S33TR"])
+        self.assertIn("VOUT_MISMATCH", vm2["risk_codes"])
+
+        # (g) NRND candidate → check (not blocked)
+        nrnd = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["AZ1117S-3.3E1"])
+        self.assertEqual(nrnd["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+        self.assertIn("LIFECYCLE_RISK", nrnd["risk_codes"])
+        self.assertIn("IOUT_MARGIN", nrnd["risk_codes"])
+        # AZ1117 as ORIGINAL (NRND) → NCP1117 is a newer part; no lifecycle risk on candidate
+        old = lr.evaluate_pair(by["AZ1117S-3.3E1"], by["NCP1117ST33T3G"])
+        self.assertNotIn("LIFECYCLE_RISK", old["risk_codes"])
+        self.assertEqual(old["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+
+        # (h) MLCC/ESR stability: original ceramic-stable, candidate needs tantalum → CERAMIC_STABILITY
+        cand = copy.deepcopy(by["AP2114H-3.3TRG1"])
+        cand["stability"]["ceramic_stable"] = False
+        cs = lr.evaluate_pair(by["TLV1117LV33DCYR"], cand)
+        self.assertIn("CERAMIC_STABILITY", cs["risk_codes"])
+        self.assertTrue(any(w["code"] == "CERAMIC_STABILITY" for w in cs["diff_warnings"]))
+        # original not ceramic-stable (LM1117), candidate ceramic-stable (AP2114H) → CERAMIC_OK
+        cok = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["AP2114H-3.3TRG1"])
+        self.assertIn("CERAMIC_OK", cok["risk_codes"])
+
+        # (i) dropout tolerance boundary at the matched current (0.8 A): +25% check
+        base = by["LM1117MP-3.3/NOPB"]
+        def scaled_drop(factor):
+            q = copy.deepcopy(base)
+            for row in q["dropout_conditions"]:
+                if abs(float(row["current_a"]) - 0.8) < 1e-9:
+                    row["typ_mv"] = round(row["typ_mv"] * factor, 1)
+            return q
+        d_ok = lr.evaluate_pair(base, scaled_drop(1.24))
+        self.assertNotIn("DROPOUT_HIGHER", d_ok["risk_codes"])
+        d_bad = lr.evaluate_pair(base, scaled_drop(1.26))
+        self.assertIn("DROPOUT_HIGHER", d_bad["risk_codes"])
+        self.assertEqual(d_bad["verdict"], "PARAMETRIC_NEAR_CHECK_REQUIRED")
+        d_up = lr.evaluate_pair(base, scaled_drop(0.79))
+        self.assertIn("DROPOUT_LOWER", d_up["risk_codes"])
+        self.assertEqual(d_up["verdict"], "UPGRADE_CANDIDATE")
+
+        # (j) Iq tolerance boundary: +25% check, ≤50% improvement
+        def scaled_iq(factor):
+            q = copy.deepcopy(base)
+            q["iq_ua"] = round(q["iq_ua"] * factor)
+            return q
+        iq_bad = lr.evaluate_pair(base, scaled_iq(1.26))
+        self.assertIn("IQ_HIGHER", iq_bad["risk_codes"])
+        iq_low = lr.evaluate_pair(base, scaled_iq(0.5))
+        self.assertIn("IQ_LOWER", iq_low["risk_codes"])
+        self.assertEqual(iq_low["verdict"], "UPGRADE_CANDIDATE")
+
+        # (k) accuracy boundary: wider by >0.25 pp is a check
+        acc_bad = copy.deepcopy(base)
+        acc_bad["accuracy_pct_25c"] = 1.26
+        av = lr.evaluate_pair(base, acc_bad)
+        self.assertIn("VOUT_ACCURACY_WIDER", av["risk_codes"])
+
+        # (l) output-current boundary: 0.89× blocks, 0.90× (inside the 10% band) is a check only
+        low_89 = copy.deepcopy(base)
+        low_89["iout_max_a"] = 0.712
+        self.assertIn("IOUT_INSUFFICIENT", lr.evaluate_pair(base, low_89)["risk_codes"])
+        low_90 = copy.deepcopy(base)
+        low_90["iout_max_a"] = 0.72
+        v90 = lr.evaluate_pair(base, low_90)
+        self.assertNotIn("IOUT_INSUFFICIENT", v90["risk_codes"])
+        self.assertIn("IOUT_MARGIN_LOWER", v90["risk_codes"])
+
+        # (m) null parameter (quiescent current on one side) → PARAM_UNKNOWN, never EXACT/UPGRADE
+        nl = lr.evaluate_pair(by["LM1117MP-ADJ/NOPB"], by["AZ1117S-ADJE1"])
+        self.assertIn("PARAM_UNKNOWN", nl["risk_codes"])
+        self.assertNotIn(nl["verdict"], ("EXACT_DROP_IN_CANDIDATE", "UPGRADE_CANDIDATE"))
+
+        # (n) every stored verdict validates and carries the advisory policy
+        for pr in self.ldo.pairs():
+            for f in ("a_to_b", "b_to_a"):
+                vd = pr[f]
+                self.assertEqual(lr.validate_pair_verdict(vd), [])
+                self.assertIs(vd["advisory_only"], True)
+                self.assertEqual(vd["price_stock"], "not_provided")
+                self.assertEqual(vd["disclaimer"], ADVISORY_TEXT)
+
+        # (o) stale after 90 days
+        vs = lr.evaluate_pair(by["LM1117MP-3.3/NOPB"], by["LD1117S33TR"], today=_dt.date(2027, 6, 1))
+        self.assertTrue(vs["stale"]["any_stale"])
+        self.assertIn("STALE_SOURCE", vs["risk_codes"])
+
+    # ---- 3) pages: hub, 24 part pages, 36 compare pages, .md mirrors, titles, ads, JSON-LD
+    def test_ldo_pages_and_mirrors(self):
+        ldo = self.ldo
+        r = self.client.get("/en/semi/ldo")
+        self.assertEqual(r.status_code, 200)
+        hub = r.text
+        self.assertIn(self.AD_CLIENT, hub)
+        self.assertIn('id="we-do-not-sell-ics"', hub)
+        self.assertIn("We do not sell ICs", hub)
+        self.assertIn('id="advisory-card"', hub)
+        self.assertIn('id="ldo-compare-form"', hub)
+        self.assertIn("price_stock", hub)
+        self.assertIn("/en/semi/mosfet", hub)   # sibling family nav
+        self.assertIn("/en/semi", hub)
+        self.assertEqual(self._hangul(hub), set())
+        self.assertIn("SOIC-8 MOSFET", hub)     # sibling chip label present
+        mdh = self.client.get("/en/semi/ldo.md").text
+        self.assertIn("# SOT-223 LDO pin-to-pin replacement finder", mdh)
+        self.assertIn("price_stock", mdh)
+        self.assertIn("advisory", mdh.lower())
+
+        # all 24 part pages + md
+        for p in ldo.parts():
+            slug = p["mpn"].replace("/", "-")
+            for url in (f"/en/semi/{slug}", f"/en/semi/{slug}.md"):
+                rr = self.client.get(url)
+                self.assertEqual(rr.status_code, 200, url)
+                self.assertIn(p["mpn"], rr.text)
+            html = self.client.get(f"/en/semi/{slug}").text
+            self.assertIn(self.AD_CLIENT, html)
+            self.assertIn('id="we-do-not-sell-ics"', html)
+            self.assertEqual(self._hangul(html), set(), slug)
+            self.assertIn(p["provenance"]["document_id"], html)
+            self.assertIn(p["provenance"]["sha256"], html)
+            title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
+            self.assertLessEqual(len(title), 60, f"{url}: {title}")
+        # all 36 compare pages + md
+        for pr in ldo.pairs():
+            slug = f"{pr['a'].replace('/', '-')}-vs-{pr['b'].replace('/', '-')}"
+            for url in (f"/en/semi/compare/{slug}", f"/en/semi/compare/{slug}.md"):
+                rr = self.client.get(url)
+                self.assertEqual(rr.status_code, 200, url)
+                self.assertIn(pr["a"], rr.text)
+                self.assertIn(pr["b"], rr.text)
+                self.assertIn(pr["a_to_b"]["verdict"], rr.text)
+                self.assertIn(pr["b_to_a"]["verdict"], rr.text)
+            html = self.client.get(f"/en/semi/compare/{slug}").text
+            self.assertIn(self.AD_CLIENT, html)
+            self.assertEqual(self._hangul(html), set(), slug)
+            title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
+            self.assertLessEqual(len(title), 60, f"{url}: {title}")
+            self.assertIn('application/ld+json', html)
+        # hub title/description/JSON-LD/canonical
+        self.assertIn('application/ld+json', hub)
+        self.assertIn('rel="canonical"', hub)
+        ht = re.search(r"<title>(.*?)</title>", hub, re.S).group(1).strip()
+        self.assertLessEqual(len(ht), 60, ht)
+        # unknown parts still 404
+        self.assertEqual(self.client.get("/en/semi/NOPE-999").status_code, 404)
+        self.assertEqual(self.client.get("/en/semi/compare/NOPE-vs-NOPE2").status_code, 404)
+
+    # ---- 4) MCP family dispatch
+    def test_ldo_mcp_dispatch(self):
+        res = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "lm1117mp-3.3/nopb", "limit": 5})["result"]["structuredContent"]
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["mpn"], "LM1117MP-3.3/NOPB")
+        self.assertEqual(res["family"], "ldo_sot223")
+        self.assertEqual(res["price_stock"], "not_provided")
+        self.assertIn("/en/semi/LM1117MP-3.3-NOPB", res["evidence_url"])
+        self.assertEqual(res["index_url"], "http://testserver/en/semi/ldo")
+        self.assertTrue(any("/en/semi/compare/" in u for u in res["page_urls"]))
+        self.assertTrue(all(v["verdict"] != "INCOMPATIBLE_BLOCKED" for v in res["results"]))
+        self.assertTrue(res["rejected_traps"])
+
+        # explicit family filter: an LDO is not found in the MOSFET family
+        nf = mcp_call(self.client, "find_pin_compatible_alternatives", {"mpn": "LM1117MP-3.3/NOPB", "family": "mosfet_soic8"})["result"]["structuredContent"]
+        self.assertFalse(nf["ok"])
+        self.assertEqual(nf["error"], "not_found")
+
+        ver = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM1117MP-3.3/NOPB", "mpn_b": "LD1117S33TR"})["result"]["structuredContent"]
+        self.assertTrue(ver["ok"])
+        self.assertEqual(ver["family"], "ldo_sot223")
+        self.assertEqual(ver["verdict"]["verdict"], "EXACT_DROP_IN_CANDIDATE")
+        self.assertIs(ver["verdict"]["advisory_only"], True)
+        self.assertEqual(ver["verdict"]["price_stock"], "not_provided")
+        self.assertTrue(ver["verdict"]["evidence"])
+        self.assertTrue(all(e["a_source"].startswith("https://") for e in ver["verdict"]["evidence"]))
+        self.assertEqual(ver["compare_url"], "http://testserver/en/semi/compare/LM1117MP-3.3-NOPB-vs-LD1117S33TR")
+
+        ver_f = mcp_call(self.client, "verify_replacement", {"mpn_a": "AP2114HA-3.3TRG1", "mpn_b": "AP2114H-3.3TRG1", "family": "ldo_sot223"})["result"]["structuredContent"]
+        self.assertEqual(ver_f["verdict"]["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("PINOUT_MISMATCH", ver_f["verdict"]["risk_codes"])
+
+        # live pair not among the 36 pairs still evaluates
+        live = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM1117MP-5.0/NOPB", "mpn_b": "TLV1117LV33DCYR"})["result"]["structuredContent"]
+        self.assertTrue(live["ok"])
+        self.assertEqual(live["verdict"]["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("VOUT_MISMATCH", live["verdict"]["risk_codes"])
+        self.assertIsNone(live["compare_url"])
+
+        exp = mcp_call(self.client, "explain_replacement_differences", {"mpn_a": "LM1117MP-3.3/NOPB", "mpn_b": "NCP1117ST33T3G"})["result"]["structuredContent"]
+        self.assertTrue(exp["ok"])
+        self.assertEqual(exp["verdict"], "UPGRADE_CANDIDATE")
+        self.assertIn("LM1117MP-3.3/NOPB -> NCP1117ST33T3G", exp["explanation"])
+        self.assertEqual(exp["matched_dropout_current_a"], 0.8)
+
+        # cross-family: op-amp vs LDO and MOSFET vs LDO → INCOMPATIBLE_BLOCKED / CROSS_FAMILY_MISMATCH
+        cross = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM358DR", "mpn_b": "LM1117MP-3.3/NOPB"})["result"]["structuredContent"]
+        self.assertTrue(cross["ok"])
+        self.assertEqual(cross["verdict"]["verdict"], "INCOMPATIBLE_BLOCKED")
+        self.assertIn("CROSS_FAMILY_MISMATCH", cross["verdict"]["risk_codes"])
+        cross2 = mcp_call(self.client, "verify_replacement", {"mpn_a": "Si4410BDY", "mpn_b": "LD1117S33TR"})["result"]["structuredContent"]
+        self.assertIn("CROSS_FAMILY_MISMATCH", cross2["verdict"]["risk_codes"])
+        cross_e = mcp_call(self.client, "explain_replacement_differences", {"mpn_a": "LM1117MP-3.3/NOPB", "mpn_b": "LM358DR"})["result"]["structuredContent"]
+        self.assertTrue(cross_e["ok"])
+        self.assertIn("CROSS_FAMILY_MISMATCH", cross_e["explanation"])
+
+        # unknown MPN → not_found
+        unk = mcp_call(self.client, "verify_replacement", {"mpn_a": "LM1117MP-3.3/NOPB", "mpn_b": "ZZZ999"})["result"]["structuredContent"]
+        self.assertFalse(unk["ok"])
+
+        # tools/list enum includes ldo_sot223
+        tl = self.client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).json()
+        tools = {t["name"]: t for t in tl["result"]["tools"]}
+        self.assertEqual(tools["verify_replacement"]["inputSchema"]["properties"]["family"]["enum"],
+                         ["auto", "opamp_soic8_dual", "mosfet_soic8", "ldo_sot223"])
+        self.assertIn("LDO", tools["find_pin_compatible_alternatives"]["description"])
+        self.assertEqual(len(tools), 14)
+
+    # ---- 5) health, sitemap, llms, manifest
+    def test_ldo_health_sitemap_llms(self):
+        h = self.client.get("/health").json()
+        self.assertEqual(h["version"], "0.16.0")
+        m = h["semiconductor_ldo"]
+        self.assertEqual(m["family"], "ldo_sot223")
+        self.assertEqual(m["parts"], 24)
+        self.assertEqual(m["pairs"], 36)
+        self.assertEqual(m["sources"], 9)
+        self.assertEqual(m["directed_verdicts"], 72)
+        self.assertEqual(sum(m["grade_counts_directed"].values()), 72)
+        self.assertEqual(m["curated_compare_pages"], 16)
+        self.assertEqual(m["price_stock"], "not_provided")
+        self.assertEqual(m["hub"], "/en/semi/ldo")
+        self.assertEqual(h["semiconductor"]["parts"], 50)
+        self.assertEqual(h["semiconductor_mosfet"]["parts"], 26)
+        self.assertEqual(h["sitemap_urls"], 697)
+        self.assertEqual(h["english_pages"]["semiconductor_ldo_hub"], "/en/semi/ldo")
+        self.assertEqual(h["english_pages"]["semiconductor_ldo_parts"], 24)
+        self.assertEqual(h["english_pages"]["semiconductor_ldo_compare_pages"], 16)
+
+        sm = self.client.get("/sitemap.xml").text
+        self.assertEqual(sm.count("<loc>"), 697)
+        self.assertIn("/en/semi/ldo</loc>", sm)
+        for p in self.ldo.parts():
+            self.assertIn("/en/semi/" + p["mpn"].replace("/", "-") + "</loc>", sm)
+        for pr in self.ldo.curated_compare_pairs():
+            slug = f"{pr['a'].replace('/', '-')}-vs-{pr['b'].replace('/', '-')}"
+            self.assertIn("/en/semi/compare/" + slug + "</loc>", sm)
+
+        llms = self.client.get("/llms.txt").text
+        self.assertLess(len(llms), 15000)
+        self.assertIn("ldo_sot223", llms)
+        self.assertIn("/en/semi/ldo", llms)
+        self.assertIn("v0.16.0", llms)
+        full = self.client.get("/llms-full.txt").text
+        self.assertIn("SOT-223 LDO directory", full)
+        self.assertIn("LM1117MP-3.3/NOPB", full)
+        mf = self.client.get("/.well-known/mcp.json").json()
+        self.assertEqual(mf["server"]["version"], "0.16.0")
+        self.assertEqual(mf["semiconductor_ldo"]["family"], "ldo_sot223")
+        self.assertEqual(mf["semiconductor_ldo"]["hub"], "http://testserver/en/semi/ldo")
+        self.assertIn("ldo_sot223", mf["semiconductor_ldo"]["family_param"])
+        self.assertEqual(mf["englishSurfaces"]["semiconductor_ldo_hub"], "http://testserver/en/semi/ldo")
+        self.assertEqual(sorted(mf["tools"][0].keys()), sorted(mf["tools"][0].keys()))
+
+    # ---- 6) internal-link blocks (GSC crawl discovery)
+    def test_internal_link_blocks_for_crawl_discovery(self):
+        for url in ("/", "/en/about", "/en/guides", "/en/semi", "/en/semi/mosfet", "/en/semi/ldo"):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            body = r.text
+            for target in ("/en/semi/ldo", "/en/semi/mosfet", "/en/semi", "/en/guides"):
+                self.assertIn(f'href="http://testserver{target}"', body, f"{url} missing link to {target}")
+        # the mirrored indexed URLs named in the GSC review are linked from the home page
+        home = self.client.get("/").text
+        for target in ("/guides/monitor-usb-c-charging", "/en/chain/galaxy-tab-s11-dex-4k-hub", "/c/tablet", "/c/hub"):
+            self.assertIn(f'href="http://testserver{target}"', home, target)
+        # LDO hub links to sibling family and all 36 comparisons
+        hub = self.client.get("/en/semi/ldo").text
+        self.assertIn('href="http://testserver/en/semi"', hub)
+        for pr in self.ldo.pairs():
+            slug = f"{pr['a'].replace('/', '-')}-vs-{pr['b'].replace('/', '-')}"
+            self.assertIn("/en/semi/compare/" + slug, hub)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

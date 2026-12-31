@@ -375,7 +375,7 @@ def _with_stale_in_tool_result(result: dict[str, Any], today: _dt.date | None = 
 def _cross_family_verdict(mpn_a: str, mpn_b: str, fam_a: str, fam_b: str) -> dict[str, Any]:
     """v0.15.0 — one op-amp and one MOSFET: never a replacement; returned as a blocked verdict."""
     today = _dt.date.today().isoformat()
-    label = {FAMILY_OPAMP: "SOIC-8 dual op-amp", FAMILY_MOSFET: "SOIC-8 MOSFET"}
+    label = {FAMILY_OPAMP: "SOIC-8 dual op-amp", FAMILY_MOSFET: "SOIC-8 MOSFET", FAMILY_LDO: "SOT-223 LDO linear regulator"}
     return {
         "family": "cross_family",
         "a": mpn_a, "b": mpn_b,
@@ -401,18 +401,20 @@ def _cross_family_verdict(mpn_a: str, mpn_b: str, fam_a: str, fam_b: str) -> dic
 
 FAMILY_OPAMP = "opamp_soic8_dual"
 FAMILY_MOSFET = "mosfet_soic8"
-_FAMILIES = ("auto", FAMILY_OPAMP, FAMILY_MOSFET)
+FAMILY_LDO = "ldo_sot223"
+_FAMILIES = ("auto", FAMILY_OPAMP, FAMILY_MOSFET, FAMILY_LDO)
 
 
 def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> dict[str, Any]:
     """Dispatch one of the three semi MCP tools. Raises ValueError on bad input.
 
-    v0.15.0 — family dispatch: ``family`` = "auto" (default) | "opamp_soic8_dual" | "mosfet_soic8".
+    v0.16.0 — family dispatch: ``family`` = "auto" (default) | "opamp_soic8_dual" | "mosfet_soic8" | "ldo_sot223".
     Existing op-amp calls without ``family`` keep returning the same op-amp response (additive
     ``family`` field only). A MOSFET MPN is routed to the MOSFET dataset; a mixed op-amp ↔ MOSFET
     pair returns INCOMPATIBLE_BLOCKED with CROSS_FAMILY_MISMATCH instead of an error.
     """
     import semi_mosfet as mos
+    import semi_ldo as ldo
 
     canonical = SEMI_TOOL_ALIASES.get(name, name)
     a = dict(args or {})
@@ -421,12 +423,12 @@ def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> 
     b = (base or "").rstrip("/")
     family = str(a.get("family") or "auto").strip().lower()
     if family not in _FAMILIES:
-        raise ValueError("'family' must be one of: auto, opamp_soic8_dual, mosfet_soic8.")
+        raise ValueError("'family' must be one of: auto, opamp_soic8_dual, mosfet_soic8, ldo_sot223.")
 
     def _need(key: str) -> str:
         v = a.get(key)
         if v is None or not str(v).strip():
-            raise ValueError(f"Missing required argument '{key}'. Example: LM358DR (op-amp, see {b}/en/semi.md) or Si4410BDY (MOSFET, see {b}/en/semi/mosfet.md).")
+            raise ValueError(f"Missing required argument '{key}'. Example: LM358DR (op-amp, see {b}/en/semi.md), Si4410BDY (MOSFET, see {b}/en/semi/mosfet.md) or LM1117MP-3.3/NOPB (LDO, see {b}/en/semi/ldo.md).")
         return str(v).strip()
 
     if canonical == "find_pin_compatible_alternatives":
@@ -458,6 +460,30 @@ def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> 
                     urls.append(v["compare_url"])
             res["page_urls"] = urls
             return res
+        ldo_mpn = ldo.resolve_mpn(raw)
+        use_ldo = (family == FAMILY_LDO) or (family == "auto" and not op_mpn and not mo_mpn and bool(ldo_mpn))
+        if use_ldo:
+            if not ldo_mpn:
+                return {"ok": False, "error": "not_found", "mpn": raw, "family": FAMILY_LDO,
+                        "message": f"not found in the SOT-223 LDO dataset: {raw}",
+                        "advisory_only": True, "price_stock": "not_provided"}
+            res = ldo.find_alternatives(ldo_mpn, include_blocked=include_blocked, limit=limit)
+            res["tool"] = canonical
+            res["dataset"] = "SOT-223 LDO regulators (24 MPNs, 36 curated pairs)"
+            res["evidence_url"] = f"{b}{ldo.part_path(ldo_mpn)}"
+            res["index_url"] = f"{b}{ldo.HUB_PATH}"
+            res["compare_url_template"] = f"{b}/en/semi/compare/{{a}}-vs-{{b}}"
+            urls = []
+            for v in res.get("results", []):
+                if isinstance(v, dict) and v.get("pair_slug"):
+                    v["compare_url"] = f"{b}/en/semi/compare/{v['pair_slug']}"
+                    urls.append(v["compare_url"])
+            res["page_urls"] = urls
+            return res
+        if family == FAMILY_LDO:
+            return {"ok": False, "error": "not_found", "mpn": raw, "family": FAMILY_LDO,
+                    "message": f"not found in the SOT-223 LDO dataset: {raw}",
+                    "advisory_only": True, "price_stock": "not_provided"}
         mpn = op_mpn or raw
         res = _tools.find_pin_compatible_alternatives(mpn, parts_list, pairs_list, include_blocked=include_blocked, limit=limit)
         res = _with_stale_in_tool_result(res)
@@ -500,12 +526,59 @@ def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> 
                 out["stale"] = vd["stale"]
             return out
 
+        ldo_a, ldo_b = ldo.resolve_mpn(raw_a), ldo.resolve_mpn(raw_b)
+        side_a = [f for f, v in ((FAMILY_OPAMP, op_a), (FAMILY_MOSFET, mo_a), (FAMILY_LDO, ldo_a)) if v]
+        side_b = [f for f, v in ((FAMILY_OPAMP, op_b), (FAMILY_MOSFET, mo_b), (FAMILY_LDO, ldo_b)) if v]
+
+        def _cross() -> dict[str, Any]:
+            fa = side_a[0] if side_a else FAMILY_OPAMP
+            fb = side_b[0] if side_b else FAMILY_MOSFET
+            vd = _cross_family_verdict(raw_a, raw_b, fa, fb)
+            out: dict[str, Any] = {"ok": True, "mpn_a": raw_a, "mpn_b": raw_b, "family": "cross_family", "verdict": vd,
+                                   "advisory_only": True, "disclaimer": ADVISORY_TEXT, "price_stock": "not_provided"}
+            if canonical == "explain_replacement_differences":
+                out["verdict"] = vd["verdict"]
+                out["explanation"] = (f"{raw_a} -> {raw_b}: INCOMPATIBLE_BLOCKED (CROSS_FAMILY_MISMATCH). "
+                                      f"{vd['differences'][0]['note']}.")
+                out["differences"] = vd["differences"]
+                out["risk_codes"] = vd["risk_codes"]
+                out["evidence"] = []
+                out["stale"] = vd["stale"]
+            return out
+
+        def _not_found_ldo(missing: str) -> dict[str, Any]:
+            return {"ok": False, "error": "not_found", "mpn": missing, "family": FAMILY_LDO,
+                    "message": f"part not found in the SOT-223 LDO dataset: {missing}",
+                    "advisory_only": True, "price_stock": "not_provided"}
+
+        def _run_ldo() -> dict[str, Any]:
+            fn = ldo.verify if canonical == "verify_replacement" else ldo.explain
+            res = fn(ldo_a, ldo_b)
+            if res.get("ok"):
+                res["tool"] = canonical
+                res["evidence_url"] = f"{b}{ldo.part_path(ldo_a)}"
+                pair = ldo.find_pair(ldo_a, ldo_b)
+                if pair:
+                    res["compare_url"] = f"{b}{ldo.pair_path(pair)}"
+                    res["pair_id"] = pair["pair_id"]
+                else:
+                    res["compare_url"] = None
+                    res["note"] = "This pair is not in the 36 precomputed LDO pairs; the verdict was computed live from the two part records."
+            return res
+
         use_mos = False
+        if family == FAMILY_LDO:
+            if ldo_a and ldo_b:
+                return _run_ldo()
+            if (ldo_a and (op_b or mo_b)) or (ldo_b and (op_a or mo_a)):
+                return _cross()
+            return _not_found_ldo(raw_a if not ldo_a else raw_b)
         if family == FAMILY_MOSFET:
             if mo_a and mo_b:
                 use_mos = True
-            elif (op_a or op_b) and (mo_a or mo_b):
-                return _cross()
+            elif (op_a or ldo_a) or (op_b or ldo_b):
+                if (op_a or op_b or ldo_a or ldo_b):
+                    return _cross()
             else:
                 return {"ok": False, "error": "not_found", "mpn": raw_a if not mo_a else raw_b,
                         "message": f"part not found in the SOIC-8 MOSFET dataset: {raw_a if not mo_a else raw_b}",
@@ -513,26 +586,29 @@ def semi_tool(name: str, args: dict[str, Any] | None = None, base: str = "") -> 
         elif family == FAMILY_OPAMP:
             if op_a and op_b:
                 use_mos = False
-            elif (op_a or op_b) and (mo_a or mo_b):
+            elif (mo_a or ldo_a) or (mo_b or ldo_b):
                 return _cross()
             else:
                 return {"ok": False, "error": "not_found", "mpn": raw_a if not op_a else raw_b,
                         "message": f"part not found in the SOIC-8 dual op-amp dataset: {raw_a if not op_a else raw_b}",
                         "advisory_only": True, "price_stock": "not_provided"}
         else:  # auto
-            if op_a and op_b:
-                use_mos = False
-            elif mo_a and mo_b:
-                use_mos = True
-            elif (op_a and mo_b) or (mo_a and op_b):
-                return _cross()
-            elif not op_a and not op_b and not mo_a and not mo_b:
+            if len(side_a) == 1 and len(side_b) == 1:
+                fam = side_a[0]
+                if fam != side_b[0]:
+                    return _cross()
+                if fam == FAMILY_LDO:
+                    return _run_ldo()
+                use_mos = (fam == FAMILY_MOSFET)
+            elif not side_a and not side_b:
                 res = _tools.verify_replacement(raw_a, raw_b, parts_list)
                 res = _with_stale_in_tool_result(res)
                 return res
+            elif side_a and side_b and set(side_a) != set(side_b):
+                return _cross()
             else:
-                # one side unknown: report whichever is missing (op-amp wording keeps v0.13 behaviour)
-                res = _tools.verify_replacement(raw_a if not op_a else raw_a, raw_b, parts_list)
+                # one side unknown (or ambiguous): keep v0.13 op-amp wording
+                res = _tools.verify_replacement(raw_a, raw_b, parts_list)
                 res = _with_stale_in_tool_result(res)
                 if res.get("ok"):
                     return res

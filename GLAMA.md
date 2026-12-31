@@ -1,4 +1,4 @@
-# Glama listing — build spec (v0.15.0)
+# Glama listing — build spec (v0.16.0)
 
 - Listing: https://glama.ai/mcp/servers/kyh0947-cpu/ai-mall-mvp
 - Admin: https://glama.ai/mcp/servers/kyh0947-cpu/ai-mall-mvp/admin (Dockerfile: `…/admin/dockerfile`, Discovery score: `…/admin/score`)
@@ -30,7 +30,7 @@ Glama clones the repo into `/app` in a `debian:trixie-slim` sandbox with Node, P
 Notes
 - Do **not** use `pip install …` or `uv pip install --system …` in the build steps: Glama's Python is externally managed (PEP 668) / has no pip. The `.venv` route avoids both errors.
 - CMD must be a local command (no URLs). `mcp-proxy` bridges Glama's introspector to the stdio process.
-- After a passing build test: **Make Release** → version `0.15.0`.
+- After a passing build test: **Make Release** → version `0.16.0`.
 
 ## Local check
 

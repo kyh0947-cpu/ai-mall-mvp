@@ -5,6 +5,13 @@
 <h1>{{ h1 }}</h1>
 <p class="lead">{{ lead }}</p>
 
+<div class="chips mt-2" aria-label="Pin-to-pin families">
+  <a class="chip-link" href="{{ base }}/en/semi">SOIC-8 dual op-amps (50 MPNs)</a>
+  <a class="chip-link" href="{{ base }}/en/semi/mosfet">SOIC-8 MOSFETs (26 MPNs)</a>
+  <a class="chip-link" href="{{ base }}/en/semi/ldo">SOT-223 LDOs (24 MPNs)</a>
+  <a class="chip-link" href="{{ base }}/en/guides">English buying guides</a>
+</div>
+
 <div class="chips mt-2" aria-label="Trust signals" style="gap:8px">
   {% for t in trust_strip %}<div class="card" style="padding:8px 12px;flex:1 1 190px"><div class="tiny muted">{{ t.icon }} {{ t.title }}</div><div class="small"><b>{{ t.text }}</b></div></div>{% endfor %}
 </div>

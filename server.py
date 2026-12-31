@@ -109,16 +109,19 @@ from guide_pages import (GUIDE_EN_PAGES, GUIDE_EN_PATHS, GUIDE_INDEX_PATH, guide
                          guides_index_en_md, render_guide_en, render_guides_index_en)
 import semi_mcp
 import semi_mosfet
+import semi_ldo
 from semi_pages import (SEMI_INDEX_PATH, render_semi_compare_en, render_semi_index_en, render_semi_part_en,
                         semi_compare_md, semi_index_md, semi_part_md)
 from mosfet_pages import (render_mosfet_compare_en, render_mosfet_index_en, render_mosfet_part_en,
                           mosfet_compare_md, mosfet_index_md, mosfet_part_md)
+from ldo_pages import (render_ldo_compare_en, render_ldo_index_en, render_ldo_part_en,
+                       ldo_compare_md, ldo_index_md, ldo_part_md)
 from charging import list_device_profiles
 from schema import Catalog, load_catalog, product_url, url_id
 from stats import Stats
 from taxonomy import CATEGORIES, CATEGORY_ORDER, USE_CASES
 
-APP_VERSION = "0.15.0"
+APP_VERSION = "0.16.0"
 APP_TITLE = "AI Mall — Compatibility, Option-Trap & Wh Verification Engine"
 
 app = FastAPI(title=APP_TITLE, version=APP_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -552,11 +555,24 @@ def en_semi_mosfet_hub_markdown(request: Request):
     return _md(mosfet_index_md(get_catalog(), base_url(request)))
 
 
+# v0.16.0 — SOT-223 LDO family hub (/en/semi/ldo) — registered before /en/semi/{mpn}
+@app.get("/en/semi/ldo", response_class=HTMLResponse)
+def en_semi_ldo_hub(request: Request):
+    return _html(render_ldo_index_en(get_catalog(), base_url(request)))
+
+
+@app.get("/en/semi/ldo.md")
+def en_semi_ldo_hub_markdown(request: Request):
+    return _md(ldo_index_md(get_catalog(), base_url(request)))
+
+
 @app.get("/en/semi/compare/{pair_slug}.md")
 def en_semi_compare_markdown(pair_slug: str, request: Request):
     body = semi_compare_md(get_catalog(), base_url(request), pair_slug)
     if body is None:
         body = mosfet_compare_md(get_catalog(), base_url(request), pair_slug)
+    if body is None:
+        body = ldo_compare_md(get_catalog(), base_url(request), pair_slug)
     if body is None:
         return PlainTextResponse("# Not found\n", status_code=404)
     return _md(body)
@@ -568,6 +584,8 @@ def en_semi_compare_page(pair_slug: str, request: Request):
     if status == 404:
         page, status = render_mosfet_compare_en(get_catalog(), base_url(request), pair_slug)
     if status == 404:
+        page, status = render_ldo_compare_en(get_catalog(), base_url(request), pair_slug)
+    if status == 404:
         return _html(render_not_found_en(get_catalog(), base_url(request)), 404)
     return _html(page, status)
 
@@ -578,6 +596,8 @@ def en_semi_part_markdown(mpn: str, request: Request):
     if body is None:
         body = mosfet_part_md(get_catalog(), base_url(request), mpn)
     if body is None:
+        body = ldo_part_md(get_catalog(), base_url(request), mpn)
+    if body is None:
         return PlainTextResponse("# Not found\n", status_code=404)
     return _md(body)
 
@@ -587,6 +607,8 @@ def en_semi_part_page(mpn: str, request: Request):
     page, status = render_semi_part_en(get_catalog(), base_url(request), mpn)
     if status == 404:
         page, status = render_mosfet_part_en(get_catalog(), base_url(request), mpn)
+    if status == 404:
+        page, status = render_ldo_part_en(get_catalog(), base_url(request), mpn)
     if status == 404:
         return _html(render_not_found_en(get_catalog(), base_url(request)), 404)
     return _html(page, status)
@@ -793,6 +815,7 @@ def home_md(request: Request):
         f"- Week 3 English buying guides ({len(GUIDE_EN_PAGES)}): index {b}/en/guides · " + " · ".join(f"{g['card_title']}: {b}{g['path']} (md: {b}{g['path']}.md)" for g in GUIDE_EN_PAGES),
         f"- Semiconductor pin-to-pin replacement engine: index {b}/en/semi (md: {b}/en/semi.md) · part pages {b}/en/semi/{{mpn}} (+ .md) · comparisons {b}/en/semi/compare/{{a}}-vs-{{b}} (+ .md) · MCP tools find_pin_compatible_alternatives · verify_replacement · explain_replacement_differences",
         f"- SOIC-8 MOSFET pin-to-pin hub: {b}/en/semi/mosfet (md: {b}/en/semi/mosfet.md) · part pages {b}/en/semi/{{mpn}} (+ .md) · comparisons {b}/en/semi/compare/{{a}}-vs-{{b}} (+ .md) · same three MCP tools with family=\"mosfet_soic8\" or \"auto\"",
+        f"- SOT-223 LDO pin-to-pin hub: {b}/en/semi/ldo (md: {b}/en/semi/ldo.md) · 24 fixed/adjustable 1117-class LDOs · part pages {b}/en/semi/{{mpn}} (+ .md) · comparisons {b}/en/semi/compare/{{a}}-vs-{{b}} (+ .md) · same three MCP tools with family=\"ldo_sot223\" or \"auto\"",
         "- Every English page has a .md mirror and hreflang en/ko/x-default links (English-only tool and guide pages: en + x-default).",
         "",
         f"## Scenario guides (5) — /en/chain/{{slug}}",
@@ -814,6 +837,11 @@ def home_md(request: Request):
         lines.append(f"- {sp['mpn']} ({sp['manufacturer']}, {sp['config']}): {b}{semi_mosfet.part_path(sp['mpn'])} (md: {b}{semi_mosfet.part_path(sp['mpn'])}.md)")
     lines.append(f"- Curated comparisons ({len(semi_mosfet.curated_compare_pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mosfet.pair_path(pr)}" for pr in semi_mosfet.curated_compare_pairs()))
     lines.append(f"- All comparison pages ({len(semi_mosfet.pairs())}, linked from /en/semi/mosfet): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_mosfet.pair_path(pr)}" for pr in semi_mosfet.pairs()))
+    lines += ["", f"## SOT-223 LDO pin-to-pin replacement (/en/semi/ldo) — {len(semi_ldo.parts())} LDO regulators · advisory only · price_stock not_provided"]
+    for sp in sorted(semi_ldo.parts(), key=lambda x: (x["manufacturer"], x["mpn"])):
+        lines.append(f"- {sp['mpn']} ({sp['manufacturer']}, {'adjustable' if sp['output_type'] == 'adjustable' else 'fixed ' + str(sp.get('vout_v')) + ' V'}): {b}{semi_ldo.part_path(sp['mpn'])} (md: {b}{semi_ldo.part_path(sp['mpn'])}.md)")
+    lines.append(f"- Curated comparisons ({len(semi_ldo.curated_compare_pairs())}): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_ldo.pair_path(pr)}" for pr in semi_ldo.curated_compare_pairs()))
+    lines.append(f"- All comparison pages ({len(semi_ldo.pairs())}, linked from /en/semi/ldo): " + " · ".join(f"{pr['a']} vs {pr['b']}: {b}{semi_ldo.pair_path(pr)}" for pr in semi_ldo.pairs()))
     lines += ["", f"## Categories ({len(CATEGORY_ORDER)}) — Korean HTML + md mirror"]
     for c in CATEGORY_ORDER:
         lines.append(f"- {CATEGORIES[c]['name_ko']} ({c}): {b}/c/{c} (md: {b}/c/{c}.md, {len(catalog.by_category.get(c, []))} items)")
@@ -1017,6 +1045,8 @@ def sitemap_urls(catalog: Catalog) -> list[tuple[str, str, str]]:
     urls.extend(semi_mcp.semi_sitemap_paths())
     # v0.15.0: SOIC-8 MOSFET family (/en/semi/mosfet hub + 26 MPN pages + 16 curated comparisons = 43 URLs)
     urls.extend(semi_mosfet.mosfet_sitemap_paths())
+    # v0.16.0: SOT-223 LDO family (/en/semi/ldo hub + 24 MPN pages + 16 curated comparisons = 41 URLs)
+    urls.extend(semi_ldo.ldo_sitemap_paths())
     urls.append(("/en/solve", "0.9", "weekly"))
     urls.append(("/en/about", "0.4", "monthly"))
     return urls
@@ -1079,10 +1109,14 @@ def health():
             "semiconductor_mosfet_hub": semi_mosfet.HUB_PATH,
             "semiconductor_mosfet_parts": len(semi_mosfet.parts()),
             "semiconductor_mosfet_compare_pages": len(semi_mosfet.curated_compare_pairs()),
+            "semiconductor_ldo_hub": semi_ldo.HUB_PATH,
+            "semiconductor_ldo_parts": len(semi_ldo.parts()),
+            "semiconductor_ldo_compare_pages": len(semi_ldo.curated_compare_pairs()),
             "charging_solver": "/en/solve", "about": "/en/about",
         },
         "semiconductor": semi_mcp.semi_health(),
         "semiconductor_mosfet": semi_mosfet.mosfet_health(),
+        "semiconductor_ldo": semi_ldo.ldo_health(),
         "units": ["W", "V", "A", "Wh", "mAh", "Gbps", "Mbps", "Hz", "kg", "m"],
         "unknown_policy": "null + null_reasons (status unknown / Unverified) — never estimated",
     })

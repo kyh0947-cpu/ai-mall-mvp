@@ -1,9 +1,17 @@
-# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.15.0)
+# AI Mall — Compatibility, Option-Trap & Wh Verification Engine (AI 몰) (v0.16.0)
 
 **Compatibility, Option-Trap & Wh Verification Engine** — 일반 최저가 쇼핑몰이 아니라, 대형 몰이 해 주지 않는 **호환성(USB-C PD/PPS·4K60·포트)·옵션 함정/실총액·Wh(기내 반입) 검증**을 하며 **English-First** 홈(`/`)과 원격 MCP(`POST /mcp`)·`llms.txt`·마크다운 미러(`.md`)로 사람과 AI 에이전트 모두에게 같은 실측 데이터를 제공합니다.
 한국 소비자 전자제품 **12개 카테고리 252개 상품**(노트북 24·모니터 26·공유기 12·미니PC 23·키보드 12·마우스 13·청소기 15·충전기·보조배터리 44·헤드셋 12·태블릿 10·**USB-C 케이블 30종·USB-C 허브 31종**)을 컴퓨존 공개 판매 페이지에서 수집해 정규화했고, **프리도스·베어본·옵션 추가/교체·조건부 혜택가·배송비**를 계산해 실제 결제 총액을 보여 줍니다.
 
-> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.15.0
+> **MCP 컨넥터(Glama)**: [AI Mall MCP connector](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/ai-mall-mvp) · [K-SpecHub](https://glama.ai/mcp/connectors/io.github.kyh0947-cpu/kspechub) · Official MCP Registry `io.github.kyh0947-cpu/ai-mall-mvp` v0.16.0
+>
+> **SOT-223 LDO 핀투핀 대체 엔진 v0.16.0 — /en/semi/ldo 허브 + 24 MPN·36쌍(72 방향 판정) (2026-12-31)**:
+> - 허브 `/en/semi/ldo` (+ `.md`) · SOT-223-3 LDO 24종(TI LM1117 5·TLV1117LV 2·REG1117 2, onsemi NCP1117 4·NCV1117 1·MC33269 1, ST LD1117 4, Diodes AZ1117 2·AP2114 2, Microchip MIC39100 2) · 36쌍 = 방향 판정 72개(EXACT 6 · UPGRADE 12 · PARAMETRIC_NEAR 22 · INCOMPATIBLE_BLOCKED 32).
+> - 9개 제조사 공식 데이터시트 PDF 직접 대조(문서 ID·revision·sha256·검증일 2026-12-31): 핀아웃·탭(반전 1 IN/2 GND/3 OUT 포함)·정격 입력/출력·드롭아웃(일치 전류 조건)·Iq·정밀도·MLCC/ESR 안정성·RθJA/RθJC·AEC-Q100(AEC-Q100 NCV1117)·NRND(AZ1117).
+> - 함정: 핀 반전(AP2114HA·MIC39100)=PINOUT_MISMATCH · 고정 vs 가변=OUTPUT_TYPE_MISMATCH · 3.3 V vs 5.0 V/1.2 V=VOUT_MISMATCH · AEC-Q100 상실=AEC_Q100_MISSING · MLCC/ESR=CERAMIC_STABILITY · NRND 후보=LIFECYCLE_RISK.
+> - MCP 3툴 `family: "auto" | "opamp_soic8_dual" | "mosfet_soic8" | "ldo_sot223"`(하위호환), `matched_dropout_current_a`·`rejected_traps` 반환, 3패밀리 혼합 쌍은 `CROSS_FAMILY_MISMATCH`로 차단.
+> - 24 MPN 페이지 + 비교 36페이지(사이트맵 큐레이션 16쌍) + `.md` 미러, sitemap 656 → 697 URL, 테스트 181건.
+> - 내부 링크 보강(GSC 미색인 대책): `/`(홈)·`/en/about`·`/en/guides`·`/en/semi`·MOSFET/LDO 허브에 interlink 블록 추가.
 >
 > **SOIC-8 MOSFET 핀투핀 대체 엔진 v0.15.0 — /en/semi/mosfet 허브 + 26 MPN·40쌍(80 방향 판정) (2026-12-28)**:
 > - 허브 `/en/semi/mosfet` (+ `.md`) · MOSFET 26종(단일 N 9 · 단일 P 6 · 듀얼 N 5 · 듀얼 P 3 · 컴플리멘터리 N+P 3) · 쌍 40개 = 방향 판정 80개(EXACT 0 · UPGRADE 2 · PARAMETRIC_NEAR 31 · INCOMPATIBLE_BLOCKED 47).

@@ -1,0 +1,2534 @@
+{
+ "dataset": "ai-mall-semi-ldo",
+ "family": "ldo_sot223",
+ "version": "0.1.0",
+ "built_at": "2026-12-31",
+ "category": "sot223_ldo",
+ "count": 24,
+ "data_policy": {
+  "source": "manufacturer_datasheet_facts",
+  "catalog_commercial_data": "not_stored",
+  "stale_after_days": 90,
+  "advisory_only": true,
+  "price_stock": "not_provided"
+ },
+ "parts": [
+  {
+   "mpn": "LM1117MP-3.3/NOPB",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout linear regulator, fixed 3.3 V, SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1200,
+     "max_mv": 1300,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V, TJ = 25 °C (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A minimum of 10-µF tantalum capacitor is required at the output to improve the transient response and stability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 61.6,
+    "rth_jc_c_per_w": 42.5,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output over-temperature limits 3.235–3.365 V (±2%). RθJA (DCY) from Thermal Information table; RθJC(top) 42.5 °C/W.",
+   "provenance": {
+    "source_key": "ti_lm1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm1117.pdf",
+    "document_id": "SNOS412Q",
+    "revision": "LM1117 · SNOS412Q · February 2000 – Revised January 2023",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 features/description; p3 pin functions; p4 thermal; p4-5 electrical characteristics; orderable addendum (SOT-223 DCY)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification for the LM1117 (LM1117I is an extended-temperature grade, not AEC-Q100).",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LM1117MP-5.0/NOPB",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout linear regulator, fixed 5.0 V, SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 5.0,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 6.5,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1200,
+     "max_mv": 1300,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V, TJ = 25 °C (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A minimum of 10-µF tantalum capacitor is required at the output to improve the transient response and stability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 61.6,
+    "rth_jc_c_per_w": 42.5,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output over-temperature limits 4.9–5.1 V (±2%).",
+   "provenance": {
+    "source_key": "ti_lm1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm1117.pdf",
+    "document_id": "SNOS412Q",
+    "revision": "LM1117 · SNOS412Q · February 2000 – Revised January 2023",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 features/description; p3 pin functions; p4 thermal; p4-5 electrical characteristics; orderable addendum (SOT-223 DCY)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification for the LM1117.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LM1117MP-1.8/NOPB",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout linear regulator, fixed 1.8 V, SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 1.8,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 3.2,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1200,
+     "max_mv": 1300,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V, TJ = 25 °C (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 3.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A minimum of 10-µF tantalum capacitor is required at the output to improve the transient response and stability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 61.6,
+    "rth_jc_c_per_w": 42.5,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output over-temperature limits 1.746–1.854 V (about ±3%).",
+   "provenance": {
+    "source_key": "ti_lm1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm1117.pdf",
+    "document_id": "SNOS412Q",
+    "revision": "LM1117 · SNOS412Q · February 2000 – Revised January 2023",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 features/description; p3 pin functions; p4 thermal; p4-5 electrical characteristics; orderable addendum (SOT-223 DCY)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification for the LM1117.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LM1117MP-ADJ/NOPB",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout linear regulator, adjustable output (1.25 V reference), SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "adjustable",
+   "vout_v": null,
+   "vref_v": 1.25,
+   "vout_adj_range_v": {
+    "min_v": 1.25,
+    "max_v": 13.8
+   },
+   "iout_max_a": 0.8,
+   "vin_min_v": null,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1200,
+     "max_mv": 1300,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": null,
+   "iq_ua_max": null,
+   "iq_condition": null,
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": 5.0,
+   "pinout": {
+    "1": "ADJ",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:ADJ|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A minimum of 10-µF tantalum capacitor is required at the output to improve the transient response and stability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 61.6,
+    "rth_jc_c_per_w": 42.5,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Vref 1.238–1.262 V at 25 °C; 1.225–1.27 V over 0–125 °C. Minimum load current 1.7 mA typ, 5 mA max. Adj output 1.25 V to 13.8 V.",
+   "provenance": {
+    "source_key": "ti_lm1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm1117.pdf",
+    "document_id": "SNOS412Q",
+    "revision": "LM1117 · SNOS412Q · February 2000 – Revised January 2023",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 features/description; p3 pin functions; p4 thermal; p4-5 electrical characteristics; orderable addendum (SOT-223 DCY)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "iq_ua": "Quiescent current is not listed for the adjustable LM1117 in the electrical characteristics table.",
+    "iq_ua_max": "Quiescent current is not listed for the adjustable LM1117.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "vin_min_v": "Adjustable version: datasheet gives VIN − VOUT = 1.4 V to 10 V, not an absolute minimum VIN.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification for the LM1117.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LM1117IMP-3.3/NOPB",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout linear regulator, fixed 3.3 V, SOT-223 (DCY), −40 to +125 °C (I grade)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1200,
+     "max_mv": 1300,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V, TJ = 25 °C (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A minimum of 10-µF tantalum capacitor is required at the output to improve the transient response and stability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 61.6,
+    "rth_jc_c_per_w": 42.5,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "LM1117I grade: recommended junction temperature −40 °C to +125 °C (orderable addendum: LM1117IMP-3.3/NOPB, SOT-223 DCY).",
+   "provenance": {
+    "source_key": "ti_lm1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm1117.pdf",
+    "document_id": "SNOS412Q",
+    "revision": "LM1117 · SNOS412Q · February 2000 – Revised January 2023",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 features/description; p3 pin functions; p4 thermal; p4-5 electrical characteristics; orderable addendum (SOT-223 DCY)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification; LM1117I is an extended-junction-temperature grade.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "TLV1117LV33DCYR",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "1 A CMOS low-dropout regulator, fixed 3.3 V, SOT-223 (DCY), 50 µA quiescent current, ceramic-stable",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 2.0,
+   "vin_max_v": 5.5,
+   "vin_abs_max_v": 6.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.2,
+     "typ_mv": 90,
+     "max_mv": null,
+     "condition": "VOUT ≥ 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 230,
+     "max_mv": null,
+     "condition": "VOUT ≥ 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 365,
+     "max_mv": null,
+     "condition": "VOUT ≥ 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 455,
+     "max_mv": 700,
+     "condition": "VOUT ≥ 3.3 V; typ 25 °C, max over −40 to 125 °C"
+    }
+   ],
+   "iq_ua": 50,
+   "iq_ua_max": 100,
+   "iq_condition": "IOUT = 0 mA, VIN = VOUT(nom) + 1.5 V (quiescent current)",
+   "accuracy_pct_25c": 1.5,
+   "accuracy_pct_over_temp": null,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 1.0,
+    "esr_min_ohm": 0.0,
+    "esr_max_ohm": 0.0,
+    "note": "Internally compensated to be stable with 0-Ω ESR ceramic capacitors; 1.0-µF ceramic capacitor required at the output"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 62.9,
+    "rth_jc_c_per_w": 47.2,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Accuracy ±1.5% for VOUT > 2 V. Dropout 455 mV typ at 1 A (VOUT ≥ 3.3 V). Current limit 1.1 A min. Recommended VIN 2–5.5 V, absolute maximum 6 V.",
+   "provenance": {
+    "source_key": "ti_tlv1117lv",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf",
+    "document_id": "SBVS160C",
+    "revision": "TLV1117LV · SBVS160C · May 2011 – Revised January 2023",
+    "sha256": "84091b2a9521014cf80b72dca4cf6edf4dba2773d4aaec0d5716dbd1ff412bb8",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p3 pin functions; p4 absolute maximum/recommended operating conditions/thermal; p4-5 electrical characteristics; p10 output capacitor requirements"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current; stable with 0-mA output current.",
+    "accuracy_pct_over_temp": "Datasheet states ±1.5% (±2% below 2 V) without a separate over-temperature limit.",
+    "dropout_conditions[].max_mv": "Datasheet gives only the 1 A maximum dropout (700 mV / 800 mV); no maximum is stated at the lower test currents.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "TLV1117LV18DCYR",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "1 A CMOS low-dropout regulator, fixed 1.8 V, SOT-223 (DCY), 50 µA quiescent current, ceramic-stable",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 1.8,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 2.0,
+   "vin_max_v": 5.5,
+   "vin_abs_max_v": 6.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.2,
+     "typ_mv": 115,
+     "max_mv": null,
+     "condition": "VOUT < 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 285,
+     "max_mv": null,
+     "condition": "VOUT < 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 455,
+     "max_mv": null,
+     "condition": "VOUT < 3.3 V; typ at 25 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 570,
+     "max_mv": 800,
+     "condition": "VOUT < 3.3 V; typ 25 °C, max over −40 to 125 °C"
+    }
+   ],
+   "iq_ua": 50,
+   "iq_ua_max": 100,
+   "iq_condition": "IOUT = 0 mA, VIN = VOUT(nom) + 1.5 V (quiescent current)",
+   "accuracy_pct_25c": 2.0,
+   "accuracy_pct_over_temp": null,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 1.0,
+    "esr_min_ohm": 0.0,
+    "esr_max_ohm": 0.0,
+    "note": "Internally compensated to be stable with 0-Ω ESR ceramic capacitors; 1.0-µF ceramic capacitor required at the output"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 62.9,
+    "rth_jc_c_per_w": 47.2,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Accuracy ±2% for 1.5 V ≤ VOUT < 2 V. Dropout 570 mV typ at 1 A (VOUT < 3.3 V); max 800 mV.",
+   "provenance": {
+    "source_key": "ti_tlv1117lv",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf",
+    "document_id": "SBVS160C",
+    "revision": "TLV1117LV · SBVS160C · May 2011 – Revised January 2023",
+    "sha256": "84091b2a9521014cf80b72dca4cf6edf4dba2773d4aaec0d5716dbd1ff412bb8",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p3 pin functions; p4 absolute maximum/recommended operating conditions/thermal; p4-5 electrical characteristics; p10 output capacitor requirements"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current; stable with 0-mA output current.",
+    "accuracy_pct_over_temp": "Datasheet states ±1.5% (±2% below 2 V) without a separate over-temperature limit.",
+    "dropout_conditions[].max_mv": "Datasheet gives only the 1 A maximum dropout (700 mV / 800 mV); no maximum is stated at the lower test currents.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "REG1117-3.3",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout positive regulator, fixed 3.3 V, SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 4.8,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": 4000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN − VOUT = 5 V (fixed-voltage models quiescent current)",
+   "accuracy_pct_25c": 0.9,
+   "accuracy_pct_over_temp": 1.8,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "All models require an output capacitor for proper regulation; a 10-µF tantalum capacitor is recommended"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": null,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Data sheet states absolute maximum input +15 V (no separate recommended maximum). Output 3.270–3.330 V at 25 °C; 3.240–3.360 V over 0–125 °C. Orderable REG1117-3.3 is the 800 mA SOT-223 (DCY) part.",
+   "provenance": {
+    "source_key": "ti_reg1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/reg1117.pdf",
+    "document_id": "SBVS001D",
+    "revision": "REG1117 · SBVS001D · October 1992 – Revised July 2004",
+    "sha256": "9612deef2bd34399ca91efc683cd91aded1d715227685c29fa86464c8b016224",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p2 absolute maximum ratings + connection diagram; p4-5 electrical characteristics; p6 thermal"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "rth_ja_c_per_w": "Datasheet states only the DDPAK RθJA (65 °C/W); no SOT-223 RθJA is listed.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "REG1117",
+   "family": "ldo_sot223",
+   "manufacturer": "Texas Instruments",
+   "description": "800 mA low-dropout positive regulator, adjustable (1.25 V reference), SOT-223 (DCY)",
+   "category": "sot223_ldo",
+   "output_type": "adjustable",
+   "vout_v": null,
+   "vref_v": 1.25,
+   "vout_adj_range_v": {
+    "min_v": 1.25,
+    "max_v": null
+   },
+   "iout_max_a": 0.8,
+   "vin_min_v": null,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over 0 to 125 °C"
+    }
+   ],
+   "iq_ua": null,
+   "iq_ua_max": null,
+   "iq_condition": null,
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.2,
+   "min_load_ma": 5.0,
+   "pinout": {
+    "1": "ADJ",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:ADJ|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "All models require an output capacitor for proper regulation; a 10-µF tantalum capacitor is recommended"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": null,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Vref 1.238–1.262 V at 25 °C; 1.225–1.280 V over 0–125 °C. Minimum load current 1.7 mA typ, 5 mA max. Orderable REG1117 is the 800 mA SOT-223 (DCY) adjustable part.",
+   "provenance": {
+    "source_key": "ti_reg1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/reg1117.pdf",
+    "document_id": "SBVS001D",
+    "revision": "REG1117 · SBVS001D · October 1992 – Revised July 2004",
+    "sha256": "9612deef2bd34399ca91efc683cd91aded1d715227685c29fa86464c8b016224",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p2 absolute maximum ratings + connection diagram; p4-5 electrical characteristics; p6 thermal"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "iq_ua": "Quiescent current is listed only for the fixed-voltage models.",
+    "iq_ua_max": "Quiescent current is listed only for the fixed-voltage models.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "vin_min_v": "Adjustable version: datasheet gives VIN − VOUT = 1.4 V to 10 V, not an absolute minimum VIN.",
+    "vout_adj_range_v.max_v": "Datasheet does not state a maximum adjustable output voltage (set by resistors and input headroom).",
+    "rth_ja_c_per_w": "Datasheet states only the DDPAK RθJA (65 °C/W); no SOT-223 RθJA is listed.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "NCP1117ST33T3G",
+   "family": "ldo_sot223",
+   "manufacturer": "onsemi",
+   "description": "1.0 A low-dropout regulator, fixed 3.3 V, SOT-223 (ST suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 950,
+     "max_mv": 1100,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1010,
+     "max_mv": 1150,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1070,
+     "max_mv": 1200,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    }
+   ],
+   "iq_ua": 6000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN = 15 V (quiescent current, 3.3 V version)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": 0.033,
+    "esr_max_ohm": 2.2,
+    "note": "Minimum 4.7 µF with ESR within 33 mΩ (typ) to 2.2 Ω; capacitor type can be ceramic, tantalum or aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 160.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Datasheet title 1.0 A; output current limit 1000 mA min, 1500 typ, 2200 max; dropout specified to 800 mA. Output 3.235–3.365 V over line/load. RθJA 160 °C/W on minimum-size pad.",
+   "provenance": {
+    "source_key": "ons_ncp1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/ncp1117-d.pdf",
+    "document_id": "NCP1117/D",
+    "revision": "NCP1117/D · Rev. 31 · August 2021",
+    "sha256": "0253a8f717c2e829b9f7641d392cf723f23d8cf57abc91da599b6c5b7389c054",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 pin configuration + features; p2 maximum ratings; p3-4 electrical characteristics; p12-13 ordering information; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load requirement.",
+    "aec_q100": "Only the NCV prefix is stated AEC-Q100 qualified; the NCP part number is not.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "NCP1117ST50T3G",
+   "family": "ldo_sot223",
+   "manufacturer": "onsemi",
+   "description": "1.0 A low-dropout regulator, fixed 5.0 V, SOT-223 (ST suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 5.0,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 6.5,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 950,
+     "max_mv": 1100,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1010,
+     "max_mv": 1150,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1070,
+     "max_mv": 1200,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    }
+   ],
+   "iq_ua": 6000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN = 15 V (quiescent current, 5.0 V version)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": 0.033,
+    "esr_max_ohm": 2.2,
+    "note": "Minimum 4.7 µF with ESR within 33 mΩ (typ) to 2.2 Ω; capacitor type can be ceramic, tantalum or aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 160.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 4.900–5.100 V over line/load. Datasheet title 1.0 A; dropout specified to 800 mA.",
+   "provenance": {
+    "source_key": "ons_ncp1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/ncp1117-d.pdf",
+    "document_id": "NCP1117/D",
+    "revision": "NCP1117/D · Rev. 31 · August 2021",
+    "sha256": "0253a8f717c2e829b9f7641d392cf723f23d8cf57abc91da599b6c5b7389c054",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 pin configuration + features; p2 maximum ratings; p3-4 electrical characteristics; p12-13 ordering information; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load requirement.",
+    "aec_q100": "Only the NCV prefix is stated AEC-Q100 qualified; the NCP part number is not.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "NCP1117STAT3G",
+   "family": "ldo_sot223",
+   "manufacturer": "onsemi",
+   "description": "1.0 A low-dropout regulator, adjustable output (1.25 V reference), SOT-223 (ST suffix)",
+   "category": "sot223_ldo",
+   "output_type": "adjustable",
+   "vout_v": null,
+   "vref_v": 1.25,
+   "vout_adj_range_v": {
+    "min_v": 1.25,
+    "max_v": 18.8
+   },
+   "iout_max_a": 1.0,
+   "vin_min_v": null,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 950,
+     "max_mv": 1100,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1010,
+     "max_mv": 1150,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1070,
+     "max_mv": 1200,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    }
+   ],
+   "iq_ua": null,
+   "iq_ua_max": null,
+   "iq_condition": null,
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 1.8,
+   "min_load_ma": 5.0,
+   "pinout": {
+    "1": "ADJ",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:ADJ|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": 0.033,
+    "esr_max_ohm": 2.2,
+    "note": "Minimum 4.7 µF with ESR within 33 mΩ (typ) to 2.2 Ω; capacitor type can be ceramic, tantalum or aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 160.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Vref 1.238–1.262 V at 25 °C; 1.225–1.270 V over temperature. Adjustable output 1.25 V to 18.8 V; minimum load 0.8 mA typ, 5.0 mA max.",
+   "provenance": {
+    "source_key": "ons_ncp1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/ncp1117-d.pdf",
+    "document_id": "NCP1117/D",
+    "revision": "NCP1117/D · Rev. 31 · August 2021",
+    "sha256": "0253a8f717c2e829b9f7641d392cf723f23d8cf57abc91da599b6c5b7389c054",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 pin configuration + features; p2 maximum ratings; p3-4 electrical characteristics; p12-13 ordering information; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "iq_ua": "Quiescent current is tabulated per fixed output voltage only; the adjustable version is not listed.",
+    "iq_ua_max": "Quiescent current is tabulated per fixed output voltage only.",
+    "vin_min_v": "Adjustable output: datasheet gives VIN − VOUT = 1.4 V to 10 V, not an absolute minimum VIN.",
+    "aec_q100": "Only the NCV prefix is stated AEC-Q100 qualified; the NCP part number is not.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "NCV1117ST33T3G",
+   "family": "ldo_sot223",
+   "manufacturer": "onsemi",
+   "description": "1.0 A low-dropout regulator, fixed 3.3 V, SOT-223, AEC-Q100 qualified (NCV prefix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 950,
+     "max_mv": 1100,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1010,
+     "max_mv": 1150,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1070,
+     "max_mv": 1200,
+     "condition": "typ TA = 25 °C; max over the operating ambient temperature range"
+    }
+   ],
+   "iq_ua": 6000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN = 15 V (quiescent current, 3.3 V version)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": 0.033,
+    "esr_max_ohm": 2.2,
+    "note": "Minimum 4.7 µF with ESR within 33 mΩ (typ) to 2.2 Ω; capacitor type can be ceramic, tantalum or aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 160.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": true
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "NCV prefix: automotive and other applications requiring unique site and control change requirements; AEC-Q100 qualified and PPAP capable. Operating ambient −40 to +125 °C.",
+   "provenance": {
+    "source_key": "ons_ncp1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/ncp1117-d.pdf",
+    "document_id": "NCP1117/D",
+    "revision": "NCP1117/D · Rev. 31 · August 2021",
+    "sha256": "0253a8f717c2e829b9f7641d392cf723f23d8cf57abc91da599b6c5b7389c054",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 pin configuration + features; p2 maximum ratings; p3-4 electrical characteristics; p12-13 ordering information; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load requirement.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "MC33269ST-3.3T3G",
+   "family": "ldo_sot223",
+   "manufacturer": "onsemi",
+   "description": "800 mA low-dropout regulator, fixed 3.3 V, SOT-223 (ST suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 4.8,
+   "vin_max_v": 20.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.5,
+     "typ_mv": 1000,
+     "max_mv": 1250,
+     "condition": "typ TA = 25 °C; max over −40 to 125 °C"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1350,
+     "condition": "typ TA = 25 °C; max over −40 to 125 °C"
+    }
+   ],
+   "iq_ua": 5500,
+   "iq_ua_max": 8000,
+   "iq_condition": "Fixed output, 1.5 V ≤ VOUT ≤ 3.5 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.1,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": 0.2,
+    "esr_max_ohm": 10.0,
+    "note": "External output capacitor ≥10 µF with ESR less than 10 Ω but greater than 0.2 Ω; a low-ESR ceramic capacitor close to the output could cause instability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 156.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 3.27–3.33 V at 25 °C; 3.23–3.37 V over line/load/temperature. 20 V maximum rating applied to VIN (datasheet note 1). RθJA 156 °C/W (SOT-223).",
+   "provenance": {
+    "source_key": "ons_mc33269",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.onsemi.com/download/data-sheet/pdf/mc33269-d.pdf",
+    "document_id": "MC33269/D",
+    "revision": "MC33269/D · Rev. 29 · October 2021",
+    "sha256": "20a83b86fb3eaafc643e59a2167fc63f2ba91a0faa8b56b40fcc0521b2b41285",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 pin configuration + features; p2 maximum ratings + electrical characteristics; p7 ordering; p8-9 application notes (output capacitor)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load requirement.",
+    "aec_q100": "Only the NCV33269 prefix is stated AEC-Q100 qualified; the MC33269 part number is not.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LD1117S33TR",
+   "family": "ldo_sot223",
+   "manufacturer": "STMicroelectronics",
+   "description": "800 mA low-dropout regulator, fixed 3.3 V, SOT-223 (S suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A 10 µF minimum output capacitor is needed for stability; capacitor type and ESR are not specified"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 110.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 3.267–3.333 V at 25 °C; 3.235–3.365 V over 0–125 °C and line/load. Absolute maximum VIN 15 V (18 V when IOUT < 20 mA). SVR 75 dB typ. Order code LD1117S33TR = SOT-223 tape & reel.",
+   "provenance": {
+    "source_key": "st_ld1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+    "document_id": "DocID2572",
+    "revision": "LD1117 · DocID2572 Rev 38 · January 2025",
+    "sha256": "4fd8415a20d932fdc1de5be99e1aa5d2af1546f05c0a785a047ff93420364348",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p6 pin connections; p7 maximum ratings + thermal data; p9-14 electrical characteristics tables 3/6/7/8; p44 order codes"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "stability.ceramic_stable": "Datasheet states only a 10 µF minimum output capacitor; it does not specify ESR or capacitor type.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LD1117S50TR",
+   "family": "ldo_sot223",
+   "manufacturer": "STMicroelectronics",
+   "description": "800 mA low-dropout regulator, fixed 5.0 V, SOT-223 (S suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 5.0,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 6.5,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A 10 µF minimum output capacitor is needed for stability; capacitor type and ESR are not specified"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 110.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 4.95–5.05 V at 25 °C; 4.9–5.1 V over 0–125 °C and line/load.",
+   "provenance": {
+    "source_key": "st_ld1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+    "document_id": "DocID2572",
+    "revision": "LD1117 · DocID2572 Rev 38 · January 2025",
+    "sha256": "4fd8415a20d932fdc1de5be99e1aa5d2af1546f05c0a785a047ff93420364348",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p6 pin connections; p7 maximum ratings + thermal data; p9-14 electrical characteristics tables 3/6/7/8; p44 order codes"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "stability.ceramic_stable": "Datasheet states only a 10 µF minimum output capacitor; it does not specify ESR or capacitor type.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LD1117S12TR",
+   "family": "ldo_sot223",
+   "manufacturer": "STMicroelectronics",
+   "description": "800 mA low-dropout regulator, fixed 1.2 V, SOT-223 (S suffix)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 1.2,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 0.8,
+   "vin_min_v": 2.6,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN ≤ 15 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 5.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A 10 µF minimum output capacitor is needed for stability; capacitor type and ESR are not specified"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 110.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 1.188–1.212 V at 25 °C; 1.140–1.260 V over 10–800 mA, VIN − VOUT = 1.4–10 V (±5%). VIN minimum set from the VIN − VOUT = 1.4 V test condition.",
+   "provenance": {
+    "source_key": "st_ld1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+    "document_id": "DocID2572",
+    "revision": "LD1117 · DocID2572 Rev 38 · January 2025",
+    "sha256": "4fd8415a20d932fdc1de5be99e1aa5d2af1546f05c0a785a047ff93420364348",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p6 pin connections; p7 maximum ratings + thermal data; p9-14 electrical characteristics tables 3/6/7/8; p44 order codes"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "stability.ceramic_stable": "Datasheet states only a 10 µF minimum output capacitor; it does not specify ESR or capacitor type.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "LD1117STR",
+   "family": "ldo_sot223",
+   "manufacturer": "STMicroelectronics",
+   "description": "800 mA low-dropout regulator, adjustable output (1.25 V reference), SOT-223 (S suffix)",
+   "category": "sot223_ldo",
+   "output_type": "adjustable",
+   "vout_v": null,
+   "vref_v": 1.25,
+   "vout_adj_range_v": {
+    "min_v": 1.25,
+    "max_v": 15.0
+   },
+   "iout_max_a": 0.8,
+   "vin_min_v": null,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 15.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1050,
+     "max_mv": 1150,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    },
+    {
+     "current_a": 0.8,
+     "typ_mv": 1100,
+     "max_mv": 1200,
+     "condition": "typ at TJ = 25 °C; max over the specified temperature range"
+    }
+   ],
+   "iq_ua": null,
+   "iq_ua_max": null,
+   "iq_condition": null,
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": 5.0,
+   "pinout": {
+    "1": "ADJ",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:ADJ|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "A 10 µF minimum output capacitor is needed for stability; capacitor type and ESR are not specified"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 110.0,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": 0,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Vref 1.238–1.262 V at 25 °C; 1.225–1.275 V over 10–800 mA. Minimum load current 2 mA typ, 5 mA max. Adjustable output 1.25–15 V. Order code LD1117STR = SOT-223 tape & reel.",
+   "provenance": {
+    "source_key": "st_ld1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+    "document_id": "DocID2572",
+    "revision": "LD1117 · DocID2572 Rev 38 · January 2025",
+    "sha256": "4fd8415a20d932fdc1de5be99e1aa5d2af1546f05c0a785a047ff93420364348",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p6 pin connections; p7 maximum ratings + thermal data; p9-14 electrical characteristics tables 3/6/7/8; p44 order codes"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "iq_ua": "Quiescent current (Id) is not listed in the adjustable LD1117 electrical characteristics table.",
+    "iq_ua_max": "Quiescent current (Id) is not listed in the adjustable LD1117 electrical characteristics table.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "vin_min_v": "Adjustable version: datasheet gives VIN − VOUT = 1.4 V to 10 V, not an absolute minimum VIN.",
+    "stability.ceramic_stable": "Datasheet states only a 10 µF minimum output capacitor; it does not specify ESR or capacitor type.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "AZ1117S-3.3E1",
+   "family": "ldo_sot223",
+   "manufacturer": "Diodes Incorporated",
+   "description": "1 A low-dropout linear regulator, fixed 3.3 V, SOT-223 (S package) — NRND",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 4.75,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "ΔVOUT = 1%; typ at TJ = 25 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1080,
+     "max_mv": 1180,
+     "condition": "ΔVOUT = 1%; typ at TJ = 25 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "ΔVOUT = 1%; typ at TJ = 25 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN = VOUT + 1.25 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": null,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "Datasheet does not state a stability/ESR requirement (22 µF tantalum is used only in the PSRR test condition)"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 120.0,
+    "rth_jc_c_per_w": 25.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "NRND",
+    "source_url": "https://www.diodes.com/assets/Datasheets/AZ1117.pdf",
+    "verified_at": "2026-12-31",
+    "note": "Datasheet cover: NOT RECOMMENDED FOR NEW DESIGN — USE AZ1117C or AZ1117I"
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output 3.267–3.333 V at 25 °C; 3.235–3.365 V over line/load. Recommended operating VIN max 15 V, absolute maximum 20 V. Lifecycle: NRND per datasheet cover.",
+   "provenance": {
+    "source_key": "diodes_az1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/AZ1117.pdf",
+    "document_id": "DS36736",
+    "revision": "AZ1117 · DS36736 Rev. 7 - 3 · November 2022",
+    "sha256": "4c840908de81a9748272a561a04ff18fc872e964085d11ed3fbb0e4584c37b10",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 cover (NOT RECOMMENDED FOR NEW DESIGN) + pin assignments; p4 absolute maximum + recommended operating conditions; p5-12 electrical characteristics; p17 ordering information"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "stability.ceramic_stable": "Datasheet does not state capacitor-type stability or an ESR requirement.",
+    "stability.min_cout_uf": "Datasheet does not state a minimum output capacitance.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.note": "n/a"
+   }
+  },
+  {
+   "mpn": "AZ1117S-ADJE1",
+   "family": "ldo_sot223",
+   "manufacturer": "Diodes Incorporated",
+   "description": "1 A low-dropout linear regulator, adjustable output (1.25 V reference), SOT-223 (S package) — NRND",
+   "category": "sot223_ldo",
+   "output_type": "adjustable",
+   "vout_v": null,
+   "vref_v": 1.25,
+   "vout_adj_range_v": {
+    "min_v": 1.25,
+    "max_v": 12.0
+   },
+   "iout_max_a": 1.0,
+   "vin_min_v": null,
+   "vin_max_v": 15.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 1000,
+     "max_mv": 1100,
+     "condition": "ΔVREF = 1%; typ at TJ = 25 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 1080,
+     "max_mv": 1180,
+     "condition": "ΔVREF = 1%; typ at TJ = 25 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 1150,
+     "max_mv": 1250,
+     "condition": "ΔVREF = 1%; typ at TJ = 25 °C"
+    }
+   ],
+   "iq_ua": 5000,
+   "iq_ua_max": 10000,
+   "iq_condition": "VIN = VOUT + 1.25 V (quiescent current)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 1.8,
+   "min_load_ma": 5.0,
+   "pinout": {
+    "1": "ADJ",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:ADJ|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": null,
+    "min_cout_uf": null,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "Datasheet does not state a stability/ESR requirement (22 µF tantalum is used only in the PSRR test condition)"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 120.0,
+    "rth_jc_c_per_w": 25.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "NRND",
+    "source_url": "https://www.diodes.com/assets/Datasheets/AZ1117.pdf",
+    "verified_at": "2026-12-31",
+    "note": "Datasheet cover: NOT RECOMMENDED FOR NEW DESIGN — USE AZ1117C or AZ1117I"
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Vref 1.238–1.262 V at 25 °C; 1.225–1.270 V over 10 mA–1 A. Adjustable output 1.25–12 V; minimum load 1.7 mA typ, 5 mA max. Lifecycle: NRND per datasheet cover.",
+   "provenance": {
+    "source_key": "diodes_az1117",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/AZ1117.pdf",
+    "document_id": "DS36736",
+    "revision": "AZ1117 · DS36736 Rev. 7 - 3 · November 2022",
+    "sha256": "4c840908de81a9748272a561a04ff18fc872e964085d11ed3fbb0e4584c37b10",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 cover (NOT RECOMMENDED FOR NEW DESIGN) + pin assignments; p4 absolute maximum + recommended operating conditions; p5-12 electrical characteristics; p17 ordering information"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "stability.ceramic_stable": "Datasheet does not state capacitor-type stability or an ESR requirement.",
+    "stability.min_cout_uf": "Datasheet does not state a minimum output capacitance.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "vin_min_v": "Adjustable version: datasheet gives VIN − VOUT = 1.4 V to 8 V, not an absolute minimum VIN."
+   }
+  },
+  {
+   "mpn": "AP2114H-3.3TRG1",
+   "family": "ldo_sot223",
+   "manufacturer": "Diodes Incorporated (BCD Semiconductor)",
+   "description": "1 A low-noise CMOS LDO, fixed 3.3 V, SOT-223 H package (1 GND, 2 VOUT, 3 VIN, tab VOUT)",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 2.5,
+   "vin_max_v": 6.0,
+   "vin_abs_max_v": 6.5,
+   "dropout_conditions": [
+    {
+     "current_a": 1.0,
+     "typ_mv": 450,
+     "max_mv": 750,
+     "condition": "IOUT = 1 A; typ TA = 25 °C, max over −40 to 85 °C"
+    }
+   ],
+   "iq_ua": 60,
+   "iq_ua_max": 80,
+   "iq_condition": "VIN = 4.3 V, IOUT = 0 mA (quiescent current, 3.3 V version)",
+   "accuracy_pct_25c": 1.5,
+   "accuracy_pct_over_temp": 1.5,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "GND",
+    "2": "OUT",
+    "3": "IN",
+    "tab": "OUT"
+   },
+   "pinout_signature": "tab:OUT|1:GND|2:OUT|3:IN",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "OUT"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "Stable with 4.7 µF flexible capacitor: ceramic, tantalum and aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 128.0,
+    "rth_jc_c_per_w": 50.9,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 85,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Output VOUT × 98.5% to 101.5% (±1.5%). Recommended VIN 2.5–6.0 V, absolute maximum 6.5 V. SOT-223 θJA 128 °C/W, θJC 50.9 °C/W. Fold-back short-circuit current limit 50 mA.",
+   "provenance": {
+    "source_key": "diodes_ap2114",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.diodes.com/datasheet/download/AP2114.pdf",
+    "document_id": "AP2114",
+    "revision": "AP2114 · Jan. 2013 · Rev. 2.2",
+    "sha256": "d20cd46c5f472fe220f3e1ffb82b2679bc37e3dd145891bfdedf0acb78089d51",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p2-3 pin configuration + pin descriptions; p5-6 ordering information; p7 absolute maximum + recommended operating conditions; p11-12 electrical characteristics (AP2114-3.3)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "AP2114HA-3.3TRG1",
+   "family": "ldo_sot223",
+   "manufacturer": "Diodes Incorporated (BCD Semiconductor)",
+   "description": "1 A low-noise CMOS LDO, fixed 3.3 V, SOT-223 HA package (1 VIN, 2 GND, 3 VOUT, tab GND) — reversed pinout",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 2.5,
+   "vin_max_v": 6.0,
+   "vin_abs_max_v": 6.5,
+   "dropout_conditions": [
+    {
+     "current_a": 1.0,
+     "typ_mv": 450,
+     "max_mv": 750,
+     "condition": "IOUT = 1 A; typ TA = 25 °C, max over −40 to 85 °C"
+    }
+   ],
+   "iq_ua": 60,
+   "iq_ua_max": 80,
+   "iq_condition": "VIN = 4.3 V, IOUT = 0 mA (quiescent current, 3.3 V version)",
+   "accuracy_pct_25c": 1.5,
+   "accuracy_pct_over_temp": 1.5,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "IN",
+    "2": "GND",
+    "3": "OUT",
+    "tab": "GND"
+   },
+   "pinout_signature": "tab:GND|1:IN|2:GND|3:OUT",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "GND"
+   },
+   "stability": {
+    "ceramic_stable": true,
+    "min_cout_uf": 4.7,
+    "esr_min_ohm": null,
+    "esr_max_ohm": null,
+    "note": "Stable with 4.7 µF flexible capacitor: ceramic, tantalum and aluminium electrolytic"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": 128.0,
+    "rth_jc_c_per_w": 50.9,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 85,
+    "op_temp_type": "TA"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "HA package pinout from the datasheet pin description table: 1 VIN, 2 GND, 3 VOUT, tab GND (opposite of the H package). Not drop-in for a standard 1117 footprint.",
+   "provenance": {
+    "source_key": "diodes_ap2114",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://www.diodes.com/datasheet/download/AP2114.pdf",
+    "document_id": "AP2114",
+    "revision": "AP2114 · Jan. 2013 · Rev. 2.2",
+    "sha256": "d20cd46c5f472fe220f3e1ffb82b2679bc37e3dd145891bfdedf0acb78089d51",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p2-3 pin configuration + pin descriptions; p5-6 ordering information; p7 absolute maximum + recommended operating conditions; p11-12 electrical characteristics (AP2114-3.3)"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "stability.esr_max_ohm": "Datasheet does not state an ESR limit.",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "MIC39100-3.3WS",
+   "family": "ldo_sot223",
+   "manufacturer": "Microchip Technology",
+   "description": "1 A low-dropout regulator with reversed-battery protection, fixed 3.3 V, SOT-223 (S package: 1 IN, 2 GND, 3 OUT, tab GND) — reversed pinout",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 3.3,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 4.3,
+   "vin_max_v": 16.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 140,
+     "max_mv": 200,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 250,
+     "max_mv": 275,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 0.75,
+     "typ_mv": 300,
+     "max_mv": 500,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 410,
+     "max_mv": 550,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C; max 630 mV over all operating conditions"
+    }
+   ],
+   "iq_ua": 400,
+   "iq_ua_max": null,
+   "iq_condition": "IOUT = 100 mA, VIN = VOUT + 1 V (ground current; 11 mA typ at 1 A)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "IN",
+    "2": "GND",
+    "3": "OUT",
+    "tab": "GND"
+   },
+   "pinout_signature": "tab:GND|1:IN|2:GND|3:OUT",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "GND"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": 2.0,
+    "note": "Output capacitor ≥10 µF with ESR less than 2 Ω; ultra-low-ESR ceramic capacitors (<100 mΩ) may promote instability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": null,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Pinout from package type figure: 1 IN, 2 GND, 3 OUT, tab GND. VIN minimum is the VOUT + 1 V electrical-characteristics condition (operating rating 2.25–16 V). Absolute maximum −20 V to +20 V. Dropout 410 mV typ / 630 mV max over all operating conditions at 1 A.",
+   "provenance": {
+    "source_key": "mchp_mic39100",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/20005834A.pdf",
+    "document_id": "DS20005834A",
+    "revision": "MIC39100/1/2 · DS20005834A · 2017",
+    "sha256": "f165c1e273f27a4b9463f7acbfb80bb902c844053a71cfa059d64cc90ff0c110",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 package types + features; p4 electrical characteristics; p5 thermal specifications; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "iq_ua_max": "Datasheet states ground current typical values only (400 µA at 100 mA, 11 mA typ / 20 mA max at 1 A); no maximum at 100 mA.",
+    "thermal.rth_ja_c_per_w": "Datasheet does not state θJA; it depends on the PCB layout (application information).",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  },
+  {
+   "mpn": "MIC39100-1.8WS",
+   "family": "ldo_sot223",
+   "manufacturer": "Microchip Technology",
+   "description": "1 A low-dropout regulator with reversed-battery protection, fixed 1.8 V, SOT-223 (S package: 1 IN, 2 GND, 3 OUT, tab GND) — reversed pinout",
+   "category": "sot223_ldo",
+   "output_type": "fixed",
+   "vout_v": 1.8,
+   "vref_v": null,
+   "vout_adj_range_v": null,
+   "iout_max_a": 1.0,
+   "vin_min_v": 2.8,
+   "vin_max_v": 16.0,
+   "vin_abs_max_v": 20.0,
+   "dropout_conditions": [
+    {
+     "current_a": 0.1,
+     "typ_mv": 140,
+     "max_mv": 200,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 0.5,
+     "typ_mv": 250,
+     "max_mv": 275,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 0.75,
+     "typ_mv": 300,
+     "max_mv": 500,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C, max over −40 to 125 °C"
+    },
+    {
+     "current_a": 1.0,
+     "typ_mv": 410,
+     "max_mv": 550,
+     "condition": "ΔVOUT = −1%; typ at TJ = 25 °C; max 630 mV over all operating conditions"
+    }
+   ],
+   "iq_ua": 400,
+   "iq_ua_max": null,
+   "iq_condition": "IOUT = 100 mA, VIN = VOUT + 1 V (ground current; 11 mA typ at 1 A)",
+   "accuracy_pct_25c": 1.0,
+   "accuracy_pct_over_temp": 2.0,
+   "min_load_ma": null,
+   "pinout": {
+    "1": "IN",
+    "2": "GND",
+    "3": "OUT",
+    "tab": "GND"
+   },
+   "pinout_signature": "tab:GND|1:IN|2:GND|3:OUT",
+   "package": {
+    "name": "SOT-223",
+    "jedec_code": "TO-261-4",
+    "pins": 4,
+    "tab": true,
+    "tab_function": "GND"
+   },
+   "stability": {
+    "ceramic_stable": false,
+    "min_cout_uf": 10.0,
+    "esr_min_ohm": null,
+    "esr_max_ohm": 2.0,
+    "note": "Output capacitor ≥10 µF with ESR less than 2 Ω; ultra-low-ESR ceramic capacitors (<100 mΩ) may promote instability"
+   },
+   "thermal": {
+    "rth_ja_c_per_w": null,
+    "rth_jc_c_per_w": 15.0,
+    "op_temp_min_c": -40,
+    "op_temp_max_c": 125,
+    "op_temp_type": "TJ"
+   },
+   "qualification": {
+    "aec_q100": null
+   },
+   "lifecycle": {
+    "status": "UNKNOWN",
+    "source_url": null,
+    "verified_at": null,
+    "note": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   },
+   "price_stock": "not_provided",
+   "advisory_only": true,
+   "candidate_only": true,
+   "notes": "Fixed voltages of 5.0 V, 3.3 V, 2.5 V and 1.8 V are available on MIC39100; the orderable part number is MIC39100-1.8WS (SOT-223). Pinout 1 IN, 2 GND, 3 OUT, tab GND.",
+   "provenance": {
+    "source_key": "mchp_mic39100",
+    "source_type": "manufacturer_datasheet",
+    "datasheet_url": "https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/20005834A.pdf",
+    "document_id": "DS20005834A",
+    "revision": "MIC39100/1/2 · DS20005834A · 2017",
+    "sha256": "f165c1e273f27a4b9463f7acbfb80bb902c844053a71cfa059d64cc90ff0c110",
+    "verified_at": "2026-12-31",
+    "verification_method": "Official manufacturer PDF downloaded from the URL recorded (sha256 computed from the cached file); text extracted with PyMuPDF and the pin configuration, absolute maximum ratings, recommended operating conditions and electrical characteristics tables read directly; page images rendered where the text layer was ambiguous (AP2114 pin configuration, MIC39100 package, REG1117 connection diagram). No value estimated.",
+    "evidence_locator": "p1 package types + features; p4 electrical characteristics; p5 thermal specifications; p10 output capacitor section"
+   },
+   "null_reason": {
+    "vout_v": "Adjustable-output version: the output voltage is set by an external resistor divider.",
+    "vref_v": "Fixed-output version: no adjustable reference pin or reference voltage.",
+    "vout_adj_range_v": "Fixed-output version: no adjustable output range.",
+    "min_load_ma": "Fixed-output version: no minimum load current is specified.",
+    "stability.esr_min_ohm": "Datasheet does not state a minimum ESR requirement.",
+    "iq_ua_max": "Datasheet states ground current typical values only (400 µA at 100 mA, 11 mA typ / 20 mA max at 1 A); no maximum at 100 mA.",
+    "thermal.rth_ja_c_per_w": "Datasheet does not state θJA; it depends on the PCB layout (application information).",
+    "aec_q100": "Datasheet does not state AEC-Q100 qualification.",
+    "lifecycle.source_url": "Lifecycle status not checked against the manufacturer product page on 2026-12-31.",
+    "lifecycle.verified_at": "Lifecycle status not checked against the manufacturer product page on 2026-12-31."
+   }
+  }
+ ]
+}
