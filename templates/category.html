@@ -100,6 +100,20 @@
 </div>
 {% endif %}
 
+{% if cat.slug in ['hub', 'tablet'] %}
+<div class="card" id="related-en-guides">
+  <b>English: related compatibility guides &amp; checkers</b>
+  <div class="chips" style="margin-top:6px">
+    <a class="chip-link" href="{{ base }}/en/guides/dual-4k-60hz-usb-c-dock-for-laptop">Dual 4K@60 Hz USB-C dock guide</a>
+    <a class="chip-link" href="{{ base }}/en/guides/steam-deck-rog-ally-dock-pd-passthrough">Steam Deck &amp; ROG Ally 45 W / 65 W dock PD guide</a>
+    <a class="chip-link" href="{{ base }}/en/tools/macbook-dual-4k60-dock-checker">Dual 4K@60 Hz dock &amp; MST checker</a>
+    <a class="chip-link" href="{{ base }}/en/guides/samsung-45w-pps-charger-guide">Samsung 45 W PPS charger guide</a>
+    <a class="chip-link" href="{{ base }}/en/guides">All English guides (12)</a>
+    <a class="chip-link" href="{{ base }}/en/semi/ldo">SOT-223 LDO pin-to-pin finder (24 MPNs)</a>
+  </div>
+</div>
+{% endif %}
+
 <h2>이 카테고리를 AI로 다루는 방법</h2>
 <div class="card">
   <p class="small muted" style="margin-top:0">AI 에이전트는 <code>POST {{ base }}/mcp</code>의 <code>recommend_by_constraints</code>·<code>verify_option_trap</code>·<code>compare_products</code>로 같은 데이터를 계산할 수 있습니다. 마크다운 미러: <a href="{{ base }}/c/{{ cat.slug }}.md">{{ base }}/c/{{ cat.slug }}.md</a></p>

@@ -5629,6 +5629,14 @@ class V016LdoFamilyTests(unittest.TestCase):
         home = self.client.get("/").text
         for target in ("/guides/monitor-usb-c-charging", "/en/chain/galaxy-tab-s11-dex-4k-hub", "/c/tablet", "/c/hub"):
             self.assertIn(f'href="http://testserver{target}"', home, target)
+        # the other indexed seed pages carry a compact related guides/checkers box (4–6 links)
+        for url in ("/guides/monitor-usb-c-charging", "/en/chain/galaxy-tab-s11-dex-4k-hub", "/c/hub", "/c/tablet"):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            body = r.text
+            self.assertIn('href="http://testserver/en/guides"', body, url)
+            self.assertIn("/en/semi/ldo", body, url)
+            self.assertIn('id="related-en-guides"', body, url)
         # LDO hub links to sibling family and all 36 comparisons
         hub = self.client.get("/en/semi/ldo").text
         self.assertIn('href="http://testserver/en/semi"', hub)

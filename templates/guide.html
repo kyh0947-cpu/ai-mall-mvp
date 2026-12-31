@@ -45,6 +45,19 @@
   </div>
   {% endif %}
 
+  {% if current_path == '/guides/monitor-usb-c-charging' %}
+  <div class="card" id="related-en-guides">
+    <b>같이 보면 좋은 영문 가이드·계산기 (English)</b>
+    <div class="chips" style="margin-top:6px">
+      <a class="chip-link" href="{{ base }}/en/guides/4k-usb-c-pd-monitor-for-laptop">4K USB-C PD monitor guide</a>
+      <a class="chip-link" href="{{ base }}/en/guides/macbook-clamshell-dual-4k60-mst-displaylink">MacBook clamshell dual 4K@60 Hz (MST vs DisplayLink)</a>
+      <a class="chip-link" href="{{ base }}/en/tools/macbook-hub-power-loss">MacBook hub power loss calculator</a>
+      <a class="chip-link" href="{{ base }}/en/guides">All English buying guides (12)</a>
+      <a class="chip-link" href="{{ base }}/en/semi/ldo">SOT-223 LDO pin-to-pin finder (24 MPNs)</a>
+    </div>
+  </div>
+  {% endif %}
+
   {{ ad_slot(ads) }}
   {{ coupang_banner(ads) }}
 

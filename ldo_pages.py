@@ -491,8 +491,8 @@ def render_ldo_index_en(catalog: Any, base: str) -> str:
     ctx = base_ctx(catalog, base, path=HUB_PATH, md_path=HUB_PATH + ".md", lang="en",
                    alternates=en_only_alternates(base, HUB_PATH),
                    title="SOT-223 LDO pin-to-pin replacement finder (24 MPNs)",
-                   description=("Verify pin-to-pin SOT-223 LDO replacements (fixed & adjustable 1117-class regulators) from official datasheets. "
-                                "Pinout, dropout, Iq, MLCC/ESR stability, advisory only, no IC sales."),
+                   description=("Verify pin-to-pin SOT-223 LDO replacements (LM1117, TLV1117, NCP1117, LD1117, AZ1117 & AP2114) "
+                                "from official datasheets. Pinout & MLCC ESR checks; no IC sales."),
                    jsonld=ld)
     ctx.update({
         "crumb": "SOT-223 LDO pin-to-pin engine",
