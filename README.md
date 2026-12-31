@@ -67,6 +67,17 @@
 - `GET /go/c/{category}` — 등록된 13개 카테고리 링크(`charger`·`powerbank`·`cable`·`hub`·`laptop` 등)로 302. `GET /go/{category}` 짧은 형식도 허용.
 - 클릭은 `logs/requests.jsonl`에 `type: affiliate_click` 이벤트로 적재되고 `/data/stats.json`·`/stats`의 `affiliate_clicks`(대상·범위·카테고리·유입원 `src`·에이전트 분류·날짜별)에 집계된다. IP·User-Agent 원문은 저장하지 않는다.
 
+## Glama MCP server listing
+
+[![kyh0947-cpu/ai-mall-mvp MCP server](https://glama.ai/mcp/servers/kyh0947-cpu/ai-mall-mvp/badges/score.svg)](https://glama.ai/mcp/servers/kyh0947-cpu/ai-mall-mvp)
+
+This server is listed on Glama: [kyh0947-cpu/ai-mall-mvp on Glama](https://glama.ai/mcp/servers/kyh0947-cpu/ai-mall-mvp). From the listing you can:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+Hosted endpoint: `POST https://ai-mall-mvp.onrender.com/mcp` (no auth, read-only) — or run it yourself with the stdio entry point / Docker (see [빠른 시작](#빠른-시작)).
+
 ## 주요 기능
 
 ### 판단·검증 엔진 (MCP 툴 14개)
